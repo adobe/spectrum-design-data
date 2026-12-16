@@ -29,6 +29,8 @@ pub enum Direction {
     Promote,
     /// Foundation to one platform manifest.
     Demote,
+    /// One platform manifest to another (`plan_platform_move`).
+    Move,
 }
 
 /// The kinds of record this slice moves.
@@ -168,6 +170,10 @@ pub struct MoveReport {
     pub direction: Direction,
     pub kind: Kind,
     pub platform: String,
+    /// A manifest-to-manifest move: the manifest the record enters (`platform` is the one it
+    /// leaves).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to_platform: Option<String>,
     pub uuid: String,
     pub proposal: String,
     pub version: String,
@@ -263,15 +269,40 @@ fn looks_like_uuid(s: &str) -> bool {
 }
 
 fn move_entry(inp: &MoveInput, from: Value, to: Value, evidence: &[String]) -> Value {
+    let direction = match inp.direction {
+        Direction::Promote => "promote",
+        Direction::Demote => "demote",
+        Direction::Move => "move",
+    };
+    entry_json(
+        direction,
+        from,
+        to,
+        &inp.version,
+        &inp.proposal,
+        inp.date.as_deref(),
+        evidence,
+    )
+}
+
+fn entry_json(
+    direction: &str,
+    from: Value,
+    to: Value,
+    version: &str,
+    proposal: &str,
+    date: Option<&str>,
+    evidence: &[String],
+) -> Value {
     let mut e = json!({
-        "direction": match inp.direction { Direction::Promote => "promote", Direction::Demote => "demote" },
+        "direction": direction,
         "from": from,
         "to": to,
-        "version": inp.version,
-        "proposal": inp.proposal,
+        "version": version,
+        "proposal": proposal,
     });
     let o = e.as_object_mut().expect("object");
-    if let Some(d) = &inp.date {
+    if let Some(d) = date {
         o.insert("date".into(), json!(d));
     }
     if !evidence.is_empty() {
@@ -353,6 +384,7 @@ pub fn plan_move(inp: &MoveInput) -> Result<MovePlan, String> {
         direction: inp.direction,
         kind: inp.kind,
         platform: inp.platform.clone(),
+        to_platform: None,
         uuid: inp.uuid.clone(),
         proposal: inp.proposal.clone(),
         version: inp.version.clone(),
@@ -367,6 +399,9 @@ pub fn plan_move(inp: &MoveInput) -> Result<MovePlan, String> {
     match inp.direction {
         Direction::Promote => promote(inp, &mut report, &mut edits)?,
         Direction::Demote => demote(inp, &mut report, &mut edits)?,
+        Direction::Move => {
+            return Err("use `plan_platform_move` for a manifest-to-manifest move".into())
+        }
     }
     Ok(MovePlan { edits, report })
 }
@@ -995,6 +1030,321 @@ fn demote(inp: &MoveInput, report: &mut MoveReport, edits: &mut Vec<Edit>) -> Re
     Ok(())
 }
 
+/// Everything the planner reads for a manifest-to-manifest move.
+#[derive(Debug, Clone)]
+pub struct PlatformMoveInput {
+    pub kind: Kind,
+    /// The manifest the record leaves.
+    pub from: String,
+    /// The manifest the record enters.
+    pub to: String,
+    pub uuid: String,
+    /// Recorded as `lifecycle.moves[].proposal`.
+    pub proposal: String,
+    /// Recorded as `lifecycle.moves[].version`.
+    pub version: String,
+    pub date: Option<String>,
+    pub foundation_tokens: Vec<Records>,
+    pub foundation_relationships: Vec<Records>,
+    /// The component names a relationship written into the target can scope to: the foundation's
+    /// and the target's own.
+    pub components: HashSet<String>,
+    /// Whether the record's `$ref` target is in the target's applied graph; `None`: not checked.
+    pub target_holds_ref: Option<bool>,
+    /// Every platform, both endpoints included.
+    pub platforms: Vec<PlatformDoc>,
+}
+
+fn aliases_of<'a>(files: &'a [Records], uuid: &'a str) -> impl Iterator<Item = &'a Value> + 'a {
+    files
+        .iter()
+        .flat_map(|f| f.records.iter())
+        .filter(move |r| r.get("$ref").and_then(Value::as_str) == Some(uuid))
+}
+
+/// The record without the `lifecycle.moves` entries of a manifest-to-manifest move from `from`
+/// to `to` (whatever their version, proposal or date): what an earlier, interrupted run of this
+/// move wrote into the target.
+fn without_own_move(rec: &Value, from: &str, to: &str) -> Value {
+    let mut r = rec.clone();
+    let Some(lc) = r.get_mut("lifecycle").and_then(Value::as_object_mut) else {
+        return r;
+    };
+    if let Some(moves) = lc.get_mut("moves").and_then(Value::as_array_mut) {
+        moves.retain(|m| {
+            !(m.get("direction").and_then(Value::as_str) == Some("move")
+                && m.pointer("/from/platform").and_then(Value::as_str) == Some(from)
+                && m.pointer("/to/platform").and_then(Value::as_str) == Some(to))
+        });
+        if moves.is_empty() {
+            lc.shift_remove("moves");
+        }
+    }
+    if lc.is_empty() {
+        if let Some(o) = r.as_object_mut() {
+            o.shift_remove("lifecycle");
+        }
+    }
+    r
+}
+
+/// Plan one move of a token or relationship record from one manifest to another. The record
+/// keeps its `uuid`; it is added to the target and removed from the source in the same change
+/// (the writer applies the add first). A target that already holds an equal record (a move
+/// that stopped after its add) gets no second copy: the plan only removes the source's.
+///
+/// # Errors
+///
+/// A message when the move cannot be planned: a missing proposal or version, the same manifest
+/// on both ends, a manifest outside this checkout, a record the foundation owns, or a record
+/// that is in neither manifest. Findings that block (a target copy that differs, a reference
+/// that would not resolve) are in the report.
+pub fn plan_platform_move(inp: &PlatformMoveInput) -> Result<MovePlan, String> {
+    if inp.proposal.trim().is_empty() {
+        return Err(
+            "a move needs a proposal: pass `--proposal <file under docs/proposals/>`".into(),
+        );
+    }
+    if inp.version.trim().is_empty() {
+        return Err(
+            "a move needs a version for its `lifecycle.moves` entry: pass `--version`".into(),
+        );
+    }
+    if inp.from == inp.to {
+        return Err(format!("`{}` is both ends of the move", inp.from));
+    }
+    let find = |id: &str| {
+        inp.platforms
+            .iter()
+            .find(|p| p.id == id)
+            .ok_or_else(|| format!("platform `{id}` is not configured"))
+    };
+    let (src, dst) = (find(&inp.from)?, find(&inp.to)?);
+    for p in [src, dst] {
+        if !p.local {
+            return Err(format!(
+                "platform `{}` keeps its manifest in another repository: a move edits source \
+                 files, so both ends need a local manifest",
+                p.id
+            ));
+        }
+    }
+    let label = inp.kind.label();
+    let found = match inp.kind {
+        Kind::Token => &inp.foundation_tokens,
+        Kind::Relationship => &inp.foundation_relationships,
+    };
+    let in_src = find_in(platform_records(src, inp.kind), &inp.uuid);
+    let in_dst = find_in(platform_records(dst, inp.kind), &inp.uuid);
+    if find_in(found, &inp.uuid).is_some() {
+        return Err(if in_src.is_some() || in_dst.is_some() {
+            format!(
+                "{label} {} is owned by the foundation and by a manifest (MANIFEST-008): resolve \
+                 that by hand before moving it",
+                inp.uuid
+            )
+        } else {
+            format!(
+                "{label} {} is owned by the foundation: a divergence (an `overrides` entry) is \
+                 not a record and does not move between manifests; use `platform demote` to give \
+                 it to a platform",
+                inp.uuid
+            )
+        });
+    }
+    let mut report = MoveReport {
+        direction: Direction::Move,
+        kind: inp.kind,
+        platform: inp.from.clone(),
+        to_platform: Some(inp.to.clone()),
+        uuid: inp.uuid.clone(),
+        proposal: inp.proposal.clone(),
+        version: inp.version.clone(),
+        summary: vec![],
+        generated_basis: vec![],
+        affected: vec![],
+        dangling: vec![],
+        excluded: vec![],
+        conflicts: vec![],
+    };
+    let mut edits = Vec::new();
+    let Some(at) = in_src else {
+        return Err(if in_dst.is_some() {
+            format!(
+                "{label} {} is already in the `{}` manifest and not in `{}`: the move is done",
+                inp.uuid, inp.to, inp.from
+            )
+        } else {
+            format!(
+                "{label} {} is not in the `{}` or the `{}` manifest's extensions",
+                inp.uuid, inp.from, inp.to
+            )
+        });
+    };
+    let record = stripped(record_at(platform_records(src, inp.kind), &at));
+    let mut new_rec = record.clone();
+    if inp.kind == Kind::Token {
+        push_move(
+            &mut new_rec,
+            entry_json(
+                "move",
+                json!({ "platform": inp.from }),
+                json!({ "platform": inp.to }),
+                &inp.version,
+                &inp.proposal,
+                inp.date.as_deref(),
+                &[],
+            ),
+        );
+    } else {
+        report.summary.push(
+            "a relationship has no `lifecycle.moves`: the proposal names the move".to_string(),
+        );
+    }
+
+    // Other records of the source that point at it lose their target.
+    let mut users = 0usize;
+    for files in [&src.tokens, &src.relationships] {
+        users += aliases_of(files, &inp.uuid).count();
+    }
+    users += overrides_of(src)
+        .iter()
+        .filter(|e| e.get("$ref").and_then(Value::as_str) == Some(inp.uuid.as_str()))
+        .count();
+    if users > 0 {
+        report.dangling.push(finding(
+            Some(&inp.from),
+            Severity::Blocking,
+            format!(
+                "{users} other record(s) of `{}` point at this {label} by `$ref` and would no \
+                 longer resolve: move them in the same change",
+                inp.from
+            ),
+        ));
+    }
+    // What the record points at must resolve in the target.
+    if inp.target_holds_ref == Some(false) {
+        let target = record
+            .get("$ref")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        report.dangling.push(finding(
+            Some(&inp.to),
+            Severity::Blocking,
+            format!(
+                "`$ref` {target} is not in the `{}` platform's applied graph, so the record \
+                 would not resolve there",
+                inp.to
+            ),
+        ));
+    }
+    if inp.kind == Kind::Relationship {
+        if let Some(c) = record.pointer("/scope/component").and_then(Value::as_str) {
+            if !inp.components.contains(c) {
+                report.dangling.push(finding(
+                    Some(&inp.to),
+                    Severity::Blocking,
+                    format!(
+                        "scope.component `{c}` is not a component the `{}` manifest can see",
+                        inp.to
+                    ),
+                ));
+            }
+        }
+    }
+
+    match in_dst {
+        Some(held) => {
+            let theirs = stripped(record_at(platform_records(dst, inp.kind), &held));
+            let theirs = without_own_move(&theirs, &inp.from, &inp.to);
+            if theirs == record {
+                report.conflicts.push(finding(
+                    Some(&inp.to),
+                    Severity::Info,
+                    format!(
+                        "`{}` already holds the same {label} with the same content (MANIFEST-009): \
+                         a move that stopped after its add, or a shared record. The move only \
+                         removes it from `{}`",
+                        inp.to, inp.from
+                    ),
+                ));
+                report.summary.push(format!(
+                    "remove the {label} record {} from the `{}` manifest; `{}` already holds it",
+                    inp.uuid, inp.from, inp.to
+                ));
+            } else {
+                report.conflicts.push(finding(
+                    Some(&inp.to),
+                    Severity::Blocking,
+                    format!(
+                        "`{}` already holds a {label} with this uuid and different content \
+                         (MANIFEST-009): the move cannot choose between them",
+                        inp.to
+                    ),
+                ));
+            }
+        }
+        None => {
+            report.summary.push(format!(
+                "move the {label} record {} from the `{}` manifest into the `{}` manifest's \
+                 file `{}`",
+                inp.uuid, inp.from, inp.to, at.0
+            ));
+            edits.push(Edit::AddPlatformRecord {
+                platform: inp.to.clone(),
+                kind: inp.kind,
+                file: at.0.clone(),
+                record: new_rec,
+            });
+        }
+    }
+    edits.push(Edit::RemovePlatformRecord {
+        platform: inp.from.clone(),
+        kind: inp.kind,
+        uuid: inp.uuid.clone(),
+    });
+
+    for q in inp
+        .platforms
+        .iter()
+        .filter(|q| q.id != inp.from && q.id != inp.to)
+    {
+        if override_for(q, &inp.uuid).is_some() {
+            report.affected.push(finding(
+                Some(&q.id),
+                Severity::Info,
+                "an `overrides` entry targets this uuid; it is kept".to_string(),
+            ));
+        }
+        if let Some(theirs) = find_in(platform_records(q, inp.kind), &inp.uuid) {
+            let same = stripped(record_at(platform_records(q, inp.kind), &theirs)) == record;
+            report.conflicts.push(finding(
+                Some(&q.id),
+                Severity::Info,
+                format!(
+                    "also owns this {label} ({} content, MANIFEST-009); it is not edited",
+                    if same { "the same" } else { "different" }
+                ),
+            ));
+        }
+    }
+    if inp.kind == Kind::Token {
+        let excludes = dst
+            .manifest
+            .get("exclude")
+            .and_then(Value::as_array)
+            .map_or(0, Vec::len);
+        if excludes > 0 {
+            report.excluded.push(finding(
+                Some(&inp.to),
+                Severity::Info,
+                format!("has {excludes} `exclude` entries (not evaluated): check the record still ships there"),
+            ));
+        }
+    }
+    Ok(MovePlan { edits, report })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1235,5 +1585,180 @@ mod ref_tests {
         let mut ok = i;
         ok.platform_holds_ref = Some(true);
         assert!(!plan_move(&ok).unwrap().report.blocking());
+    }
+}
+
+#[cfg(test)]
+mod platform_move_tests {
+    use super::*;
+
+    const U: &str = "11111111-1111-4111-8111-111111111111";
+
+    fn tok(value: &str) -> Value {
+        json!({"name": {"property": "x"}, "$schema": "s", "value": value, "uuid": U})
+    }
+
+    fn doc(id: &str, records: Vec<Value>) -> PlatformDoc {
+        PlatformDoc {
+            id: id.into(),
+            local: true,
+            manifest: json!({}),
+            tokens: if records.is_empty() {
+                vec![]
+            } else {
+                vec![Records {
+                    file: "a.tokens.json".into(),
+                    records,
+                }]
+            },
+            relationships: vec![],
+            ships: None,
+        }
+    }
+
+    fn input(src: Vec<Value>, dst: Vec<Value>) -> PlatformMoveInput {
+        PlatformMoveInput {
+            kind: Kind::Token,
+            from: "ios".into(),
+            to: "web".into(),
+            uuid: U.into(),
+            proposal: "docs/proposals/1.md".into(),
+            version: "1.0.0".into(),
+            date: None,
+            foundation_tokens: vec![],
+            foundation_relationships: vec![],
+            components: HashSet::new(),
+            target_holds_ref: None,
+            platforms: vec![doc("ios", src), doc("web", dst)],
+        }
+    }
+
+    #[test]
+    fn the_add_comes_before_the_removal_and_the_uuid_is_copied() {
+        let plan = plan_platform_move(&input(vec![tok("1")], vec![])).unwrap();
+        let Edit::AddPlatformRecord {
+            platform, record, ..
+        } = &plan.edits[0]
+        else {
+            panic!("{:?}", plan.edits)
+        };
+        assert_eq!(platform, "web");
+        assert_eq!(record["uuid"], U);
+        assert_eq!(record["lifecycle"]["moves"][0]["direction"], "move");
+        assert!(
+            matches!(&plan.edits[1], Edit::RemovePlatformRecord { platform, .. } if platform == "ios")
+        );
+        assert_eq!(plan.edits.len(), 2);
+    }
+
+    #[test]
+    fn same_platform_and_missing_proposal_are_refused() {
+        let mut i = input(vec![tok("1")], vec![]);
+        i.to = "ios".into();
+        assert!(plan_platform_move(&i).unwrap_err().contains("both ends"));
+        let mut i = input(vec![tok("1")], vec![]);
+        i.proposal = " ".into();
+        assert!(plan_platform_move(&i).unwrap_err().contains("proposal"));
+    }
+
+    #[test]
+    fn a_target_copy_is_info_when_equal_or_interrupted_and_blocking_when_different() {
+        let plan = plan_platform_move(&input(vec![tok("1")], vec![tok("1")])).unwrap();
+        assert!(!plan.report.blocking());
+        assert_eq!(plan.edits.len(), 1, "only the removal");
+        let mut done = tok("1");
+        done["lifecycle"] = json!({"moves": [{
+            "direction": "move", "from": {"platform": "ios"}, "to": {"platform": "web"},
+            "version": "1.0.0", "proposal": "docs/proposals/1.md"
+        }]});
+        let plan = plan_platform_move(&input(vec![tok("1")], vec![done])).unwrap();
+        assert!(!plan.report.blocking());
+        let plan = plan_platform_move(&input(vec![tok("1")], vec![tok("2")])).unwrap();
+        assert!(plan.report.blocking());
+    }
+
+    #[test]
+    fn records_of_the_source_that_point_at_the_record_block_the_move() {
+        // A token alias, a relationship and an `overrides` entry each count.
+        let alias = json!({"name": {"property": "y"}, "$schema": "s", "$ref": U,
+            "uuid": "33333333-3333-4333-8333-333333333333"});
+        let plan = plan_platform_move(&input(vec![tok("1"), alias], vec![])).unwrap();
+        assert!(plan.report.blocking());
+        assert!(plan.report.dangling[0].message.contains("1 other record"));
+
+        let mut i = input(vec![tok("1")], vec![]);
+        i.platforms[0].relationships = vec![Records {
+            file: "r.json".into(),
+            records: vec![json!({"scope": {"component": "button"}, "$ref": U,
+                "uuid": "44444444-4444-4444-8444-444444444444"})],
+        }];
+        assert!(plan_platform_move(&i).unwrap().report.blocking());
+
+        let mut i = input(vec![tok("1")], vec![]);
+        i.platforms[0].manifest = json!({"overrides": [{"target": "x", "$ref": U}]});
+        assert!(plan_platform_move(&i).unwrap().report.blocking());
+
+        assert!(!plan_platform_move(&input(vec![tok("1")], vec![]))
+            .unwrap()
+            .report
+            .blocking());
+    }
+
+    #[test]
+    fn a_relationship_scoped_to_a_component_the_target_cannot_see_blocks() {
+        let rel = json!({"scope": {"component": "button"}, "$ref": "t", "uuid": U});
+        let mut i = input(vec![], vec![]);
+        i.kind = Kind::Relationship;
+        i.platforms[0].relationships = vec![Records {
+            file: "r.json".into(),
+            records: vec![rel],
+        }];
+        let plan = plan_platform_move(&i).unwrap();
+        assert!(plan.report.blocking());
+        assert!(plan.report.dangling[0]
+            .message
+            .contains("scope.component `button`"));
+        i.components.insert("button".into());
+        assert!(!plan_platform_move(&i).unwrap().report.blocking());
+    }
+
+    #[test]
+    fn a_target_copy_with_an_older_run_of_this_move_is_still_the_same_record() {
+        let entry = |from: &str, to: &str, direction: &str, proposal: &str| {
+            json!({"direction": direction, "from": {"platform": from},
+                "to": {"platform": to}, "version": "0.1.0", "proposal": proposal,
+                "date": "2020-01-01"})
+        };
+        let mut done = tok("1");
+        done["lifecycle"] =
+            json!({"moves": [entry("ios", "web", "move", "docs/proposals/old.md")]});
+        let plan = plan_platform_move(&input(vec![tok("1")], vec![done])).unwrap();
+        assert!(!plan.report.blocking());
+        assert_eq!(plan.edits.len(), 1, "only the removal");
+        // Another platform's move, or a different history, is a different record.
+        let mut other = tok("1");
+        other["lifecycle"] = json!({"moves": [entry("android", "web", "move", "p")]});
+        assert!(plan_platform_move(&input(vec![tok("1")], vec![other]))
+            .unwrap()
+            .report
+            .blocking());
+        let mut promoted = tok("1");
+        promoted["lifecycle"] = json!({"moves": [entry("ios", "web", "demote", "p")]});
+        assert!(plan_platform_move(&input(vec![tok("1")], vec![promoted]))
+            .unwrap()
+            .report
+            .blocking());
+    }
+
+    #[test]
+    fn a_foundation_owned_uuid_and_a_finished_move_are_refused() {
+        let mut i = input(vec![tok("1")], vec![]);
+        i.foundation_tokens = vec![Records {
+            file: "f.tokens.json".into(),
+            records: vec![tok("1")],
+        }];
+        assert!(plan_platform_move(&i).unwrap_err().contains("foundation"));
+        let e = plan_platform_move(&input(vec![], vec![tok("1")])).unwrap_err();
+        assert!(e.contains("the move is done"), "{e}");
     }
 }

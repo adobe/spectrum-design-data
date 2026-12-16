@@ -22,7 +22,8 @@ use design_data_core::data_source::{self, CliPathOverrides, PlatformManifestEntr
 use design_data_core::graph::TokenGraph;
 use design_data_core::manifest;
 use design_data_core::move_plan::{
-    plan_move, Direction, Edit, Finding, Kind, MoveInput, MovePlan, PlatformDoc, Records, Severity,
+    plan_move, plan_platform_move, Direction, Edit, Finding, Kind, MoveInput, MovePlan,
+    PlatformDoc, PlatformMoveInput, Records, Severity,
 };
 use miette::{IntoDiagnostic, WrapErr};
 use serde_json::{json, Value};
@@ -300,6 +301,218 @@ fn other_kind(
     None
 }
 
+/// What `platform move` was asked for.
+pub struct PlatformMoveArgs {
+    pub from: String,
+    pub to: String,
+    pub entry: String,
+    pub proposal: PathBuf,
+    pub version: Option<String>,
+    pub date: Option<String>,
+    pub dry_run: bool,
+    pub json: bool,
+}
+
+/// Refuse two manifests whose directories (the manifest's own and its extensions tree) are, contain
+/// or sit inside each other once symlinks are resolved: the move adds to one and removes from the
+/// other.
+fn refuse_manifest_overlap(a: &PlatformCtx, b: &PlatformCtx) -> miette::Result<()> {
+    let tree = |c: &PlatformCtx| -> Vec<PathBuf> {
+        [c.dir.clone(), c.ext_dir.clone()]
+            .into_iter()
+            .flatten()
+            .map(|d| resolve_path(&d))
+            .collect()
+    };
+    for x in tree(a) {
+        for y in tree(b) {
+            if x.starts_with(&y) || y.starts_with(&x) {
+                return Err(miette::miette!(
+                    "unsafe move: the `{}` manifest tree {} and the `{}` manifest tree {} overlap \
+                     (a move between them would add to and remove from the same files)",
+                    a.doc.id,
+                    x.display(),
+                    b.doc.id,
+                    y.display()
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn run_platform_move(args: PlatformMoveArgs) -> miette::Result<ExitCode> {
+    for id in [&args.from, &args.to] {
+        if id.eq_ignore_ascii_case("foundation") {
+            return Err(miette::miette!(
+                "the foundation is not a platform: use `platform promote <platform>` to move a \
+                 record into the foundation and `platform demote <platform>` to move one out of \
+                 it. `platform move` goes from one platform manifest to another"
+            ));
+        }
+    }
+    let (root, config) = crate::project_config()?
+        .ok_or_else(|| miette::miette!("no `.design-data.toml` found: run from a project"))?;
+    let proposal = check_proposal(&root, &args.proposal)?;
+    if args.from == args.to {
+        return Err(miette::miette!(
+            "`{}` is both ends of the move: a move needs two different platforms",
+            args.from
+        ));
+    }
+    let platforms = config.platforms.unwrap_or_default();
+    for (role, id) in [("source", &args.from), ("target", &args.to)] {
+        let Some(entry) = platforms.get(id) else {
+            return Err(miette::miette!(
+                "the {role} platform `{id}` is not configured under `[platforms]`"
+            ));
+        };
+        if !matches!(entry, PlatformManifestEntry::Path(_)) {
+            return Err(miette::miette!(
+                "the {role} platform `{id}` keeps its manifest in another repository: a move edits \
+                 source files, so both ends need a local manifest (a copy stays until that \
+                 repo's pin bump)"
+            ));
+        }
+    }
+    let mut ids: Vec<&String> = platforms.keys().collect();
+    ids.sort();
+    let mut ctxs = Vec::new();
+    for id in ids {
+        ctxs.push(load_platform(id, &platforms[id])?);
+    }
+    let get = |id: &str| ctxs.iter().find(|c| c.doc.id == id).expect("loaded above");
+    let (src, dst) = (get(&args.from), get(&args.to));
+    let resolved = dst.resolved.as_ref().expect("a local platform is resolved");
+
+    let mut foundation_dirs = vec![resolved.tokens_root.clone()];
+    foundation_dirs.extend(resolved.relationships.clone());
+    let dirs: Vec<(String, PathBuf)> = [src, dst]
+        .iter()
+        .filter_map(|c| c.dir.clone().map(|d| (c.doc.id.clone(), d)))
+        .collect();
+    refuse_overlap(&foundation_dirs, &dirs)?;
+    refuse_manifest_overlap(src, dst)?;
+
+    let foundation_tokens = records_of(&resolved.tokens_root, ".tokens.json")?;
+    let rel_dir = resolved.relationships.clone().or_else(|| {
+        resolved
+            .tokens_root
+            .parent()
+            .map(|p| p.join("relationships"))
+            .filter(|d| d.is_dir())
+    });
+    let foundation_relationships = match &rel_dir {
+        Some(d) => records_of(d, ".json")?,
+        None => vec![],
+    };
+    let has = |files: &[Records]| {
+        files.iter().any(|f| {
+            f.records
+                .iter()
+                .any(|r| r["uuid"].as_str() == Some(&args.entry))
+        })
+    };
+    let kind = if has(&src.doc.tokens) || has(&dst.doc.tokens) || has(&foundation_tokens) {
+        Kind::Token
+    } else if has(&src.doc.relationships)
+        || has(&dst.doc.relationships)
+        || has(&foundation_relationships)
+    {
+        Kind::Relationship
+    } else if let Some(other) = other_kind(&args.entry, resolved, src.ext_dir.as_deref()) {
+        return Err(miette::miette!(
+            "`{}` is a {other}: this command moves tokens and relationships only (components, \
+             mode sets, fields and registry terms are not moved yet)",
+            args.entry
+        ));
+    } else {
+        return Err(miette::miette!(
+            "`{}` is not a token or relationship uuid in the `{}` or `{}` manifest",
+            args.entry,
+            args.from,
+            args.to
+        ));
+    };
+    let version = match &args.version {
+        Some(v) => v.clone(),
+        None => dst
+            .doc
+            .manifest
+            .get("foundationVersion")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .ok_or_else(|| {
+                miette::miette!(
+                    "pass --version: the `{}` manifest has no `foundationVersion` to record",
+                    args.to
+                )
+            })?,
+    };
+
+    let mut components: HashSet<String> = match &resolved.components {
+        Some(dir) => json_files(dir, ".json")?
+            .iter()
+            .filter_map(|f| read_json(f).ok())
+            .filter_map(|v| v["name"].as_str().map(str::to_string))
+            .collect(),
+        None => HashSet::new(),
+    };
+    if let Some(ext) = &dst.ext_dir {
+        for f in json_files(&ext.join("components"), ".json")? {
+            if let Some(n) = read_json(&f)
+                .ok()
+                .and_then(|v| v["name"].as_str().map(str::to_string))
+            {
+                components.insert(n);
+            }
+        }
+    }
+    // The `$ref` of the record, checked against what the target resolves.
+    let held = match kind {
+        Kind::Token => &src.doc.tokens,
+        Kind::Relationship => &src.doc.relationships,
+    };
+    let target_ref = held
+        .iter()
+        .flat_map(|f| f.records.iter())
+        .find(|r| r["uuid"].as_str() == Some(&args.entry))
+        .and_then(|r| r["$ref"].as_str())
+        .map(str::to_string);
+    let target_holds_ref = match target_ref {
+        Some(t) => {
+            let graph = applied_graph(resolved)?;
+            Some(holds(&graph, Kind::Token, &t) || holds(&graph, Kind::Relationship, &t))
+        }
+        None => None,
+    };
+
+    let input = PlatformMoveInput {
+        kind,
+        from: args.from.clone(),
+        to: args.to.clone(),
+        uuid: args.entry.clone(),
+        proposal,
+        version,
+        date: args.date.clone(),
+        foundation_tokens,
+        foundation_relationships,
+        components,
+        target_holds_ref,
+        platforms: ctxs.iter().map(|c| c.doc.clone()).collect(),
+    };
+    let mut plan = plan_platform_move(&input).map_err(|e| miette::miette!("{e}"))?;
+    check_platform_records(&mut plan, resolved)?;
+    finish(
+        plan,
+        args.dry_run,
+        args.json,
+        &resolved.tokens_root,
+        rel_dir.as_deref(),
+        &ctxs,
+    )
+}
+
 pub fn run(args: MoveArgs) -> miette::Result<ExitCode> {
     let (root, config) = crate::project_config()?
         .ok_or_else(|| miette::miette!("no `.design-data.toml` found: run from a project"))?;
@@ -445,15 +658,33 @@ pub fn run(args: MoveArgs) -> miette::Result<ExitCode> {
     };
     let mut plan = plan_move(&input).map_err(|e| miette::miette!("{e}"))?;
     check_platform_records(&mut plan, resolved)?;
+    finish(
+        plan,
+        args.dry_run,
+        args.json,
+        &resolved.tokens_root,
+        rel_dir.as_deref(),
+        &ctxs,
+    )
+}
 
-    if args.json {
+/// Report the plan and, unless it blocks or is a dry run, write it.
+fn finish(
+    plan: MovePlan,
+    dry_run: bool,
+    json: bool,
+    tokens_root: &Path,
+    rel_dir: Option<&Path>,
+    ctxs: &[PlatformCtx],
+) -> miette::Result<ExitCode> {
+    if json {
         println!(
             "{}",
-            serde_json::to_string_pretty(&json!({"dryRun": args.dry_run, "plan": plan}))
+            serde_json::to_string_pretty(&json!({"dryRun": dry_run, "plan": plan}))
                 .into_diagnostic()?
         );
     } else {
-        print!("{}", render_report(&plan, args.dry_run));
+        print!("{}", render_report(&plan, dry_run));
     }
     if plan.report.blocking() {
         eprintln!(
@@ -462,11 +693,11 @@ pub fn run(args: MoveArgs) -> miette::Result<ExitCode> {
         );
         return Ok(ExitCode::from(1));
     }
-    if args.dry_run {
+    if dry_run {
         return Ok(ExitCode::SUCCESS);
     }
 
-    let outputs = build_outputs(&plan, &resolved.tokens_root, rel_dir.as_deref(), &ctxs)?;
+    let outputs = build_outputs(&plan, tokens_root, rel_dir, ctxs)?;
     for (path, text) in outputs
         .adds
         .iter()
@@ -481,11 +712,13 @@ pub fn run(args: MoveArgs) -> miette::Result<ExitCode> {
                 })?;
         }
     }
-    apply_outputs(outputs)?;
-    println!(
-        "done. Run `moon run design-data:validate`, `platform doctor <id>` for each platform and \
-         the legacy-output check, then add a changeset."
-    );
+    apply_outputs(outputs, json)?;
+    if !json {
+        println!(
+            "done. Run `moon run design-data:validate`, `platform doctor <id>` for each platform \
+             and the legacy-output check, then add a changeset."
+        );
+    }
     Ok(ExitCode::SUCCESS)
 }
 
@@ -556,6 +789,7 @@ fn render_report(plan: &MovePlan, dry_run: bool) -> String {
         match r.direction {
             Direction::Promote => "promote",
             Direction::Demote => "demote",
+            Direction::Move => "move",
         },
         match r.kind {
             Kind::Token => "token",
@@ -570,8 +804,12 @@ fn render_report(plan: &MovePlan, dry_run: bool) -> String {
         match r.direction {
             Direction::Promote => "promoted from",
             Direction::Demote => "demoted to",
+            Direction::Move => "moved from",
         },
-        r.platform,
+        match &r.to_platform {
+            Some(to) => format!("{}` to `{to}", r.platform),
+            None => r.platform.clone(),
+        },
         r.proposal,
         r.version
     );
@@ -1083,7 +1321,7 @@ fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
 
 /// Apply the outputs: every add first, then the removals. On a failure nothing later is
 /// attempted, and the error names what was written and what was not.
-fn apply_outputs(out: Outputs) -> miette::Result<()> {
+fn apply_outputs(out: Outputs, quiet: bool) -> miette::Result<()> {
     let total: Vec<String> = out
         .adds
         .iter()
@@ -1095,8 +1333,10 @@ fn apply_outputs(out: Outputs) -> miette::Result<()> {
         let left: Vec<&String> = total.iter().filter(|p| !written.contains(p)).collect();
         miette::miette!(
             "failed to {what} {}: {e}\nwritten before the failure: {}\nnot written: {}\nevery \
-             record is still in at least one tree; fix the cause and run the move again after \
-             restoring the written files (`git checkout` them) if it reports a half-done move",
+             record is still in at least one tree; fix the cause and run the command again. \
+             `platform move` completes a half-done move when run again; after promote or \
+             demote, restore the written files (`git checkout` them) first if it reports a \
+             half-done move",
             at.display(),
             if written.is_empty() {
                 "nothing".to_string()
@@ -1112,7 +1352,9 @@ fn apply_outputs(out: Outputs) -> miette::Result<()> {
     for (path, text) in &out.adds {
         write_atomic(path, text).map_err(|e| fail(&written, path, "write", e))?;
         written.push(path.display().to_string());
-        println!("wrote {}", path.display());
+        if !quiet {
+            println!("wrote {}", path.display());
+        }
     }
     for (path, text) in &out.rest {
         match text {
@@ -1120,11 +1362,13 @@ fn apply_outputs(out: Outputs) -> miette::Result<()> {
             None => std::fs::remove_file(path).map_err(|e| fail(&written, path, "delete", e))?,
         }
         written.push(path.display().to_string());
-        println!(
-            "{} {}",
-            if text.is_some() { "wrote" } else { "deleted" },
-            path.display()
-        );
+        if !quiet {
+            println!(
+                "{} {}",
+                if text.is_some() { "wrote" } else { "deleted" },
+                path.display()
+            );
+        }
     }
     Ok(())
 }

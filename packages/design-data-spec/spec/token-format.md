@@ -179,7 +179,7 @@ OpenAPI 3.3's deprecation model.
 | `lifecycle.deprecatedComment` | string                                         | Human-readable deprecation explanation and migration guidance.                                                                 |
 | `lifecycle.replacedBy`        | string (UUID) or array of string (UUID)        | UUID(s) of the replacement token(s). Single string for 1:1 replacement; array for one-to-many splits.                          |
 | `lifecycle.plannedRemoval`    | string (version)                               | Spec version when the token will be removed. If omitted, defaults to the next major version after `deprecatedIn`.              |
-| `lifecycle.moves`             | array of move record                           | OPTIONAL history of promote and demote moves, oldest first. See [Artifact moves](artifact-moves.md#recording-a-move).          |
+| `lifecycle.moves`             | array of move record                           | OPTIONAL history of promote, demote and move (manifest to manifest) moves, oldest first. See [Artifact moves](artifact-moves.md#recording-a-move).          |
 | `private`                     | boolean                                        | Not part of public API surface.                                                                                                |
 | `excludeFromLegacy`           | boolean                                        | When `true`, legacy output generation **MUST** omit the token. Default `false`. Use for tokens with no legacy counterpart.     |
 | `tokenTier`                   | `"primitive"` \| `"semantic"` \| `"component"` | Overrides the tier derived from the token. Usually omitted; see [Taxonomy: Token tiers](taxonomy.md#token-tiers).              |
@@ -214,7 +214,7 @@ OpenAPI 3.3's deprecation model.
 
 **NORMATIVE:** If `lifecycle.plannedRemoval` is present, `lifecycle.deprecatedIn` **MUST** be present, and the `plannedRemoval` version **MUST NOT** precede the `deprecatedIn` version.
 
-**NORMATIVE:** `lifecycle.moves`, when present, **MUST** be an array of entries with the fields defined in [Artifact moves: Recording a move](artifact-moves.md#recording-a-move). An entry with a missing required field, a `direction` other than `promote` or `demote`, or an unknown key is invalid. A `from` or `to` place object is closed to unknown keys too. Components use the same shape.
+**NORMATIVE:** `lifecycle.moves`, when present, **MUST** be an array of entries with the fields defined in [Artifact moves: Recording a move](artifact-moves.md#recording-a-move). An entry with a missing required field, a `direction` other than `promote`, `demote` or `move`, or an unknown key is invalid. A `from` or `to` place object is closed to unknown keys too. Components use the same shape.
 
 **NORMATIVE:** Each UUID in `lifecycle.replacedBy` **MUST** resolve to an existing token in the dataset (see rule `SPEC-010`).
 

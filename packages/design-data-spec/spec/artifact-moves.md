@@ -2,7 +2,7 @@
 
 **Spec version:** `1.0.0-draft` (see [Overview](index.md))
 
-This document defines how one artifact moves between a platform manifest and the foundation: **promotion** (platform to foundation) and **demotion** (foundation to one platform). Moving a whole platform out of this repo is a different operation; see the ejection contract in [`platforms/README.md`](../../../platforms/README.md#the-ejection-contract).
+This document defines how one artifact moves between a platform manifest and the foundation: **promotion** (platform to foundation) and **demotion** (foundation to one platform), and between two platform manifests: a **move**. Moving a whole platform out of this repo is a different operation; see the ejection contract in [`platforms/README.md`](../../../platforms/README.md#the-ejection-contract).
 
 **Principle.** A move is a data operation that changes no one's output unless they choose it. The artifact keeps its identity, has one owner at a time, and other platforms lose nothing without notice.
 
@@ -98,17 +98,17 @@ Overrides and extensions in other platforms are kept, not rewritten.
 
 **NORMATIVE:** Every move **MUST** add one entry to `lifecycle.moves` on the artifact (the foundation record, or the platform record after a demotion), keeping earlier entries. The array is a history, oldest first.
 
-| Field       | Type                  | Required | Meaning                                     |
-| ----------- | --------------------- | -------- | ------------------------------------------- |
-| `direction` | `promote` or `demote` | Yes      | Which way it moved.                         |
-| `from`      | place                 | Yes      | Where it was.                               |
-| `to`        | place                 | Yes      | Where it is now.                            |
-| `version`   | string (version)      | Yes      | Foundation version that contains the move.  |
-| `proposal`  | string                | Yes      | Issue id of the proposal.                   |
-| `date`      | string (date)         | No       | Date the change landed.                     |
-| `decidedBy` | string                | No       | Who decided, for example `foundation team`. |
-| `evidence`  | array of string       | No       | Platform ids that needed it (promotion).    |
-| `comment`   | string                | No       | Free text.                                  |
+| Field       | Type                          | Required | Meaning                                                             |
+| ----------- | ----------------------------- | -------- | ------------------------------------------------------------------- |
+| `direction` | `promote`, `demote` or `move` | Yes      | Which way it moved (`move`: from one platform manifest to another). |
+| `from`      | place                         | Yes      | Where it was.                                                       |
+| `to`        | place                         | Yes      | Where it is now.                                                    |
+| `version`   | string (version)              | Yes      | Foundation version that contains the move.                          |
+| `proposal`  | string                        | Yes      | Issue id of the proposal.                                           |
+| `date`      | string (date)                 | No       | Date the change landed.                                             |
+| `decidedBy` | string                        | No       | Who decided, for example `foundation team`.                         |
+| `evidence`  | array of string               | No       | Platform ids that needed it (promotion).                            |
+| `comment`   | string                        | No       | Free text.                                                          |
 
 **Where the entry goes.** A token carries `lifecycle.moves`. A recipe has no `lifecycle`: when one moves, record the entry on the `lifecycle.moves` of the component it belongs to, with a `comment` that **SHOULD** name what moved (for example, "visual recipe"). A relationship, a field and a registry term have no `lifecycle.moves` (the relationship `lifecycle` has no `moves` property, and none is added): the move is named in the proposal, and that is its only record. `platform promote` and `platform demote` follow this: they write `lifecycle.moves` on a token and nothing on a relationship.
 
@@ -154,13 +154,21 @@ How these fields relate to the existing ones:
 
 **NORMATIVE:** A command **MUST** write every file that gains or keeps a record (each through a temporary file renamed into place) before it removes a record or a file anywhere, so a failure at any point leaves each moved record in at least one tree, and it **MUST** report what was and was not written. An `overrides` array that its last entry leaves is written as `[]`.
 
-**Not moved yet.** Components, mode sets, fields and registry terms are refused with a message naming the kind. Relationship `op` entries (a divergence of a foundation relationship) are not folded either.
+**Move.** `design-data platform move <from> <to> --entry <uuid> --proposal <file> [--version <version>] [--date <date>] [--dry-run] [--json]` moves a token or relationship the `from` manifest owns into the `to` manifest, with the same `uuid`, and removes it from `from` in the same change. The record goes to the same file name under `to`'s `extensions/`; `reason`, `basis` and `op` are not carried. A token gains a `lifecycle.moves` entry (`direction: move`, `from` and `to` the two platforms); `version` defaults to the `foundationVersion` of the `to` manifest, because no foundation release contains the move. Other platforms' `overrides` and records are not edited; an `overrides` entry that targets the uuid is listed.
+
+**NORMATIVE:** `platform move` **MUST** refuse: a missing or non-`docs/proposals/` proposal; the foundation as either end (it names `promote` and `demote` instead); the same platform on both ends, or two manifests whose directories are, contain or sit inside each other once symlinks are resolved; either platform when its manifest lives in another repository; a `uuid` the foundation owns; a `uuid` that is neither manifest's; a component, mode set, field or registry term; a target that already holds the uuid with different content ([`MANIFEST-009`](manifest.md#same-uuid-in-two-manifests)); and a record that other records of the source point at by `$ref`, that points at something the `to` manifest does not resolve, or that scopes a relationship to a component the `to` manifest cannot see. All of those are reported before any file is written, and `--dry-run` writes nothing. It uses the same writer as promote and demote: the add lands (through a temporary file renamed into place) before the removal.
+
+**NORMATIVE:** A target that already holds a record with the same content is an info. Content is compared without the `lifecycle.moves` entries of this same move (`direction: move`, the same `from` and `to`), whatever their `version`, `proposal` or `date`, so rerunning a stopped move with other arguments still completes it: the move adds nothing and only removes the record from `from`. This is how a move that stopped after its add is completed by running it again, and it is also how two manifests that independently own an equal record are brought to one owner. A token's `lifecycle.moves` entry is not written in the second case.
+
+**Not moved yet.** Components, mode sets, fields and registry terms are refused with a message naming the kind (by all three commands). Relationship `op` entries (a divergence of a foundation relationship) are not folded either.
 
 ## Detecting a half-finished move
 
 `MANIFEST-008` (`manifest-owned-record-id-is-new`, error) is the single-owner rule: the same token or relationship `uuid` **MUST NOT** be *defined* in both the foundation and the platform's `extensions/`, with one exception. During a demotion window the artifact exists in both places on purpose: the foundation record is a deprecated stub for this platform and the platform copy is its owner. A token stub has `lifecycle.deprecatedIn` and a `lifecycle.moves` entry with `direction: demote`, `from` the foundation and `to` this manifest's `platform`. A relationship has no `moves`, so its stub has `lifecycle.deprecatedIn` and a `deprecatedComment` that names the platform in backticks. A manifest `overrides` entry is not a definition and is always allowed. The rule does not check the notice window, and it covers tokens and relationships only: the same check for a component, mode set or guideline `name` is **PROPOSED**. `SPEC-077` stays reserved; it is not a second rule.
 
 **PROPOSED, not implemented.** `SPEC-078` (`promoted-mode-fallback`, error): a mode added to a foundation mode set by a promotion **MUST** have a declared fallback mode that exists in the same set. The field that declares it is decided in its implementation bead.
+
+A move between two manifests that stops after its add leaves the same token or relationship `uuid` in both: `MANIFEST-008` does not apply (the foundation owns neither), but [`MANIFEST-009`](manifest.md#same-uuid-in-two-manifests) reports it when the validator is given the other manifest as a peer (`validate-manifest --peer`): an info when the copies are equal (a relationship's interrupted-move state, and two manifests that independently own a record), an error when they differ (a token's interrupted-move state: the target's copy has its `lifecycle.moves` entry). Running `platform move` again completes it.
 
 ## Open questions
 

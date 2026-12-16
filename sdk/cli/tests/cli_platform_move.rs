@@ -188,6 +188,9 @@ impl Scratch {
         fn walk(dir: &Path, root: &Path, out: &mut BTreeMap<String, Vec<u8>>) {
             for e in fs::read_dir(dir).unwrap().flatten() {
                 let p = e.path();
+                if e.file_type().unwrap().is_symlink() {
+                    continue;
+                }
                 if e.file_type().unwrap().is_dir() {
                     walk(&p, root, out);
                 } else {
@@ -696,4 +699,453 @@ fn the_demote_report_says_to_the_platform_and_leaves_an_empty_overrides_array() 
         s.read("platforms/fixture/manifest.json")["overrides"],
         json!([])
     );
+}
+
+// ---------------------------------------------------------------------------------------------
+// `platform move`: manifest to manifest.
+// ---------------------------------------------------------------------------------------------
+
+const OTHER_TOKENS: &str = "platforms/other/extensions/tokens/mine.tokens.json";
+const OTHER_RELS: &str = "platforms/other/extensions/relationships/mine.json";
+
+impl Scratch {
+    fn pm(&self, from: &str, to: &str, entry: &str, extra: &[&str]) -> Assert {
+        let mut args = vec![
+            "platform",
+            "move",
+            from,
+            to,
+            "--entry",
+            entry,
+            "--proposal",
+            "docs/proposals/001-move.md",
+        ];
+        args.extend_from_slice(extra);
+        self.run(&args)
+    }
+
+    fn add_platform(&self, id: &str, manifest_rel: &str) {
+        let toml = fs::read_to_string(self.path(".design-data.toml")).unwrap();
+        fs::write(
+            self.path(".design-data.toml"),
+            format!("{toml}{id} = \"{manifest_rel}\"\n"),
+        )
+        .unwrap();
+        write(
+            &self.path(manifest_rel),
+            &format!(
+                "{{\n  \"specVersion\": \"1.0.0-draft\",\n  \"foundationVersion\": \"1.0.0\",\n  \"platform\": \"{id}\"\n}}\n"
+            ),
+        );
+    }
+}
+
+#[test]
+fn move_carries_a_token_with_its_uuid_and_records_the_move() {
+    let s = Scratch::new();
+    s.add_platform("third", "platforms/third/manifest.json");
+    s.set_manifest(
+        "third",
+        json!({"overrides": [{"target": F_TOKEN, "value": "9px", "reason": "mine"}]}),
+    );
+    let third_before = fs::read(s.path("platforms/third/manifest.json")).unwrap();
+    let other_before = fs::read(s.path("platforms/other/manifest.json")).unwrap();
+    s.pm("fixture", "other", M_TOKEN, &["--date", "2026-12-15"])
+        .success()
+        .stdout(contains("moved from `fixture` to `other`"));
+    let moved = uuid_in(&s.read(OTHER_TOKENS), M_TOKEN).expect("the target owns it");
+    assert_eq!(moved["value"], "6px");
+    let mv = &moved["lifecycle"]["moves"][0];
+    assert_eq!(mv["direction"], "move");
+    assert_eq!(mv["from"], json!({"platform": "fixture"}));
+    assert_eq!(mv["to"], json!({"platform": "other"}));
+    assert_eq!(mv["proposal"], "docs/proposals/001-move.md");
+    assert_eq!(mv["version"], "1.0.0");
+    assert_eq!(mv["date"], "2026-12-15");
+    let mine = s.read(MINE);
+    assert!(uuid_in(&mine, M_TOKEN).is_none());
+    assert!(uuid_in(&mine, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2").is_some());
+    // Nobody else's manifest changed: overrides stay, the target's manifest.json is untouched.
+    assert_eq!(
+        fs::read(s.path("platforms/third/manifest.json")).unwrap(),
+        third_before
+    );
+    assert_eq!(
+        fs::read(s.path("platforms/other/manifest.json")).unwrap(),
+        other_before
+    );
+    // The foundation is untouched.
+    assert!(uuid_in(&s.read(FOUNDATION_TOKENS), M_TOKEN).is_none());
+    s.run(&[
+        "validate-manifest",
+        "--manifest",
+        "platforms/other/manifest.json",
+    ])
+    .success();
+}
+
+#[test]
+fn move_deletes_a_source_file_that_ends_up_empty_and_carries_a_relationship() {
+    let s = Scratch::new();
+    s.pm("fixture", "other", M_REL, &[]).success();
+    let moved = uuid_in(&s.read(OTHER_RELS), M_REL).expect("the target owns it");
+    assert_eq!(moved["$ref"], F_OTHER);
+    assert!(moved.get("lifecycle").is_none());
+    assert!(!s
+        .path("platforms/fixture/extensions/relationships/mine.json")
+        .exists());
+}
+
+#[test]
+fn move_dry_run_writes_nothing() {
+    let s = Scratch::new();
+    let before = s.snapshot();
+    s.pm("fixture", "other", M_TOKEN, &["--dry-run"])
+        .success()
+        .stdout(contains("dry run: nothing written"));
+    s.pm("fixture", "other", M_REL, &["--dry-run", "--json"])
+        .success();
+    assert!(s.snapshot() == before, "files changed");
+}
+
+#[test]
+fn move_needs_a_proposal_under_docs_proposals() {
+    let s = Scratch::new();
+    write(&s.path("elsewhere.md"), "x");
+    let before = s.snapshot();
+    s.run(&["platform", "move", "fixture", "other", "--entry", M_TOKEN])
+        .failure()
+        .stderr(contains("--proposal"));
+    for p in ["docs/proposals/missing.md", "elsewhere.md"] {
+        s.run(&[
+            "platform",
+            "move",
+            "fixture",
+            "other",
+            "--entry",
+            M_TOKEN,
+            "--proposal",
+            p,
+        ])
+        .failure()
+        .stderr(contains("docs/proposals"));
+    }
+    assert!(s.snapshot() == before, "files changed");
+}
+
+#[test]
+fn move_refuses_components_mode_sets_and_unknown_entries() {
+    let s = Scratch::new();
+    write(
+        &s.path("platforms/fixture/extensions/mode-sets/axis.json"),
+        "{\"name\": \"axis\", \"modes\": [\"a\"], \"default\": \"a\"}\n",
+    );
+    let before = s.snapshot();
+    s.pm("fixture", "other", "button", &[])
+        .failure()
+        .stderr(contains("is a component"));
+    s.pm("fixture", "other", "axis", &[])
+        .failure()
+        .stderr(contains("is a mode set"));
+    s.pm("fixture", "other", "no-such-thing", &[])
+        .failure()
+        .stderr(contains("not a token or relationship"));
+    assert!(s.snapshot() == before, "files changed");
+}
+
+#[test]
+fn move_points_at_promote_and_demote_when_the_foundation_is_an_end() {
+    let s = Scratch::new();
+    let before = s.snapshot();
+    s.pm("fixture", "foundation", M_TOKEN, &[])
+        .failure()
+        .stderr(contains("platform promote"))
+        .stderr(contains("platform demote"));
+    s.pm("foundation", "other", F_TOKEN, &[])
+        .failure()
+        .stderr(contains("platform demote"));
+    assert!(s.snapshot() == before, "files changed");
+}
+
+#[test]
+fn move_refuses_the_same_platform_and_the_same_manifest() {
+    let s = Scratch::new();
+    s.add_platform("twin", "platforms/fixture/manifest.json");
+    let before = s.snapshot();
+    s.pm("fixture", "fixture", M_TOKEN, &[])
+        .failure()
+        .stderr(contains("both ends"));
+    s.pm("fixture", "twin", M_TOKEN, &[])
+        .failure()
+        .stderr(contains("overlap"));
+    assert!(s.snapshot() == before, "files changed");
+}
+
+#[test]
+fn move_refuses_manifest_trees_that_contain_or_sit_inside_each_other() {
+    for place in ["contains", "inside", "symlink"] {
+        let s = Scratch::new();
+        match place {
+            "contains" => s.add_platform("deep", "platforms/fixture/deep/manifest.json"),
+            "inside" => s.add_platform("deep", "platforms/manifest.json"),
+            _ => {
+                fs::create_dir_all(s.path("links")).unwrap();
+                std::os::unix::fs::symlink(s.path("platforms/fixture"), s.path("links/deep"))
+                    .unwrap();
+                s.add_platform("deep", "links/deep/manifest.json");
+            }
+        }
+        let before = s.snapshot();
+        let (from, to) = if place == "inside" {
+            ("deep", "fixture")
+        } else {
+            ("fixture", "deep")
+        };
+        s.pm(from, to, M_TOKEN, &[])
+            .failure()
+            .stderr(contains("overlap"));
+        assert!(s.snapshot() == before, "{place}: files changed");
+    }
+}
+
+#[test]
+fn move_refuses_a_foundation_record_and_a_remote_target() {
+    let s = Scratch::new();
+    let before = s.snapshot();
+    s.pm("fixture", "other", F_TOKEN, &[])
+        .failure()
+        .stderr(contains("owned by the foundation"));
+    let toml = fs::read_to_string(s.path(".design-data.toml")).unwrap();
+    fs::write(
+        s.path(".design-data.toml"),
+        format!("{toml}remote = {{ repo = \"a/b\", tag = \"v1\" }}\n"),
+    )
+    .unwrap();
+    let before_remote = s.snapshot();
+    s.pm("fixture", "remote", M_TOKEN, &[])
+        .failure()
+        .stderr(contains("another repository"));
+    s.pm("remote", "other", M_TOKEN, &[])
+        .failure()
+        .stderr(contains("another repository"));
+    assert!(s.snapshot() == before_remote, "files changed");
+    drop(before);
+}
+
+#[test]
+fn move_refuses_a_target_copy_that_differs_and_writes_nothing() {
+    let s = Scratch::new();
+    write(
+        &s.path(OTHER_TOKENS),
+        &(serde_json::to_string_pretty(&json!([token(M_TOKEN, "gap-mine", "7px")])).unwrap()
+            + "\n"),
+    );
+    let before = s.snapshot();
+    s.pm("fixture", "other", M_TOKEN, &[])
+        .failure()
+        .stdout(contains("different content"))
+        .stderr(contains("blocked"));
+    assert!(s.snapshot() == before, "files changed");
+}
+
+#[test]
+fn move_refuses_a_record_the_source_still_points_at_or_the_target_cannot_resolve() {
+    let s = Scratch::new();
+    // The relationship in `fixture` aliases the moving token.
+    write(
+        &s.path("platforms/fixture/extensions/relationships/mine.json"),
+        &(serde_json::to_string_pretty(&json!([{
+            "scope": {"component": "button", "property": "gap"},
+            "context": "Gap", "$ref": M_TOKEN, "uuid": M_REL
+        }]))
+        .unwrap()
+            + "\n"),
+    );
+    let before = s.snapshot();
+    s.pm("fixture", "other", M_TOKEN, &[])
+        .failure()
+        .stdout(contains("no longer resolve"));
+    assert!(s.snapshot() == before, "files changed");
+
+    // A token that aliases another record of the source does not resolve in the target.
+    let s = Scratch::new();
+    write(
+        &s.path(MINE),
+        &(serde_json::to_string_pretty(&json!([
+            token(M_TOKEN, "gap-mine", "6px"),
+            {"name": {"property": "gap-alias"}, "$schema": ALIAS,
+             "$ref": M_TOKEN, "uuid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3"}
+        ]))
+        .unwrap()
+            + "\n"),
+    );
+    let before = s.snapshot();
+    s.pm(
+        "fixture",
+        "other",
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3",
+        &[],
+    )
+    .failure()
+    .stdout(contains("applied graph"));
+    assert!(s.snapshot() == before, "files changed");
+}
+
+#[test]
+fn a_failed_add_leaves_the_record_in_the_source() {
+    let s = Scratch::new();
+    rename_platforms(&s, "aplatforms");
+    // `aplatforms/fixture` sorts before `aplatforms/other`: the old order removed first.
+    let dir = s.path("aplatforms/other");
+    set_mode(&dir, 0o555);
+    let r = s.pm("fixture", "other", M_TOKEN, &[]);
+    set_mode(&dir, 0o755);
+    r.failure().stderr(contains("failed to write"));
+    let mine = s.read("aplatforms/fixture/extensions/tokens/mine.tokens.json");
+    assert!(uuid_in(&mine, M_TOKEN).is_some(), "the uuid is in no tree");
+    assert!(!s.path("aplatforms/other/extensions").exists());
+}
+
+#[test]
+fn an_interrupted_move_is_completed_by_running_it_again() {
+    let s = Scratch::new();
+    rename_platforms(&s, "zplatforms");
+    // The add lands, the removal fails: the record is in both manifests.
+    let src_dir = s.path("zplatforms/fixture/extensions/tokens");
+    set_mode(&src_dir, 0o555);
+    let r = s.pm("fixture", "other", M_TOKEN, &["--date", "2026-12-15"]);
+    set_mode(&src_dir, 0o755);
+    r.failure()
+        .stderr(contains("written before the failure"))
+        .stderr(contains("every record is still in at least one tree"));
+    let both = [
+        "zplatforms/fixture/extensions/tokens/mine.tokens.json",
+        "zplatforms/other/extensions/tokens/mine.tokens.json",
+    ];
+    for f in both {
+        assert!(uuid_in(&s.read(f), M_TOKEN).is_some(), "{f}");
+    }
+    let target_after_first = fs::read(s.path(both[1])).unwrap();
+    // The rerun reports the half-done state and only removes the source copy.
+    s.pm(
+        "fixture",
+        "other",
+        M_TOKEN,
+        &["--dry-run", "--date", "2026-12-15"],
+    )
+    .success()
+    .stdout(contains("already holds the same token"));
+    s.pm("fixture", "other", M_TOKEN, &["--date", "2026-12-15"])
+        .success();
+    assert!(uuid_in(&s.read(both[0]), M_TOKEN).is_none());
+    assert_eq!(fs::read(s.path(both[1])).unwrap(), target_after_first);
+    let moves = &uuid_in(&s.read(both[1]), M_TOKEN).unwrap()["lifecycle"]["moves"];
+    assert_eq!(moves.as_array().unwrap().len(), 1, "no second entry");
+    // A third run says the move is done and writes nothing.
+    let before = s.snapshot();
+    s.pm("fixture", "other", M_TOKEN, &[])
+        .failure()
+        .stderr(contains("the move is done"));
+    assert!(s.snapshot() == before, "files changed");
+}
+
+#[test]
+fn an_equal_record_in_the_target_is_only_removed_from_the_source() {
+    let s = Scratch::new();
+    write(
+        &s.path(OTHER_RELS),
+        &fs::read_to_string(s.path("platforms/fixture/extensions/relationships/mine.json"))
+            .unwrap(),
+    );
+    s.pm("fixture", "other", M_REL, &[])
+        .success()
+        .stdout(contains("same content"));
+    assert!(uuid_in(&s.read(OTHER_RELS), M_REL).is_some());
+    assert!(!s
+        .path("platforms/fixture/extensions/relationships/mine.json")
+        .exists());
+}
+
+#[test]
+fn the_default_version_comes_from_the_target_manifest() {
+    let s = Scratch::new();
+    s.set_manifest("other", json!({"foundationVersion": "7.7.7"}));
+    s.set_manifest("fixture", json!({"foundationVersion": "2.2.2"}));
+    s.pm("fixture", "other", M_TOKEN, &[]).success();
+    let moved = uuid_in(&s.read(OTHER_TOKENS), M_TOKEN).unwrap();
+    assert_eq!(moved["lifecycle"]["moves"][0]["version"], "7.7.7");
+    // --version wins.
+    let s = Scratch::new();
+    s.pm("fixture", "other", M_TOKEN, &["--version", "9.9.9"])
+        .success();
+    let moved = uuid_in(&s.read(OTHER_TOKENS), M_TOKEN).unwrap();
+    assert_eq!(moved["lifecycle"]["moves"][0]["version"], "9.9.9");
+}
+
+#[test]
+fn rerunning_an_interrupted_move_with_other_arguments_completes_it() {
+    for changed in ["version", "proposal", "date"] {
+        let s = Scratch::new();
+        write(&s.path("docs/proposals/002-other.md"), "# other\n");
+        rename_platforms(&s, "zplatforms");
+        let src_dir = s.path("zplatforms/fixture/extensions/tokens");
+        set_mode(&src_dir, 0o555);
+        s.pm("fixture", "other", M_TOKEN, &["--date", "2026-12-15"])
+            .failure();
+        set_mode(&src_dir, 0o755);
+        let again: Vec<&str> = match changed {
+            "version" => vec!["--version", "3.0.0", "--date", "2026-12-15"],
+            "date" => vec!["--date", "2027-01-01"],
+            _ => vec!["--date", "2026-12-15"],
+        };
+        let r = if changed == "proposal" {
+            s.run(&[
+                "platform",
+                "move",
+                "fixture",
+                "other",
+                "--entry",
+                M_TOKEN,
+                "--proposal",
+                "docs/proposals/002-other.md",
+                "--date",
+                "2026-12-15",
+            ])
+        } else {
+            s.pm("fixture", "other", M_TOKEN, &again)
+        };
+        r.success();
+        let mine = s.read("zplatforms/fixture/extensions/tokens/mine.tokens.json");
+        assert!(uuid_in(&mine, M_TOKEN).is_none(), "{changed}");
+        let moved = uuid_in(
+            &s.read("zplatforms/other/extensions/tokens/mine.tokens.json"),
+            M_TOKEN,
+        )
+        .unwrap();
+        assert_eq!(
+            moved["lifecycle"]["moves"].as_array().unwrap().len(),
+            1,
+            "{changed}"
+        );
+    }
+}
+
+#[test]
+fn a_real_run_with_json_prints_only_json() {
+    let s = Scratch::new();
+    for verb in ["promote", "demote"] {
+        let (entry, platform) = if verb == "promote" {
+            (M_TOKEN, "fixture")
+        } else {
+            (F_OTHER, "fixture")
+        };
+        let out = s.mv(verb, platform, entry, &["--json"]).success();
+        let text = String::from_utf8(out.get_output().stdout.clone()).unwrap();
+        serde_json::from_str::<Value>(&text).unwrap_or_else(|e| panic!("{verb}: {e}: {text}"));
+    }
+    let out = s.pm("fixture", "other", M_REL, &["--json"]).success();
+    let text = String::from_utf8(out.get_output().stdout.clone()).unwrap();
+    let v: Value = serde_json::from_str(&text).unwrap_or_else(|e| panic!("move: {e}: {text}"));
+    assert_eq!(v["dryRun"], false);
+    assert!(uuid_in(&s.read(OTHER_RELS), M_REL).is_some());
 }
