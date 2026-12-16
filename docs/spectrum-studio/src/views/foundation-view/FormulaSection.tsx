@@ -9,6 +9,7 @@ import {
 import { useMemo, useState } from "react";
 import { LazySpectrumIcon } from "../../components/fields/IconSamplePicker";
 import { MathFormula } from "../../components/logic/MathFormula";
+import { GlyphGuides, GuideScope } from "../../components/ViewGuideOverlays";
 import type { LineHeightIconExplanation } from "../../features/icons/generate";
 import type { SpectrumIconName } from "../../features/icons/spectrumIconCatalog.generated";
 import {
@@ -19,6 +20,7 @@ import {
   type FormulaChart,
   type FormulaExplanation,
 } from "../../features/scales/formulaExplain";
+import { Term } from "./parts";
 
 /** One generated value; `index` is the generator's index before `startStep`. */
 export interface FormulaValue {
@@ -65,87 +67,108 @@ export function GrowthChart({
     glyph?.kind === "text"
       ? (chart.boxes.at(-1)?.size ?? 0) * TEXT_GLYPH_TRAIL
       : 0;
+  const viewBox = `0 -2 ${chart.width + trail} ${chart.height + 2}`;
+  const preserveAspectRatio = "xMidYMax meet";
+  const plot = (
+    <svg
+      viewBox={viewBox}
+      preserveAspectRatio={preserveAspectRatio}
+      role="img"
+      aria-label={`${label} values from ${formatNumber(Math.min(...sizes))}px to ${formatNumber(Math.max(...sizes))}px`}
+    >
+      {chart.boxes.map((box, position) => {
+        const value = values[position];
+        const className = value === current ? "on" : undefined;
+        const title = (
+          <title>{`${value.name}: ${formatNumber(value.value)}px`}</title>
+        );
+        if (glyph?.kind === "text")
+          return (
+            <g key={box.index} className={className}>
+              {title}
+              <rect
+                x={box.x}
+                y={chart.height - box.size}
+                width={box.size}
+                height={box.size}
+              />
+              <text
+                x={box.x}
+                y={chart.height - box.size / 2}
+                fontSize={box.size}
+                textAnchor="start"
+                dominantBaseline="central"
+                style={{ fontFamily: glyph.fontFamily }}
+              >
+                {glyph.text}
+              </text>
+            </g>
+          );
+        if (glyph?.kind === "icon")
+          return (
+            <g key={box.index} className={className}>
+              {title}
+              <rect
+                x={box.x}
+                y={chart.height - box.size}
+                width={box.size}
+                height={box.size}
+              />
+              <foreignObject
+                x={box.x}
+                y={chart.height - box.size}
+                width={box.size}
+                height={box.size}
+              >
+                <LazySpectrumIcon
+                  name={glyph.name}
+                  size={box.size}
+                  inheritColor
+                />
+              </foreignObject>
+            </g>
+          );
+        return (
+          <rect
+            key={box.index}
+            x={box.x}
+            y={chart.height - box.size}
+            width={box.size}
+            height={box.size}
+            rx={Math.min(2, box.size / 4)}
+            className={className}
+          >
+            {title}
+          </rect>
+        );
+      })}
+      <polyline
+        points={chart.points
+          .map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
+          .join(" ")}
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
   return (
     <figure className="fvGrowth" data-glyph={glyph?.kind}>
-      <svg
-        viewBox={`0 -2 ${chart.width + trail} ${chart.height + 2}`}
-        preserveAspectRatio="xMidYMax meet"
-        role="img"
-        aria-label={`${label} values from ${formatNumber(Math.min(...sizes))}px to ${formatNumber(Math.max(...sizes))}px`}
-      >
-        {chart.boxes.map((box, position) => {
-          const value = values[position];
-          const className = value === current ? "on" : undefined;
-          const title = (
-            <title>{`${value.name}: ${formatNumber(value.value)}px`}</title>
-          );
-          if (glyph?.kind === "text")
-            return (
-              <g key={box.index} className={className}>
-                {title}
-                <rect
-                  x={box.x}
-                  y={chart.height - box.size}
-                  width={box.size}
-                  height={box.size}
-                />
-                <text
-                  x={box.x}
-                  y={chart.height - box.size / 2}
-                  fontSize={box.size}
-                  textAnchor="start"
-                  dominantBaseline="central"
-                  style={{ fontFamily: glyph.fontFamily }}
-                >
-                  {glyph.text}
-                </text>
-              </g>
-            );
-          if (glyph?.kind === "icon")
-            return (
-              <g key={box.index} className={className}>
-                {title}
-                <rect
-                  x={box.x}
-                  y={chart.height - box.size}
-                  width={box.size}
-                  height={box.size}
-                />
-                <foreignObject
-                  x={box.x}
-                  y={chart.height - box.size}
-                  width={box.size}
-                  height={box.size}
-                >
-                  <LazySpectrumIcon
-                    name={glyph.name}
-                    size={box.size}
-                    inheritColor
-                  />
-                </foreignObject>
-              </g>
-            );
-          return (
-            <rect
-              key={box.index}
-              x={box.x}
-              y={chart.height - box.size}
-              width={box.size}
-              height={box.size}
-              rx={Math.min(2, box.size / 4)}
-              className={className}
-            >
-              {title}
-            </rect>
-          );
-        })}
-        <polyline
-          points={chart.points
-            .map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
-            .join(" ")}
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      {glyph ? (
+        <GuideScope visibility="hover" className="viewGuideAnchor">
+          {plot}
+          <GlyphGuides
+            viewBox={viewBox}
+            preserveAspectRatio={preserveAspectRatio}
+            boxes={chart.boxes.map((box) => ({
+              x: box.x,
+              y: chart.height - box.size,
+              size: box.size,
+            }))}
+            glyph={glyph}
+          />
+        </GuideScope>
+      ) : (
+        plot
+      )}
       <figcaption>
         <span className="fvKey fvKeyBox" />
         Value <span className="fvKey fvKeyLine" />
@@ -201,7 +224,9 @@ function FormulaMath({
         ))}
         <div>
           <dt>Formula</dt>
-          <dd>{explanation.name}</dd>
+          <dd>
+            <Term name={explanation.name} />
+          </dd>
         </div>
         {explanation.roundingLines.length > 0 && (
           <div>
@@ -360,7 +385,11 @@ export function LineHeightFormulaSection({
   return (
     <div className="fvFormula" data-component="LineHeightFormulaSection">
       <p className="fvFormulaLede">
-        {`Each icon is as tall as the ${lineHeightName} line height at the matching type step: the type step's font size times the line height multiplier, rounded.`}
+        {"Each icon is as tall as the "}
+        <Term name={lineHeightName} />
+        {
+          " line height at the matching type step: the type step's font size times the line height multiplier, rounded."
+        }
       </p>
       <GrowthChart
         chart={chart}
@@ -395,7 +424,9 @@ export function LineHeightFormulaSection({
               <dl className="fvParams">
                 <div>
                   <dt>Line height</dt>
-                  <dd>{lineHeightName}</dd>
+                  <dd>
+                    <Term name={lineHeightName} />
+                  </dd>
                 </div>
                 <div>
                   <dt>Multiplier</dt>

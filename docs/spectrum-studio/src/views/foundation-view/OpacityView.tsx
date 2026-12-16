@@ -1,14 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-import {
-  Header,
-  Heading,
-  PickerItem,
-  PickerSection,
-  SegmentedControl,
-  SegmentedControlItem,
-  Text,
-} from "@react-spectrum/s2";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { SegmentedControl, SegmentedControlItem } from "@react-spectrum/s2";
 import { useAtomValue } from "jotai";
 import { isFoundationPublished } from "../../features/foundations/types";
 import { useMemo, useState, type CSSProperties } from "react";
@@ -29,7 +20,10 @@ import {
   textOnColor,
 } from "../../features/color-system/viewGroups";
 import { colorTokenSetAtom } from "../../features/tokens/state";
-import { Picker } from "../../components/fields/Picker";
+import {
+  TokenComboBox,
+  type TokenComboBoxOption,
+} from "../../components/fields/TokenComboBox";
 import { modeSetsAtom } from "../../features/modes/documentState";
 import { activeModesAtom } from "../../features/modes/selection";
 import {
@@ -47,6 +41,7 @@ import {
 import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
 import { measureOutputContrast } from "../../features/color-system/outputContrast";
 import { overCheckerboard } from "../../components/transparencyBackground";
+import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { formatOpacityPercent } from "../opacity/opacityPresentation";
 import {
   FoundationViewPage,
@@ -59,22 +54,15 @@ import {
   FamilyChip,
   RampHead,
   RampStrip,
+  RampSwatch,
   RelatedPages,
+  ViewDetailsButton,
 } from "./parts";
+import { useFoundationTokenDetails } from "./useFoundationTokenDetails";
 import { rampAnchor } from "./anchors";
 import type { FoundationViewProps } from "./types";
 
 type Backdrop = "background" | "checker";
-
-const pickerSwatchStyles = style({
-  display: "inline-block",
-  flexShrink: 0,
-  size: 16,
-  borderRadius: "sm",
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: "gray-300",
-});
 
 /** Backgrounds of the current modes, then of every other mode on each axis. */
 function useModeBackdrops() {
@@ -131,6 +119,7 @@ export function OpacityView({
   const backdrops = useModeBackdrops();
   const [backdrop, setBackdrop] = useState<Backdrop>("background");
   const [selected, setSelected] = useState<Selection | null>(null);
+  const details = useFoundationTokenDetails();
   const [scaleColorId, setScaleColorId] = useState<string | null>(null);
   const checker = backdrop === "checker";
 
@@ -145,6 +134,17 @@ export function OpacityView({
         group.ramps.flatMap((item) => item.swatches),
       ),
     [colorGroups],
+  );
+  const scaleColorOptions = useMemo<TokenComboBoxOption[]>(
+    () =>
+      colorChoices.map((choice) => ({
+        id: choice.id,
+        kind: "token",
+        name: choice.name,
+        displayValue: displayHex(choice.value),
+        swatch: choice.value,
+      })),
+    [colorChoices],
   );
   const scaleColor =
     colorChoices.find((choice) => choice.id === scaleColorId) ??
@@ -213,11 +213,9 @@ export function OpacityView({
             columns={rampColumns(item.swatches.length)}
           >
             {item.swatches.map((entry) => (
-              <button
+              <RampSwatch
                 key={entry.id}
-                type="button"
-                className="fvSwatch"
-                data-checker={checker || undefined}
+                checker={checker}
                 style={
                   checker
                     ? checkerStyle(item, entry.value)
@@ -230,13 +228,11 @@ export function OpacityView({
                         ),
                       }
                 }
-                aria-pressed={swatch?.id === entry.id}
+                isSelected={swatch?.id === entry.id}
                 title={`${entry.name} · ${formatOpacityPercent(entry.alpha)}`}
-                onClick={() =>
+                onChange={(isSelected) =>
                   setSelected(
-                    swatch?.id === entry.id
-                      ? null
-                      : { rampId: item.id, swatchId: entry.id },
+                    isSelected ? { rampId: item.id, swatchId: entry.id } : null,
                   )
                 }
               >
@@ -244,7 +240,7 @@ export function OpacityView({
                 <span className="fvLabel">
                   {formatOpacityPercent(entry.alpha)}
                 </span>
-              </button>
+              </RampSwatch>
             ))}
           </RampStrip>
           <DetailReveal>
@@ -262,7 +258,7 @@ export function OpacityView({
                 />
                 <div>
                   <div>
-                    <code className="fvCode">{swatch.name}</code>
+                    <TokenNameTag name={swatch.name} />
                   </div>
                   <div className="fvMuted">{`Opacity ${formatOpacityPercent(swatch.alpha)} · ${swatch.value}`}</div>
                 </div>
@@ -271,6 +267,7 @@ export function OpacityView({
                   <strong>{`${measureOutputContrast(swatch.value, item.backdrop, background.gamut).toFixed(2)}:1`}</strong>
                 </div>
                 <CopyNameButton text={swatch.name} />
+                <ViewDetailsButton name={swatch.name} details={details} />
               </div>
             )}
           </DetailReveal>
@@ -316,43 +313,15 @@ export function OpacityView({
         <>
           <div className="fvPageTools">
             <div className="fvFieldNarrow">
-              <Picker
+              <TokenComboBox
                 label="Color"
-                labelPosition="top"
+                isRequired
+                options={scaleColorOptions}
                 selectedKey={scaleColor?.id ?? null}
-                onSelectionChange={(key) => {
-                  if (key !== null) setScaleColorId(String(key));
+                onChange={(id) => {
+                  if (id) setScaleColorId(id);
                 }}
-              >
-                {colorGroups.flatMap((group) =>
-                  group.ramps.map((item) => (
-                    <PickerSection key={item.id} id={item.id}>
-                      <Header>
-                        <Heading>{item.label || group.title}</Heading>
-                      </Header>
-                      {item.swatches.map((choice) => (
-                        <PickerItem
-                          key={choice.id}
-                          id={choice.id}
-                          textValue={choice.name}
-                        >
-                          <div
-                            slot="icon"
-                            data-scale-color-swatch
-                            className={pickerSwatchStyles}
-                            style={{ background: choice.value }}
-                            aria-hidden="true"
-                          />
-                          <Text slot="label">{choice.name}</Text>
-                          <Text slot="description">
-                            {displayHex(choice.value)}
-                          </Text>
-                        </PickerItem>
-                      ))}
-                    </PickerSection>
-                  )),
-                )}
-              </Picker>
+              />
             </div>
           </div>
           {scaleRamp ? ramp(scaleRamp) : <p role="status">No opacity levels</p>}
@@ -372,26 +341,31 @@ export function OpacityView({
   ];
 
   return (
-    <FoundationViewPage
-      id="opacity"
-      header={header}
-      title={title}
-      description={description}
-      tools={
-        <SegmentedControl
-          aria-label="Show over"
-          selectedKey={backdrop}
-          onSelectionChange={(key) =>
-            setBackdrop(key === "checker" ? "checker" : "background")
-          }
-        >
-          <SegmentedControlItem id="background">
-            Intended background
-          </SegmentedControlItem>
-          <SegmentedControlItem id="checker">Checkerboard</SegmentedControlItem>
-        </SegmentedControl>
-      }
-      sections={sections}
-    />
+    <>
+      <FoundationViewPage
+        id="opacity"
+        header={header}
+        title={title}
+        description={description}
+        tools={
+          <SegmentedControl
+            aria-label="Show over"
+            selectedKey={backdrop}
+            onSelectionChange={(key) =>
+              setBackdrop(key === "checker" ? "checker" : "background")
+            }
+          >
+            <SegmentedControlItem id="background">
+              Intended background
+            </SegmentedControlItem>
+            <SegmentedControlItem id="checker">
+              Checkerboard
+            </SegmentedControlItem>
+          </SegmentedControl>
+        }
+        sections={sections}
+      />
+      {details.dialog}
+    </>
   );
 }

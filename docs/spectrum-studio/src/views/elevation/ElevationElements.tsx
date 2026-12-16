@@ -18,6 +18,7 @@ import { useNumericRuntime } from "../../features/edit-session/numericContext";
 import { useEditorPreview } from "../../features/edit-session/useEditorPreview";
 import type { EditorPreviewOutput } from "../../features/edit-session/editorPreviewWork";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
+import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 
 const container = style({
   display: "flex",
@@ -110,7 +111,7 @@ function ElevationElementsContent({
               <ShadowSample shadows={level.shadows} label={`${name} shadow`} />
               <div>
                 <Text>
-                  {name}
+                  <TokenNameTag name={name} />
                   {level.index === 0 ? " (base)" : ""}
                 </Text>
                 {showValues &&

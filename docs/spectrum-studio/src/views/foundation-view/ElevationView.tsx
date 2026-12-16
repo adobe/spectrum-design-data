@@ -1,7 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { Text } from "@react-spectrum/s2";
 import { useAtomValue } from "jotai";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import type { GeneratedShadow } from "../../features/elevation/model";
 import {
   explainElevationLayer,
   shadowCss,
@@ -18,12 +19,15 @@ import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
 import { isFoundationPublished } from "../../features/foundations/types";
 import { elementsSurfaceStyleAtom } from "../../state/view/elementsSurface";
 import { FormulaSection } from "./FormulaSection";
+import { FoundationTokenTable } from "./FoundationTokenTable";
 import {
   FoundationViewPage,
   ViewStage,
   type FoundationViewSection,
 } from "./FoundationViewPage";
 import type { FoundationViewProps } from "./types";
+import { Term } from "./parts";
+import { howItWorksTitle } from "./sectionTitles";
 
 const px = (value: number) => `${formatNumber(value)}px`;
 
@@ -59,10 +63,9 @@ export function ElevationView({
       return [
         {
           id: `how-${layer.id}`,
-          title:
-            position === 0 && !several
-              ? "How it works"
-              : `How ${layer.label.toLowerCase()} works`,
+          ...(position === 0 && !several
+            ? { title: "How it works" }
+            : howItWorksTitle(layer.label)),
           content: (
             <FormulaSection
               explanation={explanation}
@@ -108,44 +111,49 @@ export function ElevationView({
           id: "values",
           title: "Values",
           content: (
-            <table className="fvTable" aria-label="Elevation values">
-              <thead>
-                <tr>
-                  <th scope="col">Level</th>
-                  {several && <th scope="col">Shadow</th>}
-                  <th scope="col">y</th>
-                  <th scope="col">Blur</th>
-                  <th scope="col">Color</th>
-                </tr>
-              </thead>
-              <tbody>
-                {levels.flatMap((level, at) =>
-                  level.shadows.map((shadow, row) => (
-                    <tr key={`${level.id}-${shadow.layerId}`}>
-                      <td>
-                        {row === 0 && (
-                          <code className="fvCode">{names[at]}</code>
-                        )}
-                      </td>
-                      {several && (
-                        <td>
-                          {
-                            document.layers.find(
-                              (layer) => layer.id === shadow.layerId,
-                            )?.label
-                          }
-                        </td>
-                      )}
-                      <td>{px(shadow.offsetY)}</td>
-                      <td>{px(shadow.blur)}</td>
-                      <td>
-                        <code className="fvCode">{shadow.color}</code>
-                      </td>
-                    </tr>
-                  )),
-                )}
-              </tbody>
-            </table>
+            <FoundationTokenTable
+              label="Elevation values"
+              extraColumns={[
+                ...(several
+                  ? [{ id: "shadow", label: "Shadow", width: 120 }]
+                  : []),
+                { id: "y", label: "y", width: 80 },
+                { id: "blur", label: "Blur", width: 80 },
+                { id: "color", label: "Color", width: 180 },
+              ]}
+              rows={levels.map((level, at) => {
+                const lines = (
+                  text: (shadow: GeneratedShadow) => ReactNode,
+                ) => (
+                  <div className="fvTableLines">
+                    {level.shadows.map((shadow) => (
+                      <span key={shadow.layerId}>{text(shadow)}</span>
+                    ))}
+                  </div>
+                );
+                return {
+                  name: names[at]!,
+                  value: shadowCss(level),
+                  extra: [
+                    ...(several
+                      ? [
+                          lines((shadow) => {
+                            const layer = document.layers.find(
+                              (item) => item.id === shadow.layerId,
+                            );
+                            return layer && <Term name={layer.label} />;
+                          }),
+                        ]
+                      : []),
+                    lines((shadow) => px(shadow.offsetY)),
+                    lines((shadow) => px(shadow.blur)),
+                    lines((shadow) => (
+                      <code className="fvCode">{shadow.color}</code>
+                    )),
+                  ],
+                };
+              })}
+            />
           ),
         },
       ]

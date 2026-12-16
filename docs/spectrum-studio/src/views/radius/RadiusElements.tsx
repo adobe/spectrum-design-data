@@ -16,6 +16,7 @@ import "../chartLayout.css";
 import { useNumericRuntime } from "../../features/edit-session/numericContext";
 import { useEditorPreview } from "../../features/edit-session/useEditorPreview";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
+import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 
 const container = style({
   display: "flex",
@@ -105,7 +106,7 @@ function RadiusElementsContent({
                   <RadiusSample radius={value.value} label={value.name} />
                   <p className={`${previewLabelStyles} radiusElementDetails`}>
                     <span>
-                      {value.name}
+                      <TokenNameTag name={value.name} />
                       {value.index === 0 ? " (base)" : ""}
                     </span>
                     <span>

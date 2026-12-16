@@ -5,6 +5,7 @@ import {
   isUnchangedTermInput,
   normalizeTermValue,
   termLabel,
+  termWords,
 } from "../src/features/taxonomy/termPresentation";
 import {
   registerTerm,
@@ -55,6 +56,9 @@ for (const [input, normalized, label] of [
   assert.equal(termLabel(input), label);
 }
 assert.equal(termLabel(-10), "-10", "Numeric display must retain the sign.");
+// View mode shows system names as words; CSS capitalizes each one.
+assert.equal(termWords("illustrator-orange"), "illustrator orange");
+assert.equal(termWords("  static_white--UI "), "static white UI");
 assert(isUnchangedTermInput("ILLUSTRATOR ORANGE", "illustrator-orange"));
 assert(isUnchangedTermInput("Illustrator-orange", "illustrator-orange"));
 assert(!isUnchangedTermInput("different", "illustrator-orange"));

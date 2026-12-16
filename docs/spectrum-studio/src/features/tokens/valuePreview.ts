@@ -207,8 +207,6 @@ export function sourceValuePreview(
   if (source.type === "typography") {
     if (metric === "font-size")
       return createValuePreview("font-size", value, source.unit);
-    if (metric === "workflow-icon-size")
-      return createValuePreview("icon-size", value, source.unit);
     if (metric.endsWith("-unitlessLineHeight"))
       return createValuePreview("line-height", value, "multiplier");
     if (metric.endsWith("-lineHeight"))

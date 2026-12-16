@@ -18,8 +18,11 @@ import {
 import { typographyTokenName } from "../../features/typography/typographyTokens";
 import { formatTypographyLength } from "../../features/typography/units";
 import { previewFontStack } from "../../features/typography/fontPreview";
+import { GuideScope, TypeGuides } from "../../components/ViewGuideOverlays";
 import { FormulaSection, type FormulaValue } from "./FormulaSection";
 import { FoundationViewPage, ViewStage } from "./FoundationViewPage";
+import { TokenLink } from "./parts";
+import { useFoundationTokenDetails } from "./useFoundationTokenDetails";
 import type { FoundationViewProps } from "./types";
 
 const PANGRAM = "The quick brown fox jumps over the lazy dog";
@@ -43,19 +46,25 @@ export function TypographyView({
     ? previewFontStack(defaultFont.fontFamily)
     : undefined;
 
-  const rows = useMemo(
-    () =>
-      tokens.map((token) => ({
-        token,
-        name: typographyTokenName({ id: "font-size" }, token, {
-          names: document.metricNames,
-          registry,
-          fonts: document.fonts,
-        }),
-        lineHeight: token.lineHeights[document.previewLineHeightId],
-      })),
-    [tokens, document, registry],
-  );
+  const rows = useMemo(() => {
+    const naming = {
+      names: document.metricNames,
+      registry,
+      fonts: document.fonts,
+    };
+    const lineHeightGroup = {
+      id: `${document.previewLineHeightId}-lineHeight` as const,
+    };
+    return tokens.map((token) => ({
+      token,
+      name: typographyTokenName({ id: "font-size" }, token, naming),
+      lineHeight: token.lineHeights[document.previewLineHeightId],
+      lineHeightName: document.metricNames[lineHeightGroup.id]
+        ? typographyTokenName(lineHeightGroup, token, naming)
+        : undefined,
+    }));
+  }, [tokens, document, registry]);
+  const details = useFoundationTokenDetails();
   const values: FormulaValue[] = rows.map(({ token, name }) => ({
     index: token.position,
     name,
@@ -64,123 +73,159 @@ export function TypographyView({
   }));
 
   return (
-    <FoundationViewPage
-      id="typography"
-      header={header}
-      title={title}
-      description={description}
-      empty={
-        isFoundationPublished(document)
-          ? undefined
-          : "Typography is not published."
-      }
-      sections={
-        isFoundationPublished(document)
-          ? [
-              ...(values.length
-                ? [
-                    {
-                      id: "how",
-                      title: "How it works",
-                      content: (
-                        <FormulaSection
-                          explanation={explanation}
-                          values={values}
-                          label="Type scale"
-                          summary={summarizeScaleType(
-                            resolveScaleType(scaleTypes, document.scaleTypeId),
-                          )}
-                          glyph={
-                            defaultStack
-                              ? {
-                                  kind: "text",
-                                  text: "Aa",
-                                  fontFamily: defaultStack,
-                                }
-                              : undefined
-                          }
-                        />
-                      ),
-                    },
-                  ]
-                : []),
-              {
-                id: "families",
-                title: "Font families",
-                content: (
-                  <div className="fvFontGrid">
-                    {document.fonts.map((font) => (
-                      <div key={font.id} className="fvFontCard">
-                        <div
-                          className="fvFontAa"
-                          style={{
-                            fontFamily: previewFontStack(font.fontFamily),
-                          }}
-                          aria-hidden="true"
+    <>
+      <FoundationViewPage
+        id="typography"
+        header={header}
+        title={title}
+        description={description}
+        empty={
+          isFoundationPublished(document)
+            ? undefined
+            : "Typography is not published."
+        }
+        sections={
+          isFoundationPublished(document)
+            ? [
+                ...(values.length
+                  ? [
+                      {
+                        id: "how",
+                        title: "How it works",
+                        content: (
+                          <FormulaSection
+                            explanation={explanation}
+                            values={values}
+                            label="Type scale"
+                            summary={summarizeScaleType(
+                              resolveScaleType(
+                                scaleTypes,
+                                document.scaleTypeId,
+                              ),
+                            )}
+                            glyph={
+                              defaultStack
+                                ? {
+                                    kind: "text",
+                                    text: "Aa",
+                                    fontFamily: defaultStack,
+                                  }
+                                : undefined
+                            }
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+                {
+                  id: "families",
+                  title: "Font families",
+                  content: (
+                    <div className="fvFontGrid">
+                      {document.fonts.map((font) => (
+                        <GuideScope
+                          key={font.id}
+                          className="fvFontCard"
+                          visibility="faint"
                         >
-                          Aa
-                        </div>
-                        <strong>{font.fontFamily}</strong>
-                        <span className="fvMuted">{font.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                ),
-              },
-              {
-                id: "scale",
-                title: "Type scale",
-                content: (
-                  <>
-                    <div className="fvPageTools">
-                      <TextField
-                        label="Sample text"
-                        labelPosition="side"
-                        placeholder={PANGRAM}
-                        value={sampleText}
-                        onChange={setSampleText}
-                        styles={sampleFieldStyles}
-                      />
+                          <TypeGuides
+                            className="fvFontAa"
+                            style={{
+                              fontFamily: previewFontStack(font.fontFamily),
+                            }}
+                            aria-hidden="true"
+                          >
+                            Aa
+                          </TypeGuides>
+                          <strong>{font.fontFamily}</strong>
+                          <span className="fvMuted">{font.name}</span>
+                        </GuideScope>
+                      ))}
                     </div>
-                    <ViewStage>
-                      <div className="fvTypeRows">
-                        {[...rows]
-                          .reverse()
-                          .map(({ token, name, lineHeight }) => (
-                            <div key={token.position} className="fvTypeRow">
-                              <div className="fvTypeMeta">
-                                <code className="fvCode">{name}</code>
-                                <span>
-                                  {lineHeight
-                                    ? `${formatTypographyLength(token.fontSize, unit)} / ${formatTypographyLength(lineHeight.length, unit)}`
-                                    : formatTypographyLength(
+                  ),
+                },
+                {
+                  id: "scale",
+                  title: "Type scale",
+                  content: (
+                    <>
+                      <div className="fvPageTools">
+                        <TextField
+                          label="Sample text"
+                          labelPosition="side"
+                          placeholder={PANGRAM}
+                          value={sampleText}
+                          onChange={setSampleText}
+                          styles={sampleFieldStyles}
+                        />
+                      </div>
+                      <ViewStage>
+                        <div className="fvTypeRows">
+                          {[...rows]
+                            .reverse()
+                            .map(
+                              ({ token, name, lineHeight, lineHeightName }) => (
+                                <GuideScope
+                                  key={token.position}
+                                  className="fvTypeRow"
+                                  visibility="hover"
+                                >
+                                  <div className="fvTypeMeta">
+                                    <TokenLink name={name} details={details} />
+                                    <span>
+                                      {formatTypographyLength(
                                         token.fontSize,
                                         unit,
                                       )}
-                                </span>
-                              </div>
-                              <div
-                                className="fvTypeSample"
-                                style={{
-                                  fontFamily: defaultStack,
-                                  fontSize: `${token.fontSize}px`,
-                                  lineHeight: lineHeight
-                                    ? `${lineHeight.length}px`
-                                    : undefined,
-                                }}
-                              >
-                                {text}
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                    </ViewStage>
-                  </>
-                ),
-              },
-            ]
-          : []
-      }
-    />
+                                      {lineHeight && (
+                                        <>
+                                          {" / "}
+                                          {lineHeightName ? (
+                                            <TokenLink
+                                              name={lineHeightName}
+                                              details={details}
+                                              label={`${details.find(lineHeightName)?.name ?? lineHeightName}, ${formatTypographyLength(lineHeight.length, unit)}`}
+                                            >
+                                              {formatTypographyLength(
+                                                lineHeight.length,
+                                                unit,
+                                              )}
+                                            </TokenLink>
+                                          ) : (
+                                            formatTypographyLength(
+                                              lineHeight.length,
+                                              unit,
+                                            )
+                                          )}
+                                        </>
+                                      )}
+                                    </span>
+                                  </div>
+                                  <TypeGuides
+                                    className="fvTypeSample"
+                                    style={{
+                                      fontFamily: defaultStack,
+                                      fontSize: `${token.fontSize}px`,
+                                      lineHeight: lineHeight
+                                        ? `${lineHeight.length}px`
+                                        : undefined,
+                                    }}
+                                  >
+                                    {text}
+                                  </TypeGuides>
+                                </GuideScope>
+                              ),
+                            )}
+                        </div>
+                      </ViewStage>
+                    </>
+                  ),
+                },
+              ]
+            : []
+        }
+      />
+      {details.dialog}
+    </>
   );
 }

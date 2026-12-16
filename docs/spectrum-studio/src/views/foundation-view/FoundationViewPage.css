@@ -83,6 +83,34 @@
   font-size: 12px;
 }
 
+/* A token name or value that opens its details dialog. */
+.fvTokenLink {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 130ms ease;
+}
+.fvTokenLink[data-hovered] {
+  text-decoration-color: currentColor;
+}
+/* A token name is a pill (TokenNameTag); it darkens on hover instead of underlining. */
+.fvTokenLink:has(.tokenNameTag) {
+  text-decoration: none;
+}
+.fvTokenLink[data-hovered] .tokenNameTag {
+  background: var(--spectrum-gray-200);
+}
+
 /* ---------- Family chips ---------- */
 .fvFamilyGrid {
   display: grid;
@@ -116,6 +144,11 @@
 .fvChipName {
   font-size: 13px;
   margin-top: 6px;
+}
+
+/* System names shown as names: "illustrator orange" reads "Illustrator Orange". */
+.fvTerm {
+  text-transform: capitalize;
 }
 
 /* ---------- Ramps ---------- */
@@ -169,10 +202,8 @@
 .fvSwatch[data-static] {
   cursor: default;
 }
-.fvSwatch:focus-visible,
-.fvSwatch[aria-pressed="true"] {
-  outline: 2px solid currentColor;
-  outline-offset: -4px;
+.fvSwatchCell {
+  display: contents;
 }
 .fvSwatch > span {
   position: relative;
@@ -414,6 +445,12 @@
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
 }
+/* Guide overlays keep their own stroke, not the chart's value squares. */
+.fvGrowth[data-glyph] .viewGuides rect {
+  fill: none;
+  stroke: inherit;
+  opacity: 1;
+}
 .fvGrowth figcaption {
   font-size: 13px;
   opacity: 0.8;
@@ -513,32 +550,9 @@
 }
 
 /* ---------- Scale tables and tiles ---------- */
-.fvTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.fvTable th {
-  text-align: left;
-  font-size: 12px;
-  font-weight: 400;
-  opacity: 0.75;
-  border-bottom: 1px solid var(--spectrum-gray-200);
-  padding: 8px;
-}
-.fvTable td {
-  border-bottom: 1px solid var(--spectrum-gray-200);
-  padding: 8px;
-  vertical-align: middle;
-}
-.fvTable .fvTableVisual {
-  width: 40%;
-}
-.fvTableBar {
-  height: 16px;
-  background: var(--spectrum-accent-color-900, #3b63fb);
-  border-radius: 2px;
-  opacity: 0.85;
+.fvTableLines {
+  display: grid;
+  gap: 4px;
 }
 .fvBox {
   background: color-mix(in srgb, var(--fv-accent, #3b63fb) 20%, transparent);
@@ -629,7 +643,11 @@
 .fvTypeMeta {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   font-size: 12px;
+}
+.fvTypeMeta > span:not(.tokenNameTag) {
   opacity: 0.75;
 }
 .fvTypeSample {

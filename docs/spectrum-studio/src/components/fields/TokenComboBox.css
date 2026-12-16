@@ -76,3 +76,15 @@
   display: grid;
   width: max-content;
 }
+
+/* Rows with a swatch also fill the menu's icon column. */
+.tokenComboBoxMenuMeasurement > div[data-swatch] {
+  padding-inline-start: 28px;
+}
+
+.tokenComboBoxSwatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+}

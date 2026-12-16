@@ -23,9 +23,15 @@ import "./FoundationViewPage.css";
 
 export interface FoundationViewSection {
   id: string;
-  title: string;
+  title: ReactNode;
+  /** Plain text of the title; required when the title is not a string. */
+  label?: string;
   content: ReactNode;
 }
+
+const sectionLabel = (section: FoundationViewSection) =>
+  section.label ??
+  (typeof section.title === "string" ? section.title : section.id);
 
 const titleStyles = style({ font: "heading-2xl", margin: 0 });
 const ledeStyles = style({
@@ -151,10 +157,13 @@ export function FoundationViewPage({
                     key={section.id}
                     id={section.id}
                     href={`#${sectionAnchor(section.id)}`}
-                    textValue={section.title}
+                    textValue={sectionLabel(section)}
                   >
                     <SideNavItemContent>
-                      <SideNavItemLink>{section.title}</SideNavItemLink>
+                      {/* One span, so a title made of several parts stays one grid cell. */}
+                      <SideNavItemLink>
+                        <span>{section.title}</span>
+                      </SideNavItemLink>
                     </SideNavItemContent>
                   </SideNavItem>
                 ))}

@@ -5,12 +5,15 @@ import {
   ComboBox,
   ComboBoxItem,
   ComboBoxSection,
+  createIcon,
   Text,
   type TextFieldRef,
 } from "@react-spectrum/s2";
 import Close from "@react-spectrum/s2/icons/Close";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import {
+  createContext,
+  useContext,
   useId,
   useLayoutEffect,
   useMemo,
@@ -56,6 +59,8 @@ export interface TokenComboBoxOption {
   matchValue?: string;
   hidden?: boolean;
   error?: string;
+  /** A CSS color drawn beside the option, and beside the field value when selected. */
+  swatch?: string;
 }
 export type TokenDisplayMode = "tokens" | "values";
 export interface TokenComboBoxProps {
@@ -101,6 +106,22 @@ const subscribeViewport = (onChange: () => void) => {
 };
 const viewportWidth = () => window.innerWidth;
 const serverViewportWidth = () => 360;
+const SwatchColorContext = createContext("transparent");
+// An S2 icon, so menu rows place the swatch in their icon column.
+const SwatchIcon = createIcon((props) => (
+  <svg viewBox="0 0 20 20" data-token-swatch {...props}>
+    <rect
+      x="1.5"
+      y="1.5"
+      width="17"
+      height="17"
+      rx="3"
+      fill={useContext(SwatchColorContext)}
+      stroke="currentColor"
+      strokeOpacity="0.25"
+    />
+  </svg>
+));
 const tokenMenuItem = (option: TokenComboBoxOption) => (
   <ComboBoxItem
     key={option.id}
@@ -111,6 +132,11 @@ const tokenMenuItem = (option: TokenComboBoxOption) => (
         : `${option.name} ${option.displayValue}`
     }
   >
+    {option.swatch && (
+      <SwatchColorContext.Provider value={option.swatch}>
+        <SwatchIcon />
+      </SwatchColorContext.Provider>
+    )}
     <Text slot="label">
       {option.kind === "preset" ? (
         option.name
@@ -480,9 +506,17 @@ export function TokenComboBox({
           allowsCustomValue={!!customValue}
           disabledKeys={disabled}
           prefix={
-            prefix || showTag ? (
+            prefix || selected?.swatch || showTag ? (
               <span className="tokenComboBoxPrefix">
                 {prefix}
+                {selected?.swatch && (
+                  <span
+                    className="tokenComboBoxSwatch"
+                    data-token-swatch
+                    style={{ background: selected.swatch }}
+                    aria-hidden="true"
+                  />
+                )}
                 {showTag && <TokenNameTag name={selected.name} />}
               </span>
             ) : undefined
@@ -616,7 +650,7 @@ export function TokenComboBox({
           aria-hidden="true"
         >
           {probeRows.map((option) => (
-            <div key={option.id}>
+            <div key={option.id} data-swatch={!!option.swatch || undefined}>
               <Text styles={menuLabelStyles}>
                 {option.kind === "token" ? (
                   <span className="tokenNameTag">{option.name}</span>

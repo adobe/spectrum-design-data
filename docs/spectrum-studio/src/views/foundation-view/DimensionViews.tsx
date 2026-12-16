@@ -21,69 +21,91 @@ import { scaleTypesAtom } from "../../features/logic/scaleTypeLibrary";
 import { resolveScaleType } from "../../features/scales/scaleType";
 import { DimensionTable } from "./DimensionTable";
 import { FormulaSection } from "./FormulaSection";
-import {
-  FoundationViewPage,
-  ViewStage,
-  type FoundationViewSection,
-} from "./FoundationViewPage";
+import { FoundationViewPage, ViewStage } from "./FoundationViewPage";
+import { TokenLink } from "./parts";
+import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { publishedScales } from "./published";
+import { pairedScaleSections, type ScaleSectionPair } from "./sectionTitles";
 import type { FoundationViewProps } from "./types";
+import { useFoundationTokenDetails } from "./useFoundationTokenDetails";
 
 type Generated = { scale: DimensionScale; values: GeneratedDimensionValue[] }[];
 
-/** One "How it works" section per scale; the first keeps the plain title. */
-function useFormulaSections(
+/**
+ * Each scale's "How it works" followed by its own table. One scale keeps the page's
+ * plain table title (`single`).
+ */
+function useScaleSections(
   generatedAtom: Atom<Generated>,
   explainedAtom: Atom<Map<string, FormulaExplanation>>,
+  single: { id: string; title: string },
 ) {
   const all = useAtomValue(generatedAtom);
-  const generated = useMemo(() => publishedScales(all), [all]);
+  const generated = useMemo(
+    () => publishedScales(all).filter((entry) => entry.values.length),
+    [all],
+  );
   const explained = useAtomValue(explainedAtom);
   const scaleTypes = useAtomValue(scaleTypesAtom);
-  const sections: FoundationViewSection[] = generated.flatMap(
-    ({ scale, values }, position) => {
-      const explanation = explained.get(scale.id);
-      if (!explanation || !values.length) return [];
-      return [
-        {
-          id: `how-${scale.id}`,
-          title:
-            position === 0
-              ? "How it works"
-              : `How ${scale.name.toLowerCase()} works`,
-          content: (
-            <FormulaSection
-              explanation={explanation}
-              values={values}
-              startStep={scale.startStep}
-              label={scale.name}
-              summary={summarizeScaleType(
-                resolveScaleType(scaleTypes, scale.scaleTypeId),
-              )}
-            />
-          ),
-        },
-      ];
-    },
-  );
-  return { generated, sections };
+  const pairs: ScaleSectionPair[] = generated.map(({ scale, values }) => {
+    const explanation = explained.get(scale.id);
+    return {
+      id: scale.id,
+      name: scale.name,
+      how: explanation && (
+        <FormulaSection
+          explanation={explanation}
+          values={values}
+          startStep={scale.startStep}
+          label={scale.name}
+          summary={summarizeScaleType(
+            resolveScaleType(scaleTypes, scale.scaleTypeId),
+          )}
+        />
+      ),
+      scale: (
+        <DimensionTable
+          label={generated.length > 1 ? scale.name : single.title}
+          values={values}
+        />
+      ),
+    };
+  });
+  return {
+    generated,
+    sections: pairedScaleSections(pairs, {
+      noun: "scale",
+      verb: "works",
+      single,
+    }),
+  };
 }
 
 function Tile({
   children,
   name,
   value,
+  details,
 }: {
   children: ReactNode;
   name: string;
   value?: number;
+  /** Makes the whole tile open the token's details dialog; children must then be phrasing content. */
+  details?: ReturnType<typeof useFoundationTokenDetails>;
 }) {
-  return (
-    <div className="fvTile">
+  const token = details?.find(name);
+  const label = (
+    <>
       {children}
-      <code className="fvCode">{name}</code>
+      <TokenNameTag name={token?.name ?? name} />
       {value !== undefined && <span>{`${formatNumber(value)}px`}</span>}
-    </div>
+    </>
+  );
+  if (!token) return <div className="fvTile">{label}</div>;
+  return (
+    <TokenLink name={name} details={details!}>
+      <span className="fvTile">{label}</span>
+    </TokenLink>
   );
 }
 
@@ -92,9 +114,10 @@ export function SpacingView({
   title,
   description,
 }: FoundationViewProps) {
-  const { generated, sections } = useFormulaSections(
+  const { generated, sections } = useScaleSections(
     generatedSpacingAtom,
     explainedSpacingAtom,
+    { id: "scale", title: "Spacing scale" },
   );
   const values = generated.flatMap((entry) => entry.values);
   const demo = values.filter((entry) => entry.index >= 0 && entry.value <= 48);
@@ -109,13 +132,6 @@ export function SpacingView({
         values.length
           ? [
               ...sections,
-              {
-                id: "scale",
-                title: "Spacing scale",
-                content: (
-                  <DimensionTable label="Spacing scale" values={values} />
-                ),
-              },
               {
                 id: "in-use",
                 title: "Spacing between items",
@@ -145,12 +161,12 @@ export function SpacingView({
 }
 
 export function SizeView({ header, title, description }: FoundationViewProps) {
-  const { generated, sections } = useFormulaSections(
+  const { generated, sections } = useScaleSections(
     generatedSizeAtom,
     explainedSizeAtom,
+    { id: "scale", title: "Full size scale" },
   );
   const values = generated.flatMap((entry) => entry.values);
-  const small = values.filter((entry) => entry.value <= 96);
   return (
     <FoundationViewPage
       id="size"
@@ -158,42 +174,7 @@ export function SizeView({ header, title, description }: FoundationViewProps) {
       title={title}
       description={description}
       empty={values.length ? undefined : "No published size scales."}
-      sections={
-        values.length
-          ? [
-              ...sections,
-              {
-                id: "small",
-                title: "Small sizes",
-                content: (
-                  <ViewStage>
-                    <div className="fvTiles">
-                      {small.map((entry) => (
-                        <Tile
-                          key={entry.name}
-                          name={entry.name}
-                          value={entry.value}
-                        >
-                          <div
-                            className="fvBox"
-                            style={{ width: entry.value, height: entry.value }}
-                          />
-                        </Tile>
-                      ))}
-                    </div>
-                  </ViewStage>
-                ),
-              },
-              {
-                id: "scale",
-                title: "Full size scale",
-                content: (
-                  <DimensionTable label="Full size scale" values={values} />
-                ),
-              },
-            ]
-          : []
-      }
+      sections={values.length ? sections : []}
     />
   );
 }
@@ -204,73 +185,79 @@ export function RadiusView({
   description,
 }: FoundationViewProps) {
   const all = useAtomValue(generatedRadiusAtom);
+  const details = useFoundationTokenDetails();
   const values = useMemo(
     () => publishedScales(all).flatMap((entry) => entry.values),
     [all],
   );
   return (
-    <FoundationViewPage
-      id="radius"
-      header={header}
-      title={title}
-      description={description}
-      empty={values.length ? undefined : "No published radius scales."}
-      sections={
-        values.length
-          ? [
-              {
-                id: "scale",
-                title: "Radius scale",
-                content: (
-                  <ViewStage>
-                    <div className="fvTiles">
-                      {values.map((entry) => (
-                        <Tile
-                          key={entry.name}
-                          name={entry.name}
-                          value={entry.value}
-                        >
-                          <div
-                            className="fvBox"
-                            style={{
-                              width: 72,
-                              height: 72,
-                              borderRadius: entry.value,
-                            }}
-                          />
-                        </Tile>
-                      ))}
-                    </div>
-                  </ViewStage>
-                ),
-              },
-              {
-                id: "on-controls",
-                title: "On controls",
-                content: (
-                  <ViewStage>
-                    <div className="fvTiles">
-                      {values
-                        .filter((_, position) => position % 3 === 0)
-                        .map((entry) => (
-                          <Tile key={entry.name} name={entry.name}>
-                            <div
+    <>
+      <FoundationViewPage
+        id="radius"
+        header={header}
+        title={title}
+        description={description}
+        empty={values.length ? undefined : "No published radius scales."}
+        sections={
+          values.length
+            ? [
+                {
+                  id: "scale",
+                  title: "Radius scale",
+                  content: (
+                    <ViewStage>
+                      <div className="fvTiles">
+                        {values.map((entry) => (
+                          <Tile
+                            key={entry.name}
+                            name={entry.name}
+                            value={entry.value}
+                            details={details}
+                          >
+                            <span
                               className="fvBox"
                               style={{
-                                width: 96,
-                                height: 32,
+                                display: "block",
+                                width: 72,
+                                height: 72,
                                 borderRadius: entry.value,
                               }}
                             />
                           </Tile>
                         ))}
-                    </div>
-                  </ViewStage>
-                ),
-              },
-            ]
-          : []
-      }
-    />
+                      </div>
+                    </ViewStage>
+                  ),
+                },
+                {
+                  id: "on-controls",
+                  title: "On controls",
+                  content: (
+                    <ViewStage>
+                      <div className="fvTiles">
+                        {values
+                          .filter((_, position) => position % 3 === 0)
+                          .map((entry) => (
+                            <Tile key={entry.name} name={entry.name}>
+                              <div
+                                className="fvBox"
+                                style={{
+                                  width: 96,
+                                  height: 32,
+                                  borderRadius: entry.value,
+                                }}
+                              />
+                            </Tile>
+                          ))}
+                      </div>
+                    </ViewStage>
+                  ),
+                },
+              ]
+            : []
+        }
+      />
+      {details.dialog}
+    </>
   );
 }

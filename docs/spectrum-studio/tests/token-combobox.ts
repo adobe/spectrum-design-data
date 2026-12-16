@@ -209,6 +209,18 @@ assert.doesNotMatch(
   elevation,
   /Manual percentage|EditableNumberField|id:\s*["']manual["']/,
 );
+
+const opacityView = readFileSync(
+  new URL("../src/views/foundation-view/OpacityView.tsx", import.meta.url),
+  "utf8",
+);
+assert.match(
+  opacityView,
+  /<TokenComboBox[\s\S]*?label="Color"/,
+  "The Opacity view picks its scale color with the shared token picker.",
+);
+assert.match(opacityView, /swatch: choice\.value/);
+assert.doesNotMatch(opacityView, /<Picker\b|PickerItem/);
 console.log(
-  "Token ComboBox matching, numeric entry, mixed values, menu rows, width probe and Elevation reuse checks passed.",
+  "Token ComboBox matching, numeric entry, mixed values, menu rows, width probe, Elevation and Opacity reuse checks passed.",
 );

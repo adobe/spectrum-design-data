@@ -33,8 +33,12 @@ import {
   FamilyChip,
   RampHead,
   RampStrip,
+  RampSwatch,
   RelatedPages,
+  ViewDetailsButton,
 } from "./parts";
+import { useFoundationTokenDetails } from "./useFoundationTokenDetails";
+import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { rampAnchor } from "./anchors";
 import type { FoundationViewProps } from "./types";
 
@@ -85,6 +89,7 @@ function PaletteView({
   const background = useAtomValue(resolvedBackgroundAtom);
   const [showValues, setShowValues] = useState(false);
   const [selected, setSelected] = useState<Selection | null>(null);
+  const details = useFoundationTokenDetails();
   const groups = useMemo(
     () => colorViewGroups(tokens, scales),
     [tokens, scales],
@@ -108,21 +113,17 @@ function PaletteView({
           columns={rampColumns(item.swatches.length)}
         >
           {item.swatches.map((entry) => (
-            <button
+            <RampSwatch
               key={entry.id}
-              type="button"
-              className="fvSwatch"
               style={{
                 background: entry.value,
                 color: textOnColor(entry.value, background.gamut),
               }}
-              aria-pressed={swatch?.id === entry.id}
+              isSelected={swatch?.id === entry.id}
               title={`${entry.name} · ${displayHex(entry.value)}`}
-              onClick={() =>
+              onChange={(isSelected) =>
                 setSelected(
-                  swatch?.id === entry.id
-                    ? null
-                    : { rampId: item.id, swatchId: entry.id },
+                  isSelected ? { rampId: item.id, swatchId: entry.id } : null,
                 )
               }
             >
@@ -130,7 +131,7 @@ function PaletteView({
               {showValues && (
                 <span className="fvSwatchValue">{displayHex(entry.value)}</span>
               )}
-            </button>
+            </RampSwatch>
           ))}
         </RampStrip>
         <DetailReveal>
@@ -142,7 +143,7 @@ function PaletteView({
               />
               <div>
                 <div>
-                  <code className="fvCode">{swatch.name}</code>
+                  <TokenNameTag name={swatch.name} />
                 </div>
                 <div className="fvMuted">{`${displayHex(swatch.value)} · ${swatch.value}`}</div>
               </div>
@@ -151,6 +152,7 @@ function PaletteView({
                 <strong>{`${measureOutputContrast(swatch.value, background.css, background.gamut).toFixed(2)}:1`}</strong>
               </div>
               <CopyNameButton text={swatch.name} />
+              <ViewDetailsButton name={swatch.name} details={details} />
             </div>
           )}
         </DetailReveal>
@@ -217,19 +219,22 @@ function PaletteView({
   ];
 
   return (
-    <FoundationViewPage
-      id="colors"
-      header={header}
-      title={title}
-      description={description}
-      subNav={subNav}
-      tools={
-        <Switch isSelected={showValues} onChange={setShowValues}>
-          Show values on swatches
-        </Switch>
-      }
-      sections={sections}
-    />
+    <>
+      <FoundationViewPage
+        id="colors"
+        header={header}
+        title={title}
+        description={description}
+        subNav={subNav}
+        tools={
+          <Switch isSelected={showValues} onChange={setShowValues}>
+            Show values on swatches
+          </Switch>
+        }
+        sections={sections}
+      />
+      {details.dialog}
+    </>
   );
 }
 

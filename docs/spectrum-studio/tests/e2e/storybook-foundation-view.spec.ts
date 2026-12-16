@@ -60,28 +60,30 @@ test("View mode spacing leaves out scales hidden from publishing", async ({
     await expect(page.locator(`#foundation-view-how-${id}`)).toHaveCount(0);
 });
 
-test("View mode opacity scale color is a single-choice picker with swatches", async ({
+test("View mode opacity scale color is a filterable token picker with swatches", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openStory(page, "opacity");
-  const picker = page.getByRole("button", { name: /^Color/ });
-  await expect(picker).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Color" })).toHaveCount(0);
-  await picker.click();
+  const field = page.getByRole("combobox", { name: "Color" });
+  await expect(field).toBeVisible();
+  await field.fill("blue-4");
   const listbox = page.getByRole("listbox");
   await expect(listbox).not.toHaveAttribute("aria-multiselectable", "true");
   const option = listbox.getByRole("option", { name: /^blue-400/ });
-  await expect(option.locator("[data-scale-color-swatch]")).toBeVisible();
+  await expect(option.locator("[data-token-swatch]")).toBeVisible();
+  await expect(listbox.getByRole("option", { name: /^red-/ })).toHaveCount(0);
   await option.click();
-  await expect(picker).toContainText("blue-400");
+  const prefix = page.locator(".tokenComboBoxPrefix [data-token-swatch]");
+  await expect(prefix).toBeVisible();
+  await expect(page.locator(".tokenComboBoxPrefix")).toContainText("blue-400");
 });
 
 test("Typography card text follows the card surface's black or white color", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openStory(page, "icons");
+  await openStory(page, "overview-cards");
   const samples = page.locator(".cardVisual-specimens .valuePreview");
   await expect(samples.first()).toBeVisible();
   const colors = await samples.evaluateAll((elements) =>
@@ -101,7 +103,9 @@ test("Typography chart draws each sample at its full value size", async ({
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openStory(page, "typography");
-  const glyphs = page.locator('.fvGrowth[data-glyph="text"] g');
+  const glyphs = page.locator(
+    '.fvGrowth[data-glyph="text"] svg[role="img"] > g',
+  );
   await expect(glyphs.first()).toBeVisible();
   const sizes = await glyphs.evaluateAll((groups) =>
     groups.map((group) => ({
@@ -118,7 +122,7 @@ test("View mode pages reflow without horizontal scrolling at a narrow width", as
   await page.setViewportSize({ width: 480, height: 900 });
   await page.goto(storyUrl("narrow"));
   await expect(
-    page.getByRole("heading", { level: 2, name: "How it works" }),
+    page.getByRole("heading", { level: 2, name: /^How .+ works?$/ }).first(),
   ).toBeVisible({ timeout: 30_000 });
   const frame = page.locator("#storybook-root > div").first();
   const widths = await frame.evaluate((element) => ({
