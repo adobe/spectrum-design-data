@@ -123,7 +123,8 @@ not arrays of files. Mode sets contain `name`, `modes`, and `default`.
 Supply behavior contracts and their extended patterns when recipes use facets,
 and icon sets when recipes use icons.
 
-The constructor checks catalog identities, mode declarations, and supported
+The dataset carries the embedded default registry (fields and vocabulary); there is no
+input for custom fields or registries yet. The constructor checks catalog identities, mode declarations, and supported
 relationship scope shapes. It is not a full JSON Schema validator. Render-time
 issues remain scene diagnostics. Unknown metadata in raw records is retained.
 
