@@ -45,7 +45,7 @@ pub struct DatasetSourceInput {
     /// When omitted the embedded catalog is kept.
     #[serde(default)]
     #[tsify(optional, type = "Record<string, unknown>[]")]
-    fields: Option<Vec<Value>>,
+    fields: Option<Value>,
     /// Registry documents (`{ values: [{ id, ... }] }`, the shape of
     /// `packages/design-data/registry/*.json`) keyed by registry file stem, for example
     /// `states`. Each one replaces the embedded registry of that name whole; registries not
@@ -55,7 +55,7 @@ pub struct DatasetSourceInput {
         optional,
         type = "Record<string, { values: Record<string, unknown>[] }>"
     )]
-    registries: Option<BTreeMap<String, Value>>,
+    registries: Option<Value>,
 }
 
 fn string_field(raw: &Value, key: &str, location: &str) -> Result<String, String> {
@@ -112,7 +112,18 @@ impl DatasetSourceInput {
             tokens.push((id, PathBuf::from("input/tokens.json"), raw));
         }
 
-        let field_docs = self.fields.clone();
+        let field_docs = match self.fields {
+            None | Some(Value::Null) => None,
+            Some(Value::Array(docs)) => Some(docs),
+            Some(_) => return Err("fields: expected an array of field records".to_string()),
+        };
+        let registry_docs: Option<BTreeMap<String, Value>> = match self.registries {
+            None | Some(Value::Null) => None,
+            Some(Value::Object(docs)) => Some(docs.into_iter().collect()),
+            Some(_) => {
+                return Err("registries: expected an object keyed by registry name".to_string())
+            }
+        };
         let field_catalog = field_docs
             .as_deref()
             .map(FieldCatalog::from_records)
@@ -226,7 +237,7 @@ impl DatasetSourceInput {
                 identity.record_field(doc);
             }
         }
-        let registry = match (self.registries, field_catalog) {
+        let registry = match (registry_docs, field_catalog) {
             (None, None) => None,
             (registries, fields) => {
                 let base = match registries {

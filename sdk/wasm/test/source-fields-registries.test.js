@@ -178,6 +178,42 @@ test("(a) the caller's field catalog replaces the embedded one, it is not merged
   ]);
 });
 
+test("(a) a non-empty caller list drops the embedded fields it omits", (t) => {
+  const zzFeel = manifest({
+    extensions: {
+      fields: [
+        {
+          name: "zzFeel",
+          kind: "semantic",
+          registry: null,
+          validation: "none",
+          serialization: { position: 30 },
+        },
+      ],
+    },
+  });
+  // renderingBehavior (embedded position 30) is not in the caller's list, so it is gone.
+  const input = source({ fields: [field("component"), field("property")] });
+  t.deepEqual(run(zzFeel, "diagnoseManifest", input), []);
+  const kept = source({
+    fields: [field("component"), field("property"), field("renderingBehavior")],
+  });
+  t.deepEqual(codes(run(zzFeel, "diagnoseManifest", kept)), ["MANIFEST-017"]);
+});
+
+test("(c) an embedded term absent from the caller's registry is not found", (t) => {
+  const add = (id) =>
+    manifest({ extensions: { registry: { states: [{ id }] } } });
+  // "hover" is an embedded state; the caller's states registry lacks it, so it is added.
+  t.deepEqual(run(add("hover"), "diagnoseManifest"), []);
+  // With no caller registry the embedded one holds it and the term is skipped.
+  const embedded = source();
+  delete embedded.registries;
+  t.deepEqual(codes(run(add("hover"), "diagnoseManifest", embedded)), [
+    "MANIFEST-015",
+  ]);
+});
+
 test("(d) a catalog without renderingBehavior: what a token using it gets", (t) => {
   const m = manifest({
     extensions: {
@@ -321,6 +357,26 @@ test("malformed fields and registries fail with a located error", (t) => {
   bad(
     { registries: { states: { values: [{}] } } },
     /registries\.states\.values\[0\].*id/,
+  );
+  bad({ fields: "x" }, /^fields: expected an array/);
+  bad({ registries: "x" }, /^registries: expected an object/);
+  bad({ registries: [] }, /^registries: expected an object/);
+  bad(
+    { registries: { states: { values: [{ id: "a" }, { id: "a" }] } } },
+    /registries\.states\.values\[1\].*duplicate id 'a'/,
+  );
+  bad(
+    { registries: { states: { values: [{ id: " " }] } } },
+    /registries\.states\.values\[0\].*nonempty/,
+  );
+  bad(
+    {
+      fields: [
+        { ...field("component"), uuid: "same" },
+        { ...field("property"), uuid: "same" },
+      ],
+    },
+    /fields\[1\].*duplicate uuid 'same'/,
   );
   bad(
     { registries: { nope: { values: [] } } },

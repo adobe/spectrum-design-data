@@ -229,6 +229,17 @@ impl FieldCatalog {
                     entry.name, entry.position
                 ));
             }
+            if let Some(uuid) = record.get("uuid").and_then(Value::as_str) {
+                if let Some(first) = records[..i]
+                    .iter()
+                    .position(|r| r.get("uuid").and_then(Value::as_str) == Some(uuid))
+                {
+                    return Err(format!(
+                        "fields[{i}] ('{}'): duplicate uuid '{uuid}' (also fields[{first}])",
+                        entry.name
+                    ));
+                }
+            }
             entries.push(entry);
         }
         entries.sort_by_key(|e| e.position);
@@ -996,13 +1007,20 @@ impl RegistryData {
                     "registries.{stem}: expected an object with a `values` array"
                 ));
             };
-            if let Some(i) = values
-                .iter()
-                .position(|e| e.get("id").and_then(Value::as_str).is_none())
-            {
-                return Err(format!(
-                    "registries.{stem}.values[{i}]: expected an object with a string `id`"
-                ));
+            let mut seen: HashSet<&str> = HashSet::new();
+            for (i, e) in values.iter().enumerate() {
+                let id = e
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .filter(|id| !id.trim().is_empty())
+                    .ok_or_else(|| {
+                        format!("registries.{stem}.values[{i}]: expected an object with a nonempty string `id`")
+                    })?;
+                if !seen.insert(id) {
+                    return Err(format!(
+                        "registries.{stem}.values[{i}]: duplicate id '{id}'"
+                    ));
+                }
             }
             texts.insert(known, doc.to_string());
         }
