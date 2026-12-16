@@ -1,5 +1,30 @@
 # @adobe/design-data-spec
 
+## 10.2.0
+
+### Minor Changes
+
+- [#2627](https://github.com/adobe/spectrum-design-data/pull/2627) [`cf9fa6a`](https://github.com/adobe/spectrum-design-data/commit/cf9fa6ac4271dc7de7902a8bc532e28284cac64b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `design-data platform move <from> <to>` for a token or relationship between two platform
+  manifests.
+  - **spec/artifact-moves.md**: new "Move" section (same uuid, added to the target before it is
+    removed from the source, proposal required, refusals) and the half-finished-move note. A target
+    that holds an equal record completes an interrupted move.
+  - **schemas/token.schema.json**: `lifecycle.moves[].direction` also accepts `move` (manifest to
+    manifest). A record that uses it needs this schema or later.
+  - **conformance**: manifest-canonical cases for a relationship `uuid` shared with or in conflict
+    with a peer, and for a token move that stopped after its add.
+  - **platforms/README.md**: names the new command.
+
+- [#2626](https://github.com/adobe/spectrum-design-data/pull/2626) [`167ddf1`](https://github.com/adobe/spectrum-design-data/commit/167ddf1b6baad1962adfd0b86342d794b41a8f6d) Thanks [@GarthDB](https://github.com/GarthDB)! - Let a token name object carry integer and array values for manifest-defined fields.
+
+  `token.schema.json` accepted only string values for name-object keys it does not name, so a token
+  using an integer-valued manifest field failed schema validation. Those keys now accept a string, an
+  integer or a non-empty array of strings, the three `valueType` values a field can declare. Named
+  foundation fields keep their exact types. SPEC-137 (renamed `name-field-value-type`) now checks
+  every name-object field against its catalog `valueType`, so a wrong type, such as text for an
+  integer field, is still an error. `scaleIndex` keeps its message. An array is non-empty. The legacy
+  key reads only string values, so an integer or array field must set `excludeFromLegacyKey: true`.
+
 ## 10.1.0
 
 ### Minor Changes

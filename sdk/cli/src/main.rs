@@ -23,6 +23,7 @@ mod lifecycle;
 mod platform_apply;
 mod platform_move;
 mod render_batch;
+mod resolve_values;
 mod spec_sheet;
 
 use std::collections::{HashMap, HashSet};
@@ -161,6 +162,8 @@ enum Commands {
         #[command(subcommand)]
         sub: BehaviorSub,
     },
+    /// Resolve exact token identities in contexts from a read-only JSON batch on stdin.
+    ResolveValues,
     /// Inspect configured `[platforms.<id>]` manifest profiles (h890.27.6)
     Platform {
         #[command(subcommand)]
@@ -6506,6 +6509,7 @@ fn main() -> ExitCode {
             release,
             tags,
         }),
+        Commands::ResolveValues => resolve_values::run(),
         Commands::Resolve {
             property,
             path,
