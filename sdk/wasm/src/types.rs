@@ -530,7 +530,7 @@ impl From<design_data_core::report::ValidationReport> for ValidationResult {
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
 pub struct ManifestDiagnostic {
-    /// `MANIFEST-001`..`MANIFEST-006`, `MANIFEST-008`..`MANIFEST-019`, `SPEC-082`, `SPEC-132`, `SPEC-133`, `SPEC-137` (a wrong-typed name-object value on a token the manifest adds) or `shadows`.
+    /// `MANIFEST-001`..`MANIFEST-006`, `MANIFEST-008`..`MANIFEST-020`, `SPEC-082`, `SPEC-132`, `SPEC-133`, `SPEC-137` (a wrong-typed name-object value on a token the manifest adds) or `shadows`.
     pub code: String,
     #[tsify(type = "\"error\" | \"warning\" | \"info\"")]
     pub severity: String,

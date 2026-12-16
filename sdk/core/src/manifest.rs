@@ -1213,7 +1213,7 @@ impl ManifestReport {
 }
 
 /// Every check a manifest has, as structured diagnostics: it applies, MANIFEST-001 to
-/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-019, SPEC-137 on the tokens it adds, the foundation pin, overrides that match
+/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-020, SPEC-137 on the tokens it adds, the foundation pin, overrides that match
 /// nothing, and extensions that shadow a foundation name.
 ///
 /// Pure: no file or network access, so it runs wherever a [`TokenGraph`] does. `foundation` is the
@@ -1329,6 +1329,7 @@ pub fn diagnose_manifest(
             Some("MANIFEST-016") => "MANIFEST-016",
             Some("MANIFEST-017") => "MANIFEST-017",
             Some("MANIFEST-019") => "MANIFEST-019",
+            Some("MANIFEST-020") => "MANIFEST-020",
             Some("MANIFEST-010") => "MANIFEST-010",
             Some("MANIFEST-011") => "MANIFEST-011",
             Some("MANIFEST-014") => "MANIFEST-014",

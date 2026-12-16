@@ -84,6 +84,27 @@
             "$ref": "token.schema.json#/$defs/nameObject",
             "description": "Renames the target token: the applied graph holds the same `uuid` under this name. The whole name object replaces the foundation's. Combinable with `value` or `$ref` in one entry (spec/manifest.md#renaming-a-token)."
           },
+          "deprecatedIn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Deprecates the target token on this platform: sets `lifecycle.deprecatedIn` on the applied record. Only this field, `deprecatedComment` and `replacedBy` may be set on a token's lifecycle by an override (spec/manifest.md#overriding-a-tokens-lifecycle)."
+          },
+          "deprecatedComment": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Sets `lifecycle.deprecatedComment`. Needs `deprecatedIn` (MANIFEST-020)."
+          },
+          "replacedBy": {
+            "oneOf": [
+              { "type": "string", "format": "uuid" },
+              {
+                "type": "array",
+                "items": { "type": "string", "format": "uuid" },
+                "minItems": 1
+              }
+            ],
+            "description": "Sets `lifecycle.replacedBy`: the uuid(s) of the replacement token(s). Needs `deprecatedIn`; the list form needs `deprecatedComment` (MANIFEST-020)."
+          },
           "reason": {
             "type": "string",
             "minLength": 1,
@@ -100,7 +121,10 @@
         "anyOf": [
           { "required": ["value"] },
           { "required": ["$ref"] },
-          { "required": ["name"] }
+          { "required": ["name"] },
+          { "required": ["deprecatedIn"] },
+          { "required": ["deprecatedComment"] },
+          { "required": ["replacedBy"] }
         ],
         "not": { "required": ["value", "$ref"] },
         "additionalProperties": false

@@ -1324,6 +1324,136 @@ impl ValidationRule for Rule019 {
     }
 }
 
+pub struct Rule020;
+
+impl ValidationRule for Rule020 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-020"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-override-lifecycle-is-consistent"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        self.check(
+            ctx.graph,
+            manifest,
+            &override_query_keys(ctx.graph, manifest),
+        )
+    }
+}
+
+impl Rule020 {
+    fn check(
+        &self,
+        graph: &TokenGraph,
+        manifest: &Value,
+        keys: &HashSet<String>,
+    ) -> Vec<Diagnostic> {
+        use crate::graph::OVERRIDE_LIFECYCLE_FIELDS;
+        let added: HashSet<&str> = entries(manifest, "/extensions/tokens")
+            .iter()
+            .filter_map(|t| t.get("uuid").and_then(Value::as_str))
+            .collect();
+        let deprecated_by_manifest: HashSet<&str> = entries(manifest, "/overrides")
+            .iter()
+            .filter(|e| e.get("deprecatedIn").is_some())
+            .filter_map(|e| e.get("target").and_then(Value::as_str))
+            .collect();
+        let mut out = Vec::new();
+        for (i, entry) in entries(manifest, "/overrides").iter().enumerate() {
+            if !OVERRIDE_LIFECYCLE_FIELDS
+                .iter()
+                .any(|f| entry.get(*f).is_some())
+            {
+                continue;
+            }
+            let target = entry.get("target").and_then(Value::as_str);
+            let path = format!("/overrides/{i}");
+            let mut found: Vec<String> = Vec::new();
+            let mut warns: Vec<String> = Vec::new();
+            let mut err = |message: String| found.push(message);
+            let deprecated = entry
+                .get("deprecatedIn")
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.is_empty());
+            if !deprecated {
+                err(format!(
+                    "overrides[{i}] sets a lifecycle field without deprecatedIn; a deprecation \
+                     names the version it starts in"
+                ));
+            }
+            if let Some(t) = target {
+                if graph
+                    .manifest_override_records_with(t, keys)
+                    .is_ok_and(|r| r.is_empty())
+                {
+                    err(format!(
+                        "overrides[{i}] sets a lifecycle field on target '{t}', which the manifest \
+                         does not override: it matches no foundation token"
+                    ));
+                }
+            }
+            let replaced = entry.get("replacedBy").unwrap_or(&Value::Null);
+            let ids: Vec<&str> = match replaced {
+                Value::String(s) => vec![s.as_str()],
+                Value::Array(a) => a.iter().filter_map(Value::as_str).collect(),
+                _ => vec![],
+            };
+            if replaced.is_array()
+                && entry
+                    .get("deprecatedComment")
+                    .and_then(Value::as_str)
+                    .is_none_or(str::is_empty)
+            {
+                err(format!(
+                    "overrides[{i}] replacedBy is a list; it needs a deprecatedComment"
+                ));
+            }
+            for id in ids {
+                if graph
+                    .manifest_override_records_with(target.unwrap_or(""), keys)
+                    .is_ok_and(|r| r.iter().any(|r| r.uuid.as_deref() == Some(id)))
+                {
+                    err(format!("overrides[{i}] replacedBy names the token itself"));
+                    continue;
+                }
+                match graph.token_by_uuid(id) {
+                    None if added.contains(id) => {}
+                    None => err(format!(
+                        "overrides[{i}] replacedBy {id} matches no token; the replacement must exist"
+                    )),
+                    Some(t) => {
+                        let dep = t
+                            .raw
+                            .pointer("/lifecycle/deprecatedIn")
+                            .and_then(Value::as_str)
+                            .is_some_and(|s| !s.is_empty());
+                        if dep || deprecated_by_manifest.contains(id) {
+                            warns.push(format!(
+                                "overrides[{i}] replacedBy {id} names a deprecated token '{}'; \
+                                 point at its replacement",
+                                t.name
+                            ));
+                        }
+                    }
+                }
+            }
+            drop(err);
+            for (sev, msgs) in [(Severity::Error, found), (Severity::Warning, warns)] {
+                for m in msgs {
+                    out.push(diag(self.id(), sev, path.clone(), target, m));
+                }
+            }
+        }
+        out
+    }
+}
+
 /// The canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
 /// `foundation` must be the graph with no manifest applied.
 pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
@@ -1354,6 +1484,7 @@ pub fn canonical_diagnostics_with(
     out.extend(Rule010.check(foundation, manifest, &keys));
     out.extend(Rule011.check(foundation, manifest, &keys));
     out.extend(Rule012.check(foundation, manifest, &keys));
+    out.extend(Rule020.check(foundation, manifest, &keys));
     match applied {
         Some(applied) => out.extend(mode_value_diagnostics(applied, manifest)),
         None => out.extend(Rule014.validate(&ctx)),
@@ -1933,5 +2064,141 @@ mod tests {
             assert!(!r.applied);
             assert_eq!(codes(&r), vec![("MANIFEST-018", Severity::Error)]);
         }
+    }
+
+    const A: &str = "3a1c0000-0000-4000-8000-0000000000a1";
+    const B: &str = "3a1c0000-0000-4000-8000-0000000000b2";
+    const OLD: &str = "3a1c0000-0000-4000-8000-0000000000c3";
+    const NEW: &str = "3a1c0000-0000-4000-8000-0000000000d4";
+
+    fn lifecycle_graph() -> crate::graph::TokenGraph {
+        let tok = |name: &str, uuid: &str, lc: Value| {
+            (
+                uuid.to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": name }, "value": "1px", "uuid": uuid, "lifecycle": lc }),
+            )
+        };
+        crate::graph::TokenGraph::from_pairs(vec![
+            tok("a", A, json!({})),
+            tok("b", B, json!({})),
+            tok("old", OLD, json!({ "deprecatedIn": "3.0.0" })),
+            tok("new", NEW, json!({})),
+        ])
+    }
+
+    fn lifecycle_findings(entry: Value, with_rule: bool) -> Vec<(String, Severity)> {
+        let g = lifecycle_graph();
+        let m = json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+            "platform": "p", "overrides": [entry] });
+        let rules: Vec<_> = default_rules()
+            .into_iter()
+            .filter(|r| with_rule || r.id() != "MANIFEST-020")
+            .collect();
+        let exceptions = HashSet::new();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: g.registry(),
+            manifest: Some(&m),
+        };
+        rules
+            .iter()
+            .flat_map(|r| r.validate(&ctx))
+            .filter(|d| d.rule_id.as_deref() == Some("MANIFEST-020"))
+            .map(|d| (d.message, d.severity))
+            .collect()
+    }
+
+    /// Each MANIFEST-020 branch reports on its own entry, and nothing once the rule is not
+    /// registered.
+    #[test]
+    fn manifest_020_override_lifecycle_branches() {
+        assert!(default_rules().iter().any(|r| r.id() == "MANIFEST-020"));
+        let ok = json!({ "target": A, "$ref": B, "deprecatedIn": "3.2.0", "replacedBy": B });
+        assert!(lifecycle_findings(ok, true).is_empty());
+        let list_ok = json!({ "target": A, "deprecatedIn": "3.2.0",
+            "deprecatedComment": "merged", "replacedBy": [B, NEW] });
+        assert!(lifecycle_findings(list_ok, true).is_empty());
+        let cases: Vec<(&str, Value, Severity)> = vec![
+            (
+                "without deprecatedIn",
+                json!({ "target": A, "replacedBy": B }),
+                Severity::Error,
+            ),
+            (
+                "without deprecatedIn",
+                json!({ "target": A, "deprecatedComment": "x" }),
+                Severity::Error,
+            ),
+            (
+                "needs a deprecatedComment",
+                json!({ "target": A, "deprecatedIn": "3.2.0", "replacedBy": [B] }),
+                Severity::Error,
+            ),
+            (
+                "matches no token",
+                json!({ "target": A, "deprecatedIn": "3.2.0",
+                    "replacedBy": "3a1c0000-0000-4000-8000-0000000000ff" }),
+                Severity::Error,
+            ),
+            (
+                "names the token itself",
+                json!({ "target": A, "deprecatedIn": "3.2.0", "replacedBy": A }),
+                Severity::Error,
+            ),
+            (
+                "does not override",
+                json!({ "target": "no-such-token", "deprecatedIn": "3.2.0" }),
+                Severity::Error,
+            ),
+            (
+                "deprecated token",
+                json!({ "target": A, "deprecatedIn": "3.2.0", "replacedBy": OLD }),
+                Severity::Warning,
+            ),
+        ];
+        for (needle, entry, severity) in cases {
+            let found = lifecycle_findings(entry.clone(), true);
+            assert!(
+                found
+                    .iter()
+                    .any(|(m, s)| m.contains(needle) && *s == severity),
+                "{entry}: {found:?}"
+            );
+            assert!(lifecycle_findings(entry, false).is_empty());
+        }
+    }
+
+    /// A lifecycle-only override puts the three fields on the applied record, leaves the value
+    /// alone, and touches only the platform that wrote it.
+    #[test]
+    fn override_lifecycle_lands_on_one_platform_only() {
+        let entry = json!({ "target": A, "$ref": B, "deprecatedIn": "3.2.0",
+            "deprecatedComment": "merged", "replacedBy": B });
+        let manifest = |entries: Value| {
+            json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "platform": "p", "overrides": entries })
+        };
+        let mut ios = lifecycle_graph();
+        ios.apply_platform_manifest(&manifest(json!([entry])))
+            .unwrap();
+        let mut web = lifecycle_graph();
+        web.apply_platform_manifest(&manifest(json!([]))).unwrap();
+        let lc = &ios.token_by_uuid(A).unwrap().raw["lifecycle"];
+        assert_eq!(lc["deprecatedIn"], "3.2.0");
+        assert_eq!(lc["deprecatedComment"], "merged");
+        assert_eq!(lc["replacedBy"], B);
+        assert_eq!(ios.token_by_uuid(A).unwrap().raw["$ref"], B);
+        assert!(web.token_by_uuid(A).unwrap().raw["lifecycle"]
+            .get("deprecatedIn")
+            .is_none());
+        // lifecycle only: the value stays
+        let mut only = lifecycle_graph();
+        only.apply_platform_manifest(&manifest(json!([{ "target": A, "deprecatedIn": "3.2.0" }])))
+            .unwrap();
+        let rec = &only.token_by_uuid(A).unwrap().raw;
+        assert_eq!(rec["value"], "1px");
+        assert_eq!(rec["lifecycle"]["deprecatedIn"], "3.2.0");
     }
 }
