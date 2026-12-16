@@ -5,6 +5,7 @@
   "values": [
     {
       "id": "item",
+      "uuid": "74852a2b-8d63-4025-87ea-6a6d871192be",
       "label": "Item",
       "description": "Individual element within a parent structure (e.g., list item)"
     }

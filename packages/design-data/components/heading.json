@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/heading.json",
   "specVersion": "1.0.0-draft",
   "name": "heading",
+  "uuid": "93f9705d-fee7-40ce-8a75-416ec2811e9f",
   "displayName": "Heading",
   "description": "Heading is a typography component used to create various levels of hierarchies between text.",
   "meta": {

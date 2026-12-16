@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/in-field-progress-circle.json",
   "specVersion": "1.0.0-draft",
   "name": "in-field-progress-circle",
+  "uuid": "b01223d3-1888-4658-a42f-f86932810123",
   "displayName": "In field progress circle",
   "description": "In field progress circles indicate progress for loading states within form fields and input areas.",
   "meta": {

@@ -1,0 +1,8 @@
+{
+  "name": "interfaceLevel",
+  "modes": ["base", "elevated"],
+  "default": "base",
+  "$extensions": {
+    "com.adobe.spectrum-studio": { "layer": "chrome", "n": 1, "tags": ["a"] }
+  }
+}

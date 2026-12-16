@@ -16,10 +16,42 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::discovery::discover_json_files;
-use crate::naming::extract_legacy_key;
+use crate::naming::extract_legacy_key_in;
 use crate::query;
 use crate::registry::RegistryData;
 use crate::CoreError;
+
+static REGISTRY_WARNINGS_TO_STDERR: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+/// Dedup is per process, not per dataset: a host that loads two datasets with the same warning
+/// text sees it once.
+static REGISTRY_WARNINGS_SEEN: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// Make every dataset load print its registry fallback warnings to stderr (the CLI turns this on;
+/// libraries, the wasm crates and the full-screen TUI leave it off).
+pub fn set_registry_warnings_to_stderr(on: bool) {
+    REGISTRY_WARNINGS_TO_STDERR.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// [`emit_registry_warnings`] when [`set_registry_warnings_to_stderr`] is on, else nothing.
+pub fn report_registry_warnings(warnings: &[String]) {
+    if REGISTRY_WARNINGS_TO_STDERR.load(std::sync::atomic::Ordering::Relaxed) {
+        emit_registry_warnings(warnings);
+    }
+}
+
+/// Print `warning: <text>` on stderr, once per distinct text for the whole process.
+pub fn emit_registry_warnings(warnings: &[String]) {
+    let mut seen = REGISTRY_WARNINGS_SEEN
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    for w in warnings {
+        if !seen.contains(w) {
+            seen.push(w.clone());
+            eprintln!("warning: {w}");
+        }
+    }
+}
 
 /// Cascade layer (Foundation < Platform < Product).
 ///
@@ -214,11 +246,36 @@ pub struct TokenRecord {
     pub layer: Layer,
 }
 
+/// Shared registry vocabulary carried on a [`TokenGraph`]; defaults to the embedded copy.
+#[derive(Debug, Clone)]
+pub struct RegistryHandle(std::sync::Arc<RegistryData>);
+
+impl Default for RegistryHandle {
+    fn default() -> Self {
+        Self(RegistryData::embedded_arc().clone())
+    }
+}
+
 /// Token graph across files.
 #[derive(Debug, Clone, Default)]
 pub struct TokenGraph {
+    /// Registry vocabulary the validation rules and the crosswalk check read. Read through
+    /// [`Self::registry`], replaced through [`Self::set_registry`].
+    registry: RegistryHandle,
+    /// The registry before a platform manifest's terms joined it, when one did (MANIFEST-015
+    /// judges a manifest's terms against this, not the merged copy).
+    foundation_registry: Option<std::sync::Arc<RegistryData>>,
+    /// Warnings from loading the dataset's `registry/` folder: one per registry that fell back
+    /// to this CLI's embedded copy. Empty when the graph carries the embedded vocabulary.
+    pub registry_warnings: Vec<String>,
+    /// Other platforms' merged manifest documents, set by a host that checks this manifest
+    /// against them (`MANIFEST-009`). Empty unless a caller sets it.
+    peer_manifests: Vec<serde_json::Value>,
     pub tokens: HashMap<String, TokenRecord>,
     pub mode_sets: Vec<ModeSetRecord>,
+    /// Optional uuids of mode sets, modes and fields, kept beside the cached records
+    /// (see [`crate::identity`]). The cache stores this map in its own table.
+    pub identity: crate::identity::IdentitySide,
     pub components: Vec<ComponentRecord>,
     /// Platform-extension declarations, populated only via a platform manifest's
     /// `extensions.platformExtensions` (see [`PlatformExtensionRecord`]).
@@ -303,6 +360,69 @@ pub struct TokenGraph {
 }
 
 impl TokenGraph {
+    /// The other manifests `MANIFEST-009` compares registry terms against; empty unless set.
+    pub fn peer_manifests(&self) -> &[serde_json::Value] {
+        &self.peer_manifests
+    }
+
+    /// Set the other manifests `MANIFEST-009` compares registry terms against.
+    #[must_use]
+    pub fn with_peer_manifests(mut self, peers: Vec<serde_json::Value>) -> Self {
+        self.peer_manifests = peers;
+        self
+    }
+
+    /// The registry vocabulary this graph validates against (the embedded copy by default).
+    pub fn registry(&self) -> &RegistryData {
+        &self.registry.0
+    }
+
+    /// The registry without any platform manifest's terms: [`Self::registry`] unless
+    /// [`Self::merge_manifest_registry_terms`] added some.
+    pub fn foundation_registry(&self) -> &RegistryData {
+        self.foundation_registry
+            .as_deref()
+            .unwrap_or(&self.registry.0)
+    }
+
+    /// Add the registry terms of a platform manifest to the registry the rules read, keeping the
+    /// registry as it was for [`Self::foundation_registry`].
+    pub fn merge_manifest_registry_terms(
+        &mut self,
+        manifest: &serde_json::Value,
+    ) -> Result<(), String> {
+        let merged = self.registry.0.with_manifest_terms(manifest)?;
+        let before = self.registry.0.clone();
+        self.set_registry(std::sync::Arc::new(merged));
+        self.foundation_registry = Some(before);
+        Ok(())
+    }
+
+    /// Replace the registry vocabulary.
+    ///
+    /// A graph carries the embedded vocabulary until this is called, and every rule reads the
+    /// vocabulary through [`Self::registry`]. Whoever builds a registry from a dataset must call
+    /// this right after loading (or use [`Self::load_dataset_registry`]); otherwise rules keep
+    /// seeing the embedded terms and ignore the dataset's own.
+    pub fn set_registry(&mut self, registry: std::sync::Arc<RegistryData>) {
+        self.registry = RegistryHandle(registry);
+        self.foundation_registry = None;
+        // The legacy keys expand registry long forms (icon and size `tokenName`s), so the index
+        // built under the previous handle can disagree with this one.
+        self.rebuild_legacy_name_index();
+    }
+
+    /// Build the registry vocabulary from the `registry/` folder next to a `tokens/` root
+    /// (`<dataset>/tokens` and `<dataset>/registry`) and install it with [`Self::set_registry`].
+    /// A root not named `tokens`, or a dataset without that folder, keeps the embedded
+    /// vocabulary. See [`RegistryData::from_dataset_dir`] for the per-registry fallback.
+    pub fn load_dataset_registry(&mut self, root: &Path) {
+        let (registry, warnings) = RegistryData::for_tokens_root(root);
+        self.set_registry(registry);
+        report_registry_warnings(&warnings);
+        self.registry_warnings = warnings;
+    }
+
     /// Load sidecar name maps from a directory of `*.json` files.
     ///
     /// Each file is `{ "<token-slug>": { <name-object> }, … }`.  All files are
@@ -375,7 +495,9 @@ impl TokenGraph {
         }
         if let Some(dir) = mode_sets_dir {
             if dir.is_dir() {
-                graph.mode_sets.extend(Self::load_spec_mode_sets(dir)?);
+                let (sets, side) = Self::load_spec_mode_sets_with_identity(dir)?;
+                graph.mode_sets.extend(sets);
+                graph.identity.merge(side);
                 // Rebuild now that mode_sets is complete: legacy_name_index's
                 // scale/colorScheme tie-break (see rebuild_legacy_name_index)
                 // reads mode_sets for its defaults, and it was already built
@@ -406,7 +528,9 @@ impl TokenGraph {
             Self::from_json_dir_with_names_and_catalogs(root, None, mode_sets_dir, components_dir)?;
         if let Some(dir) = fields_dir {
             if dir.is_dir() {
-                graph.fields = Self::load_spec_fields(dir)?;
+                let (fields, side) = Self::load_spec_fields_with_identity(dir)?;
+                graph.fields = fields;
+                graph.identity.merge(side);
             }
         }
         Ok(graph)
@@ -492,6 +616,7 @@ impl TokenGraph {
             _ => HashMap::new(),
         };
         let mut g = TokenGraph::default();
+        g.load_dataset_registry(root);
         for path in discover_json_files(root)? {
             let text = std::fs::read_to_string(&path)?;
             let value: Value = serde_json::from_str(&text)?;
@@ -536,7 +661,7 @@ impl TokenGraph {
                     // Register legacy name → key so inline composite `{name}`
                     // refs can resolve against cascade tokens (keyed file:index).
                     if let Some(name_val) = tok_obj.get("name") {
-                        if let Some(legacy_key) = extract_legacy_key(name_val) {
+                        if let Some(legacy_key) = extract_legacy_key_in(g.registry(), name_val) {
                             g.legacy_name_index
                                 .entry(legacy_key)
                                 .or_insert_with(|| key.clone());
@@ -564,8 +689,9 @@ impl TokenGraph {
             };
 
             if looks_like_mode_set_doc(obj) {
-                if let Some(d) = parse_mode_set(&path, obj) {
+                if let Some(d) = parse_mode_set(&path, obj)? {
                     g.mode_sets.push(d);
+                    g.identity.record_mode_set(obj);
                 }
                 continue;
             }
@@ -623,17 +749,27 @@ impl TokenGraph {
     /// (fields: `name`, `modes`, `default`). Returns all successfully parsed
     /// declarations; silently skips files that do not match the mode set shape.
     pub fn load_spec_mode_sets(dir: &Path) -> Result<Vec<ModeSetRecord>, CoreError> {
+        Ok(Self::load_spec_mode_sets_with_identity(dir)?.0)
+    }
+
+    /// [`Self::load_spec_mode_sets`] plus the uuids found on the declarations (the mode
+    /// set's own `uuid` and the `uuid` of any mode written in object form).
+    pub fn load_spec_mode_sets_with_identity(
+        dir: &Path,
+    ) -> Result<(Vec<ModeSetRecord>, crate::identity::IdentitySide), CoreError> {
         let mut out = Vec::new();
+        let mut side = crate::identity::IdentitySide::default();
         for path in discover_json_files(dir)? {
             let text = std::fs::read_to_string(&path)?;
             let value: Value = serde_json::from_str(&text)?;
             if let Some(obj) = value.as_object() {
-                if let Some(d) = parse_mode_set(&path, obj) {
+                if let Some(d) = parse_mode_set(&path, obj)? {
                     out.push(d);
+                    side.record_mode_set(obj);
                 }
             }
         }
-        Ok(out)
+        Ok((out, side))
     }
 
     /// Merge tokens for tests / conformance (global token id → record).
@@ -685,8 +821,13 @@ impl TokenGraph {
             );
         }
         Self {
+            registry: RegistryHandle::default(),
+            foundation_registry: None,
+            registry_warnings: Vec::new(),
+            peer_manifests: Vec::new(),
             tokens,
             mode_sets: Vec::new(),
+            identity: Default::default(),
             components: Vec::new(),
             platform_extensions: Vec::new(),
             component_option_extensions: Vec::new(),
@@ -734,8 +875,13 @@ impl TokenGraph {
             tokens.insert(record.name.clone(), record);
         }
         let mut graph = Self {
+            registry: RegistryHandle::default(),
+            foundation_registry: None,
+            registry_warnings: Vec::new(),
+            peer_manifests: Vec::new(),
             tokens,
             mode_sets: Vec::new(),
+            identity: Default::default(),
             components: Vec::new(),
             platform_extensions: Vec::new(),
             component_option_extensions: Vec::new(),
@@ -879,7 +1025,11 @@ impl TokenGraph {
             let known: HashSet<String> = if kind == "tokens" {
                 self.tokens
                     .values()
-                    .filter_map(|r| r.raw.get("name").and_then(extract_legacy_key))
+                    .filter_map(|r| {
+                        r.raw
+                            .get("name")
+                            .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                    })
                     .collect()
             } else {
                 self.relationships
@@ -921,7 +1071,10 @@ impl TokenGraph {
     ///    (`spec/cascade.md` type safety / SPEC-006); a type change is a
     ///    [`CoreError::ParseError`]. The replaced record keeps every original field
     ///    and gains `overriddenBy` (`{platform}` or `{manifest}`) and `overriddenFrom`
-    ///    (the first, foundation `value` or `$ref`).
+    ///    (the first, foundation `value` or `$ref`). An entry with a `name` object also
+    ///    renames the token: same `uuid`, new `name`, the old name resolves no more, and
+    ///    `overriddenFrom` gains the old `name`. A rename that targets several tokens, or
+    ///    that takes a name another token has, is [`CoreError::ParseError`] (`MANIFEST-013`).
     /// 3. `extensions.tokens` — net-new platform tokens inserted at
     ///    [`Layer::Platform`].
     /// 4. `modeSetRestrictions` — returned so the caller can seed a
@@ -935,6 +1088,42 @@ impl TokenGraph {
         &mut self,
         manifest: &Value,
     ) -> Result<PlatformManifest, CoreError> {
+        // 0. extensions.registry — terms the manifest adds to a registry. First, so every
+        // later step and the validation rules read the vocabulary the manifest completes.
+        if let Some(by_registry) = manifest
+            .get("extensions")
+            .and_then(|e| e.get("registry"))
+            .and_then(Value::as_object)
+        {
+            let mut merged: Option<RegistryData> = None;
+            for (name, terms) in by_registry {
+                let terms = terms.as_array().map_or(&[][..], Vec::as_slice);
+                let base = merged.as_ref().unwrap_or_else(|| self.registry());
+                merged = Some(base.with_extra_terms(name, terms).map_err(|why| {
+                    CoreError::ParseError(format!(
+                        "platform manifest extensions.registry/{name}: {why}"
+                    ))
+                })?);
+            }
+            if let Some(registry) = merged {
+                self.set_registry(std::sync::Arc::new(registry));
+            }
+        }
+        // extensions.fields — into the registry's field catalog too, so naming, SPEC-102/103,
+        // queries and the builder see a manifest field like a foundation one. Step 7 keeps the
+        // graph's field list.
+        if let Some(fields) = manifest
+            .get("extensions")
+            .and_then(|e| e.get("fields"))
+            .and_then(Value::as_array)
+        {
+            let merged = self.registry().with_extra_fields(fields).map_err(|why| {
+                CoreError::ParseError(format!(
+                    "MANIFEST-018 (validate-manifest): platform manifest extensions.{why}"
+                ))
+            })?;
+            self.set_registry(std::sync::Arc::new(merged));
+        }
         // Name keys a query may use, taken before include and exclude prune the graph.
         let known_keys = query::manifest_query_keys(self);
         // includeNames are checked against the foundation set, before any filter.
@@ -972,10 +1161,11 @@ impl TokenGraph {
             }
             Some(names @ Value::Object(_)) => {
                 if let Some(keep) = string_set(names.get("tokens")) {
+                    let reg = self.registry.0.clone();
                     self.tokens.retain(|_, r| {
                         r.raw
                             .get("name")
-                            .and_then(extract_legacy_key)
+                            .and_then(|n| extract_legacy_key_in(&reg, n))
                             .is_some_and(|k| keep.contains(&k))
                     });
                 }
@@ -1005,6 +1195,11 @@ impl TokenGraph {
         self.rebuild_uuid_index();
         self.rebuild_legacy_name_index();
 
+        // 1b. extensions.components `op: rename` — one pass over the applied graph, before any
+        // override reads a token by name.
+        self.apply_component_renames(manifest)?;
+        let mode_set_renames = self.apply_mode_set_renames(manifest)?;
+
         // 2. overrides — typed, Platform layer, type-preserving.
         let mut unmatched_overrides: Vec<UnmatchedOverride> = Vec::new();
         if let Some(overrides) = manifest.get("overrides").and_then(|v| v.as_array()) {
@@ -1013,6 +1208,7 @@ impl TokenGraph {
                     continue;
                 };
                 let matches = self.resolve_override_targets(target, &known_keys)?;
+                let matches_len = matches.len();
                 if matches.is_empty() {
                     unmatched_overrides.push(UnmatchedOverride {
                         index: idx,
@@ -1030,11 +1226,46 @@ impl TokenGraph {
                             m
                         }
                     };
-                    let previous = if let Some(v) = synthetic.get("value") {
+                    let renames = entry.get("name");
+                    let sets_value = entry.get("value").is_some() || entry.get("$ref").is_some();
+                    let mut previous = if !sets_value && renames.is_some() {
+                        serde_json::json!({})
+                    } else if let Some(v) = synthetic.get("value") {
                         serde_json::json!({ "value": v })
                     } else {
                         serde_json::json!({ "$ref": synthetic.get("$ref") })
                     };
+                    let mut renamed_from: Option<String> = None;
+                    if let Some(new_name) = renames {
+                        let named = self.tokens_named_by(target).max(matches_len);
+                        if named > 1 {
+                            return Err(CoreError::ParseError(format!(
+                                "MANIFEST-013: manifest overrides[{idx}] for target {target:?} \
+                                 renames {named} tokens; a rename targets one token (use a uuid)"
+                            )));
+                        }
+                        if !new_name.is_object() {
+                            return Err(CoreError::ParseError(format!(
+                                "MANIFEST-013: manifest overrides[{idx}] name must be a name object"
+                            )));
+                        }
+                        let old_legacy = synthetic
+                            .get("name")
+                            .and_then(|n| extract_legacy_key_in(self.registry(), n));
+                        if let Some(other) = self.rename_collision(&shadowed_key, new_name) {
+                            return Err(CoreError::ParseError(format!(
+                                "MANIFEST-013: manifest overrides[{idx}] renames {target:?} to a name \
+                                 that token '{other}' already has"
+                            )));
+                        }
+                        if let (Some(old), Some(map)) =
+                            (synthetic.get("name").cloned(), previous.as_object_mut())
+                        {
+                            map.insert("name".to_string(), old);
+                        }
+                        synthetic.insert("name".to_string(), new_name.clone());
+                        renamed_from = old_legacy;
+                    }
                     if let Some(new_value) = entry.get("value") {
                         if let Some(orig) = &orig_value {
                             if json_kind(orig) != json_kind(new_value) {
@@ -1051,7 +1282,7 @@ impl TokenGraph {
                     } else if let Some(ref_val) = entry.get("$ref") {
                         synthetic.remove("value");
                         synthetic.insert("$ref".to_string(), ref_val.clone());
-                    } else {
+                    } else if renames.is_none() {
                         continue;
                     }
                     if let Some(u) = &uuid {
@@ -1071,7 +1302,20 @@ impl TokenGraph {
                     // the Foundation-layer entry in place, rather than shadowing it
                     // under a synthetic key — leaving no stale duplicate behind for
                     // callers to accidentally see (spectrum-design-data-h890.10).
-                    let key = shadowed_key;
+                    let mut key = shadowed_key.clone();
+                    // An object-format token is keyed by its own legacy name: a rename moves the
+                    // key too, so the old name stops resolving by direct key lookup.
+                    if let Some(old) = &renamed_from {
+                        if *old == key {
+                            if let Some(new_key) = raw
+                                .get("name")
+                                .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                            {
+                                self.tokens.remove(&key);
+                                key = new_key;
+                            }
+                        }
+                    }
                     if let Some(u) = &uuid {
                         self.uuid_index.insert(u.clone(), key.clone());
                     }
@@ -1088,6 +1332,11 @@ impl TokenGraph {
                             layer: Layer::Platform,
                         },
                     );
+                    if renames.is_some() {
+                        // The old name must stop resolving and the new one start to.
+                        self.rebuild_uuid_index();
+                        self.rebuild_legacy_name_index();
+                    }
                 }
             }
         }
@@ -1140,6 +1389,21 @@ impl TokenGraph {
             .and_then(|v| v.as_object())
         {
             for (ms_name, restr) in obj {
+                // An old name is read as the new one, unless it is itself some set's new name
+                // (a swap), where it already means the new set.
+                let reads_old = !mode_set_renames.values().any(|n| n == ms_name);
+                if let Some(new) = mode_set_renames.get(ms_name).filter(|_| reads_old) {
+                    if obj.contains_key(new) {
+                        return Err(CoreError::ParseError(format!(
+                            "MANIFEST-013: manifest modeSetRestrictions names the renamed mode set \
+                             both as '{ms_name}' and '{new}'; keep one"
+                        )));
+                    }
+                }
+                let ms_name = mode_set_renames
+                    .get(ms_name)
+                    .filter(|_| reads_old)
+                    .unwrap_or(ms_name);
                 if let Some(allowed) = restr.get("allowed").and_then(|v| v.as_array()) {
                     let modes: Vec<String> = allowed
                         .iter()
@@ -1160,13 +1424,22 @@ impl TokenGraph {
             .and_then(|v| v.as_array())
         {
             for entry in entries {
+                // A rename was applied in step 1b.
+                if entry.get("op").and_then(Value::as_str) == Some("rename") {
+                    continue;
+                }
                 let Some(name) = entry.get("name").and_then(|v| v.as_str()) else {
                     continue;
                 };
+                // `op` belongs to the manifest's entry (MANIFEST-016), not to the record.
+                let mut raw = entry.clone();
+                if let Some(o) = raw.as_object_mut() {
+                    o.remove("op");
+                }
                 let record = ComponentRecord {
                     name: name.to_string(),
                     file: PathBuf::from("manifest.json"),
-                    raw: entry.clone(),
+                    raw,
                     layer: Layer::Platform,
                 };
                 upsert_by_key(&mut self.components, |c| c.name == name, record);
@@ -1357,6 +1630,9 @@ impl TokenGraph {
                     .and_then(|v| v.as_str())
                     .filter(|s| !s.is_empty())
                     .map(str::to_string);
+                if let Some(doc) = entry.as_object() {
+                    self.identity.record_field(doc);
+                }
                 let record = FieldRecord {
                     name: name.to_string(),
                     required,
@@ -1369,8 +1645,9 @@ impl TokenGraph {
         // 7b. extensions.modeSets — platform-local mode-set declarations and
         // edits, keyed by "op" (mirrors extensions.relationships' add/override/
         // remove grammar):
-        //   - no "op": add-or-replace the whole set by name (unchanged
-        //     behavior). New name = a clean new platform axis; existing name =
+        //   - no "op", or "op": "replace": add-or-replace the whole set by name
+        //     (MANIFEST-016 asks for the explicit "replace" when the name is a
+        //     foundation set). New name = a clean new platform axis; existing name =
         //     the platform's version replaces it for this platform's
         //     resolution only — the foundation catalog is untouched.
         //   - "op": "addMode" / "removeMode" — add or drop a single mode value
@@ -1389,6 +1666,10 @@ impl TokenGraph {
             .and_then(|v| v.as_array())
         {
             for entry in entries {
+                // A rename was applied in step 1b.
+                if entry.get("op").and_then(Value::as_str) == Some("rename") {
+                    continue;
+                }
                 // An "op" key present but not a string (e.g. a number or bool) must
                 // not silently fall through to the plain-add path below — that would
                 // treat a malformed op entry as an untargeted add and drop it via the
@@ -1420,7 +1701,7 @@ impl TokenGraph {
                     name
                 };
                 match op {
-                    None => {
+                    None | Some("replace") => {
                         let Some(modes) = entry.get("modes").and_then(|v| v.as_array()) else {
                             continue;
                         };
@@ -1428,10 +1709,14 @@ impl TokenGraph {
                         else {
                             continue;
                         };
-                        let modes: Vec<String> = modes
-                            .iter()
-                            .filter_map(|m| m.as_str().map(String::from))
-                            .collect();
+                        let modes = crate::identity::mode_names(modes).map_err(|e| {
+                            CoreError::ParseError(format!(
+                                "platform manifest extensions.modeSets \"{name}\": {e}"
+                            ))
+                        })?;
+                        if let Some(doc) = entry.as_object() {
+                            self.identity.record_mode_set(doc);
+                        }
                         let record = ModeSetRecord {
                             file: PathBuf::from("manifest.json"),
                             name: name.to_string(),
@@ -1530,6 +1815,7 @@ impl TokenGraph {
                             .find(|m| m.name == name)
                             .expect("existence already checked above");
                         target.modes.retain(|m| m != mode);
+                        self.identity.forget_mode(name, mode);
                     }
                     Some("setDefault") => {
                         let default_mode = entry
@@ -1587,12 +1873,13 @@ impl TokenGraph {
                             )));
                         }
                         self.mode_sets.retain(|m| m.name != name);
+                        self.identity.forget_mode_set(name);
                     }
                     Some(other) => {
                         return Err(CoreError::ParseError(format!(
                             "platform manifest extensions.modeSets entry has unknown op \
-                             \"{other}\" (expected \"addMode\", \"removeMode\", \"setDefault\", \
-                             or \"remove\", or omit \"op\" to add/replace the whole set)"
+                             \"{other}\" (expected \"replace\", \"rename\", \"addMode\", \"removeMode\", \
+                             \"setDefault\", or \"remove\", or omit \"op\" to add/replace the whole set)"
                         )));
                     }
                 }
@@ -1601,7 +1888,7 @@ impl TokenGraph {
 
         // Crosswalks must reference the active catalog, including this manifest's
         // mode-set additions/removals and crosswalks inherited from earlier layers.
-        let registries = RegistryData::embedded();
+        let registries = self.registry.0.clone();
         for record in &self.platform_extensions {
             let extends = &record.extends;
             // Preserve both field ("state") and registry-basename ("states") keys.
@@ -1823,6 +2110,512 @@ impl TokenGraph {
         Ok(Vec::new())
     }
 
+    /// How many tokens a non-query `target` names: a set-level id or a legacy name shared by the
+    /// members of a scale or colorScheme set names all of them, though lookup picks one.
+    fn tokens_named_by(&self, target: &str) -> usize {
+        if target.contains('=') {
+            return 0;
+        }
+        if let Some(children) = self.concept_id_index.get(target) {
+            return children.len();
+        }
+        if self.uuid_index.contains_key(target) || self.tokens.contains_key(target) {
+            return 1;
+        }
+        self.tokens
+            .values()
+            .filter(|r| {
+                r.raw
+                    .get("name")
+                    .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                    .as_deref()
+                    == Some(target)
+            })
+            .count()
+    }
+
+    /// The key of another token that already has the name `new_name` (the whole name object, or
+    /// the same legacy key in the same `scale` and `colorScheme` mode), if any. `own_key` is the
+    /// token being renamed.
+    fn rename_collision(&self, own_key: &str, new_name: &Value) -> Option<String> {
+        let axes = |n: &Value| {
+            (
+                n.get("scale").and_then(Value::as_str).map(str::to_string),
+                n.get("colorScheme")
+                    .and_then(Value::as_str)
+                    .map(str::to_string),
+            )
+        };
+        // A number and its decimal text name the same thing (`scaleIndex` 200 and "200").
+        let text = |v: &Value| match v {
+            Value::String(s) => s.clone(),
+            other => other.to_string(),
+        };
+        let same_name = |a: &Value, b: &Value| match (a.as_object(), b.as_object()) {
+            (Some(a), Some(b)) => {
+                a.len() == b.len()
+                    && a.iter()
+                        .all(|(k, v)| b.get(k).is_some_and(|w| text(v) == text(w)))
+            }
+            _ => a == b,
+        };
+        let new_legacy = extract_legacy_key_in(self.registry(), new_name);
+        let mut hits: Vec<&String> = self
+            .tokens
+            .iter()
+            .filter(|(k, _)| k.as_str() != own_key)
+            .filter(|(_, r)| {
+                r.raw.get("name").is_some_and(|n| {
+                    same_name(n, new_name)
+                        || (new_legacy.is_some()
+                            && extract_legacy_key_in(self.registry(), n) == new_legacy
+                            && axes(n) == axes(new_name))
+                })
+            })
+            .map(|(k, _)| k)
+            .collect();
+        hits.sort();
+        hits.first().map(|k| (*k).clone())
+    }
+
+    /// The component whose `uuid` is `uuid`, if any. A linear scan: the catalog is a few hundred
+    /// records and a manifest holds a handful of renames.
+    pub fn component_by_uuid(&self, uuid: &str) -> Option<&ComponentRecord> {
+        self.components
+            .iter()
+            .find(|c| c.raw.get("uuid").and_then(Value::as_str) == Some(uuid))
+    }
+
+    /// Step 1b of [`Self::apply_platform_manifest`]: apply every `extensions.components` entry
+    /// with `"op": "rename"` (`MANIFEST-013`). An entry names a foundation component by `uuid`
+    /// and gives its new `name`; every place the old name is used follows:
+    ///
+    /// * the component record (`name`, `raw.name`), now at [`Layer::Platform`];
+    /// * a component's `anatomy[].component`, `slots[].demo[].component` and `slots[].accepts[]`;
+    /// * a visual's and a behavior's `component`, and a behavior's `composes.*.component` and string
+    ///   `collection.item`;
+    /// * a relationship's `scope.component`, but **not** its `legacyKey`: a pinned legacy key keeps
+    ///   its value, so legacy output stays stable;
+    /// * a token's `name.component`; the token's key follows when it is its own legacy key.
+    ///
+    /// A foundation with no components (a host that loaded no catalog, such as the wasm
+    /// Dataset) cannot tell a missing uuid from an unloaded catalog, so the pass skips there.
+    /// An entry whose uuid no foundation component holds, a new name another component (or a
+    /// manifest component) already has, or two entries for one name is a
+    /// [`CoreError::ParseError`] naming `MANIFEST-013`. A rename to the component's own name
+    /// changes nothing (`MANIFEST-010` warns).
+    fn apply_component_renames(&mut self, manifest: &Value) -> Result<(), CoreError> {
+        let entries: Vec<(usize, &Value)> = manifest
+            .get("extensions")
+            .and_then(|e| e.get("components"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
+            .collect();
+        if entries.is_empty() || self.components.is_empty() {
+            return Ok(());
+        }
+        // old name -> new name, and the position of each component record to rename.
+        let mut renames: HashMap<String, String> = HashMap::new();
+        for (idx, entry) in &entries {
+            let (Some(uuid), Some(new_name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.components[{idx}] rename needs a uuid and a name"
+                )));
+            };
+            let Some(old) = self.component_by_uuid(uuid).map(|c| c.name.clone()) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.components[{idx}] renames uuid {uuid}, \
+                     but no foundation component has that uuid (a foundation component without \
+                     a uuid cannot be renamed)"
+                )));
+            };
+            if renames.insert(old.clone(), new_name.to_string()).is_some() {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.components[{idx}] renames component \
+                     '{old}' a second time"
+                )));
+            }
+        }
+        // The end state: every foundation name not being renamed, the new names, and the
+        // names the manifest's own component entries add or replace.
+        let mut taken: HashSet<&str> = self
+            .components
+            .iter()
+            .filter(|c| !renames.contains_key(&c.name))
+            .map(|c| c.name.as_str())
+            .collect();
+        for entry in manifest
+            .get("extensions")
+            .and_then(|e| e.get("components"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|e| e.get("op").and_then(Value::as_str) != Some("rename"))
+        {
+            if let Some(n) = entry.get("name").and_then(Value::as_str) {
+                taken.insert(n);
+            }
+        }
+        for (idx, entry) in &entries {
+            let new_name = entry
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let uuid = entry
+                .get("uuid")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let old = self.component_by_uuid(uuid).map(|c| c.name.as_str());
+            if old == Some(new_name) {
+                continue;
+            }
+            if !taken.insert(new_name) {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.components[{idx}] renames {} to \
+                     '{new_name}', a name another component already has",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
+        }
+        renames.retain(|old, new| old != new);
+        if renames.is_empty() {
+            return Ok(());
+        }
+
+        let rename_str = |v: &mut Value| {
+            if let Some(new) = v.as_str().and_then(|s| renames.get(s)) {
+                *v = Value::String(new.clone());
+            }
+        };
+        let rename_field = |obj: &mut Value, key: &str| {
+            if let Some(v) = obj.get_mut(key) {
+                rename_str(v);
+            }
+        };
+        for c in &mut self.components {
+            if let Some(new) = renames.get(&c.name) {
+                c.name = new.clone();
+                c.layer = Layer::Platform;
+                rename_field(&mut c.raw, "name");
+            }
+            for part in c
+                .raw
+                .get_mut("anatomy")
+                .and_then(Value::as_array_mut)
+                .into_iter()
+                .flatten()
+            {
+                rename_field(part, "component");
+            }
+            for slot in c
+                .raw
+                .get_mut("slots")
+                .and_then(Value::as_array_mut)
+                .into_iter()
+                .flatten()
+            {
+                for demo in slot
+                    .get_mut("demo")
+                    .and_then(Value::as_array_mut)
+                    .into_iter()
+                    .flatten()
+                {
+                    rename_field(demo, "component");
+                }
+                for accepted in slot
+                    .get_mut("accepts")
+                    .and_then(Value::as_array_mut)
+                    .into_iter()
+                    .flatten()
+                {
+                    rename_str(accepted);
+                }
+            }
+        }
+        for v in &mut self.visuals {
+            if let Some(new) = renames.get(&v.component) {
+                v.component = new.clone();
+            }
+            rename_field(&mut v.raw, "component");
+        }
+        for b in &mut self.behaviors {
+            if let Some(new) = renames.get(&b.component) {
+                b.component = new.clone();
+            }
+            rename_field(&mut b.raw, "component");
+            // A group's `collection.item` names the component its items are.
+            if let Some(item) = b.raw.get_mut("collection").and_then(|c| c.get_mut("item")) {
+                rename_str(item);
+            }
+            for composed in b
+                .raw
+                .get_mut("composes")
+                .and_then(Value::as_object_mut)
+                .into_iter()
+                .flat_map(|m| m.values_mut())
+            {
+                rename_field(composed, "component");
+            }
+        }
+        // `legacyKey` is left alone on purpose: a pinned legacy key keeps its value.
+        for r in &mut self.relationships {
+            if let Some(scope) = r.raw.get_mut("scope") {
+                rename_field(scope, "component");
+            }
+        }
+        let touched: Vec<String> = self
+            .tokens
+            .iter()
+            .filter(|(_, t)| {
+                t.raw
+                    .get("name")
+                    .and_then(|n| n.get("component"))
+                    .and_then(Value::as_str)
+                    .is_some_and(|c| renames.contains_key(c))
+            })
+            .map(|(k, _)| k.clone())
+            .collect();
+        for key in touched {
+            let Some(mut rec) = self.tokens.remove(&key) else {
+                continue;
+            };
+            let old_legacy = rec
+                .raw
+                .get("name")
+                .and_then(|n| extract_legacy_key_in(self.registry(), n));
+            if let Some(name) = rec.raw.get_mut("name") {
+                rename_field(name, "component");
+            }
+            let mut new_key = key;
+            if old_legacy.as_deref() == Some(new_key.as_str()) {
+                if let Some(k) = rec
+                    .raw
+                    .get("name")
+                    .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                {
+                    if !self.tokens.contains_key(&k) {
+                        new_key = k;
+                    }
+                }
+            }
+            rec.name.clone_from(&new_key);
+            self.tokens.insert(new_key, rec);
+        }
+        self.rebuild_uuid_index();
+        self.rebuild_legacy_name_index();
+        self.reindex_relationship_tokens();
+        Ok(())
+    }
+
+    /// The mode set whose `uuid` is `uuid`, if any (the uuid lives on [`Self::identity`]).
+    pub fn mode_set_by_uuid(&self, uuid: &str) -> Option<&ModeSetRecord> {
+        let name = self.identity.mode_set_name_by_uuid(uuid)?;
+        self.mode_sets.iter().find(|m| m.name == name)
+    }
+
+    /// Step 1b of [`Self::apply_platform_manifest`]: apply every `extensions.modeSets` entry with
+    /// `"op": "rename"` (`MANIFEST-013`). An entry names a mode set of the graph by `uuid` and
+    /// gives its new `name`; every place the old name is a key follows: the set record, the
+    /// identity side, each token's `name` object key, each relationship's `scope.options` key and
+    /// each platform extension's `extends`. Returns `old -> new`, which the caller applies to
+    /// the manifest's `modeSetRestrictions` keys. Other `modeSets` ops on the same set name it
+    /// by its new name.
+    ///
+    /// The foundation mode sets `colorScheme`, `scale` and `contrast` are refused: legacy
+    /// output, routing and the reserved-key checks name them. A graph with no mode sets (the
+    /// wasm Dataset) skips the pass. An unknown uuid, a new name another mode set has, or two
+    /// entries for one set is a [`CoreError::ParseError`] naming `MANIFEST-013`.
+    fn apply_mode_set_renames(
+        &mut self,
+        manifest: &Value,
+    ) -> Result<HashMap<String, String>, CoreError> {
+        const FOUNDATION: &[&str] = &["colorScheme", "scale", "contrast"];
+        let entries: Vec<(usize, &Value)> = manifest
+            .get("extensions")
+            .and_then(|e| e.get("modeSets"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
+            .collect();
+        let mut renames: HashMap<String, String> = HashMap::new();
+        if entries.is_empty() || self.mode_sets.is_empty() {
+            return Ok(renames);
+        }
+        for (idx, entry) in &entries {
+            let (Some(uuid), Some(new_name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] rename needs a uuid and a name"
+                )));
+            };
+            let Some(old) = self.mode_set_by_uuid(uuid).map(|m| m.name.clone()) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames uuid {uuid}, \
+                     but no mode set has that uuid (a mode set without a uuid cannot be renamed)"
+                )));
+            };
+            if FOUNDATION.contains(&old.as_str()) {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames the foundation \
+                     mode set '{old}'; colorScheme, scale and contrast cannot be renamed"
+                )));
+            }
+            if renames.insert(old.clone(), new_name.to_string()).is_some() {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames mode set \
+                     '{old}' a second time"
+                )));
+            }
+        }
+        let mut taken: HashSet<&str> = self
+            .mode_sets
+            .iter()
+            .filter(|m| !renames.contains_key(&m.name))
+            .map(|m| m.name.as_str())
+            .collect();
+        for e in manifest
+            .get("extensions")
+            .and_then(|e| e.get("modeSets"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|e| e.get("op").is_none_or(|o| o.as_str() == Some("replace")))
+        {
+            if let Some(n) = e.get("name").and_then(Value::as_str) {
+                taken.insert(n);
+            }
+        }
+        for (idx, entry) in &entries {
+            let new_name = entry
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let uuid = entry
+                .get("uuid")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let old = self.mode_set_by_uuid(uuid).map(|m| m.name.as_str());
+            if old == Some(new_name) {
+                continue;
+            }
+            if !taken.insert(new_name) {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames {} to \
+                     '{new_name}', a name another mode set already has",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
+            // A name-object key a token already uses for something else.
+            if crate::validate::rules::spec040::RESERVED.contains(&new_name)
+                || matches!(new_name, "value" | "legacyKey" | "$ref")
+                || self.fields.iter().any(|f| f.name == new_name)
+            {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames {} to \
+                     '{new_name}', a name-object key that is reserved or a field name",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
+        }
+        renames.retain(|old, new| old != new);
+        if renames.is_empty() {
+            return Ok(renames);
+        }
+
+        for m in &mut self.mode_sets {
+            if let Some(new) = renames.get(&m.name) {
+                m.name.clone_from(new);
+            }
+        }
+        self.identity.rename_mode_sets(&renames);
+        // All keys move at once (a swap or a chain is fine); landing on a key the object already
+        // holds would overwrite data, so that is refused.
+        let rekey = |v: &mut Value, at: &str| -> Result<(), CoreError> {
+            let Some(obj) = v.as_object_mut() else {
+                return Ok(());
+            };
+            if !obj.keys().any(|k| renames.contains_key(k)) {
+                return Ok(());
+            }
+            let old_obj = std::mem::take(obj);
+            let mut out = serde_json::Map::new();
+            for (k, val) in old_obj {
+                let k = renames.get(&k).cloned().unwrap_or(k);
+                if out.insert(k.clone(), val).is_some() {
+                    return Err(CoreError::ParseError(format!(
+                        "MANIFEST-013: a mode-set rename makes {at} hold the key '{k}' twice"
+                    )));
+                }
+            }
+            *obj = out;
+            Ok(())
+        };
+        for (key, rec) in &mut self.tokens {
+            if let Some(name) = rec.raw.get_mut("name") {
+                rekey(name, &format!("token '{key}'"))?;
+            }
+        }
+        for r in &mut self.relationships {
+            if let Some(options) = r.raw.get_mut("scope").and_then(|s| s.get_mut("options")) {
+                let at = format!(
+                    "relationship {}",
+                    r.uuid.as_deref().unwrap_or("without a uuid")
+                );
+                rekey(options, &at)?;
+            }
+        }
+        for rec in &mut self.platform_extensions {
+            if let Some(new) = renames.get(&rec.extends) {
+                rec.extends.clone_from(new);
+            }
+            if let Some(v) = rec.raw.get_mut("extends") {
+                if let Some(new) = v.as_str().and_then(|s| renames.get(s)) {
+                    *v = Value::String(new.clone());
+                }
+            }
+        }
+        self.rebuild_uuid_index();
+        self.rebuild_legacy_name_index();
+        self.reindex_relationship_tokens();
+        Ok(renames)
+    }
+
+    /// The foundation token whose `uuid` is `uuid`, if any.
+    pub fn token_by_uuid(&self, uuid: &str) -> Option<&TokenRecord> {
+        self.uuid_index.get(uuid).and_then(|k| self.tokens.get(k))
+    }
+
+    /// The foundation records an `overrides[]` target names, as `apply_platform_manifest` would
+    /// resolve it (a query expression, then uuid, graph key or legacy name). Empty when it
+    /// names nothing. Used by the MANIFEST-010 to MANIFEST-012 checks.
+    pub fn manifest_override_records(&self, target: &str) -> Result<Vec<&TokenRecord>, CoreError> {
+        self.manifest_override_records_with(target, &query::manifest_query_keys(self))
+    }
+
+    /// As [`Self::manifest_override_records`], with the query keys ([`query::manifest_query_keys`])
+    /// built once by the caller, so a check over many entries scans the graph once, not per entry.
+    pub fn manifest_override_records_with(
+        &self,
+        target: &str,
+        known_keys: &HashSet<String>,
+    ) -> Result<Vec<&TokenRecord>, CoreError> {
+        Ok(self
+            .resolve_override_targets(target, known_keys)?
+            .into_iter()
+            .filter_map(|(key, ..)| self.tokens.get(&key))
+            .collect())
+    }
+
     /// Rebuild `uuid_index` and `concept_id_index` from the current `tokens` map
     /// (after filtering or cache reload).
     ///
@@ -1886,7 +2679,7 @@ impl TokenGraph {
         let mut candidates: HashMap<String, Vec<&str>> = HashMap::new();
         for (key, rec) in &self.tokens {
             if let Some(name_val) = rec.raw.get("name") {
-                if let Some(legacy_key) = extract_legacy_key(name_val) {
+                if let Some(legacy_key) = extract_legacy_key_in(self.registry(), name_val) {
                     candidates.entry(legacy_key).or_default().push(key.as_str());
                 }
             }
@@ -1997,7 +2790,15 @@ impl TokenGraph {
     /// `required` field (boolean, defaults to `false`), and an optional
     /// `description` field (string). Silently skips files missing a `name`.
     pub fn load_spec_fields(dir: &Path) -> Result<Vec<FieldRecord>, CoreError> {
+        Ok(Self::load_spec_fields_with_identity(dir)?.0)
+    }
+
+    /// [`Self::load_spec_fields`] plus each field's optional `uuid`.
+    pub fn load_spec_fields_with_identity(
+        dir: &Path,
+    ) -> Result<(Vec<FieldRecord>, crate::identity::IdentitySide), CoreError> {
         let mut out = Vec::new();
+        let mut side = crate::identity::IdentitySide::default();
         for path in discover_json_files(dir)? {
             let text = std::fs::read_to_string(&path)?;
             let value: Value = serde_json::from_str(&text)?;
@@ -2017,10 +2818,11 @@ impl TokenGraph {
                         required,
                         description,
                     });
+                    side.record_field(obj);
                 }
             }
         }
-        Ok(out)
+        Ok((out, side))
     }
 
     /// Attach field records loaded from a fields catalog directory.
@@ -2735,21 +3537,25 @@ fn looks_like_mode_set_doc(obj: &serde_json::Map<String, Value>) -> bool {
             .any(|v| v.as_object().is_some_and(|o| o.contains_key("$schema")))
 }
 
-fn parse_mode_set(path: &Path, obj: &serde_json::Map<String, Value>) -> Option<ModeSetRecord> {
-    let name = obj.get("name")?.as_str()?.to_string();
-    let default_mode = obj.get("default")?.as_str()?.to_string();
-    let modes: Vec<String> = obj
-        .get("modes")?
-        .as_array()?
-        .iter()
-        .filter_map(|v| v.as_str().map(str::to_string))
-        .collect();
-    Some(ModeSetRecord {
+fn parse_mode_set(
+    path: &Path,
+    obj: &serde_json::Map<String, Value>,
+) -> Result<Option<ModeSetRecord>, CoreError> {
+    let (Some(name), Some(default_mode), Some(items)) = (
+        obj.get("name").and_then(Value::as_str),
+        obj.get("default").and_then(Value::as_str),
+        obj.get("modes").and_then(Value::as_array),
+    ) else {
+        return Ok(None);
+    };
+    let modes = crate::identity::mode_names(items)
+        .map_err(|e| CoreError::ParseError(format!("{}: {e}", path.display())))?;
+    Ok(Some(ModeSetRecord {
         file: path.to_path_buf(),
-        name,
+        name: name.to_string(),
         modes,
-        default_mode,
-    })
+        default_mode: default_mode.to_string(),
+    }))
 }
 
 /// Count the name-object fields in `raw` that match the given context map.
@@ -2829,6 +3635,20 @@ impl TokenGraph {
             r.uuid.as_deref() == Some(target)
                 || r.raw.get("setUuid").and_then(|v| v.as_str()) == Some(target)
         })
+    }
+
+    /// Every relationship `uuid` and `setUuid`: the set [`Self::relationship_target_exists`]
+    /// tests membership of, for a caller checking many targets in one pass.
+    pub fn relationship_anchors(&self) -> HashSet<&str> {
+        self.relationships
+            .iter()
+            .flat_map(|r| {
+                r.uuid
+                    .as_deref()
+                    .into_iter()
+                    .chain(r.raw.get("setUuid").and_then(|v| v.as_str()))
+            })
+            .collect()
     }
 
     /// Relationships that are members of the mode-set group `set_uuid`
@@ -3438,6 +4258,25 @@ mod tests {
         }
     }
 
+    #[test]
+    fn manifest_crosswalk_reads_the_graph_registry() {
+        let manifest = json!({"extensions": {"platformExtensions": [{
+            "platform": "iOS", "extends": "state",
+            "extensions": [{"termId": "zzz-extra-state"}]
+        }]}});
+        let err = foundation_graph()
+            .apply_platform_manifest(&manifest)
+            .unwrap_err();
+        assert!(err.to_string().contains("zzz-extra-state"), "{err}");
+
+        let mut graph = foundation_graph();
+        graph.set_registry(crate::registry::test_registry_with(
+            "states",
+            json!({"id": "zzz-extra-state"}),
+        ));
+        graph.apply_platform_manifest(&manifest).unwrap();
+    }
+
     /// Build a small foundation graph for manifest cascade tests.
     fn foundation_graph() -> TokenGraph {
         TokenGraph::from_pairs(vec![
@@ -3457,6 +4296,58 @@ mod tests {
                 json!({"name": {"property": "background-color", "component": "checkbox"}, "value": "#bbb", "uuid": "u-chk-bg"}),
             ),
         ])
+    }
+
+    #[test]
+    fn manifest_field_joins_the_registry_catalog_before_queries_are_checked() {
+        let field = |extra: Value| {
+            let mut f = json!({
+                "name": "zzNote", "kind": "semantic", "registry": null,
+                "validation": "none", "serialization": {"position": 90},
+                "excludeFromLegacyKey": true
+            });
+            f.as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            f
+        };
+        let mut g = foundation_graph();
+        assert!(g.registry().fields().get("zzNote").is_none());
+        g.apply_platform_manifest(&json!({
+            "exclude": ["zzNote=x"],
+            "extensions": {"fields": [field(json!({}))]}
+        }))
+        .unwrap();
+        let e = g.registry().fields().get("zzNote").unwrap();
+        assert_eq!((e.position, e.exclude_from_legacy_key), (90, true));
+        assert!(g.fields.iter().any(|f| f.name == "zzNote"));
+
+        // A replace keeps the foundation position order and swaps the definition.
+        let mut g = foundation_graph();
+        g.apply_platform_manifest(&json!({"extensions": {"fields": [
+            field(json!({"name": "state", "op": "replace", "reason": "r", "serialization": {"position": 77}}))
+        ]}}))
+        .unwrap();
+        assert_eq!(g.registry().fields().get("state").unwrap().position, 77);
+        let pos: Vec<_> = g
+            .registry()
+            .fields()
+            .entries_by_position()
+            .iter()
+            .map(|e| e.position)
+            .collect();
+        assert!(pos.windows(2).all(|w| w[0] <= w[1]));
+
+        // Not a field declaration: an error, not a silent skip.
+        let mut g = foundation_graph();
+        let err = g
+            .apply_platform_manifest(&json!({"extensions": {"fields": [{"name": "bad"}]}}))
+            .unwrap_err();
+        let msg = err.to_string();
+        assert!(
+            msg.contains("MANIFEST-018") && msg.contains("serialization.position"),
+            "{msg}"
+        );
     }
 
     #[test]
@@ -5338,5 +6229,44 @@ mod tests {
             "S2_ChevronSize400.svg"
         );
         assert!(g.icon("workflow", "add", 100).is_some());
+    }
+
+    mod non_embedded {
+        use super::*;
+
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn legacy_name_lookups_read_the_graph_registry() {
+            let g = icon_graph();
+            assert!(g.resolve_alias_key("zz-icon-long-size-100").is_some());
+            assert!(g.resolve_alias_key("zz-ic-size-100").is_none());
+            let manifest = json!({"includeNames": {"tokens": ["zz-icon-long-size-100"]}});
+            let mut kept = g.clone();
+            kept.apply_platform_manifest(&manifest).unwrap();
+            assert_eq!(
+                kept.tokens.len(),
+                1,
+                "includeNames matches the handle's legacy key"
+            );
+            let mut embedded = g.clone();
+            embedded.set_registry(crate::registry::RegistryData::embedded_arc().clone());
+            assert!(embedded.apply_platform_manifest(&manifest).is_err());
+        }
     }
 }

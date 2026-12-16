@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/bar-panel.json",
   "specVersion": "1.0.0-draft",
   "name": "bar-panel",
+  "uuid": "d4bfc050-70d4-452a-8214-fbed84024477",
   "displayName": "Bar panel",
   "description": "A panel anchored to an edge, exposing a drag handle for moving it. Also called a toolbar.",
   "meta": {

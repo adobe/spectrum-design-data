@@ -5,176 +5,209 @@
   "values": [
     {
       "id": "body",
+      "uuid": "12f05200-b8ce-4559-900a-3430e68dc886",
       "label": "Body",
       "reason": "static-text"
     },
     {
       "id": "code",
+      "uuid": "ea239c9c-0d19-4c20-beb7-eaac6e02c723",
       "label": "Code",
       "reason": "static-text"
     },
     {
       "id": "detail",
+      "uuid": "0d5ab1e1-ce18-4a8e-9806-a5917aaf2b0e",
       "label": "Detail",
       "reason": "static-text"
     },
     {
       "id": "heading",
+      "uuid": "23ca1409-4e64-4d27-bb63-7c63429fa173",
       "label": "Heading",
       "reason": "static-text"
     },
     {
       "id": "title",
+      "uuid": "96f51d5a-d9e6-4872-981d-b553eff15626",
       "label": "Title",
       "reason": "static-text"
     },
     {
       "id": "field-label",
+      "uuid": "a57176c5-3428-4e54-aed1-03904b540836",
       "label": "Field label",
       "reason": "static-text"
     },
     {
       "id": "help-text",
+      "uuid": "8973d375-e98d-42a6-92d0-7bf1f6d25f59",
       "label": "Help text",
       "reason": "static-text"
     },
     {
       "id": "badge",
+      "uuid": "d62174b5-66ff-41e4-9eb0-b7289a0b5315",
       "label": "Badge",
       "reason": "static-display"
     },
     {
       "id": "status-light",
+      "uuid": "bf705b50-5ea3-4dea-ac3a-0729352201ef",
       "label": "Status light",
       "reason": "static-display"
     },
     {
       "id": "illustrated-message",
+      "uuid": "52e36548-c0bf-448a-a7d8-9bd2e3cdd1f4",
       "label": "Illustrated message",
       "reason": "static-display"
     },
     {
       "id": "color-loupe",
+      "uuid": "ebd86b64-dd5d-45f6-850b-290bbf3ba214",
       "label": "Color loupe",
       "reason": "static-display"
     },
     {
       "id": "divider",
+      "uuid": "37a0d1bc-92e9-47c5-ad8e-91624aace126",
       "label": "Divider",
       "reason": "static-display"
     },
     {
       "id": "avatar",
+      "uuid": "8ca6b8be-906a-4d13-b3f7-5af37de3e911",
       "label": "Avatar",
       "reason": "static-display",
       "description": "A pressable avatar is carried by the component that contains it (avatar-group)."
     },
     {
       "id": "thumbnail",
+      "uuid": "9963e44e-4053-421b-ad29-3cf6bb125308",
       "label": "Thumbnail",
       "reason": "static-display",
       "description": "Exempt unless selectable in a collection; a selectable thumbnail needs a contract through that collection."
     },
     {
       "id": "opacity-checkerboard",
+      "uuid": "e957188d-8ab5-4835-ada7-86613b09f4cb",
       "label": "Opacity checkerboard",
       "reason": "decorative"
     },
     {
       "id": "coach-indicator",
+      "uuid": "ef049d90-4c21-4ca3-b905-7b5560b9e878",
       "label": "Coach indicator",
       "reason": "decorative",
       "description": "Coach mark carries the behavior."
     },
     {
       "id": "bar-panel",
+      "uuid": "d2513b83-1541-4d7c-bbf6-a63567229816",
       "label": "Bar panel",
       "reason": "container"
     },
     {
       "id": "card",
+      "uuid": "be011302-75b6-44db-8dfd-420db908a267",
       "label": "Card",
       "reason": "container"
     },
     {
       "id": "card-horizontal",
+      "uuid": "1e591b7e-356f-4753-8196-3e7de37abf77",
       "label": "Card horizontal",
       "reason": "container"
     },
     {
       "id": "collection-card",
+      "uuid": "87f36a8d-aacd-4df2-a7d3-1dd26d2e0957",
       "label": "Collection card",
       "reason": "container"
     },
     {
       "id": "user-card",
+      "uuid": "f0259b2b-cdd3-489f-a2a9-d5f51dfdfb85",
       "label": "User card",
       "reason": "container"
     },
     {
       "id": "stack-item",
+      "uuid": "4f901f79-6b9f-41fc-941e-034ad5e43c9f",
       "label": "Stack item",
       "reason": "container"
     },
     {
       "id": "standard-panel",
+      "uuid": "3a3f55d4-6fd2-45fd-b9a3-f20bdc531b34",
       "label": "Standard panel",
       "reason": "container"
     },
     {
       "id": "field",
+      "uuid": "869ae616-2ee2-4242-ac2b-8bdaf25a1ece",
       "label": "Field",
       "reason": "container",
       "description": "The label and description association rule goes in the contract of each control."
     },
     {
       "id": "form-item",
+      "uuid": "f1fa0205-cbab-4ce9-a2b9-7bea67a1d54a",
       "label": "Form item",
       "reason": "container",
       "description": "The label and description association rule goes in the contract of each control."
     },
     {
       "id": "color-handle",
+      "uuid": "070e023e-0a6e-4f88-bef4-1c4fdeac3f14",
       "label": "Color handle",
       "reason": "sub-part",
       "description": "A sub-part of color-area, color-slider and color-wheel, covered by their contracts."
     },
     {
       "id": "color-control",
+      "uuid": "2f97f86e-0732-48dd-be39-6d2889395fa4",
       "label": "Color control",
       "reason": "sub-part",
       "description": "The shared track base under color-slider, color-area and color-wheel (it declares a track part only), covered by their contracts."
     },
     {
       "id": "single-calendar",
+      "uuid": "36813ef0-e691-418f-bb0d-91dcc843ca6e",
       "label": "Single calendar",
       "reason": "deprecated",
       "description": "Deprecated; use calendar instead."
     },
     {
       "id": "double-calendar",
+      "uuid": "3a31e3b7-99b4-4545-b821-983e3c6b5da3",
       "label": "Double calendar",
       "reason": "deprecated",
       "description": "Deprecated; use calendar instead."
     },
     {
       "id": "triple-calendar",
+      "uuid": "5a5540ad-a598-4a39-8d42-614c09399547",
       "label": "Triple calendar",
       "reason": "deprecated",
       "description": "Deprecated; use calendar instead."
     },
     {
       "id": "scroll-zoom-bar",
+      "uuid": "89e0ab01-2953-4ba3-9fd9-2b56a5a2692e",
       "label": "Scroll zoom bar",
       "reason": "deprecated"
     },
     {
       "id": "bottom-navigation-android",
+      "uuid": "83c35802-e365-45a4-9c08-74b9a85dea4d",
       "label": "Bottom navigation (Android)",
       "reason": "deprecated"
     },
     {
       "id": "tray",
+      "uuid": "78645ef7-4f3b-497f-bc14-2f441c55191b",
       "label": "Tray",
       "reason": "deprecated"
     }

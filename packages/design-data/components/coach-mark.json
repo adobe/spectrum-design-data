@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/coach-mark.json",
   "specVersion": "1.0.0-draft",
   "name": "coach-mark",
+  "uuid": "b7f8eb1b-69d6-4814-a60f-31f546ad2bfc",
   "displayName": "Coach mark",
   "description": "Coach marks provide contextual guidance to users by highlighting specific interface elements.",
   "meta": {

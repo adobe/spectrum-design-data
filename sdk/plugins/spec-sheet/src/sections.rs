@@ -683,14 +683,14 @@ fn states_table(graph: &TokenGraph, component: &str, raw: &Value) -> Option<Valu
 /// reading of the drawing), and what the diagram leaves out. `None` without a contract, or when
 /// it cannot be explored, so the placeholder stays.
 fn behavior_graph(graph: &TokenGraph, component: &str) -> Option<Vec<Value>> {
-    use design_data_core::behavior::{all_capabilities, explore, Limits, Model};
+    use design_data_core::behavior::{all_capabilities_in, explore, Limits, Model};
     let contract = graph.behaviors.iter().find(|b| b.component == component)?;
     let contracts: Vec<Value> = graph.behaviors.iter().map(|b| b.raw.clone()).collect();
     let model = Model::new(&contract.raw, &graph.behavior_patterns, &contracts).ok()?;
     let g = explore(
         &model,
-        design_data_core::registry::RegistryData::embedded(),
-        &all_capabilities(),
+        graph.registry(),
+        &all_capabilities_in(graph.registry()),
         Limits::default(),
     )
     .ok()?;
@@ -1381,6 +1381,58 @@ mod tests {
                 ["set-max", "End, Home", "Web key bindings (r)"],
             ]
         );
+    }
+
+    /// The state diagram reads the graph's registry: a tooltip transition that `needs` a
+    /// capability is drawn only when the graph's registry lists it.
+    #[test]
+    fn state_diagram_reads_the_graph_registry_capabilities() {
+        use design_data_core::registry::RegistryData;
+        let registry = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../packages/design-data/registry");
+        let dir = std::env::temp_dir().join(format!("sdd-s4-registry-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for e in std::fs::read_dir(&registry).unwrap() {
+            let e = e.unwrap();
+            std::fs::copy(e.path(), dir.join(e.file_name())).unwrap();
+        }
+        let caps = dir.join("capabilities.json");
+        let mut v: Value = serde_json::from_str(&std::fs::read_to_string(&caps).unwrap()).unwrap();
+        v["values"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|c| c["id"] == "pointer-hover");
+        std::fs::write(&caps, serde_json::to_string(&v).unwrap()).unwrap();
+        let (reduced, warnings) = RegistryData::from_dataset_dir(&dir);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(warnings.is_empty(), "{warnings:?}");
+
+        let with_gated_edge = || {
+            let mut g = graph(true);
+            let tooltip = g
+                .behaviors
+                .iter_mut()
+                .find(|b| b.component == "tooltip")
+                .unwrap();
+            tooltip.raw["transitions"] = json!([{
+                "on": "activate", "needs": ["keyboard"],
+                "guard": {"facet": "open", "is": "false"},
+                "do": {"set": {"isOpen": true}}, "emit": "change"
+            }]);
+            g
+        };
+        let has_edge = |g: &TokenGraph| {
+            behavior_graph(g, "tooltip").unwrap()[1]["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r[1] == "activate")
+        };
+        let full = with_gated_edge();
+        let mut narrow = with_gated_edge();
+        narrow.set_registry(std::sync::Arc::new(reduced));
+        assert!(has_edge(&full));
+        assert!(!has_edge(&narrow));
     }
 
     const GUARD: &str = "disabled=false and readOnly=false";

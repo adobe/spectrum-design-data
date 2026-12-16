@@ -476,3 +476,32 @@ fn validate_warns_when_a_platform_recipe_does_not_resolve() {
     assert!(count_rule(&report, "warnings", "SPEC-079") > 0, "{report}");
     assert_eq!(count_rule(&report, "errors", "SPEC-079"), 0, "{report}");
 }
+
+/// A fragment for a registry that carries data, without that data, is refused at load, naming
+/// the registry, through the CLI.
+#[test]
+fn validate_manifest_rejects_a_facet_fragment_without_its_data() {
+    let project = setup_project_without_manifest_key(json!({
+        "specVersion": "1.0.0-draft",
+        "foundationVersion": "1.0.0"
+    }));
+    let fixture_manifest = repo_root().join(
+        "packages/design-data-spec/conformance/manifest-extensions/invalid/registry-facets-missing-data/manifest.json",
+    );
+    Command::cargo_bin("design-data")
+        .expect("binary design-data")
+        .current_dir(project.path())
+        .args([
+            "validate-manifest",
+            "tokens",
+            "--manifest",
+            fixture_manifest
+                .to_str()
+                .expect("fixture path is valid UTF-8"),
+        ])
+        .assert()
+        .code(1)
+        .stderr(contains(
+            "registry \"facets\": facet 'x' needs a non-empty `values`",
+        ));
+}

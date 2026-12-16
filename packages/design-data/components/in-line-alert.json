@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/in-line-alert.json",
   "specVersion": "1.0.0-draft",
   "name": "in-line-alert",
+  "uuid": "61768ae9-34c1-4f5a-a7b1-e0b94301d3c6",
   "displayName": "In-line alert",
   "description": "In-line alerts display a non-modal message associated with objects in a view. These are often used in form validation, providing a place to aggregate feedback related to multiple fields.",
   "meta": {

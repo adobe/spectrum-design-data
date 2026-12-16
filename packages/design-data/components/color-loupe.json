@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/color-loupe.json",
   "specVersion": "1.0.0-draft",
   "name": "color-loupe",
+  "uuid": "09bad501-1b02-4acc-bdbc-88f49e033c6a",
   "displayName": "Color loupe",
   "description": "A color loupe shows the output color that would otherwise be covered by a cursor, stylus, or finger during color selection.",
   "meta": {

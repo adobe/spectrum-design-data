@@ -54,6 +54,35 @@ design-data suggest-context --out /tmp/context-review.json [--exclude-typography
 design-data spec-sheet action-button --format markdown -o action-button.md
 ```
 
+## Read-only value-resolution batches
+
+`design-data resolve-values` reads a JSON batch from standard input. It does not
+load an embedded dataset, apply a platform manifest, or write files. Reporting
+adapters supply the records and declared mode contexts explicitly.
+
+```sh
+design-data resolve-values < comparison-input.json
+```
+
+The input has `records`, `modeSets`, and `queries` arrays. Each record contains `id`, `source`,
+and a canonical token object in `raw`. Each query contains the record `id` and a
+`context` object, such as `{"colorScheme":"dark","contrast":"regular"}`.
+Optional `selectConcept: true` selects the context-appropriate sibling of the
+starting record's concept; by default the starting record is exact.
+Each mode-set declaration supplies `name`, `modes`, and `default`; a mode is a
+string or a `{ "name": ..., "uuid": ... }` object, as in dataset mode sets.
+
+The JSON result has one entry per query: `id`, `selectedId`, `label`, `context`,
+`value`, `chain`, and `issue`. Concept selection uses the core cascade resolver:
+filter incompatible contexts, then apply declared-default specificity. UUID
+references retain exact targets. Unavailable targets, cycles, duplicate ids or
+UUIDs, null values, ambiguous siblings, and missing or incompatible contexts
+return a null value and a diagnostic; tied or incomplete selections also return
+a null `selectedId` and `label`. When `modeSets` is not empty, a context axis or
+mode it does not declare is a diagnostic. They never substitute an arbitrary
+value. The command always prints JSON to standard output and reads only
+standard input. Malformed batches fail the command with a nonzero exit status.
+
 ## Configuration
 
 Drop a `.design-data.toml` in your project root to point at a specific dataset version:
@@ -72,7 +101,9 @@ To apply a platform manifest, register it under `[platforms]` and select it with
 `default_platform`. `design-data catalog export --out DIR` writes the
 platform-merged component and guideline catalogs. A project that commits generated
 output can pin the CLI with a top-level `cli_version = ">=0.36.5, <0.38.0"`.
-`design-data platform doctor` checks a platform repo's whole setup in one go. See
+`design-data platform doctor` checks a platform repo's whole setup in one go.
+`design-data platform diff <id>` shows what the manifest changes, and
+`design-data platform apply <id> --out <dir>` writes the applied dataset. See
 [Configuring design-data for your platform](https://opensource.adobe.com/spectrum-design-data/articles/configuring-design-data-for-your-platform/).
 
 ## License

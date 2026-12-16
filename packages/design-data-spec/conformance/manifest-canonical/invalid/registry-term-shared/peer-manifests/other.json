@@ -1,0 +1,14 @@
+{
+  "platform": "other",
+  "extensions": {
+    "registry": {
+      "states": [
+        {
+          "id": "long-pressed",
+          "label": "Long pressed",
+          "precedence": 77
+        }
+      ]
+    }
+  }
+}

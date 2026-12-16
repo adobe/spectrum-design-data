@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/search-field.json",
   "specVersion": "1.0.0-draft",
   "name": "search-field",
+  "uuid": "bd401f0b-22b8-471a-8abc-6e66e56f0d2e",
   "displayName": "Search field",
   "description": "A search field is used for searching and filtering items.",
   "meta": {

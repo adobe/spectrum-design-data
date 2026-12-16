@@ -1,0 +1,10 @@
+{
+  "layer": 1,
+  "errors": [
+    {
+      "rule_id": "SPEC-137",
+      "severity": "error",
+      "message_pattern": "name\\.scaleIndex must be an integer"
+    }
+  ]
+}

@@ -20,7 +20,7 @@ moon run sdk:build       # cargo build --workspace
 moon run sdk:test        # cargo test --workspace
 moon run sdk:lint        # cargo clippy --workspace -- -D warnings
 moon run sdk:fmt         # cargo fmt --all (local only)
-moon run sdk:codegen     # regenerates core/src/registry_data.rs from token JSON
+moon run sdk:codegen     # regenerates core/src/registry_data.rs (the embedded fallback copy of registry/) from the dataset JSON
 moon run sdk:codegen-check  # verifies codegen is up to date (CI)
 moon run sdk:tui         # run the TUI locally
 ```

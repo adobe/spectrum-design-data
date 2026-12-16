@@ -443,9 +443,12 @@ impl From<design_data_core::suggest::SuggestionResult> for SuggestResult {
     }
 }
 
-impl From<&design_data_core::graph::TokenRecord> for TokenResult {
-    fn from(r: &design_data_core::graph::TokenRecord) -> Self {
-        let spec = design_data_core::specificity::specificity(r);
+impl TokenResult {
+    pub(crate) fn new(
+        catalog: &design_data_core::registry::FieldCatalog,
+        r: &design_data_core::graph::TokenRecord,
+    ) -> Self {
+        let spec = design_data_core::specificity::specificity(catalog, r);
         Self {
             name: r.name.clone(),
             raw: r.raw.clone(),
@@ -457,7 +460,7 @@ impl From<&design_data_core::graph::TokenRecord> for TokenResult {
                 .raw
                 .get("name")
                 .and_then(design_data_core::naming::extract_legacy_key),
-            tier: design_data_core::token_tier::effective(r).to_string(),
+            tier: design_data_core::token_tier::effective(catalog, r).to_string(),
             tier_source: design_data_core::token_tier::source_raw(&r.raw).to_string(),
             purpose_fields: spec.purpose_fields.clone(),
             purpose_count: spec.purpose_fields.len(),
@@ -516,6 +519,92 @@ impl From<design_data_core::report::ValidationReport> for ValidationResult {
             warnings,
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// Manifest diagnostics
+// ---------------------------------------------------------------------------
+
+/// One finding about a platform manifest. Mirrors `design_data_core::manifest::ManifestDiagnostic`.
+#[derive(Debug, Clone, Serialize, Deserialize, Tsify)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+#[serde(rename_all = "camelCase")]
+pub struct ManifestDiagnostic {
+    /// `MANIFEST-001`..`MANIFEST-006`, `MANIFEST-008`..`MANIFEST-019`, `SPEC-082`, `SPEC-132`, `SPEC-133`, `SPEC-137` (a wrong-typed name-object value on a token the manifest adds) or `shadows`.
+    pub code: String,
+    #[tsify(type = "\"error\" | \"warning\" | \"info\"")]
+    pub severity: String,
+    pub message: String,
+    /// The token, component or artifact the finding is about.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target: Option<String>,
+    /// JSON pointer to the manifest entry.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry: Option<String>,
+}
+
+impl From<&design_data_core::manifest::ManifestDiagnostic> for ManifestDiagnostic {
+    fn from(d: &design_data_core::manifest::ManifestDiagnostic) -> Self {
+        use design_data_core::report::Severity;
+        Self {
+            code: d.code.to_string(),
+            severity: match d.severity {
+                Severity::Error => "error",
+                Severity::Warning => "warning",
+                Severity::Info => "info",
+            }
+            .to_string(),
+            message: d.message.clone(),
+            target: d.target.clone(),
+            entry: d.entry.clone(),
+        }
+    }
+}
+
+/// A list of manifest diagnostics. Typed as `ManifestDiagnostic[]` in TypeScript.
+#[derive(Debug, Clone, Serialize, Deserialize, Tsify)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+pub struct ManifestDiagnosticArray(pub Vec<ManifestDiagnostic>);
+
+/// Result of `Dataset.applyPlatformChecked`.
+#[derive(Debug, Clone, Serialize, Deserialize, Tsify)]
+#[tsify(into_wasm_abi, from_wasm_abi, hashmap_as_object)]
+#[serde(rename_all = "camelCase")]
+pub struct PlatformApplyResult {
+    /// `{ modeSet: [allowedModes] }`; empty when the manifest was not applied.
+    pub mode_set_restrictions: std::collections::HashMap<String, Vec<String>>,
+    pub diagnostics: Vec<ManifestDiagnostic>,
+    /// Set when the manifest could not be applied; the dataset is then unchanged.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+/// Result of `Dataset.diffPlatform`: the CLI `platform diff --json` document, plus diagnostics.
+#[derive(Debug, Clone, Serialize, Deserialize, Tsify)]
+#[tsify(into_wasm_abi, from_wasm_abi, hashmap_as_object, missing_as_null)]
+#[serde(rename_all = "camelCase")]
+pub struct PlatformDiffResult {
+    /// Always `"foundation"`.
+    pub base: String,
+    /// The manifest's `platform` id (empty when it has none).
+    pub head: String,
+    /// `{ changes, resolved }` exactly as `design-data platform diff --json` prints under
+    /// `diff`; every change carries its `provenance` (manifest entry pointers). A change's
+    /// `layer` is `token`, `relationship`, `component`, `visual` or `mode-set`; a renamed record
+    /// lists the rows it caused in `cascade`. Absent when the
+    /// manifest could not be applied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[tsify(
+        optional,
+        type = "{ changes: Record<string, unknown>[]; resolved: Record<string, unknown>[] }"
+    )]
+    pub diff: Option<serde_json::Value>,
+    /// What `diagnoseManifest` reports for this manifest.
+    pub diagnostics: Vec<ManifestDiagnostic>,
+    /// Set when the manifest could not be applied; the dataset is unchanged.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub error: Option<String>,
 }
 
 #[cfg(test)]

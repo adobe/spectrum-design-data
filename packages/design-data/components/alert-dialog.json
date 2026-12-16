@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/alert-dialog.json",
   "specVersion": "1.0.0-draft",
   "name": "alert-dialog",
+  "uuid": "5ee8c9e3-e816-40da-adea-b50870e21f66",
   "displayName": "Alert dialog",
   "description": "Alert dialogs display important information that users need to acknowledge. They appear over the interface and block further interactions until an action is selected.",
   "meta": {

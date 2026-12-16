@@ -89,6 +89,139 @@ const results = ds.query("property=color");
 
 ## API
 
+### Live component rendering from caller data
+
+`Dataset.fromSource()` loads tokens and the catalogs needed to render editable
+component data. It uses the same Rust resolver and solver as the embedded
+dataset, without adding embedded records to the supplied source.
+
+```js
+import { Dataset } from '@adobe/design-data-wasm';
+
+const dataset = Dataset.fromSource({
+  tokens,
+  modeSets,
+  components,
+  relationships,
+  visuals,
+  icons,
+  behaviors,
+  behaviorPatterns,
+});
+try {
+  const scene = JSON.parse(dataset.renderScene(recipe, request));
+  const svg = dataset.renderSvg(recipe, request);
+  console.log(scene.measurements, scene.diagnostics);
+} finally {
+  dataset.free();
+}
+```
+
+`tokens` is required. Other fields are optional arrays of canonical JSON
+objects; omitted catalogs are empty. Relationships are flattened records,
+not arrays of files. Mode sets contain `name`, `modes`, and `default`.
+Supply behavior contracts and their extended patterns when recipes use facets,
+and icon sets when recipes use icons.
+
+#### Caller-owned fields and registries
+
+By default the dataset carries the embedded Spectrum field catalog and registry vocabulary.
+Two optional keys replace them:
+
+```js
+const dataset = Dataset.fromSource({
+  tokens,
+  modeSets,
+  components,
+  // Field declarations: the shape of packages/design-data/fields/*.json.
+  fields: [componentField, propertyField, renderingBehaviorField],
+  // Registry documents keyed by registry file name (no .json): the shape of
+  // packages/design-data/registry/*.json.
+  registries: { states: { values: [{ id: 'default' }, { id: 'pressed' }] } },
+});
+```
+
+* `fields` omitted: the embedded field catalog. `fields` given: the list is the whole
+  catalog (replace, not merge), so `fields: []` means no fields. Each record needs a string
+  `name` and a numeric `serialization.position`; a repeated name or position is an error.
+* `registries` omitted: every embedded registry. `registries` given: each named registry
+  replaces the embedded one of that name whole, and registries not named keep the embedded
+  copy. A name that is not a known registry file name, a document without a `values` array, or
+  a value without a string `id` is an error. An empty `values` array is an empty registry.
+* Accepted registry names are the file names (without `.json`) of the registries the SDK reads:
+  `alignments`, `anatomy-terms`, `attributes`, `behavior-exemptions`, `capabilities`,
+  `categories`, `color-families`, `color-roles`, `components`, `densities`, `easing-curves`,
+  `environment`, `exemption-reasons`, `facets`, `guideline-categories`, `icon-sets`, `icon-terms`,
+  `intents`, `keyboard-keys`, `mode-behaviors`, `motion-roles`, `orientations`, `positions`,
+  `property-terms`, `qualifiers`, `relation-roles`, `relationship-contexts`,
+  `rendering-behaviors`, `roles`, `scripts`, `shapes`, `sizes`, `states`, `structures`,
+  `substructures`, `token-objects`, `typography-emphasis`, `typography-families`,
+  `typography-styles`, `typography-weights`, `variants`. Any other name throws. Six files in
+  `packages/design-data/registry/` are not accepted: `glossary`, `navigation-terms`,
+  `platform-implementations`, `platforms`, `scale-values` and `token-terminology`.
+* A registry is replaced whole, so a partial one drops the rest of its vocabulary. A partial
+  `facets` registry changes rendering silently, and a partial field catalog drops checks such
+  as SPEC-137. Supply the complete registry or field list you want.
+* Registry value ids must be nonempty and unique within a registry, and field `uuid`s must be
+  unique.
+* Errors name the record (`fields[1]`, `registries.states.values[0]`) and nothing panics.
+* Manifest methods (`diagnoseManifest`, `applyPlatform`, `applyPlatformChecked`,
+  `diffPlatform`) work on the result: they read these catalogs, the dataset's components,
+  and its mode sets. A component or mode set renamed by `op: rename` is found by its `uuid`,
+  so give each `components[]` and `modeSets[]` record its `uuid` (the mode set `uuid` is
+  also recorded as its identity).
+
+The constructor checks catalog identities, mode declarations, and supported
+relationship scope shapes. It is not a full JSON Schema validator. Render-time
+issues remain scene diagnostics. Unknown metadata in raw records is retained.
+
+Source inputs are copied into an independent dataset. After an edit, construct
+a replacement and free the old dataset when it is no longer in use; JavaScript
+mutations do not update a previously constructed dataset. Reuse an unchanged
+dataset across preview requests. Browser consumers must initialize WASM first
+and should perform rendering in a worker.
+
+### Reusable batch value resolution
+
+`ValueResolver` shares the native CLI's `resolve-values` implementation. It
+accepts source-keyed records and custom mode declarations, then reuses its
+prepared graph across query batches. It does not replace structural
+JSON-schema validation or provide file locations for embedded tokens.
+
+```js
+import { ValueResolver } from '@adobe/design-data-wasm';
+
+const resolver = new ValueResolver({
+  records: [
+    { id: 'tokens/example.json#example', source: 'tokens/example.json',
+      raw: { uuid: 'example', name: { property: 'size' }, value: 8 } },
+  ],
+  modeSets: [],
+});
+try {
+  const rows = resolver.resolveValues([
+    { id: 'tokens/example.json#example', context: {}, selectConcept: true },
+  ]);
+  console.log(rows[0].value, rows[0].chain, rows[0].issue);
+} finally {
+  resolver.free();
+}
+```
+
+Results retain the query ID, selected record ID, label, context, structured
+value, alias chain and diagnostic. Missing optional results are `null`.
+Ambiguous identities, cycles and missing references remain diagnostics, not
+silently selected values. When siblings tie, or the context lacks an axis the
+concept needs, `selectedId` and `label` are `null` too. When `modeSets` is
+not empty, a context axis or mode it does not declare is a diagnostic; with an
+empty `modeSets` the context is not checked. Free replaced resolvers to
+release their Rust memory.
+
+`ValueResolver` takes token records only, not a `Dataset`. Use it for batches
+that need a per-query diagnostic, such as comparison reports. Use
+`Dataset.resolve` to resolve one token in a loaded dataset. Both match contexts
+with the same cascade rules.
+
 ### Legacy compatibility output
 
 `ds.legacyOutput()` returns a plain object keyed by legacy output filename.
@@ -108,6 +241,7 @@ console.log(flat['picker-border-width'].value);
 | ------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Dataset.embedded()`            | `Dataset`                    | Open the canonical embedded Spectrum dataset (prebuilt `.redb` cache — zero config). The full token dataset is compiled into the `.wasm` binary via `include_bytes!`; use `fromTokens()` instead if binary size is a concern. |
 | `Dataset.fromTokens(tokens)`    | `Dataset`                    | Build a dataset from an array of raw token JSON objects                                                                                                                                                                       |
+| `Dataset.fromSource(input)`     | `Dataset`                    | Build an independent rendering dataset from caller-supplied tokens, mode sets, components, relationships, visuals, icons, behaviors, and behavior patterns.                                                                   |
 | `ds.query(filterExpr)`          | `TokenResult[]`              | Filter tokens. Syntax: `key=value` pairs joined with `,` (AND) or `\|` (OR); `!=` negation; `*` wildcard                                                                                                                      |
 | `ds.validate()`                 | `ValidationResult`           | Relational validation. `valid`, `errors[]`, `warnings[]`                                                                                                                                                                      |
 | `ds.resolve(property, context)` | `ResolveResult \| undefined` | Resolve a property in a mode-set context, e.g. `{ colorScheme: 'dark' }`                                                                                                                                                      |
@@ -130,7 +264,7 @@ These match the deprecated `@adobe/design-system-registry` API, accepting the
 ### Embedded registry helpers
 
 Fast lookups backed by the compile-time-embedded registry data (no JSON argument
-needed):
+needed). The wasm crates read only the embedded copy; they do not load a dataset registry:
 
 | Function                          | Description                                                       |
 | --------------------------------- | ----------------------------------------------------------------- |

@@ -185,6 +185,33 @@ Doctor reports every finding and never refuses to run, including when the CLI is
 too old for the data. It exits 1 if any check fails, so it works as a CI step.
 Warnings and notes don't change the exit code.
 
+### See what your manifest changes
+
+`design-data platform diff` compares the foundation with your platform's applied
+graph, one row per changed token, relationship, component or recipe. Each row names
+the manifest entry that caused it, as a JSON pointer such as `head:/extensions/tokens/3`
+or `head:/overrides/2`:
+
+```sh
+design-data platform diff react-spectrum
+design-data platform diff react-spectrum --against ios   # one platform against another
+design-data platform diff react-spectrum --json
+```
+
+A change is credited to the entry that sets the changed field. When the foundation
+moved a field your override also sets, the override gets the credit. A token with no
+`uuid` is matched by its name, so a rename of such a token shows as a remove plus
+an add. Mode sets, fields and icons are not compared.
+
+`design-data platform apply <id> --out <dir>` writes the applied dataset as
+`tokens/`, `relationships/`, `components/`, `mode-sets/`, `visuals/`, `fields/` and
+`registry/` files that the loaders read back, without the in-memory `overriddenBy`
+and `overriddenFrom` markers. It refuses a non-empty `--out` unless you pass
+`--force`, which replaces those seven directories and leaves other files alone.
+The dataset is the foundation as your manifest filters it, so a relationship or
+recipe that points at a token your manifest excludes stays dangling, and
+`design-data validate` on the written directory reports it.
+
 ## Choose a platform
 
 The CLI picks the first match from this list:

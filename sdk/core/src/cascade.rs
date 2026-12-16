@@ -501,10 +501,13 @@ pub type LegacyKeys = std::collections::HashMap<String, Vec<String>>;
 
 /// Build the [`LegacyKeys`] index of `graph`: one pass instead of one per reference.
 pub fn legacy_keys(graph: &TokenGraph) -> LegacyKeys {
-    use crate::naming::extract_legacy_key;
+    use crate::naming::extract_legacy_key_in;
     let mut index = LegacyKeys::new();
     for (key, t) in &graph.tokens {
-        let legacy = t.raw.get("name").and_then(extract_legacy_key);
+        let legacy = t
+            .raw
+            .get("name")
+            .and_then(|n| extract_legacy_key_in(graph.registry(), n));
         if let Some(k) = &legacy {
             index.entry(k.clone()).or_default().push(key.clone());
         }
@@ -523,7 +526,8 @@ pub fn resolve_reference_in(
     ctx: &std::collections::HashMap<String, String>,
     index: Option<&LegacyKeys>,
 ) -> Option<ReferenceChainResult> {
-    use crate::naming::extract_legacy_key;
+    use crate::naming::extract_legacy_key_in;
+    let reg = graph.registry();
 
     // Strip optional `{…}` wrapper.
     let name = slug.trim().trim_start_matches('{').trim_end_matches('}');
@@ -544,7 +548,7 @@ pub fn resolve_reference_in(
                 let legacy_match = t
                     .raw
                     .get("name")
-                    .and_then(extract_legacy_key)
+                    .and_then(|n| extract_legacy_key_in(reg, n))
                     .is_some_and(|k| k == name);
                 let direct_match = t.name == name;
                 legacy_match || direct_match
@@ -591,7 +595,7 @@ pub fn resolve_reference_in(
         let hop_label = next
             .raw
             .get("name")
-            .and_then(extract_legacy_key)
+            .and_then(|n| extract_legacy_key_in(reg, n))
             .map(|k| format!("{{{k}}}"))
             .unwrap_or_else(|| format!("(uuid:{})", next.uuid.as_deref().unwrap_or("?")));
         chain.push(hop_label);
@@ -1303,5 +1307,34 @@ mod tests {
             ctx.mode_sets.get("interfaceLevel").map(String::as_str),
             Some("elevated")
         );
+    }
+
+    mod non_embedded {
+        use super::*;
+
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn legacy_keys_and_reference_chains_read_the_graph_registry() {
+            let g = icon_graph();
+            assert!(legacy_keys(&g).contains_key("zz-icon-long-size-100"));
+            let ctx = std::collections::HashMap::new();
+            assert!(resolve_reference_in(&g, "zz-icon-long-size-100", &ctx, None).is_some());
+        }
     }
 }

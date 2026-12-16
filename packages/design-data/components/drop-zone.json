@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/drop-zone.json",
   "specVersion": "1.0.0-draft",
   "name": "drop-zone",
+  "uuid": "21889521-7696-4f08-a5f0-63bdda0708b8",
   "displayName": "Drop zone",
   "description": "A drop zone allows users to drag and drop files or other content into a designated area.",
   "meta": {

@@ -16,6 +16,7 @@
 //!   prebuilt `.redb` cache blob embedded in this wasm binary at compile time.
 //! - [`Dataset::from_tokens()`] — builds a `TokenGraph` from token JSON passed in
 //!   from JavaScript (e.g. loaded from `@adobe/spectrum-design-data`).
+//! - [`Dataset::from_source()`] — loads caller-supplied tokens and rendering catalogs.
 
 use std::collections::HashSet;
 #[cfg(feature = "embedded")]
@@ -37,11 +38,13 @@ use wasm_bindgen::prelude::*;
 
 use crate::error::{js_err, to_js_error};
 use crate::types::{
-    AddedToken, DeletedToken, DeprecatedToken, DiffResult, PropertyChange, RefinementsResult,
-    RenamedToken, ResolutionContext as WasmContext, ResolveAlternative, ResolveNarrowing,
-    ResolveResult, RevertedToken, SuggestResult, SuggestResultArray, TokenResult, TokenResultArray,
-    UpdatedToken, ValidationResult,
+    AddedToken, DeletedToken, DeprecatedToken, DiffResult, ManifestDiagnostic,
+    ManifestDiagnosticArray, PlatformApplyResult, PlatformDiffResult, PropertyChange,
+    RefinementsResult, RenamedToken, ResolutionContext as WasmContext, ResolveAlternative,
+    ResolveNarrowing, ResolveResult, RevertedToken, SuggestResult, SuggestResultArray, TokenResult,
+    TokenResultArray, UpdatedToken, ValidationResult,
 };
+use crate::DatasetSourceInput;
 
 // ---------------------------------------------------------------------------
 // Embedded cache blob (generated at build time via `moon run sdk-wasm:cache-build`)
@@ -195,6 +198,8 @@ pub struct Dataset {
     scenes: design_data_core::visual::SceneCache,
     /// Legacy-name index for `resolveReference`, built on first use and dropped when the graph changes.
     legacy_keys: std::cell::OnceCell<design_data_core::cascade::LegacyKeys>,
+    /// Set once a platform manifest has been applied; the manifest checks need a foundation.
+    platform_applied: bool,
 }
 
 #[wasm_bindgen]
@@ -218,6 +223,7 @@ impl Dataset {
                 source: DatasetSource::Embedded,
                 scenes: Default::default(),
                 legacy_keys: Default::default(),
+                platform_applied: false,
             })
         }
         #[cfg(not(feature = "embedded"))]
@@ -263,6 +269,163 @@ impl Dataset {
             source: DatasetSource::InMemory,
             scenes: Default::default(),
             legacy_keys: Default::default(),
+            platform_applied: false,
+        })
+    }
+
+    // -----------------------------------------------------------------------
+    // Manifest diagnostics
+    // -----------------------------------------------------------------------
+
+    /// Check a platform manifest against this dataset and return every finding as structured
+    /// data: `{ code, severity, message, target?, entry? }[]` (MANIFEST-001..006, MANIFEST-008..018, SPEC-082,
+    /// SPEC-132, `shadows`). Nothing is thrown for a bad manifest: a manifest that cannot be
+    /// applied yields one error entry. The dataset is not modified.
+    ///
+    /// `manifest` must arrive with its `extensions/` directory already merged into an inline
+    /// `extensions` object, exactly as `applyPlatform` expects. `pin` is the release the
+    /// project's source pins (for the `foundationVersion` check, MANIFEST-002); omit it to skip
+    /// that check. Call it on a dataset with no platform applied: once one is applied the result is a
+    /// single `platform-applied` error, because the checks compare against the foundation.
+    /// A manifest that is not a JSON object also yields one error entry.
+    ///
+    /// A dataset built with `fromTokens` holds no components, mode sets or fields, so MANIFEST-016
+    /// cannot judge those categories: it reports no "foundation has no record of that name"
+    /// warning for an `op: "replace"` entry there, and it cannot flag a replace without `op`.
+    #[wasm_bindgen(js_name = "diagnoseManifest")]
+    pub fn diagnose_manifest(
+        &self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<ManifestDiagnosticArray, JsValue> {
+        let manifest: serde_json::Value =
+            serde_wasm_bindgen::from_value(manifest).map_err(js_err)?;
+        if let Some(d) = self.manifest_preflight(&manifest) {
+            return Ok(ManifestDiagnosticArray(vec![d]));
+        }
+        let report = self.manifest_report(&manifest, pin.as_deref());
+        Ok(ManifestDiagnosticArray(manifest_dtos(
+            &report,
+            pin.as_deref(),
+        )))
+    }
+
+    /// Like `applyPlatform`, but a failure is returned instead of thrown:
+    /// `{ modeSetRestrictions, diagnostics, error? }`. `diagnostics` is what `diagnoseManifest`
+    /// reports; when the manifest cannot be applied `error` is set and the dataset is unchanged.
+    #[wasm_bindgen(js_name = "applyPlatformChecked")]
+    pub fn apply_platform_checked(
+        &mut self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<PlatformApplyResult, JsValue> {
+        let manifest: serde_json::Value =
+            serde_wasm_bindgen::from_value(manifest).map_err(js_err)?;
+        if let Some(d) = self.manifest_preflight(&manifest) {
+            return Ok(PlatformApplyResult {
+                mode_set_restrictions: Default::default(),
+                error: Some(d.message.clone()),
+                diagnostics: vec![d],
+            });
+        }
+        let report = self.manifest_report(&manifest, pin.as_deref());
+        let diagnostics = manifest_dtos(&report, pin.as_deref());
+        if !report.applied {
+            let error = report.diagnostics.first().map(|d| d.message.clone());
+            return Ok(PlatformApplyResult {
+                mode_set_restrictions: Default::default(),
+                diagnostics,
+                error,
+            });
+        }
+        match self.apply_manifest(&manifest) {
+            Ok(outcome) => Ok(PlatformApplyResult {
+                mode_set_restrictions: outcome.mode_set_restrictions,
+                diagnostics,
+                error: None,
+            }),
+            Err(e) => Ok(PlatformApplyResult {
+                mode_set_restrictions: Default::default(),
+                diagnostics,
+                error: Some(e.to_string()),
+            }),
+        }
+    }
+
+    /// Diff the foundation (this dataset, with no platform applied) against the foundation
+    /// with `manifest` applied, as data: `{ base, head, diff: { changes, resolved }, diagnostics, error? }`,
+    /// the same document as `design-data platform diff --json`. Each change names the manifest
+    /// entries behind it in `provenance`. The dataset is not modified. A manifest that cannot be
+    /// applied returns `diagnostics` and `error` (no `diff`); `error` is absent when the manifest
+    /// applies, as in `applyPlatformChecked`.
+    ///
+    /// `manifest` and `pin` are as for `diagnoseManifest`.
+    #[wasm_bindgen(js_name = "diffPlatform")]
+    pub fn diff_platform(
+        &self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<PlatformDiffResult, JsValue> {
+        use design_data_core::platform_diff::{diff_platform, PlatformSide};
+        let manifest: serde_json::Value =
+            serde_wasm_bindgen::from_value(manifest).map_err(js_err)?;
+        let head = manifest
+            .get("platform")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_string();
+        let failed =
+            |diagnostics: Vec<ManifestDiagnostic>, error: Option<String>| PlatformDiffResult {
+                base: "foundation".to_string(),
+                head: head.clone(),
+                diff: None,
+                diagnostics,
+                error,
+            };
+        if let Some(d) = self.manifest_preflight(&manifest) {
+            let message = d.message.clone();
+            return Ok(failed(vec![d], Some(message)));
+        }
+        let report = self.manifest_report(&manifest, pin.as_deref());
+        let diagnostics = manifest_dtos(&report, pin.as_deref());
+        if !report.applied {
+            let error = report.diagnostics.first().map(|d| d.message.clone());
+            return Ok(failed(diagnostics, error));
+        }
+        // The foundation is borrowed; only the applied side is a copy.
+        let mut applied = self.graph.clone();
+        if let Err(e) = applied.apply_platform_manifest(&manifest) {
+            return Ok(failed(diagnostics, Some(e.to_string())));
+        }
+        let diff = diff_platform(
+            PlatformSide {
+                graph: &self.graph,
+                manifest: None,
+            },
+            PlatformSide {
+                graph: &applied,
+                manifest: Some(&manifest),
+            },
+        );
+        let diff = serde_json::to_value(&diff).map_err(js_err)?;
+        Ok(PlatformDiffResult {
+            diff: Some(diff),
+            ..failed(diagnostics, None)
+        })
+    }
+
+    /// Build an independent dataset from canonical-shaped tokens and rendering catalogs.
+    ///
+    /// Omitted catalogs are empty, never filled from embedded Spectrum data. Construct a new
+    /// dataset after source edits; existing instances keep their own graph and scene cache.
+    #[wasm_bindgen(js_name = "fromSource")]
+    pub fn from_source(input: DatasetSourceInput) -> Result<Dataset, JsValue> {
+        Ok(Dataset {
+            graph: input.into_graph().map_err(js_err)?,
+            source: DatasetSource::InMemory,
+            scenes: Default::default(),
+            legacy_keys: Default::default(),
+            platform_applied: false,
         })
     }
 
@@ -531,7 +694,10 @@ impl Dataset {
     pub fn query(&self, filter_expr: &str) -> Result<TokenResultArray, JsValue> {
         let filter = query::parse(filter_expr).map_err(to_js_error)?;
         let records = query::filter(&self.graph, &filter);
-        let results: Vec<TokenResult> = records.iter().map(|r| TokenResult::from(*r)).collect();
+        let results: Vec<TokenResult> = records
+            .iter()
+            .map(|r| TokenResult::new(self.graph.registry().fields(), r))
+            .collect();
         Ok(TokenResultArray::new(results))
     }
 
@@ -683,7 +849,7 @@ impl Dataset {
             })
             .collect();
         Ok(Some(ResolveResult {
-            token: TokenResult::from(&winner.record),
+            token: TokenResult::new(self.graph.registry().fields(), &winner.record),
             specificity: winner.specificity,
             deprecated: winner.deprecated,
             deprecated_in: winner
@@ -925,6 +1091,7 @@ impl Dataset {
         self.legacy_keys = Default::default();
         let outcome = self.graph.apply_platform_manifest(manifest)?;
         self.scenes = Default::default();
+        self.platform_applied = true;
         Ok(outcome)
     }
 
@@ -937,6 +1104,73 @@ impl Dataset {
             .legacy_keys
             .get_or_init(|| design_data_core::cascade::legacy_keys(&self.graph));
         design_data_core::cascade::resolve_reference_in(&self.graph, token_ref, ctx, Some(index))
+    }
+}
+
+fn manifest_dtos(
+    report: &design_data_core::manifest::ManifestReport,
+    pin: Option<&str>,
+) -> Vec<ManifestDiagnostic> {
+    report
+        .diagnostics
+        .iter()
+        .map(|d| {
+            let mut dto = ManifestDiagnostic::from(d);
+            // The core text names `.design-data.toml` and `[source]`, which a browser caller
+            // does not have: say what the caller passed instead.
+            if d.code == "MANIFEST-002" {
+                dto.message = match (d.severity, pin) {
+                    (design_data_core::report::Severity::Error, Some(pin)) => format!(
+                        "MANIFEST-002 (validate-manifest): foundationVersion '{}' does not match the pin '{pin}' passed to the check; both must name the same release",
+                        d.target.as_deref().unwrap_or_default()
+                    ),
+                    _ => "foundation pin not verified: the pin or foundationVersion is not an exact release version".to_string(),
+                };
+            }
+            dto
+        })
+        .collect()
+}
+
+impl Dataset {
+    /// The one error a manifest check returns when it cannot run: the manifest is not an object,
+    /// or a platform is already applied.
+    fn manifest_preflight(&self, manifest: &serde_json::Value) -> Option<ManifestDiagnostic> {
+        let (code, message) = if !manifest.is_object() {
+            ("SPEC-082", "platform manifest must be a JSON object")
+        } else if self.platform_applied {
+            (
+                "platform-applied",
+                "a platform is already applied to this dataset; check the manifest on a dataset with no platform applied",
+            )
+        } else {
+            return None;
+        };
+        Some(ManifestDiagnostic {
+            code: code.to_string(),
+            severity: "error".to_string(),
+            message: message.to_string(),
+            target: None,
+            entry: None,
+        })
+    }
+
+    fn manifest_report(
+        &self,
+        manifest: &serde_json::Value,
+        pin: Option<&str>,
+    ) -> design_data_core::manifest::ManifestReport {
+        use design_data_core::data_source::SourceConfig;
+        use design_data_core::manifest::{check_foundation_pin, diagnose_manifest};
+        let source = pin.map(|version| SourceConfig::Npm {
+            package: None,
+            version: version.to_string(),
+        });
+        let pin_check = check_foundation_pin(
+            manifest.get("foundationVersion").and_then(|v| v.as_str()),
+            source.as_ref(),
+        );
+        diagnose_manifest(&self.graph, manifest, &pin_check)
     }
 }
 
@@ -966,6 +1200,7 @@ mod index_tests {
             source: DatasetSource::InMemory,
             scenes: Default::default(),
             legacy_keys: Default::default(),
+            platform_applied: false,
         }
     }
 
@@ -997,5 +1232,20 @@ mod index_tests {
         .unwrap();
         let r = ds.resolve_indexed("{delta}", &ctx()).expect("new token");
         assert_eq!(r.value, Some(json!("4")));
+    }
+
+    #[test]
+    fn apply_platform_takes_inline_terms_for_a_registry_with_data_and_refuses_malformed() {
+        let mut ds = dataset();
+        let e = ds
+            .apply_manifest(&json!({"platform": "p", "extensions": {"registry": {
+                "facets": [{"id": "x", "label": "X"}]
+            }}}))
+            .unwrap_err();
+        assert!(format!("{e}").contains("registry \"facets\": facet 'x' needs"));
+        ds.apply_manifest(&json!({"platform": "p", "extensions": {"registry": {
+            "environment": [{"id": "motion", "label": "M", "values": ["a"], "initial": "a"}]
+        }}}))
+        .unwrap();
     }
 }

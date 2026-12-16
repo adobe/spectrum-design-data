@@ -113,4 +113,36 @@ mod tests {
     fn an_unregistered_word_warns() {
         assert_eq!(warnings(&["Wibble", "Wibble (x)", "Label and wibble"]), 3);
     }
+
+    #[test]
+    fn a_manifest_context_term_makes_its_word_registered() {
+        let rel = || RelationshipRecord {
+            file: PathBuf::from("tag.json"),
+            index: 0,
+            uuid: None,
+            raw: json!({"scope": {"component": "tag", "property": "gap"}, "context": "Halo (outer)", "$ref": "t"}),
+        };
+        let count = |manifest: serde_json::Value| {
+            let mut g = TokenGraph::from_records(vec![]);
+            g.apply_platform_manifest(&manifest).unwrap();
+            g.relationships = vec![rel()];
+            let exceptions = std::collections::HashSet::new();
+            let ctx = ValidationContext {
+                graph: &g,
+                naming_exceptions: &exceptions,
+                registry: g.registry(),
+                manifest: None,
+            };
+            Rule.validate(&ctx).len()
+        };
+        assert_eq!(count(json!({})), 1);
+        assert_eq!(
+            count(
+                json!({"extensions": {"registry": {"relationship-contexts": [
+                    {"id": "halo", "label": "Halo"}
+                ]}}})
+            ),
+            0
+        );
+    }
 }

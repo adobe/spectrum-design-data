@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "message_pattern": "MANIFEST-013"
+    },
+    {
+      "message_pattern": "cannot be renamed"
+    }
+  ]
+}

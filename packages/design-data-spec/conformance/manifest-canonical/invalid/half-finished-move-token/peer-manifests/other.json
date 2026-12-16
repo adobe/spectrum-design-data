@@ -1,0 +1,30 @@
+{
+  "platform": "other",
+  "extensions": {
+    "tokens": [
+      {
+        "name": {
+          "property": "corner-radius",
+          "component": "button"
+        },
+        "value": "6px",
+        "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f41",
+        "lifecycle": {
+          "moves": [
+            {
+              "direction": "move",
+              "from": {
+                "platform": "fixture"
+              },
+              "to": {
+                "platform": "other"
+              },
+              "version": "1.0.0",
+              "proposal": "docs/proposals/001-move.md"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

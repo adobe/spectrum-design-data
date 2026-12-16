@@ -46,7 +46,8 @@ use std::path::Path;
 use serde_json::{Map, Value};
 
 use crate::discovery::discover_json_files;
-use crate::naming::extract_legacy_key;
+use crate::naming::extract_legacy_key_in;
+use crate::registry::RegistryData;
 use crate::CoreError;
 
 // ── Schema URL constants ──────────────────────────────────────────────────────
@@ -94,6 +95,9 @@ pub struct LegacySummary {
 /// `*.json` token files to `output_dir`. Output files use the same stem as
 /// the input file.
 pub fn convert_dir(input_dir: &Path, output_dir: &Path) -> Result<LegacySummary, CoreError> {
+    let (registry, registry_warnings) = RegistryData::for_tokens_root(input_dir);
+    crate::graph::report_registry_warnings(&registry_warnings);
+    let registry = &*registry;
     std::fs::create_dir_all(output_dir)?;
     let mut summary = LegacySummary::default();
 
@@ -117,7 +121,7 @@ pub fn convert_dir(input_dir: &Path, output_dir: &Path) -> Result<LegacySummary,
         let text = std::fs::read_to_string(&input_path)?;
         let value: Value = serde_json::from_str(&text)?;
         if let Some(arr) = value.as_array() {
-            global_uuid_to_name.extend(index_uuid_names(arr));
+            global_uuid_to_name.extend(index_uuid_names(registry, arr));
         }
         all_files.push((input_path, value));
     }
@@ -128,7 +132,7 @@ pub fn convert_dir(input_dir: &Path, output_dir: &Path) -> Result<LegacySummary,
             continue;
         };
 
-        let legacy = convert_array(arr, &mut summary, &global_uuid_to_name)?;
+        let legacy = convert_array_in(registry, arr, &mut summary, &global_uuid_to_name)?;
         if legacy.is_empty() {
             continue;
         }
@@ -155,9 +159,10 @@ pub fn convert_dir(input_dir: &Path, output_dir: &Path) -> Result<LegacySummary,
 /// (e.g. tokentool's `generate-source-code --input`). The UUID → name index
 /// used for `$ref`/`replaced_by` resolution is built from `arr` itself.
 pub fn convert_records(arr: &[Value]) -> Result<(Map<String, Value>, LegacySummary), CoreError> {
-    let global_uuid_to_name = index_uuid_names(arr);
+    let registry = RegistryData::embedded();
+    let global_uuid_to_name = index_uuid_names(registry, arr);
     let mut summary = LegacySummary::default();
-    let legacy = convert_array(arr, &mut summary, &global_uuid_to_name)?;
+    let legacy = convert_array_in(registry, arr, &mut summary, &global_uuid_to_name)?;
     summary.files_processed = 1;
     summary.files_written = 1;
     Ok((legacy, summary))
@@ -205,7 +210,7 @@ type LegacyFiles = Vec<(std::path::PathBuf, Map<String, Value>)>;
 
 /// Drop the in-memory `overriddenBy` / `overriddenFrom` markers a platform override
 /// adds; legacy output never carries them.
-fn strip_override_provenance(raw: &Value) -> Value {
+pub fn strip_override_provenance(raw: &Value) -> Value {
     let mut v = raw.clone();
     if let Some(m) = v.as_object_mut() {
         m.remove("overriddenBy");
@@ -217,6 +222,7 @@ fn strip_override_provenance(raw: &Value) -> Value {
 fn convert_graph_files(
     graph: &crate::graph::TokenGraph,
 ) -> Result<(LegacyFiles, LegacySummary), CoreError> {
+    let registry = graph.registry();
     let is_default_contrast = |v: &Value| {
         v.get("name")
             .and_then(|n| n.as_object())
@@ -253,12 +259,12 @@ fn convert_graph_files(
 
     let mut global_uuid_to_name = HashMap::new();
     for (_, arr) in &files {
-        global_uuid_to_name.extend(index_uuid_names(arr));
+        global_uuid_to_name.extend(index_uuid_names(registry, arr));
     }
     let mut summary = LegacySummary::default();
     let mut output = Vec::new();
     for (path, arr) in &files {
-        let legacy = convert_array(arr, &mut summary, &global_uuid_to_name)?;
+        let legacy = convert_array_in(registry, arr, &mut summary, &global_uuid_to_name)?;
         if legacy.is_empty() {
             continue;
         }
@@ -286,7 +292,7 @@ fn legacy_filename(path: &Path) -> String {
 ///
 /// Shared by [`convert_dir`]'s cross-file pass-1 (accumulated across files)
 /// and [`convert_records`] (a single already-combined array).
-fn index_uuid_names(arr: &[Value]) -> HashMap<String, String> {
+fn index_uuid_names(registry: &RegistryData, arr: &[Value]) -> HashMap<String, String> {
     let mut global_uuid_to_name = HashMap::new();
     for item in arr {
         let Some(obj) = item.as_object() else {
@@ -299,7 +305,9 @@ fn index_uuid_names(arr: &[Value]) -> HashMap<String, String> {
         };
         let tok = adapted.as_ref().unwrap_or(obj);
 
-        let name = tok.get("name").and_then(extract_legacy_key);
+        let name = tok
+            .get("name")
+            .and_then(|n| extract_legacy_key_in(registry, n));
         if let Some(name) = name {
             if let Some(uuid) = tok.get("uuid").and_then(|v| v.as_str()) {
                 global_uuid_to_name.insert(uuid.to_string(), name.clone());
@@ -322,8 +330,11 @@ pub fn convert_token(token: &Map<String, Value>) -> Option<(String, Value)> {
     // No uuid_to_name map available in this single-token API; any UUID $ref
     // is wrapped verbatim.  Use convert_dir for full UUID→name resolution.
     let empty: HashMap<String, String> = HashMap::new();
-    let key = token.get("name").and_then(extract_legacy_key)?;
-    let entry = build_flat_entry(token, &empty);
+    let registry = RegistryData::embedded();
+    let key = token
+        .get("name")
+        .and_then(|n| extract_legacy_key_in(registry, n))?;
+    let entry = build_flat_entry(registry, token, &empty);
     Some((key, entry))
 }
 
@@ -622,7 +633,8 @@ fn effective_lifecycle_value<'a>(entry: &'a Map<String, Value>, field: &str) -> 
 /// tokens spread across more than one mode set (e.g. colorScheme × scale).
 /// The legacy format has no representation for such combinations; emitting a
 /// partial output would silently discard data.
-fn convert_array(
+fn convert_array_in(
+    registry: &RegistryData,
     arr: &[Value],
     summary: &mut LegacySummary,
     global_uuid_to_name: &HashMap<String, String>,
@@ -663,7 +675,10 @@ fn convert_array(
         }
         // extract_legacy_key handles both object names (decomposed or thin) and
         // string names (SPEC-017 escape hatch).
-        let Some(key) = tok.get("name").and_then(extract_legacy_key) else {
+        let Some(key) = tok
+            .get("name")
+            .and_then(|n| extract_legacy_key_in(registry, n))
+        else {
             continue;
         };
         groups.entry(key).or_default().push(tok);
@@ -684,13 +699,20 @@ fn convert_array(
         }
 
         let mut entry = if let Some(dim) = dim_keys.into_iter().next() {
-            let result = build_set_entry(&property, &tokens, dim, summary, global_uuid_to_name);
+            let result = build_set_entry(
+                registry,
+                &property,
+                &tokens,
+                dim,
+                summary,
+                global_uuid_to_name,
+            );
             summary.sets_reconstructed += 1;
             result
         } else {
             // No mode set key → flat entry (use first token, base/default variant).
             summary.flat_tokens += 1;
-            build_flat_entry(tokens[0], global_uuid_to_name)
+            build_flat_entry(registry, tokens[0], global_uuid_to_name)
         };
 
         // Convert cascade lifecycle fields to legacy format.
@@ -964,6 +986,7 @@ fn collect_mode_set_keys(tokens: &[&Map<String, Value>]) -> BTreeSet<&'static st
 
 /// Build a `color-set` or `scale-set` outer entry from a group of cascade tokens.
 fn build_set_entry(
+    registry: &RegistryData,
     _property: &str,
     tokens: &[&Map<String, Value>],
     dim_key: &str,
@@ -991,7 +1014,7 @@ fn build_set_entry(
     let owner_of = |tok: &&Map<String, Value>| {
         tok.get("name")
             .and_then(|v| v.as_object())
-            .and_then(crate::naming::resolve_owner_component)
+            .and_then(|n| crate::naming::resolve_owner_component_in(registry, n))
     };
     let component = tokens.first().and_then(owner_of).filter(|first| {
         tokens
@@ -1104,7 +1127,11 @@ fn build_mode_entry(
 }
 
 /// Build a flat legacy entry from a cascade token with no mode-set key.
-fn build_flat_entry(tok: &Map<String, Value>, uuid_to_name: &HashMap<String, String>) -> Value {
+fn build_flat_entry(
+    registry: &RegistryData,
+    tok: &Map<String, Value>,
+    uuid_to_name: &HashMap<String, String>,
+) -> Value {
     let mut entry = Map::new();
 
     if let Some(schema) = tok.get("$schema").and_then(|v| v.as_str()) {
@@ -1117,7 +1144,7 @@ fn build_flat_entry(tok: &Map<String, Value>, uuid_to_name: &HashMap<String, Str
     if let Some(c) = tok
         .get("name")
         .and_then(|v| v.as_object())
-        .and_then(crate::naming::resolve_owner_component)
+        .and_then(|n| crate::naming::resolve_owner_component_in(registry, n))
     {
         entry.insert("component".into(), Value::String(c));
     }
@@ -1181,6 +1208,15 @@ where
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+fn convert_array(
+    arr: &[Value],
+    summary: &mut LegacySummary,
+    global_uuid_to_name: &HashMap<String, String>,
+) -> Result<Map<String, Value>, CoreError> {
+    convert_array_in(RegistryData::embedded(), arr, summary, global_uuid_to_name)
+}
 
 #[cfg(test)]
 mod tests {
@@ -1670,7 +1706,7 @@ mod tests {
         let mut global: HashMap<String, String> = HashMap::new();
         for item in arr.as_array().unwrap() {
             let tok = item.as_object().unwrap();
-            if let Some(key) = tok.get("name").and_then(extract_legacy_key) {
+            if let Some(key) = tok.get("name").and_then(crate::naming::extract_legacy_key) {
                 if let Some(uuid) = tok.get("uuid").and_then(|v| v.as_str()) {
                     global.insert(uuid.to_string(), key);
                 }
@@ -1732,7 +1768,7 @@ mod tests {
         let mut global: HashMap<String, String> = HashMap::new();
         for item in arr.as_array().unwrap() {
             let tok = item.as_object().unwrap();
-            if let Some(key) = tok.get("name").and_then(extract_legacy_key) {
+            if let Some(key) = tok.get("name").and_then(crate::naming::extract_legacy_key) {
                 if let Some(uuid) = tok.get("uuid").and_then(|v| v.as_str()) {
                     global.insert(uuid.to_string(), key.clone());
                 }
@@ -1801,7 +1837,7 @@ mod tests {
         let mut global: HashMap<String, String> = HashMap::new();
         for item in arr.as_array().unwrap() {
             let tok = item.as_object().unwrap();
-            if let Some(key) = tok.get("name").and_then(extract_legacy_key) {
+            if let Some(key) = tok.get("name").and_then(crate::naming::extract_legacy_key) {
                 if let Some(uuid) = tok.get("uuid").and_then(|v| v.as_str()) {
                     global.insert(uuid.to_string(), key.clone());
                 }
@@ -1857,7 +1893,7 @@ mod tests {
         let mut global: HashMap<String, String> = HashMap::new();
         for item in arr.as_array().unwrap() {
             let tok = item.as_object().unwrap();
-            if let Some(key) = tok.get("name").and_then(extract_legacy_key) {
+            if let Some(key) = tok.get("name").and_then(crate::naming::extract_legacy_key) {
                 if let Some(uuid) = tok.get("uuid").and_then(|v| v.as_str()) {
                     global.insert(uuid.to_string(), key);
                 }
@@ -2076,5 +2112,66 @@ mod tests {
             diffs.len(),
             diffs
         );
+    }
+
+    mod non_embedded {
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn convert_dir_reads_the_dataset_registry_next_to_tokens() {
+            let tmp = tempfile::tempdir().unwrap();
+            let tokens = tmp.path().join("tokens");
+            let reg = tmp.path().join("registry");
+            std::fs::create_dir_all(&tokens).unwrap();
+            std::fs::create_dir_all(&reg).unwrap();
+            let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../packages/design-data/registry");
+            for e in std::fs::read_dir(repo).unwrap() {
+                let e = e.unwrap();
+                std::fs::copy(e.path(), reg.join(e.file_name())).unwrap();
+            }
+            let p = reg.join("icon-terms.json");
+            let mut v: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+            v["values"]
+                .as_array_mut()
+                .unwrap()
+                .push(serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}));
+            std::fs::write(&p, serde_json::to_string(&v).unwrap()).unwrap();
+            std::fs::write(
+                tokens.join("t.tokens.json"),
+                r#"[{"name":{"icon":"zz-ic","property":"size-100"},"value":"1px","uuid":"11111111-1111-4111-8111-111111111111"}]"#,
+            )
+            .unwrap();
+            let out = tmp.path().join("out");
+            super::convert_dir(&tokens, &out).unwrap();
+            let text = std::fs::read_to_string(out.join("t.json")).unwrap();
+            assert!(text.contains("zz-icon-long-size-100"), "{text}");
+        }
+
+        #[test]
+        fn graph_output_keys_read_the_graph_registry() {
+            let (map, _) = super::convert_graph(&icon_graph()).unwrap();
+            assert!(
+                map.contains_key("zz-icon-long-size-100"),
+                "{:?}",
+                map.keys()
+            );
+        }
     }
 }

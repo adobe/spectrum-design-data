@@ -1,0 +1,45 @@
+{
+  "components": {
+    "action-button": {
+      "name": "action-button",
+      "uuid": "c-1",
+      "options": {
+        "size": {
+          "type": "enum"
+        }
+      }
+    },
+    "group": {
+      "name": "group",
+      "uuid": "c-2",
+      "slots": [
+        {
+          "name": "items",
+          "accepts": [
+            "action-button"
+          ]
+        }
+      ]
+    }
+  },
+  "relationships": [
+    {
+      "uuid": "r-1",
+      "scope": {
+        "component": "action-button",
+        "property": "height"
+      },
+      "context": "Height",
+      "$ref": "t1"
+    }
+  ],
+  "visuals": {
+    "action-button": {
+      "component": "action-button",
+      "parts": {
+        "a": {}
+      }
+    }
+  },
+  "modeSets": []
+}

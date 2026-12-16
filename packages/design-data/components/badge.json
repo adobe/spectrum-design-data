@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/badge.json",
   "specVersion": "1.0.0-draft",
   "name": "badge",
+  "uuid": "bc5c2484-0bff-4c3c-95be-8e2328ce3a19",
   "displayName": "Badge",
   "description": "Similar to status lights, badges are for showing a small amount of color-categorized metadata. They're ideal for getting a user''s attention.",
   "meta": {

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/progress-bar.json",
   "specVersion": "1.0.0-draft",
   "name": "progress-bar",
+  "uuid": "f60c9717-d43b-42b0-ba92-38fba34536c4",
   "displayName": "Progress bar",
   "description": "Progress bars show the progression of a system operation: downloading, uploading, processing, etc., in a visual way. They can represent either determinate or indeterminate progress.",
   "meta": {

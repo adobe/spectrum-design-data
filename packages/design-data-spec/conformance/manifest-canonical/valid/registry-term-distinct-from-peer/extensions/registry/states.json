@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "long-pressed",
+      "label": "Long pressed",
+      "precedence": 77
+    }
+  ]
+}

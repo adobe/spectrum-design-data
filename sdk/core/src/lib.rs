@@ -29,11 +29,14 @@ pub mod discovery;
 pub mod endpoint_words;
 pub mod export;
 pub mod graph;
+pub mod identity;
 pub mod image;
 pub mod legacy;
 pub mod manifest;
 pub mod migrate;
+pub mod move_plan;
 pub mod naming;
+pub mod platform_diff;
 pub mod platform_impact;
 pub mod primer;
 pub mod query;
@@ -52,6 +55,7 @@ pub mod text_metrics;
 pub mod token_tier;
 pub mod typography;
 pub mod validate;
+pub mod value_resolution;
 pub mod visual;
 pub mod visual_compare;
 pub mod write;
@@ -675,12 +679,8 @@ mod validation_conformance {
                 .filter_map(|v| {
                     let name = v.get("name")?.as_str()?.to_string();
                     let default_mode = v.get("default")?.as_str()?.to_string();
-                    let modes: Vec<String> = v
-                        .get("modes")?
-                        .as_array()?
-                        .iter()
-                        .filter_map(|m| m.as_str().map(String::from))
-                        .collect();
+                    let modes = crate::identity::mode_names(v.get("modes")?.as_array()?)
+                        .unwrap_or_else(|e| panic!("dataset.json mode set {name:?}: {e}"));
                     Some(ModeSetRecord {
                         file: std::path::PathBuf::from("dataset.json"),
                         name,
@@ -690,6 +690,11 @@ mod validation_conformance {
                 })
                 .collect();
             graph = graph.with_mode_sets(ms_records);
+            for v in mode_sets {
+                if let Some(doc) = v.as_object() {
+                    graph.identity.record_mode_set(doc);
+                }
+            }
         }
 
         if let Some(guidelines) = dataset.get("guidelines").and_then(|v| v.as_array()) {
@@ -744,7 +749,8 @@ mod validation_conformance {
             "SPEC-111", "SPEC-112", "SPEC-113", "SPEC-114", "SPEC-115", "SPEC-116", "SPEC-117",
             "SPEC-118", "SPEC-119", "SPEC-120", "SPEC-121", "SPEC-122", "SPEC-123", "SPEC-125",
             "SPEC-126", "SPEC-127", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131", "SPEC-132",
-            "SPEC-133", "SPEC-134", "SPEC-135", "SPEC-136",
+            "SPEC-133", "SPEC-134", "SPEC-135", "SPEC-136", "SPEC-137", "SPEC-138", "SPEC-139",
+            "SPEC-140",
         ] {
             assert!(registered.contains(id), "{id} is not in default_rules()");
         }
@@ -1095,17 +1101,23 @@ mod manifest_extensions_conformance {
     /// "components": [...]}`) into a [`TokenGraph`] via
     /// [`TokenGraph::from_pairs`], using each token's `key` field as the graph
     /// key, plus any foundation-layer `components`.
-    fn base_graph() -> TokenGraph {
+    fn base_graph(extra_tokens: Option<&Path>) -> TokenGraph {
         let path = family_root().join("base/dataset.json");
         let dataset: Value = serde_json::from_str(
             &std::fs::read_to_string(&path)
                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", path.display())),
         )
         .unwrap_or_else(|e| panic!("invalid {}: {e}", path.display()));
+        // A case's `foundation-tokens.json` adds foundation tokens (each with a `key`).
+        let extra: Vec<Value> = extra_tokens
+            .filter(|p| p.is_file())
+            .map(|p| serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap())
+            .unwrap_or_default();
         let pairs = dataset["tokens"]
             .as_array()
             .expect("base dataset.json has a top-level \"tokens\" array")
             .iter()
+            .chain(extra.iter())
             .map(|t| {
                 let key = t["key"]
                     .as_str()
@@ -1136,7 +1148,44 @@ mod manifest_extensions_conformance {
     /// via `apply_configured`, returning the resulting graph on success.
     /// The base graph plus the case's optional `foundation-relationships/`.
     pub(crate) fn foundation_case(dir: &Path) -> Result<TokenGraph, CoreError> {
-        let graph = base_graph();
+        let mut graph = base_graph(Some(&dir.join("foundation-tokens.json")));
+        // A case's `foundation-extras.json` adds foundation mode sets and fields the shared base
+        // does not have: `{ "modeSets": [{ name, modes, default, uuid? }], "fields": [{ name, uuid? }], "components": [{ name, uuid }] }`.
+        let extras = dir.join("foundation-extras.json");
+        if extras.is_file() {
+            let extras: Value = serde_json::from_str(&std::fs::read_to_string(extras)?)?;
+            for doc in extras["modeSets"].as_array().into_iter().flatten() {
+                let modes = crate::identity::mode_names(doc["modes"].as_array().unwrap()).unwrap();
+                graph.mode_sets.push(crate::graph::ModeSetRecord {
+                    file: PathBuf::from("dataset.json"),
+                    name: doc["name"].as_str().unwrap().to_string(),
+                    modes,
+                    default_mode: doc["default"].as_str().unwrap().to_string(),
+                });
+                graph.identity.record_mode_set(doc.as_object().unwrap());
+            }
+            // A component with this name gets its `uuid` (the shared base has none), or is added.
+            for doc in extras["components"].as_array().into_iter().flatten() {
+                let name = doc["name"].as_str().unwrap();
+                match graph.components.iter_mut().find(|c| c.name == name) {
+                    Some(c) => c.raw["uuid"] = doc["uuid"].clone(),
+                    None => graph.components.push(crate::graph::ComponentRecord {
+                        name: name.to_string(),
+                        file: PathBuf::from("dataset.json"),
+                        raw: doc.clone(),
+                        layer: crate::graph::Layer::Foundation,
+                    }),
+                }
+            }
+            for doc in extras["fields"].as_array().into_iter().flatten() {
+                graph.fields.push(crate::graph::FieldRecord {
+                    name: doc["name"].as_str().unwrap().to_string(),
+                    required: false,
+                    description: None,
+                });
+                graph.identity.record_field(doc.as_object().unwrap());
+            }
+        }
         let rel_dir = dir.join("foundation-relationships");
         if rel_dir.is_dir() {
             return Ok(graph.with_relationships(TokenGraph::load_spec_relationships(&rel_dir)?));
@@ -1457,6 +1506,342 @@ mod manifest_extensions_conformance {
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
+
+    fn applied(manifest: Value) -> Result<TokenGraph, CoreError> {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(tmp.path().join("manifest.json"), manifest.to_string()).unwrap();
+        apply_case(tmp.path())
+    }
+
+    fn rename_manifest(extra: Value) -> Value {
+        let mut entry = serde_json::json!({
+            "target": "u-btn-bg",
+            "name": { "property": "background-color", "component": "button", "variant": "accent" },
+            "reason": "test"
+        });
+        for (k, v) in extra.as_object().unwrap() {
+            entry[k] = v.clone();
+        }
+        serde_json::json!({
+            "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": "p",
+            "overrides": [entry]
+        })
+    }
+
+    /// A rename keeps the uuid and the value, gives the token the new name, and the old name
+    /// resolves no more (by legacy name; the graph key is an internal id and stays).
+    #[test]
+    fn a_rename_keeps_the_uuid_and_the_old_name_stops_resolving() {
+        let g = applied(rename_manifest(serde_json::json!({}))).unwrap();
+        let t = g.token_by_uuid("u-btn-bg").expect("uuid still resolves");
+        assert_eq!(t.raw["name"]["variant"], "accent");
+        assert_eq!(t.raw["value"], "#aaa");
+        assert_eq!(t.uuid.as_deref(), Some("u-btn-bg"));
+        assert_eq!(
+            t.raw["overriddenFrom"]["name"]["property"],
+            "background-color"
+        );
+        assert!(t.raw["overriddenFrom"]["name"].get("variant").is_none());
+        let by_new = g.resolve_alias_key("accent-button-background-color");
+        assert_eq!(by_new.map(|r| r.name.as_str()), Some("btn-bg"));
+        assert!(g.resolve_alias_key("button-background-color").is_none());
+        // The other tokens are untouched.
+        assert!(g.resolve_alias_key("button-color").is_some());
+    }
+
+    #[test]
+    fn a_rename_combines_with_a_value_in_one_entry() {
+        let g = applied(rename_manifest(serde_json::json!({ "value": "#fff" }))).unwrap();
+        let t = g.token_by_uuid("u-btn-bg").unwrap();
+        assert_eq!(t.raw["value"], "#fff");
+        assert_eq!(t.raw["name"]["variant"], "accent");
+        assert_eq!(t.raw["overriddenFrom"]["value"], "#aaa");
+        assert_eq!(
+            t.raw["overriddenFrom"]["name"]["property"],
+            "background-color"
+        );
+        // A wrong value type is still refused when it comes with a rename.
+        assert!(applied(rename_manifest(serde_json::json!({ "value": 1 }))).is_err());
+    }
+
+    /// An object-format token is keyed by its own name: the rename moves the key, so the old
+    /// name does not resolve by direct key lookup either.
+    #[test]
+    fn a_rename_moves_the_key_of_an_object_format_token() {
+        let mut g = TokenGraph::from_pairs(vec![(
+            "button-background-color".to_string(),
+            PathBuf::from("t.json"),
+            serde_json::json!({
+                "name": { "property": "background-color", "component": "button" },
+                "value": "#aaa", "uuid": "u1"
+            }),
+        )]);
+        let m = rename_manifest(serde_json::json!({ "target": "u1" }));
+        g.apply_platform_manifest(&m).unwrap();
+        assert!(g.resolve_alias_key("button-background-color").is_none());
+        assert_eq!(
+            g.resolve_alias_key("u1").map(|r| r.name.as_str()),
+            Some("accent-button-background-color")
+        );
+        assert!(g.tokens.contains_key("accent-button-background-color"));
+    }
+
+    #[test]
+    fn a_rename_to_a_name_another_token_has_is_manifest_013() {
+        let e = applied(rename_manifest(serde_json::json!({
+            "name": { "property": "color", "component": "button" }
+        })))
+        .unwrap_err()
+        .to_string();
+        assert!(e.contains("MANIFEST-013") && e.contains("btn-fg"), "{e}");
+    }
+
+    /// A number and its decimal text are one name part: `scaleIndex` 200 is taken by "200".
+    #[test]
+    fn a_rename_collision_ignores_number_versus_text() {
+        let tok = |i: i64, uuid: &str| {
+            (
+                format!("t{i}"),
+                PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": { "property": "corner-radius", "scaleIndex": i },
+                    "value": "1px", "uuid": uuid
+                }),
+            )
+        };
+        let mut g = TokenGraph::from_pairs(vec![tok(100, "u100"), tok(200, "u200")]);
+        let mut m = rename_manifest(serde_json::json!({ "target": "u100" }));
+        m["overrides"][0]["name"] =
+            serde_json::json!({ "property": "corner-radius", "scaleIndex": "200" });
+        let e = g.apply_platform_manifest(&m).unwrap_err().to_string();
+        assert!(e.contains("MANIFEST-013") && e.contains("t200"), "{e}");
+    }
+
+    fn set_graph() -> TokenGraph {
+        let tok = |key: &str, scale: &str, uuid: &str| {
+            (
+                key.to_string(),
+                PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": { "property": "gap", "component": "button", "scale": scale },
+                    "value": "1px", "uuid": uuid
+                }),
+            )
+        };
+        TokenGraph::from_pairs(vec![
+            tok("gap:0", "desktop", "u-desktop"),
+            tok("gap:1", "mobile", "u-mobile"),
+        ])
+    }
+
+    /// A legacy name shared by the members of a scale set names several tokens; renaming it would
+    /// move only the representative member, so it is an error. A uuid names one.
+    #[test]
+    fn a_rename_by_a_name_shared_by_a_set_is_manifest_013() {
+        let new = serde_json::json!({ "property": "gap", "component": "button", "variant": "x",
+            "scale": "desktop" });
+        let mut m = rename_manifest(serde_json::json!({ "target": "button-gap", "name": new }));
+        let e = set_graph()
+            .apply_platform_manifest(&m)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            e.contains("MANIFEST-013") && e.contains("renames 2 tokens"),
+            "{e}"
+        );
+        m["overrides"][0]["target"] = "u-desktop".into();
+        let mut g = set_graph();
+        g.apply_platform_manifest(&m).unwrap();
+        assert_eq!(
+            g.token_by_uuid("u-desktop").unwrap().raw["name"]["variant"],
+            "x"
+        );
+        assert!(g.token_by_uuid("u-mobile").unwrap().raw["name"]
+            .get("variant")
+            .is_none());
+    }
+
+    /// The same legacy key in the same scale and colorScheme is taken even when the name objects
+    /// differ; in another scale it is free.
+    #[test]
+    fn a_rename_collides_on_a_shared_legacy_key_and_axes() {
+        let tok = |key: &str, name: Value, uuid: &str| {
+            (
+                key.to_string(),
+                PathBuf::from("t.json"),
+                serde_json::json!({ "name": name, "value": "1px", "uuid": uuid }),
+            )
+        };
+        let graph = || {
+            TokenGraph::from_pairs(vec![
+                tok(
+                    "a",
+                    serde_json::json!({ "property": "x", "component": "c", "legacyKey": "pinned" }),
+                    "ua",
+                ),
+                tok(
+                    "b",
+                    serde_json::json!({ "property": "y", "component": "c" }),
+                    "ub",
+                ),
+            ])
+        };
+        let rename = |scale: Option<&str>| {
+            let mut name = serde_json::json!({ "property": "z", "component": "c",
+                "legacyKey": "pinned" });
+            if let Some(s) = scale {
+                name["scale"] = s.into();
+            }
+            rename_manifest(serde_json::json!({ "target": "ub", "name": name }))
+        };
+        let e = graph().apply_platform_manifest(&rename(None)).unwrap_err();
+        assert!(e.to_string().contains("MANIFEST-013"), "{e}");
+        graph()
+            .apply_platform_manifest(&rename(Some("mobile")))
+            .unwrap();
+    }
+
+    /// MANIFEST-010 compares the name too: an equal value with a new name is not redundant, and
+    /// a name the token already has is.
+    #[test]
+    fn manifest_010_compares_the_name() {
+        use crate::validate::rules::manifest_canonical::canonical_diagnostics;
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let count = |extra: Value| {
+            canonical_diagnostics(&foundation, &rename_manifest(extra))
+                .iter()
+                .filter(|d| d.rule_id.as_deref() == Some("MANIFEST-010"))
+                .count()
+        };
+        assert_eq!(count(serde_json::json!({ "value": "#aaa" })), 0);
+        let same = serde_json::json!({ "property": "background-color", "component": "button" });
+        assert_eq!(count(serde_json::json!({ "name": same })), 1);
+        assert_eq!(
+            count(serde_json::json!({ "name": same, "value": "#aaa" })),
+            1
+        );
+        assert_eq!(
+            count(serde_json::json!({ "name": same, "value": "#bbb" })),
+            0
+        );
+    }
+
+    /// `diagnose_manifest` names a failed rename MANIFEST-013, not the generic SPEC-082.
+    #[test]
+    fn diagnose_manifest_reports_a_failed_rename_as_manifest_013() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let m = rename_manifest(serde_json::json!({
+            "name": { "property": "color", "component": "button" }
+        }));
+        let r = diagnose_manifest(&foundation, &m, &PinCheck::Skipped { reason: "t".into() });
+        assert!(!r.applied);
+        assert_eq!(r.diagnostics.len(), 1);
+        assert_eq!(r.diagnostics[0].code, "MANIFEST-013");
+    }
+
+    /// The tokens a manifest adds are judged against the applied catalog (its own fields merged):
+    /// a wrong type is SPEC-137, a key no catalog declares is MANIFEST-019, a valid token is clean.
+    #[test]
+    fn diagnose_manifest_checks_the_tokens_the_manifest_adds() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let field = serde_json::json!({"name": "zzLevel", "kind": "semantic", "registry": null,
+            "validation": "none", "serialization": {"position": 9}, "valueType": "integer"});
+        let token = |name: serde_json::Value, uuid: &str| {
+            serde_json::json!({
+            "name": name, "value": "1px", "uuid": uuid, "reason": "r"})
+        };
+        let run = |fields: Vec<serde_json::Value>, level: serde_json::Value| {
+            let mut m = rename_manifest(serde_json::json!({}));
+            m["extensions"] = serde_json::json!({
+                "fields": fields,
+                "tokens": [token(
+                    serde_json::json!({"property": "color", "component": "button", "zzLevel": level}),
+                    "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f41")],
+            });
+            let r = diagnose_manifest(&foundation, &m, &PinCheck::Skipped { reason: "t".into() });
+            assert!(r.applied, "{:?}", r.diagnostics);
+            r.diagnostics
+                .iter()
+                .filter(|d| d.code == "SPEC-137" || d.code == "MANIFEST-019")
+                .map(|d| (d.code, d.message.clone()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(run(vec![field.clone()], serde_json::json!(2)), vec![]);
+        let bad = run(vec![field], serde_json::json!("two"));
+        assert_eq!(
+            bad,
+            [(
+                "SPEC-137",
+                "name.zzLevel must be an integer, found \"two\"".to_string()
+            )]
+        );
+        let lacking = run(vec![], serde_json::json!(2));
+        assert_eq!(lacking.len(), 1, "{lacking:?}");
+        assert_eq!(lacking[0].0, "MANIFEST-019");
+    }
+
+    /// The loader checks the schema first; the apply step still refuses a name that is not an
+    /// object when it is called on a manifest that skipped it.
+    #[test]
+    fn a_name_that_is_not_an_object_is_refused_by_the_apply_step() {
+        let mut g = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let m = rename_manifest(serde_json::json!({ "name": "button-accent" }));
+        let e = g.apply_platform_manifest(&m).unwrap_err().to_string();
+        assert!(
+            e.contains("MANIFEST-013") && e.contains("name object"),
+            "{e}"
+        );
+    }
+
+    /// The rename is applied before later entries resolve: an entry that still names the token
+    /// by its old legacy name matches nothing (SPEC-132), a uuid still matches.
+    #[test]
+    fn entries_after_a_rename_see_the_new_name() {
+        let mut m = rename_manifest(serde_json::json!({}));
+        m["overrides"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!(
+                { "target": "button-background-color", "value": "#000" }
+            ));
+        let mut g = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let out = g.apply_platform_manifest(&m).unwrap();
+        assert_eq!(out.unmatched_overrides.len(), 1);
+        assert_eq!(out.unmatched_overrides[0].index, 1);
+        assert_eq!(g.token_by_uuid("u-btn-bg").unwrap().raw["value"], "#aaa");
+    }
+
+    /// A platform relationship that names the token by uuid resolves after the rename; one that
+    /// names it by its old name is reported as MANIFEST-003 (an unresolved `$ref`).
+    #[test]
+    fn a_relationship_by_uuid_resolves_and_by_the_old_name_is_reported() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let skipped = PinCheck::Skipped { reason: "t".into() };
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let with_ref = |r: &str| {
+            let mut m = rename_manifest(serde_json::json!({}));
+            m["extensions"] = serde_json::json!({ "relationships": [{
+                "uuid": "00000000-0000-4000-8000-000000000001",
+                "scope": { "component": "button" },
+                "context": "x", "$ref": r
+            }] });
+            m
+        };
+        let ok = diagnose_manifest(&foundation, &with_ref("u-btn-bg"), &skipped);
+        assert!(
+            ok.applied && ok.extensions.is_empty(),
+            "{:?}",
+            ok.diagnostics
+        );
+        let old = diagnose_manifest(&foundation, &with_ref("button-background-color"), &skipped);
+        assert!(
+            old.extensions.iter().any(|p| p.id == "MANIFEST-003"),
+            "{:?}",
+            old.diagnostics
+        );
+    }
 }
 
 /// Manifest extensions behavior harness — asserts `expected.json` predicates
@@ -1607,6 +1992,124 @@ mod manifest_extensions_behavior {
                 }
             }
 
+            if let Some(by_registry) = expected.get("registryTerms").and_then(|v| v.as_object()) {
+                for (registry, ids) in by_registry {
+                    for id in ids
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|v| v.as_str())
+                    {
+                        if !graph
+                            .registry()
+                            .for_field(registry)
+                            .is_some_and(|r| r.contains(id))
+                        {
+                            failures.push(format!(
+                                "{case}: expected registry {registry:?} to hold term {id:?}"
+                            ));
+                        }
+                    }
+                }
+            }
+            if let Some(data) = expected.get("registryData").and_then(|v| v.as_object()) {
+                let reg = graph.registry();
+                let strs = |v: &serde_json::Value| -> Vec<String> {
+                    let mut o: Vec<String> = v
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|x| x.as_str().map(String::from))
+                        .collect();
+                    o.sort();
+                    o
+                };
+                for (id, want) in data
+                    .get("facets")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.facet(id);
+                    let mut vals: Vec<String> = got
+                        .map(|f| f.values.iter().cloned().collect())
+                        .unwrap_or_default();
+                    vals.sort();
+                    let ok = got.is_some_and(|f| {
+                        want.get("interaction").and_then(|v| v.as_bool()) == Some(f.interaction)
+                            && strs(&want["values"]) == vals
+                            && want.get("stateName").and_then(|v| v.as_str())
+                                == f.state_name.as_deref()
+                    });
+                    if !ok {
+                        failures.push(format!("{case}: facet {id:?} does not match {want}"));
+                    }
+                }
+                for (id, want) in data
+                    .get("environment")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.environment_property(id);
+                    let mut vals: Vec<String> = got
+                        .map(|e| e.values.iter().cloned().collect())
+                        .unwrap_or_default();
+                    vals.sort();
+                    let ok = got.is_some_and(|e| {
+                        want.get("initial").and_then(|v| v.as_str()) == Some(e.initial.as_str())
+                            && strs(&want["values"]) == vals
+                    });
+                    if !ok {
+                        failures.push(format!(
+                            "{case}: environment property {id:?} does not match {want}"
+                        ));
+                    }
+                }
+                for (word, want) in data
+                    .get("relationshipContextWords")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.context_roles(word).ok();
+                    let want_ids: Vec<&str> = want
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|x| x.as_str())
+                        .collect();
+                    if got.as_deref() != Some(&want_ids[..]) {
+                        failures.push(format!(
+                            "{case}: context word {word:?} expected {want_ids:?}, got {got:?}"
+                        ));
+                    }
+                }
+                for (id, want) in data
+                    .get("behaviorExemptions")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    if reg.behavior_exemption(id) != want.as_str() {
+                        failures.push(format!("{case}: behavior exemption {id:?} expected {want}"));
+                    }
+                }
+            }
+            if let Some(by_id) = expected
+                .get("registryStatePrecedence")
+                .and_then(|v| v.as_object())
+            {
+                for (id, want) in by_id {
+                    let got = graph.registry().state_precedence(id);
+                    if got.map(u64::from) != want.as_u64() {
+                        failures.push(format!(
+                            "{case}: state {id:?} precedence expected {want}, got {got:?}"
+                        ));
+                    }
+                }
+            }
+
             if let Some(present) = expected
                 .get("componentOptionExtensions")
                 .and_then(|p| p.get("present"))
@@ -1635,6 +2138,27 @@ mod manifest_extensions_behavior {
                             failures.push(format!(
                                 "{case}: component option extension {platform:?}/{component:?}/{option:?} expected platformProp {platform_prop:?}, got {actual:?}"
                             ));
+                        }
+                    }
+                }
+            }
+
+            // `fieldCatalog`: name -> { position, excludeFromLegacyKey } the applied graph's
+            // registry holds, so a manifest field reaches naming, SPEC-102/103 and queries.
+            if let Some(cat) = expected.get("fieldCatalog").and_then(Value::as_object) {
+                for (name, want) in cat {
+                    match graph.registry().fields().get(name) {
+                        None => failures.push(format!("{case}: field {name:?} not in the catalog")),
+                        Some(e) => {
+                            if want["position"].as_u64() != Some(u64::from(e.position))
+                                || want["excludeFromLegacyKey"].as_bool()
+                                    != Some(e.exclude_from_legacy_key)
+                            {
+                                failures.push(format!(
+                                    "{case}: field {name:?} is at {} (excludeFromLegacyKey {})",
+                                    e.position, e.exclude_from_legacy_key
+                                ));
+                            }
                         }
                     }
                 }
@@ -2587,5 +3111,715 @@ mod deviations_conformance {
             }
         }
         assert_eq!(seen.len(), RULES.len(), "every rule has an invalid case");
+    }
+}
+
+/// `op: rename` on a component (`extensions.components`, MANIFEST-013): the new name follows
+/// everywhere the old one is used, and a pinned `legacyKey` does not move.
+#[cfg(test)]
+mod component_rename {
+    use std::path::PathBuf;
+
+    use serde_json::{json, Value};
+
+    use crate::graph::{
+        BehaviorRecord, ComponentRecord, Layer, RelationshipRecord, TokenGraph, VisualRecord,
+    };
+
+    const UUID: &str = "7c0c0000-0000-4000-8000-000000000001";
+
+    fn component(name: &str, uuid: Option<&str>, extra: Value) -> ComponentRecord {
+        let mut raw = json!({ "name": name });
+        if let Some(u) = uuid {
+            raw["uuid"] = json!(u);
+        }
+        for (k, v) in extra.as_object().unwrap() {
+            raw[k] = v.clone();
+        }
+        ComponentRecord {
+            name: name.into(),
+            file: PathBuf::from("c.json"),
+            raw,
+            layer: Layer::Foundation,
+        }
+    }
+
+    fn graph() -> TokenGraph {
+        let components = vec![
+            component("button", Some(UUID), json!({})),
+            component(
+                "host",
+                Some("7c0c0000-0000-4000-8000-000000000002"),
+                json!({
+                    "anatomy": [{ "name": "a", "component": "button" }, { "name": "b", "component": "other" }],
+                    "slots": [{ "name": "s", "accepts": ["button", "other"], "demo": [{ "component": "button" }] }]
+                }),
+            ),
+            component("no-uuid", None, json!({})),
+        ];
+        let rel = |scope: Value, legacy: &str, uuid: &str| RelationshipRecord {
+            file: PathBuf::from("r.json"),
+            index: 0,
+            uuid: Some(uuid.into()),
+            raw: json!({ "scope": scope, "legacyKey": legacy, "value": "1px", "uuid": uuid }),
+        };
+        TokenGraph::from_pairs(vec![
+            (
+                "button-background-color".to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": "background-color", "component": "button" }, "value": "#aaa", "uuid": "u1" }),
+            ),
+            (
+                "button-pinned".to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": "pinned", "component": "button", "legacyKey": "button-pinned" }, "value": "#aaa", "uuid": "u2" }),
+            ),
+        ])
+        .with_components(components)
+        .with_relationships(vec![
+            rel(json!({ "component": "button" }), "button-gap", "r1"),
+            rel(json!({ "component": "other" }), "other-gap", "r2"),
+        ])
+        .with_visuals(vec![VisualRecord {
+            component: "button".into(),
+            file: PathBuf::from("v.json"),
+            raw: json!({ "component": "button", "root": "r", "parts": {} }),
+            layer: Layer::Foundation,
+        }])
+        .with_behaviors(vec![
+            BehaviorRecord {
+                component: "button".into(),
+                file: PathBuf::from("b.json"),
+                raw: json!({ "component": "button" }),
+            },
+            BehaviorRecord {
+                component: "group".into(),
+                file: PathBuf::from("b3.json"),
+                raw: json!({ "component": "group", "collection": { "item": "button" } }),
+            },
+            BehaviorRecord {
+                component: "picker".into(),
+                file: PathBuf::from("b2.json"),
+                raw: json!({ "component": "picker", "composes": { "x": { "component": "button" } } }),
+            },
+        ])
+    }
+
+    fn manifest(entries: Value) -> Value {
+        json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "extensions": { "components": entries } })
+    }
+
+    fn rename(uuid: &str, name: &str) -> Value {
+        json!({ "op": "rename", "uuid": uuid, "name": name })
+    }
+
+    #[test]
+    fn every_use_of_the_old_name_follows() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pill-button")])))
+            .unwrap();
+        let by_name = |n: &str| g.components.iter().find(|c| c.name == n);
+        assert!(by_name("button").is_none());
+        let renamed = by_name("pill-button").unwrap();
+        assert_eq!(renamed.raw["name"], "pill-button");
+        assert_eq!(renamed.raw["uuid"], UUID);
+        assert_eq!(renamed.layer, Layer::Platform);
+        assert!(g
+            .component_by_uuid(UUID)
+            .is_some_and(|c| c.name == "pill-button"));
+        let host = by_name("host").unwrap();
+        assert_eq!(host.raw["anatomy"][0]["component"], "pill-button");
+        assert_eq!(host.raw["anatomy"][1]["component"], "other");
+        assert_eq!(
+            host.raw["slots"][0]["accepts"],
+            json!(["pill-button", "other"])
+        );
+        assert_eq!(host.raw["slots"][0]["demo"][0]["component"], "pill-button");
+        assert_eq!(g.visuals[0].component, "pill-button");
+        assert_eq!(g.visuals[0].raw["component"], "pill-button");
+        assert_eq!(g.behaviors[0].component, "pill-button");
+        assert_eq!(g.behaviors[0].raw["component"], "pill-button");
+        assert_eq!(g.behaviors[2].component, "picker");
+        assert_eq!(
+            g.behaviors[2].raw["composes"]["x"]["component"],
+            "pill-button"
+        );
+        assert_eq!(g.behaviors[1].raw["collection"]["item"], "pill-button");
+        // Relationship scopes follow; a pinned legacyKey does not (the old name stays in it).
+        assert_eq!(g.relationships[0].raw["scope"]["component"], "pill-button");
+        assert_eq!(g.relationships[0].raw["legacyKey"], "button-gap");
+        assert_eq!(g.relationships[1].raw["scope"]["component"], "other");
+        // An unpinned token's name and key change; a pinned one keeps its key.
+        assert!(!g.tokens.contains_key("button-background-color"));
+        assert!(g.tokens.contains_key("pill-button-background-color"));
+        assert_eq!(
+            g.tokens["pill-button-background-color"].raw["name"]["component"],
+            "pill-button"
+        );
+        assert!(g.tokens.contains_key("button-pinned"));
+        assert_eq!(
+            g.tokens["button-pinned"].raw["name"]["component"],
+            "pill-button"
+        );
+        assert_eq!(
+            g.resolve_alias_key("u1").map(|t| t.name.as_str()),
+            Some("pill-button-background-color")
+        );
+    }
+
+    #[test]
+    fn the_rename_runs_before_overrides_read_a_token_by_name() {
+        let mut g = graph();
+        let mut m = manifest(json!([rename(UUID, "pill-button")]));
+        m["overrides"] = json!([{ "target": "pill-button-background-color", "value": "#bbb" }]);
+        g.apply_platform_manifest(&m).unwrap();
+        assert_eq!(
+            g.tokens["pill-button-background-color"].raw["value"],
+            "#bbb"
+        );
+    }
+
+    #[test]
+    fn a_rename_is_refused_without_a_foundation_uuid_match() {
+        for (entry, needle) in [
+            (
+                rename("7c0c0000-0000-4000-8000-0000000000ff", "x"),
+                "no foundation component has that uuid",
+            ),
+            (rename(UUID, "host"), "another component already has"),
+            (rename(UUID, "no-uuid"), "another component already has"),
+        ] {
+            let e = graph()
+                .apply_platform_manifest(&manifest(json!([entry])))
+                .unwrap_err()
+                .to_string();
+            assert!(e.contains("MANIFEST-013") && e.contains(needle), "{e}");
+        }
+        // Two renames of one component, and a rename onto a name the manifest adds.
+        let e = graph()
+            .apply_platform_manifest(&manifest(json!([rename(UUID, "a"), rename(UUID, "b")])))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("a second time"), "{e}");
+        let e = graph()
+            .apply_platform_manifest(&manifest(json!([
+                rename(UUID, "added"),
+                { "name": "added", "$id": "x" }
+            ])))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("another component already has"), "{e}");
+    }
+
+    #[test]
+    fn a_rename_to_the_same_name_changes_nothing_and_a_swap_is_allowed() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "button")])))
+            .unwrap();
+        assert_eq!(g.components[0].layer, Layer::Foundation);
+        assert!(g.tokens.contains_key("button-background-color"));
+        // A swap names each other's old name: the end state has no duplicate.
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([
+            rename(UUID, "host"),
+            rename("7c0c0000-0000-4000-8000-000000000002", "button")
+        ])))
+        .unwrap();
+        assert_eq!(g.component_by_uuid(UUID).unwrap().name, "host");
+    }
+
+    #[test]
+    fn a_graph_with_no_components_skips_the_rename() {
+        let mut g = TokenGraph::from_pairs(vec![]);
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pill-button")])))
+            .unwrap();
+        assert!(g.components.is_empty());
+    }
+
+    #[test]
+    fn the_rename_entry_is_not_added_as_a_component() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pill-button")])))
+            .unwrap();
+        assert_eq!(g.components.len(), 3);
+    }
+}
+
+/// `op: rename` on a mode set (`extensions.modeSets`, MANIFEST-013): every key the old name was
+/// follows, and the foundation mode sets are refused.
+#[cfg(test)]
+mod mode_set_rename {
+    use std::path::PathBuf;
+
+    use serde_json::{json, Value};
+
+    use crate::graph::{ModeSetRecord, PlatformExtensionRecord, RelationshipRecord, TokenGraph};
+
+    const UUID: &str = "3a1c0000-0000-4000-8000-000000000001";
+
+    fn set(name: &str, modes: &[&str]) -> ModeSetRecord {
+        ModeSetRecord {
+            file: PathBuf::from("m.json"),
+            name: name.into(),
+            modes: modes.iter().map(ToString::to_string).collect(),
+            default_mode: modes[0].into(),
+        }
+    }
+
+    fn graph() -> TokenGraph {
+        let mut g = TokenGraph::from_pairs(vec![
+            (
+                "gap-compact".to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": "gap", "density": "compact", "scale": "mobile" }, "value": "1px", "uuid": "u1" }),
+            ),
+            (
+                "gap-other".to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": "gap", "other": "x" }, "value": "2px", "uuid": "u2" }),
+            ),
+        ])
+        .with_mode_sets(vec![
+            set("density", &["compact", "regular"]),
+            set("scale", &["desktop", "mobile"]),
+            set("colorScheme", &["light", "dark"]),
+        ]);
+        for (name, uuid) in [
+            ("density", UUID),
+            ("scale", "3a1c0000-0000-4000-8000-000000000002"),
+            ("colorScheme", "3a1c0000-0000-4000-8000-000000000003"),
+        ] {
+            g.identity
+                .record_mode_set(json!({ "name": name, "uuid": uuid }).as_object().unwrap());
+        }
+        g.identity.record_mode_set(
+            json!({ "name": "density", "uuid": UUID, "modes": [
+                { "name": "compact", "uuid": "3a1c0000-0000-4000-8000-000000000011" },
+                { "name": "regular", "uuid": "3a1c0000-0000-4000-8000-000000000012" }
+            ] })
+            .as_object()
+            .unwrap(),
+        );
+        g.relationships.push(RelationshipRecord {
+            file: PathBuf::from("r.json"),
+            index: 0,
+            uuid: Some("r1".into()),
+            raw: json!({ "uuid": "r1", "scope": { "options": { "density": "compact", "size": "m" } } }),
+        });
+        g.platform_extensions.push(PlatformExtensionRecord {
+            platform: "p".into(),
+            extends: "density".into(),
+            raw: json!({ "extends": "density", "extensions": [] }),
+        });
+        g
+    }
+
+    fn manifest(entries: Value) -> Value {
+        json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "modeSetRestrictions": { "density": { "allowed": ["compact"] } },
+                "extensions": { "modeSets": entries } })
+    }
+
+    fn rename(uuid: &str, name: &str) -> Value {
+        json!({ "op": "rename", "uuid": uuid, "name": name })
+    }
+
+    #[test]
+    fn every_key_the_old_name_was_follows() {
+        let mut g = graph();
+        let outcome = g
+            .apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert!(g.mode_sets.iter().all(|m| m.name != "density"));
+        assert_eq!(g.mode_set_by_uuid(UUID).unwrap().name, "pointer");
+        assert_eq!(g.identity.mode_set_uuid("pointer"), Some(UUID));
+        assert_eq!(g.identity.mode_set_uuid("density"), None);
+        assert_eq!(
+            g.identity.mode_uuid("pointer", "compact"),
+            Some("3a1c0000-0000-4000-8000-000000000011")
+        );
+        let name = &g.tokens["gap-compact"].raw["name"];
+        assert_eq!(name["pointer"], "compact");
+        assert!(name.get("density").is_none());
+        assert_eq!(name["scale"], "mobile");
+        // The key order of the name object is kept.
+        let keys: Vec<&String> = name.as_object().unwrap().keys().collect();
+        assert_eq!(keys, ["property", "pointer", "scale"]);
+        assert_eq!(g.tokens["gap-other"].raw["name"]["other"], "x");
+        let options = &g.relationships[0].raw["scope"]["options"];
+        assert_eq!(options["pointer"], "compact");
+        assert!(options.get("density").is_none());
+        assert_eq!(options["size"], "m");
+        assert_eq!(g.platform_extensions[0].extends, "pointer");
+        assert_eq!(g.platform_extensions[0].raw["extends"], "pointer");
+        assert_eq!(
+            outcome.mode_set_restrictions.get("pointer"),
+            Some(&vec!["compact".to_string()])
+        );
+        assert!(!outcome.mode_set_restrictions.contains_key("density"));
+    }
+
+    #[test]
+    fn another_op_names_the_set_by_its_new_name() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([
+            rename(UUID, "pointer"),
+            { "op": "addMode", "name": "pointer", "mode": "spacious" }
+        ])))
+        .unwrap();
+        assert_eq!(
+            g.mode_set_by_uuid(UUID).unwrap().modes,
+            ["compact", "regular", "spacious"]
+        );
+    }
+
+    #[test]
+    fn the_foundation_mode_sets_are_refused() {
+        for (uuid, name) in [
+            ("3a1c0000-0000-4000-8000-000000000002", "size"),
+            ("3a1c0000-0000-4000-8000-000000000003", "mode"),
+        ] {
+            let e = graph()
+                .apply_platform_manifest(&manifest(json!([rename(uuid, name)])))
+                .unwrap_err()
+                .to_string();
+            assert!(
+                e.contains("MANIFEST-013") && e.contains("cannot be renamed"),
+                "{e}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_rename_is_refused_when_it_cannot_apply() {
+        for (entries, needle) in [
+            (
+                json!([rename("3a1c0000-0000-4000-8000-0000000000ff", "x")]),
+                "no mode set has that uuid",
+            ),
+            (
+                json!([rename(UUID, "scale")]),
+                "another mode set already has",
+            ),
+            (
+                json!([rename(UUID, "a"), rename(UUID, "b")]),
+                "a second time",
+            ),
+            (
+                json!([rename(UUID, "added"), { "name": "added", "modes": ["a"], "default": "a" }]),
+                "another mode set already has",
+            ),
+        ] {
+            let e = graph()
+                .apply_platform_manifest(&manifest(entries))
+                .unwrap_err()
+                .to_string();
+            assert!(e.contains("MANIFEST-013") && e.contains(needle), "{e}");
+        }
+    }
+
+    #[test]
+    fn a_rename_to_the_same_name_changes_nothing_and_an_empty_graph_skips() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "density")])))
+            .unwrap();
+        assert_eq!(g.tokens["gap-compact"].raw["name"]["density"], "compact");
+        let mut g = TokenGraph::from_pairs(vec![]);
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert!(g.mode_sets.is_empty());
+    }
+
+    #[test]
+    fn diagnose_manifest_reports_a_refused_rename_as_manifest_013() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let m = manifest(json!([rename(
+            "3a1c0000-0000-4000-8000-000000000003",
+            "mode"
+        )]));
+        let r = diagnose_manifest(&graph(), &m, &PinCheck::Skipped { reason: "t".into() });
+        assert!(!r.applied);
+        assert_eq!(r.diagnostics.len(), 1);
+        assert_eq!(r.diagnostics[0].code, "MANIFEST-013");
+        assert!(r.diagnostics[0].message.contains("cannot be renamed"));
+    }
+
+    #[test]
+    fn the_validation_rule_reports_a_refused_rename() {
+        let m = manifest(json!([rename(
+            "3a1c0000-0000-4000-8000-000000000003",
+            "mode"
+        )]));
+        let g = graph();
+        let exceptions = std::collections::HashSet::new();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: g.registry(),
+            manifest: Some(&m),
+        };
+        let d = crate::validate::rule::ValidationRule::validate(
+            &crate::validate::rules::manifest_canonical::Rule013,
+            &ctx,
+        );
+        assert!(
+            d.iter()
+                .any(|d| d.rule_id.as_deref() == Some("MANIFEST-013")
+                    && d.message.contains("cannot be renamed")),
+            "{d:?}"
+        );
+    }
+
+    #[test]
+    fn the_rename_entry_is_not_added_as_a_mode_set() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert_eq!(g.mode_sets.len(), 3);
+    }
+
+    const UUID2: &str = "3a1c0000-0000-4000-8000-000000000004";
+
+    /// `graph()` plus a second renamable set, `other`, with its own mode uuids.
+    fn graph_with_other() -> TokenGraph {
+        let mut g = graph();
+        g.mode_sets.push(set("other", &["x", "y"]));
+        g.identity.record_mode_set(
+            json!({ "name": "other", "uuid": UUID2, "modes": [
+                { "name": "x", "uuid": "3a1c0000-0000-4000-8000-000000000021" },
+                { "name": "y", "uuid": "3a1c0000-0000-4000-8000-000000000022" }
+            ] })
+            .as_object()
+            .unwrap(),
+        );
+        g
+    }
+
+    fn manifest_without_restrictions(entries: Value) -> Value {
+        json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "extensions": { "modeSets": entries } })
+    }
+
+    /// Each set's uuid, mode uuids and modes sit under its own new name.
+    fn assert_identity(g: &TokenGraph, name: &str, uuid: &str, first_mode: (&str, &str)) {
+        assert_eq!(g.identity.mode_set_uuid(name), Some(uuid), "{name}");
+        assert_eq!(g.mode_set_by_uuid(uuid).unwrap().name, name);
+        assert_eq!(g.identity.mode_uuid(name, first_mode.0), Some(first_mode.1));
+    }
+
+    const COMPACT: &str = "3a1c0000-0000-4000-8000-000000000011";
+    const X: &str = "3a1c0000-0000-4000-8000-000000000021";
+
+    #[test]
+    fn a_swap_keeps_each_sets_identity_under_its_new_name() {
+        let mut g = graph_with_other();
+        g.apply_platform_manifest(&manifest_without_restrictions(json!([
+            rename(UUID, "other"),
+            rename(UUID2, "density")
+        ])))
+        .unwrap();
+        assert_identity(&g, "other", UUID, ("compact", COMPACT));
+        assert_identity(&g, "density", UUID2, ("x", X));
+        assert_eq!(g.tokens["gap-compact"].raw["name"]["other"], "compact");
+        assert_eq!(g.tokens["gap-other"].raw["name"]["density"], "x");
+        assert_eq!(
+            g.relationships[0].raw["scope"]["options"]["other"],
+            "compact"
+        );
+        assert_eq!(g.platform_extensions[0].extends, "other");
+    }
+
+    #[test]
+    fn a_chain_keeps_each_sets_identity_under_its_new_name() {
+        let mut g = graph_with_other();
+        g.apply_platform_manifest(&manifest_without_restrictions(json!([
+            rename(UUID, "other"),
+            rename(UUID2, "third")
+        ])))
+        .unwrap();
+        assert_identity(&g, "other", UUID, ("compact", COMPACT));
+        assert_identity(&g, "third", UUID2, ("x", X));
+        assert_eq!(g.identity.mode_set_uuid("density"), None);
+        assert_eq!(g.tokens["gap-compact"].raw["name"]["other"], "compact");
+        assert_eq!(g.tokens["gap-other"].raw["name"]["third"], "x");
+    }
+
+    #[test]
+    fn a_swap_reads_a_restriction_key_as_the_new_name() {
+        let mut m =
+            manifest_without_restrictions(json!([rename(UUID, "other"), rename(UUID2, "density")]));
+        m["modeSetRestrictions"] = json!({
+            "other": { "allowed": ["compact"] },
+            "density": { "allowed": ["x"] }
+        });
+        let out = graph_with_other().apply_platform_manifest(&m).unwrap();
+        assert_eq!(
+            out.mode_set_restrictions["other"],
+            vec!["compact".to_string()]
+        );
+        assert_eq!(out.mode_set_restrictions["density"], vec!["x".to_string()]);
+    }
+
+    #[test]
+    fn a_name_object_key_cannot_be_a_new_set_name() {
+        for name in [
+            "property",
+            "component",
+            "variant",
+            "state",
+            "uuid",
+            "value",
+            "legacyKey",
+        ] {
+            let mut g = graph();
+            let e = g
+                .apply_platform_manifest(&manifest(json!([rename(UUID, name)])))
+                .unwrap_err()
+                .to_string();
+            assert!(
+                e.contains("MANIFEST-013") && e.contains("reserved"),
+                "{name}: {e}"
+            );
+            assert_eq!(g.tokens["gap-compact"].raw["name"]["property"], "gap");
+        }
+    }
+
+    #[test]
+    fn a_field_name_cannot_be_a_new_set_name() {
+        let mut g = graph();
+        g.fields.push(crate::graph::FieldRecord {
+            name: "emphasis".into(),
+            required: false,
+            description: None,
+        });
+        let e = g
+            .apply_platform_manifest(&manifest(json!([rename(UUID, "emphasis")])))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            e.contains("MANIFEST-013") && e.contains("field name"),
+            "{e}"
+        );
+    }
+
+    #[test]
+    fn a_rename_never_overwrites_a_key_the_object_already_holds() {
+        let mut g = TokenGraph::from_pairs(vec![(
+            "t".to_string(),
+            PathBuf::from("t.json"),
+            json!({ "name": { "property": "gap", "density": "compact", "extra": "b" }, "value": "1px", "uuid": "u1" }),
+        )])
+        .with_mode_sets(vec![set("density", &["compact", "regular"])]);
+        g.identity.record_mode_set(
+            json!({ "name": "density", "uuid": UUID })
+                .as_object()
+                .unwrap(),
+        );
+        let e = g
+            .apply_platform_manifest(&manifest_without_restrictions(json!([rename(
+                UUID, "extra"
+            )])))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("MANIFEST-013") && e.contains("twice"), "{e}");
+    }
+
+    #[test]
+    fn a_restriction_naming_both_the_old_and_the_new_set_is_refused() {
+        let mut m = manifest(json!([rename(UUID, "pointer")]));
+        m["modeSetRestrictions"]["pointer"] = json!({ "allowed": ["regular"] });
+        let e = graph().apply_platform_manifest(&m).unwrap_err().to_string();
+        assert!(
+            e.contains("MANIFEST-013") && e.contains("both as 'density' and 'pointer'"),
+            "{e}"
+        );
+    }
+
+    fn rule013(m: &Value) -> Vec<crate::report::Diagnostic> {
+        let g = graph();
+        let exceptions = std::collections::HashSet::new();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: g.registry(),
+            manifest: Some(m),
+        };
+        crate::validate::rule::ValidationRule::validate(
+            &crate::validate::rules::manifest_canonical::Rule013,
+            &ctx,
+        )
+    }
+
+    #[test]
+    fn the_rule_points_at_the_mode_set_entry_and_its_uuid() {
+        let m = manifest(json!([
+            rename(UUID, "pointer"),
+            rename("3a1c0000-0000-4000-8000-0000000000ff", "x")
+        ]));
+        let d = rule013(&m);
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(
+            d[0].instance_path.as_deref(),
+            Some("/extensions/modeSets/1/name")
+        );
+        assert_eq!(
+            d[0].token.as_deref(),
+            Some("3a1c0000-0000-4000-8000-0000000000ff")
+        );
+    }
+
+    #[test]
+    fn the_rule_points_at_the_restrictions_when_they_clash() {
+        let mut m = manifest(json!([rename(UUID, "pointer")]));
+        m["modeSetRestrictions"]["pointer"] = json!({ "allowed": ["regular"] });
+        let d = rule013(&m);
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(d[0].instance_path.as_deref(), Some("/modeSetRestrictions"));
+    }
+
+    #[test]
+    fn the_rename_moves_the_set_record_alone() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        let set = g.mode_set_by_uuid(UUID).unwrap();
+        assert_eq!(set.modes, ["compact", "regular"]);
+        assert_eq!(set.default_mode, "compact");
+    }
+
+    #[test]
+    fn a_token_key_is_rewritten() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert_eq!(g.tokens["gap-compact"].raw["name"]["pointer"], "compact");
+    }
+
+    #[test]
+    fn a_relationship_scope_option_key_is_rewritten() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert_eq!(
+            g.relationships[0].raw["scope"]["options"]["pointer"],
+            "compact"
+        );
+    }
+
+    #[test]
+    fn a_platform_extension_extends_follows() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert_eq!(g.platform_extensions[0].extends, "pointer");
+    }
+
+    #[test]
+    fn a_restriction_key_follows() {
+        let out = graph()
+            .apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert!(out.mode_set_restrictions.contains_key("pointer"));
     }
 }

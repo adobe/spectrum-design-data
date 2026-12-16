@@ -427,7 +427,7 @@ impl AuthoringMenuState {
                 RenameFocus::Classification => {
                     f.classification.handle_key_event(key);
                     let index = design_data_core::query::TokenIndex::build(graph);
-                    f.classification.refresh(&index, None);
+                    f.classification.refresh(&index, graph.registry(), None);
                 }
                 RenameFocus::Rationale => {
                     f.rationale.handle_event(&crossterm::event::Event::Key(key));

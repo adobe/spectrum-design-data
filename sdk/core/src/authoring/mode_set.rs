@@ -71,8 +71,10 @@ pub struct ModeSetWriteResult {
 
 /// Read a mode-set JSON file and extract `(value, name, modes, default_mode)`.
 ///
-/// Returns `Err` if any entry in the `modes` array is not a string (strict — does not
-/// silently drop non-string values, which would cause a subsequent write to lose data).
+/// A `modes` item is a string or an object with a string `name`; the returned names are the
+/// mode names either way. Returns `Err` for any other entry (strict — does not silently drop
+/// it, which would cause a subsequent write to lose data). Writers rebuild the array from
+/// [`original_modes`] so an object-form mode and its uuid survive.
 fn read_mode_set_file(path: &Path) -> Result<(Value, String, Vec<String>, String), String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let value: Value =
@@ -103,11 +105,11 @@ fn read_mode_set_file(path: &Path) -> Result<(Value, String, Vec<String>, String
 
     let mut modes = Vec::with_capacity(raw_modes.len());
     for (i, v) in raw_modes.iter().enumerate() {
-        match v.as_str() {
+        match crate::identity::mode_item_name(v) {
             Some(s) => modes.push(s.to_string()),
             None => {
                 return Err(format!(
-                    "{}: modes[{}] must be a string, got: {}",
+                    "{}: modes[{}] must be a string or an object with a string name, got: {}",
                     path.display(),
                     i,
                     v
@@ -117,6 +119,15 @@ fn read_mode_set_file(path: &Path) -> Result<(Value, String, Vec<String>, String
     }
 
     Ok((value, name, modes, default_mode))
+}
+
+/// The mode-set document's current `modes` items, as written.
+fn original_modes(value: &Value) -> Vec<Value> {
+    value
+        .get("modes")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
 }
 
 /// Scan all cascade JSON files in `tokens_root` and find every token whose
@@ -205,11 +216,12 @@ pub fn add_mode(input: AddModeInput) -> Result<ModeSetWriteResult, String> {
         ));
     }
 
+    let original = original_modes(&value);
     modes.push(input.mode.clone());
     let obj = value.as_object_mut().unwrap();
     obj.insert(
         "modes".to_string(),
-        Value::Array(modes.into_iter().map(Value::String).collect()),
+        crate::identity::rebuild_modes(&original, &modes, None),
     );
     if input.make_default {
         obj.insert("default".to_string(), Value::String(input.mode));
@@ -268,6 +280,15 @@ pub fn rename_mode(input: RenameModeInput) -> Result<ModeSetWriteResult, String>
     }
 
     // Build the updated mode-set value in memory (not written yet).
+    // An object-form mode keeps its uuid and other keys; only its `name` changes.
+    let mut original = original_modes(&value);
+    for item in &mut original {
+        if let Some(o) = item.as_object_mut() {
+            if o.get("name").and_then(Value::as_str) == Some(input.old.as_str()) {
+                o.insert("name".to_string(), Value::String(input.new.clone()));
+            }
+        }
+    }
     for m in &mut modes {
         if *m == input.old {
             *m = input.new.clone();
@@ -276,7 +297,7 @@ pub fn rename_mode(input: RenameModeInput) -> Result<ModeSetWriteResult, String>
     let obj = value.as_object_mut().unwrap();
     obj.insert(
         "modes".to_string(),
-        Value::Array(modes.into_iter().map(Value::String).collect()),
+        crate::identity::rebuild_modes(&original, &modes, None),
     );
     if default_mode == input.old {
         obj.insert("default".to_string(), Value::String(input.new.clone()));
@@ -362,10 +383,11 @@ pub fn remove_mode(input: RemoveModeInput) -> Result<ModeSetWriteResult, String>
         ));
     }
 
+    let original = original_modes(&value);
     modes.retain(|m| m != &input.mode);
     value.as_object_mut().unwrap().insert(
         "modes".to_string(),
-        Value::Array(modes.into_iter().map(Value::String).collect()),
+        crate::identity::rebuild_modes(&original, &modes, None),
     );
     write_json_file(&input.mode_set_file, &value)
         .map_err(|e| format!("write {}: {e}", input.mode_set_file.display()))?;

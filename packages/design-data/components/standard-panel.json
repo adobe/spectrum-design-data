@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/standard-panel.json",
   "specVersion": "1.0.0-draft",
   "name": "standard-panel",
+  "uuid": "b36cb713-5a0f-4601-bcd1-b13688591b50",
   "displayName": "Standard Panel",
   "description": "Standard Panels provide a flexible container for grouping related content and actions.",
   "meta": {

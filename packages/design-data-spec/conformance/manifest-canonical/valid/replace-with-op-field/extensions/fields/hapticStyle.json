@@ -1,0 +1,11 @@
+{
+  "name": "hapticStyle",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": {
+    "position": 50
+  },
+  "required": false,
+  "op": "replace"
+}

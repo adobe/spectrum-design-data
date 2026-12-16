@@ -14,7 +14,6 @@
 //! `allowedTokenTiers` without the token's effective tier: its explicit `tokenTier`, or the
 //! tier derived from its name and value (see `token_tier`).
 
-use crate::registry::FieldCatalog;
 use crate::report::{Diagnostic, Severity};
 use crate::validate::rule::{ValidationContext, ValidationRule};
 
@@ -30,20 +29,23 @@ impl ValidationRule for Rule {
     }
 
     fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
-        let catalog = FieldCatalog::embedded();
+        let catalog = ctx.registry.fields();
         let mut out = Vec::new();
 
         for record in ctx.graph.tokens.values() {
-            let tier = crate::token_tier::effective(record);
+            let tier = crate::token_tier::effective(catalog, record);
             let Some(name_obj) = record.raw.get("name").and_then(|v| v.as_object()) else {
                 continue;
             };
 
             for field in name_obj.keys() {
-                let Some(allowed) = catalog.get(field).and_then(|e| e.allowed_token_tiers) else {
+                let Some(allowed) = catalog
+                    .get(field)
+                    .and_then(|e| e.allowed_token_tiers.as_ref())
+                else {
                     continue;
                 };
-                if !allowed.contains(&tier) {
+                if !allowed.iter().any(|t| t == tier) {
                     out.push(Diagnostic {
                         file: record.file.clone(),
                         token: Some(record.name.clone()),

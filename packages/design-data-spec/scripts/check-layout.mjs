@@ -28,6 +28,7 @@ const requiredPaths = [
   "schemas/manifest.schema.json",
   "schemas/implementation-mapping.schema.json",
   "schemas/platform-deviation.schema.json",
+  "schemas/registry-extension.schema.json",
   "schemas/dataset.schema.json",
   "schemas/value-types",
   "rules/rules.yaml",

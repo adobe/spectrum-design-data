@@ -1,0 +1,22 @@
+{
+  "components": {},
+  "relationships": [],
+  "visuals": {},
+  "modeSets": [
+    {
+      "name": "theme",
+      "uuid": "ms-1",
+      "default": "light",
+      "modes": [
+        {
+          "name": "light",
+          "uuid": "m-l"
+        },
+        {
+          "name": "dark",
+          "uuid": "m-d"
+        }
+      ]
+    }
+  ]
+}

@@ -17,6 +17,11 @@
       "minLength": 1,
       "description": "Field key on the name object (e.g. 'property', 'component', 'scaleIndex')."
     },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Optional stable identity, the same uuid format as a token's uuid. Names stay the lookup key; the uuid survives a rename. See spec/identity.md."
+    },
     "description": {
       "type": "string",
       "description": "Human-readable description of the field's purpose."
@@ -92,6 +97,9 @@
       "enum": ["string", "integer", "array"],
       "description": "Type of the field value. Default: 'string'.",
       "default": "string"
+    },
+    "$extensions": {
+      "$ref": "token.schema.json#/$defs/extensions"
     },
     "excludeFromLegacyKey": {
       "type": "boolean",

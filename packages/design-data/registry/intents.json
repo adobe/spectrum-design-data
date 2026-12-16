@@ -5,258 +5,301 @@
   "values": [
     {
       "id": "trigger",
+      "uuid": "f30d533c-a119-474f-b0b2-aefbfc29b2b0",
       "label": "Trigger",
       "description": "Activates or invokes an action",
       "usedAs": ["intents"]
     },
     {
       "id": "select",
+      "uuid": "5a1d6646-ca76-4687-943b-04c2a2bb60c1",
       "label": "Select",
       "description": "Selects from a set of options",
       "usedAs": ["intents"]
     },
     {
       "id": "navigate",
+      "uuid": "b8915c29-0d0b-4b91-a229-f49776f085d7",
       "label": "Navigate",
       "description": "Moves the user to another context",
       "usedAs": ["intents"]
     },
     {
       "id": "expand",
+      "uuid": "fda19174-0ee1-48f5-97e3-2d71994c87da",
       "label": "Expand",
       "description": "Reveals additional content",
       "usedAs": ["intents", "keyboardIntents"]
     },
     {
       "id": "collapse",
+      "uuid": "3aa3c8c6-027f-4210-bea6-aab3c89384cf",
       "label": "Collapse",
       "description": "Conceals content",
       "usedAs": ["intents", "keyboardIntents"]
     },
     {
       "id": "input",
+      "uuid": "279bc367-b10b-4e14-82df-ce85ef1cc743",
       "label": "Input",
       "description": "Accepts user-typed text",
       "usedAs": ["intents"]
     },
     {
       "id": "choose",
+      "uuid": "837a2268-8bdb-4f04-b5d2-e091a2bdf8d3",
       "label": "Choose",
       "description": "Picks a value from a range or discrete set",
       "usedAs": ["intents"]
     },
     {
       "id": "dismiss",
+      "uuid": "5184b16e-6834-4f0a-84ff-8074115e5218",
       "label": "Dismiss",
       "description": "Closes or removes an element",
       "usedAs": ["intents", "keyboardIntents"]
     },
     {
       "id": "activate",
+      "uuid": "e217add6-6a5e-4aa9-8bfe-d68052ff4f8e",
       "label": "Activate",
       "description": "Triggers the component's primary action",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "navigate-options",
+      "uuid": "41ad61fa-b195-4ab5-b44c-ecd8808c5513",
       "label": "Navigate options",
       "description": "Moves focus through a list of options",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "navigate-items",
+      "uuid": "189f7974-ef67-425a-9a04-d7d6ad6608d8",
       "label": "Navigate items",
       "description": "Moves focus between peer elements (tabs, toolbar items)",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "increment",
+      "uuid": "5162043e-1d3e-42e7-b0e8-935c710abdef",
       "label": "Increment",
       "description": "Increases a numeric or ranged value",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "decrement",
+      "uuid": "dd8c04bf-cd0a-47b2-9287-371f57664feb",
       "label": "Decrement",
       "description": "Decreases a numeric or ranged value",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "increment-page",
+      "uuid": "7426c9e0-2521-4ce1-ada4-4cda886bc9c5",
       "label": "Increment page",
       "description": "Increases a ranged value by a page",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "decrement-page",
+      "uuid": "724cb0f4-d01d-4063-bf25-bff84b1d25ec",
       "label": "Decrement page",
       "description": "Decreases a ranged value by a page",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "sort",
+      "uuid": "d4a20ce7-d687-4dac-9714-5346ba7a2cc1",
       "label": "Sort",
       "description": "Activating a sortable column header requests a sort by that column. The behavior runner sorts nothing; the adapter sorts the data.",
       "usedAs": ["intents"]
     },
     {
       "id": "set-min",
+      "uuid": "fbbb4fbb-d9e2-48de-8d10-2da80599c386",
       "label": "Set min",
       "description": "Sets a ranged value to its minimum",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "set-max",
+      "uuid": "ab9335b4-d370-4ab6-a1f6-d598e91a76e2",
       "label": "Set max",
       "description": "Sets a ranged value to its maximum",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "clear",
+      "uuid": "63d2c4a6-ed39-48c2-a9d0-9cbe26b74c59",
       "label": "Clear",
       "description": "Empties a text input's value",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "submit",
+      "uuid": "2d494b18-5d7f-487c-9aa2-348bb2f875c9",
       "label": "Submit",
       "description": "Submits a text input's value without changing it",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "clear-selection",
+      "uuid": "6cd9a3e9-e082-4c18-a653-4d6ce57946ce",
       "label": "Clear selection",
       "description": "Deselects every item of the collection a control acts on",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "select-all",
+      "uuid": "56a0de05-a7ec-4ea3-80cc-354fff6ad104",
       "label": "Select all",
       "description": "Selects all items in a collection",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "focus",
+      "uuid": "b1c6ffbc-e795-4278-9507-986c2e25193a",
       "label": "Focus",
       "description": "The part receives focus. `via` (`keyboard`, `pointer`, `programmatic`) decides `focusVisible`.",
       "category": "event"
     },
     {
       "id": "blur",
+      "uuid": "476c8b3d-14e2-43fe-8a36-170bc7f03c01",
       "label": "Blur",
       "description": "Focus leaves the part.",
       "category": "event"
     },
     {
       "id": "press-start",
+      "uuid": "d29613a2-492f-4d9e-af6b-684221aba234",
       "label": "Press start",
       "description": "A press begins on the part.",
       "category": "event"
     },
     {
       "id": "press-end",
+      "uuid": "094f8b2b-b5ad-4b7a-be21-9576e5cbb887",
       "label": "Press end",
       "description": "A press completes on the part; the part's `press` intent follows.",
       "category": "event"
     },
     {
       "id": "press-cancel",
+      "uuid": "77a54cca-dc00-445e-b949-1780cd2fd37a",
       "label": "Press cancel",
       "description": "A press ends somewhere other than the part.",
       "category": "event"
     },
     {
       "id": "pointer-enter",
+      "uuid": "f8c267bb-912e-4007-8378-fb1a56959c90",
       "label": "Pointer enter",
       "description": "A pointer moves over the part. Needs `pointer-hover`.",
       "category": "event"
     },
     {
       "id": "pointer-leave",
+      "uuid": "06b9724b-4d34-4e57-8d12-a1065e94ea0c",
       "label": "Pointer leave",
       "description": "A pointer moves off the part. Needs `pointer-hover`.",
       "category": "event"
     },
     {
       "id": "timeout",
+      "uuid": "5e474f15-363e-40fe-8387-b7c1bdb3f1e0",
       "label": "Timeout",
       "description": "Time has passed. The behavior vector runner raises it when a `tick` step advances its clock; a platform adapter raises it when its own timer ends. What it does is contract data.",
       "category": "event"
     },
     {
       "id": "typeahead",
+      "uuid": "6805c2ba-af09-4b57-9a2e-7c5a2319284e",
       "label": "Typeahead",
       "description": "A printable character typed on a collection. The behavior vector runner raises it for a `type` step; a platform adapter raises it for a printable key. A collection with `typeahead` moves its focus to the first item whose label starts with the characters typed since the buffer last reset; no match keeps the focus.",
       "category": "event"
     },
     {
       "id": "navigate-next",
+      "uuid": "313b5467-fc13-46f1-a1a1-25dbfcd73d24",
       "label": "Navigate next",
       "description": "Logical movement to the next peer. The platform maps arrows and flips them for right-to-left.",
       "category": "event"
     },
     {
       "id": "navigate-previous",
+      "uuid": "b51b7bf9-3383-4939-9e8c-d0c42bacde95",
       "label": "Navigate previous",
       "description": "Logical movement to the previous peer.",
       "category": "event"
     },
     {
       "id": "navigate-first",
+      "uuid": "281921bf-06f0-4d81-8ed8-31d194dcf400",
       "label": "Navigate first",
       "description": "Logical movement to the first peer.",
       "category": "event"
     },
     {
       "id": "navigate-last",
+      "uuid": "39d5b554-e8a2-404a-a279-1ead5f86dad1",
       "label": "Navigate last",
       "description": "Logical movement to the last peer.",
       "category": "event"
     },
     {
       "id": "navigate-in",
+      "uuid": "815702c0-e18d-4c24-830e-0947afa0ede4",
       "label": "Navigate in",
       "description": "Logical movement into a nested item: expands a collapsed item that has children, else moves to its first child. Only a collection whose traversal has a `hierarchy` handles it. The platform maps the arrow and flips it for right-to-left.",
       "category": "event"
     },
     {
       "id": "navigate-out",
+      "uuid": "2850ec19-0316-4511-bd08-a1042466e098",
       "label": "Navigate out",
       "description": "Logical movement out of a nested item: collapses an expanded item, else moves to its parent. Only a collection whose traversal has a `hierarchy` handles it.",
       "category": "event"
     },
     {
       "id": "navigate-page-next",
+      "uuid": "a41a461a-a942-4111-a03c-1268a29156f2",
       "label": "Navigate page next",
       "description": "A page move forward in a grid collection (PageDown). The runner does not move the focus: it raises `visible-range-change` with direction `next` and unit `page`, and the adapter moves the visible range.",
       "category": "event"
     },
     {
       "id": "navigate-page-previous",
+      "uuid": "1bcfe28b-2ddf-4c8c-8dcb-1281c2f18ed6",
       "label": "Navigate page previous",
       "description": "A page move back in a grid collection (PageUp). Raises `visible-range-change` with direction `previous` and unit `page`; the focus stays on the same index.",
       "category": "event"
     },
     {
       "id": "navigate-year-next",
+      "uuid": "5cb1a5c0-a21c-4d4c-b68f-ec8e0ec0be48",
       "label": "Navigate year next",
       "description": "A larger move forward in a grid collection (Shift+PageDown). Raises `visible-range-change` with direction `next` and unit `year`; the focus stays on the same index.",
       "category": "event"
     },
     {
       "id": "navigate-year-previous",
+      "uuid": "86718073-42fc-4ff6-9e88-a0167a56a579",
       "label": "Navigate year previous",
       "description": "A larger move back in a grid collection (Shift+PageUp). Raises `visible-range-change` with direction `previous` and unit `year`; the focus stays on the same index.",
       "category": "event"
     },
     {
       "id": "press-outside",
+      "uuid": "2bf60f10-a536-4103-acc7-e13f1c1ef848",
       "label": "Press outside",
       "description": "A press that lands outside the component. Only a non-modal popup dismisses on it; a modal overlay has no transition for it.",
       "category": "event"
     },
     {
       "id": "move",
+      "uuid": "2fdb772f-dbc9-4a9e-a90c-19a212904449",
       "label": "Move",
       "description": "A pointer drag moves a ranged value to a logical position, 0 to 1 from the minimum; the adapter resolves geometry and direction.",
       "category": "event"

@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "hover",
+      "label": "Hover copy",
+      "precedence": 99
+    }
+  ]
+}

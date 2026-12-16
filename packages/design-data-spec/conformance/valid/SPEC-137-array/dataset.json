@@ -1,0 +1,10 @@
+{
+  "tokens": [
+    {
+      "name": { "property": "color", "state": ["hover"] },
+      "value": "#ffffff",
+      "uuid": "aaaaaaaa-0137-4000-8000-000000000002"
+    }
+  ],
+  "components": []
+}

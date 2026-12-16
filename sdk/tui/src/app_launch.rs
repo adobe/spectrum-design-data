@@ -136,6 +136,8 @@ impl DatasetHandle {
         .into_diagnostic()
         .wrap_err_with(|| format!("failed to load tokens from {}", path.display()))?;
 
+        design_data_core::graph::emit_registry_warnings(&graph.registry_warnings);
+
         // Apply a configured platform manifest (Foundation→Platform cascade), matching CLI query/resolve.
         let platform_manifest_active = resolved.platform_manifest.is_some();
         let mode_set_restrictions = manifest::apply_configured(&mut graph, &resolved)

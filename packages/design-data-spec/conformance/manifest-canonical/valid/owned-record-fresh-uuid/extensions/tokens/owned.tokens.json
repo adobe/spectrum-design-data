@@ -1,0 +1,11 @@
+[
+  {
+    "name": {
+      "property": "corner-radius",
+      "component": "card"
+    },
+    "value": "8px",
+    "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f22",
+    "reason": "prototype from Studio"
+  }
+]

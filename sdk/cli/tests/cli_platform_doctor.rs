@@ -165,6 +165,8 @@ fn json_output_lists_every_check_with_a_status() {
             "manifest",
             "bindings",
             "extensions",
+            "canonical",
+            "tokens",
             "pin",
             "cli",
             "registry",

@@ -1,5 +1,93 @@
 # @adobe/spectrum-design-data
 
+## 4.28.0
+
+### Minor Changes
+
+- [#2614](https://github.com/adobe/spectrum-design-data/pull/2614) [`7663a11`](https://github.com/adobe/spectrum-design-data/commit/7663a11b763198f0f70eda93cb59fede0a7b3326) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the foundation fields `renderingBehavior` and `modeBehavior`.
+
+  Two optional name-object fields for primitive and semantic color tokens, each with a one-term
+  advisory registry (`rendering-behaviors.json`: `transparent`; `mode-behaviors.json`: `static`). An
+  unknown term only warns, so terms can be added later. The CLI embeds both registries.
+
+## 4.27.0
+
+### Minor Changes
+
+- [#2609](https://github.com/adobe/spectrum-design-data/pull/2609) [`4ca1f5e`](https://github.com/adobe/spectrum-design-data/commit/4ca1f5e7a6466b186f8533a19ae28bed128f2e70) Thanks [@GarthDB](https://github.com/GarthDB)! - Give every component, field, mode set, mode and registry term a stable `uuid`.
+
+  Each of the 97 components, 33 fields, 3 mode sets, 7 modes and 814 registry terms now carries a
+  version 4 `uuid`, the same format as a token's. Mode entries move from a plain string to
+  `{ "name", "uuid" }`; the names are unchanged. Names and ids stay the lookup keys. Validation,
+  status, primer, legacy output, spec sheets and platform output are unchanged. The CLI's embedded
+  registry copy (`registry_data.rs`) is regenerated to include the uuids.
+
+## 4.26.0
+
+### Minor Changes
+
+- [#2583](https://github.com/adobe/spectrum-design-data/pull/2583) [`77e7bd6`](https://github.com/adobe/spectrum-design-data/commit/77e7bd6c35a3baae0aecff99877c38dc6f8e3b03) Thanks [@GarthDB](https://github.com/GarthDB)! - `scaleIndex` in a token name object must now be an integer, in the foundation and in platform
+  `extensions/` tokens. The token schema declares it `integer`, and the new error SPEC-137
+  (`scale-index-integer`) rejects text (`"100"`) or a fraction in any token, so `design-data validate`
+  fails on both. Before, the schema had no `scaleIndex` entry, so a platform extension had to write it
+  as text and rejected a number, while the foundation used numbers.
+
+  The 18 drop-shadow foundation tokens that held `"100"`, `"200"` or `"300"` (`color` in
+  `color-aliases`, and `blur`, `x` and `y` in `layout`) now hold integers, for consistency. Their
+  uuids, names, values and legacy keys are unchanged, and so is the legacy output. The 624 imported
+  iOS tokens and the iOS override importer use integers too.
+
+  Consumers now see `scaleIndex` as a number: `query --format json` and other readers of these records
+  get a number for the 18 foundation tokens and the 624 iOS tokens.
+
+  The manifest spec says the rename collision check ignores number versus text, and `basis.name`
+  compares `scaleIndex` exactly.
+
+  Migration: write `"scaleIndex": 100`, not `"scaleIndex": "100"`, in any token.
+
+## 4.25.0
+
+### Minor Changes
+
+- [#2563](https://github.com/adobe/spectrum-design-data/pull/2563) [`deee912`](https://github.com/adobe/spectrum-design-data/commit/deee912a6b9418264c2e0f4c03409a73239f924f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a visual recipe for action-bar.
+  - The bar draws its container (height, minimum width, padding, rounding, background and
+    drop shadow), the close button, the item counter and the actions, in light, dark and
+    wireframe and on the desktop and mobile scales.
+  - action-bar gains a `text` option (the item counter) and an `action-group` slot that takes
+    the action buttons. A `content` anatomy part holds the close button and the counter, so the
+    4px gap between them and the 24px gap before the actions are both drawn.
+  - Not drawn yet: the emphasized variant, and the border in the dark theme.
+
+- [#2564](https://github.com/adobe/spectrum-design-data/pull/2564) [`fc790ad`](https://github.com/adobe/spectrum-design-data/commit/fc790ade0df4eabc26330129d249f05c863750c1) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the visual recipe for avatar-group.
+  - The avatars slot draws each avatar through the avatar recipe, with a
+    stroke, side by side. Figma overlaps them by a quarter of the avatar
+    size; that is not drawn yet (no overlap token, and a numeric size
+    condition does not match in the engine).
+  - The label is an optional part (`presentWhen` the `label` option is
+    set); with it off the group draws no label and no gap.
+  - Add a four-avatar demo, goldens and snapshots; avatar-group moves from
+    L2 to L3.
+
+- [#2578](https://github.com/adobe/spectrum-design-data/pull/2578) [`f67f8ce`](https://github.com/adobe/spectrum-design-data/commit/f67f8cefc916df1a45cc583ebf168c5f2afb2a69) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `studio` to the platform-implementations registry.
+  - **packages/design-data/registry/platform-implementations.json**: new `studio` value, so manifests
+    that declare `platform: "studio"` no longer get the advisory "not in the registry" warning.
+
+### Patch Changes
+
+- [#2574](https://github.com/adobe/spectrum-design-data/pull/2574) [`fd7b902`](https://github.com/adobe/spectrum-design-data/commit/fd7b902cef56a6943f129816ddfa500e78574c8e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a demo to the action-bar `action-group` slot.
+  - **components/action-bar.json**: the slot declares three action-button
+    fills, so every slot-hosting component has a demo (the `sdk-wasm:test`
+    content-controls check expects one).
+  - **sdk/core/tests**: the demo host count rises from 16 to 17 and the
+    action-bar demo golden is added.
+
+- [#2556](https://github.com/adobe/spectrum-design-data/pull/2556) [`5b720ea`](https://github.com/adobe/spectrum-design-data/commit/5b720ea347d6b5e3cc2fff0b0978aba4814a3429) Thanks [@GarthDB](https://github.com/GarthDB)! - Convert the eight remaining `context` selectors in the avatar visuals to
+  structured selectors. Rendering is unchanged; avatar moves from L2 to L3.
+
+- [#2554](https://github.com/adobe/spectrum-design-data/pull/2554) [`437bb0c`](https://github.com/adobe/spectrum-design-data/commit/437bb0c90ea767c8c1d3dab8f3ff52a310b310e9) Thanks [@GarthDB](https://github.com/GarthDB)! - Build the spec-sheet Accessibility section from the behavior contract for components that have
+  a contract but no `accessibility` block. The sheets for segmented-text-field, in-field-button,
+  floating-action-button, date-field and time-field gain an Accessibility section.
+
 ## 4.24.0
 
 ### Minor Changes

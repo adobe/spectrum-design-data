@@ -1,0 +1,10 @@
+{
+  "op": "replace",
+  "name": "density",
+  "modes": [
+    "compact",
+    "regular",
+    "spacious"
+  ],
+  "default": "regular"
+}

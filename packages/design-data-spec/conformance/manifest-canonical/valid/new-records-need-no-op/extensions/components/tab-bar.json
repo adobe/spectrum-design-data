@@ -1,0 +1,9 @@
+{
+  "$id": "https://example.com/components/tab-bar",
+  "name": "tab-bar",
+  "displayName": "Tab-Bar",
+  "meta": {
+    "category": "actions",
+    "documentationUrl": "https://example.com"
+  }
+}

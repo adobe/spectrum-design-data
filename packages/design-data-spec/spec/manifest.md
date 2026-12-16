@@ -15,6 +15,7 @@ The manifest supports a fixed, enumerated set of operations against the foundati
 | Include by name (ship only what is listed)                | Yes                                                          | `includeNames`                    | Tokens and relationships                     |
 | Override value (type-preserving)                          | Yes                                                          | `overrides[].value`               | Tokens only                                  |
 | Override → re-alias                                       | Yes                                                          | `overrides[].$ref`                | Tokens only                                  |
+| Rename a token (same `uuid`)                              | Yes                                                          | `overrides[].name`                | Tokens only                                  |
 | Add new tokens (may alias via `$ref`)                     | Yes                                                          | `extensions/tokens/`              | Tokens                                       |
 | Add / replace components                                  | Yes                                                          | `extensions/components/`          | Components                                   |
 | Add / replace field declarations                          | Yes                                                          | `extensions/fields/`              | Fields                                       |
@@ -24,6 +25,7 @@ The manifest supports a fixed, enumerated set of operations against the foundati
 | Add relationships/CTRs; override/remove by `uuid`         | Yes                                                          | `extensions/relationships/`       | Relationships (CTRs)                         |
 | Add / remove naming exceptions                            | Yes                                                          | `namingExceptions`                | Naming validation                            |
 | Annotate existing terminology (cannot add new ids)        | Yes                                                          | `extensions/platform-extensions/` | Existing registry ids or modes               |
+| Add terms to an existing registry                         | Yes                                                          | `extensions/registry/`            | Registries the implementation knows          |
 | Upsert / remove own implementation mappings               | Yes                                                          | `extensions/implementations/`     | Component `implementations`                  |
 | Add / replace a component's visual recipe                 | Yes (loaded into the graph; `render` and `site` read it)     | `extensions/visuals/`             | Visual recipes                               |
 | Record where the platform cannot match a recipe           | Yes (loaded and validated; no renderer reads it)             | `extensions/deviations/`          | Component, part, property, state or option   |
@@ -60,6 +62,11 @@ A manifest **MUST** conform to [`manifest.schema.json`](../schemas/manifest.sche
 | `formatting`          | object           | Rules for serializing structured name objects into platform-specific token name strings.                                                                                                                    |
 | `componentAliases`    | object           | Maps a foundation component name to a component the platform declares. See [`componentAliases`](#componentaliases).                                                                                         |
 | `modeSetRestrictions` | object           | Mode set restrictions for this platform; see [Mode Sets — Platform restrictions](mode-sets.md#platform-restrictions).                                                                                       |
+| `$extensions`         | object           | Optional namespaced tool data on the manifest root; see [Manifest extensions](#manifest-extensions).                                                                                                        |
+
+### Manifest extensions
+
+**NORMATIVE:** The manifest root, each `overrides[]` entry and each `modeSetRestrictions` entry **MAY** carry an `$extensions` object, with the same rules as [record extensions](dataset-layout.md#record-extensions): every key **MUST** be a reverse-DNS namespace (`^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$`), and the engine and every conforming implementation **MUST** ignore the content and **MUST NOT** fail on a reverse-DNS key it does not know. A tool **MAY** validate its own keys. `includeNames`, `namingExceptions`, `formatting`, `componentAliases` and `extensions/*` fragments stay closed: a tool marks those at the root.
 
 ### `include` / `exclude`
 
@@ -104,26 +111,213 @@ A platform that ships a small part of the foundation can list what it ships inst
 
 ### `overrides`
 
-Each override object **MUST** include enough information to identify a target token and supply a replacement **value** or **$ref** compatible with the target’s type.
+Each override object **MUST** include enough information to identify a target token and supply a replacement **value**, a replacement **$ref** compatible with the target’s type, a new **name** ([renaming a token](#renaming-a-token)), or a rename together with one of the other two. An entry **MUST NOT** carry both `value` and `$ref`. It **MAY** also carry [`reason` and `basis`](#canonical-form).
 
 **NORMATIVE:** Overrides **MUST NOT** change the resolved type of the token (aligns with [Cascade — type safety](cascade.md)).
 
 #### Application order
 
-**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides`, then `extensions` tokens. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
+**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then component renames ([renaming a component](#renaming-a-component)) and mode-set renames ([renaming a mode set](#renaming-a-mode-set)), then `overrides` (an entry's `value`, `$ref` and `name` together, entries in file order), then `extensions` tokens. The `extensions` registry terms are applied before all of these. Overrides apply before the other `extensions` and the platform records that follow them: components, implementations, visuals, platform extensions, relationships and deviations. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, under the names a component or mode-set rename left, and a token removed by `exclude` is not restored by an override that targets it.
 
 **NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` or `includeNames` removed.
 
-An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value` or `$ref` changes; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
+An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value`, `$ref` and `name` change; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
 
 **Provenance.** A replaced record carries two in-memory markers so tooling can tell where it came from:
 
-| Field            | Value                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `overriddenBy`   | `{ "platform": "<manifest platform>" }` when the manifest sets `platform`; otherwise `{ "manifest": "manifest.json" }` (the literal file name; the manifest's real path is not recorded).                                                |
-| `overriddenFrom` | `{ "value": <foundation value> }` or `{ "$ref": <foundation $ref> }`. The first override's history is kept, so it is always the foundation value, even when a token is overridden more than once (the last override wins for the value). |
+| Field            | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `overriddenBy`   | `{ "platform": "<manifest platform>" }` when the manifest sets `platform`; otherwise `{ "manifest": "manifest.json" }` (the literal file name; the manifest's real path is not recorded).                                                                                                                                                                                                                                                                    |
+| `overriddenFrom` | `{ "value": <foundation value> }` or `{ "$ref": <foundation $ref> }`, plus `"name": <foundation name object>` when the entry renames the token (and only that key when it renames without changing the value). The first override's history is kept, so it is always the foundation value, even when a token is overridden more than once (in a manifest that breaks the [one-entry-per-target rule](#canonical-form) the last override wins for the value). |
 
 These markers exist only on the platform's in-memory records. They are not written to token files and are **not** serialized in legacy output.
+
+#### Renaming a token
+
+An `overrides[]` entry with a `name` renames the token it targets. `name` is a complete [name object](token-format.md) and replaces the foundation's whole name object; it is not a patch. The entry targets the token **by `uuid`**, which is the identity a rename keeps.
+
+```json
+{
+  "target": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30",
+  "name": { "property": "corner-radius", "shape": "pill" },
+  "basis": { "name": { "property": "corner-radius", "scaleIndex": 100 } },
+  "reason": "iOS calls this the pill radius"
+}
+```
+
+**NORMATIVE:** `name` **MAY** be combined with `value` or `$ref` in one entry; one entry still covers one target ([`MANIFEST-012`](#canonical-form)). The type-preservation rule applies to the value the entry sets, not to the name.
+
+**NORMATIVE:** In the applied graph the token keeps its `uuid`, its value (unless the entry also sets one) and every other field, and holds the new `name`. Its `legacyKey`, and any other key derived from the name, is derived from the new name. A reference **by `uuid`** (a `$ref`, a relationship) still resolves to the token. The old name **MUST NOT** resolve: a lookup by the old legacy name, or by a query on the old name fields, finds no token. A `$ref` or relationship that names the token by its old name is therefore unresolved, and a validator reports it where it reports any unresolved reference (`MANIFEST-003` for a platform relationship).
+
+**NORMATIVE:** An implementation **MUST** apply a rename before it resolves later `overrides[]` entries. A later entry that still targets the token by its old name matches nothing (SPEC-132, a warning), and one that targets it by `uuid` still matches. `include`, `includeNames` and `exclude` run before overrides and see the foundation names.
+
+**NORMATIVE:** A rename **MUST** target exactly one token: a `uuid`, or a query or name that matches exactly one token. A `target` that is a query matching several tokens, or a legacy name or set-level id shared by several tokens (the members of a `scale` or `colorScheme` set), with a `name`, is an error: lookup would pick one member and leave the others, so a rename of a set names each member by `uuid`. A rename whose new name is already held by another token (the same name object, or the same legacy key in the same `scale` and `colorScheme`) is an error. Both are reported as `MANIFEST-013` and the manifest does not apply. The collision check is made at that point in the file order, against the names the earlier entries left. A swap of two names is therefore refused (each new name is still held by the other token) and needs a temporary name, which takes a rename in an earlier foundation release or manifest, since one manifest holds one entry per target.
+
+**NORMATIVE:** In a name object, `scaleIndex` is an integer (`200`), never its decimal text (`"200"`). A token that writes it as text or as a fraction, in the foundation or in `extensions/`, is an error (SPEC-137, and the token schema for `extensions/` fragments); the foundation holds integers (the 18 text values were converted for consistency). The two comparisons in a manifest differ. The rename collision check above ignores number versus text, so `200` and `"200"` are the same name there. `basis.name` compares each field it lists with strict JSON equality, so a `basis.name` of `"200"` against a foundation record that holds `200` is reported as drift (`MANIFEST-011`). A writer copies `scaleIndex` from the foundation record as an integer.
+
+**NORMATIVE:** A tool that writes a rename **SHOULD** record the old name object in `basis.name` (it MAY list only the fields that differ). `basis.name` is checked like any other `basis` field (`MANIFEST-011`), so a foundation that renamed the token since is reported as drift.
+
+**Promoting a rename (not yet specified).** A rename is a divergence on the name, keyed by `uuid`. Promoting it into the foundation renames that foundation record in place, which changes its `legacyKey` and therefore the legacy output: a breaking change under [Evolution](evolution.md), to be made with its deprecation window. `design-data platform promote` refuses it, naming the `legacyKey` change, and **MUST NOT** rewrite names silently ([Artifact moves](artifact-moves.md#the-commands)).
+
+### Canonical form
+
+Three sources hold design data: the **foundation** (`packages/design-data`), a **platform manifest** (`platforms/<id>/`), and a **new dataset** (a product, or an authoring tool such as Studio, which is a platform and writes a manifest like any other). Each stores only what it owns. Everything else is derived: applied datasets, deltas, promotion PRs.
+
+#### Canonical form of a divergence
+
+| What the manifest holds                                                                | Canonical form                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A record the manifest **owns** (a new token, component, relationship, mode set, field) | **The full record**, in the foundation's own schema, one file per artifact under `extensions/<kind>/`. Moving it to another source is a file move with no translation.                      |
+| A change to a **foundation-owned** record (a value, a `$ref`)                          | **One entry per target** in `overrides[]`, keyed by the target's identity, holding only the changed fields, plus `basis` (the foundation values it replaced, a name included) and `reason`. |
+| Taking something **out**                                                               | An op: `exclude` / `includeNames` for tokens, `op: remove` for relationships, mode sets and modes. There is no record to hold.                                                              |
+
+Mode-set ops that change a foundation set (`addMode`, `setDefault`) are field-level divergence entries and stay as they are. A whole set the manifest owns is a full record.
+
+**`reason` and `basis`.** Every `overrides[]` entry and every `extensions/*` entry **MAY** carry:
+
+| Field    | Type   | Meaning                                                                                                                                                                                                                                                |
+| -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `reason` | string | Why the platform diverges here, in a sentence. Non-empty when present.                                                                                                                                                                                 |
+| `basis`  | object | On an `overrides[]` entry: the foundation values the entry replaced, as `{ "value": ... }`, `{ "$ref": ... }` and, for a rename, `"name"` (the old name object). It is the persisted form of the in-memory `overriddenFrom`. Not set on a full record. |
+
+On an `extensions/*` file, `reason` and `basis` belong to the manifest's entry, not to the record: a loader validates the record against the foundation schema with those two fields removed, so a record moves between sources without translation.
+
+**NORMATIVE:** A tool that **writes** a manifest (an authoring tool, a promote or demote command) **MUST** emit `reason` on every entry it adds, and `basis` on every `overrides[]` entry. A validator **MUST NOT** fail a manifest only because an existing entry has no `reason`: manifests written before this form existed stay valid. The schema keeps `reason` optional for that reason; the requirement is on writers, and it becomes a validator error when `specVersion` reaches 1.0.0.
+
+**NORMATIVE:** A manifest states an **end state**, not a history. Applying the same manifest twice gives the same dataset, and file order does not change the result. An entry's identity is **(kind, target identity)**: a token by `uuid`, a relationship by `uuid`, a component by `uuid` (a `replace` entry by the `uuid` the foundation holds under its `name`, or by its `name` when the foundation has none), other records by name. Two entries for one target in one manifest are reported as `MANIFEST-012`: a warning while `specVersion` is below 1.0.0, an error from 1.0.0. Two entries are for one target when they name the same target string, or when each resolves to the same single record (a `uuid` and a legacy name for the same token). A query that matches many tokens plus a more specific entry inside it are two decisions, not a duplicate.
+
+#### Replacing a foundation record
+
+An `extensions/components/`, `extensions/mode-sets/` or `extensions/fields/` entry whose `name` is the name of a foundation record replaces that record for this platform. The entry says so with an explicit `"op": "replace"`, next to `reason`:
+
+```json
+{
+  "op": "replace",
+  "name": "interfaceLevel",
+  "modes": ["base", "elevated", "high"],
+  "default": "base",
+  "reason": "Studio adds a high level"
+}
+```
+
+**NORMATIVE:** `op: "replace"` belongs to the manifest's entry, not to the record, like `reason` and `basis`. A loader **MUST** accept it on a `components/`, `fields/` or `mode-sets/` entry, validate the record against the foundation schema with `op` removed, and **MUST NOT** keep `op` on the stored record. `replace` is the only `op` a `fields/` entry may carry, and `replace` and [`rename`](#renaming-a-component) the only ones a `components/` entry may; any other value is a manifest error. On a `mode-sets/` entry `replace` is a whole-set add/replace, [`rename`](#renaming-a-mode-set) renames a set, ordered with the entries that have no `op` (before `addMode`, `removeMode`, `setDefault` and `remove`).
+
+**NORMATIVE:** A validator **MUST** report `MANIFEST-016` for an entry in `extensions/components/`, `extensions/mode-sets/` or `extensions/fields/` whose `name` is a foundation record's name and that does not carry `op: "replace"`. It is a warning while `specVersion` is below 1.0.0 and an **error from `specVersion` 1.0.0**. The entry still applies as before (it replaces the record). An entry with `op: "replace"` replaces the record and is not reported. An entry whose `name` the foundation does not have is a new record and needs no `op`.
+
+**NORMATIVE:** `op: "replace"` on an entry whose `name` the foundation does not have replaces nothing, so the entry is added as a new record; a validator **MUST** report `MANIFEST-016` as a warning (the likely cause is a misspelt name). It stays a warning at 1.0.0.
+
+**NORMATIVE:** Matching is by `name`. A field entry that carries the `uuid` of a foundation record under a different `name` is a rename, which this revision does not support: a validator **MUST** report `MANIFEST-016` as a warning, and the entry is added as a new record. A manifest author **MUST NOT** rely on a rename of a field until a later revision defines one. A component or mode-set entry that carries a foundation record's `uuid` under another name without `op: "rename"` is the same warning, and its message points at `op: "rename"` ([component](#renaming-a-component), [mode set](#renaming-a-mode-set)).
+
+**NORMATIVE:** A validator that holds no record of a category (a host that loaded no components, mode sets or fields) **MUST NOT** report the unknown-name warning for that category, since it cannot tell an unknown name from an unloaded catalog.
+
+#### Renaming a component
+
+An `extensions/components/` entry with `"op": "rename"` renames a foundation component for this platform. It names the component **by `uuid`** (the identity a rename keeps) and holds the new `name`, and it holds no other part of the record:
+
+```json
+{
+  "op": "rename",
+  "uuid": "0b67ab36-5674-4aea-95f6-953758d5d9d3",
+  "name": "pill-button",
+  "basis": { "name": "button" },
+  "reason": "the platform ships this component as pill-button"
+}
+```
+
+The only fields are `op`, `uuid`, `name`, `basis` and `reason`; any other field is a manifest error. `name` follows the component name pattern (`^[a-z][a-z0-9-]*$`). `op`, `basis` and `reason` belong to the manifest's entry, not to a record. A rename entry is not validated against the component schema, because it is not a component record.
+
+**NORMATIVE:** An implementation **MUST** apply every component rename in one pass after `include`, `includeNames` and `exclude` and before `overrides`, and before it applies the other `extensions` (a component entry that adds or replaces, `implementations`, `visuals`, `platformExtensions`, `componentAliases`). The pass **MUST** work on the applied graph only: the foundation records on disk, and any cache of them, are not changed. A manifest therefore names renamed components by their **new** names in the rest of its `extensions`, and an `overrides[]` entry that targets a token of a renamed component by its legacy name uses the name the rename left (a `uuid` target is unaffected).
+
+**NORMATIVE:** The renamed component keeps its `uuid` and every other field, holds the new `name`, and sits at the **platform** layer. Every place the old name was used as a component reference **MUST** follow, so no component reference of the applied graph still holds the old name (the places listed next; the known places that do not follow are listed after the table):
+
+| Where                 | What changes                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| components            | the record's `name`; `anatomy[].component`, `slots[].demo[].component` and `slots[].accepts[]`               |
+| visuals and behaviors | the recipe's or contract's `component`, and a contract's `composes.*.component` and string `collection.item` |
+| relationships         | `scope.component`                                                                                            |
+| tokens                | `name.component`; the token's key too, when its key is its own legacy name                                   |
+
+**Not followed.** These places hold text that can equal a component name without being a reference, or are outside the pass, and are not rewritten: `$id` and `displayName` of the renamed component (the applied component keeps `$id` `.../components/button.json`, `displayName` "Button", and its `button` id in `registry/components.json`), anatomy part names, ARIA roles, registry term ids and aliases, guideline `tags` and prose, `documentBlocks`, and the `vector.component` of a behavior-bindings suite. A record a manifest writes in `extensions/` with the **old** component name is not rewritten and not reported: the manifest states an end state, so it names the new name.
+
+**NORMATIVE:** A pinned `legacyKey` **MUST NOT** change. A relationship's `legacyKey`, and a token name object's `legacyKey`, keep the value they hold, so legacy output stays stable when a platform renames a component. A token key derived from the name (no pin) is derived from the new name, as in [renaming a token](#renaming-a-token). A tool **MUST NOT** rewrite a pin to follow a rename.
+
+**NORMATIVE:** A rename **MUST** name a `uuid` that a foundation component holds. An entry whose `uuid` no foundation component has, and an entry that names a foundation component that has no `uuid` (such a component cannot be renamed), is an error. A rename whose new name another component already has (a foundation component the manifest does not rename, a component the manifest adds or replaces, or the new name of another rename) is an error, and so are two renames of one component. A swap of two components' names is allowed: the check is made against the end state. All of these are reported as `MANIFEST-013` and the manifest does not apply. A rename to the name the component already has changes nothing and is reported as `MANIFEST-010`.
+
+**NORMATIVE:** One entry per component: a rename plus a `replace` of the same component (the same `uuid`, or the old name), and two `replace` entries of one name, are reported as `MANIFEST-012`. `basis.name`, when present, is the old name; it is checked against the foundation component found by `uuid` (`MANIFEST-011`).
+
+**NORMATIVE:** A host that holds no components (a dataset loaded from tokens only, as the WebAssembly `Dataset.fromTokens`) cannot tell an unknown `uuid` from an unloaded catalog, so it skips the pass and reports no error for it. The entry is never added as a component.
+
+Renaming a mode, a field or a registry term is not defined yet. `op: "rename"` on a `fields/` entry is an error.
+
+#### Renaming a mode set
+
+An `extensions/mode-sets/` entry with `"op": "rename"` renames a mode set of the applied graph (a foundation mode set, or one an earlier layer carries). It has the same shape as a [component rename](#renaming-a-component): `op`, `uuid` (the set's), `name` (the new name, `^[a-zA-Z][a-zA-Z0-9]*$`), and optionally `basis` (`{ "name": <old name> }`) and `reason`. Any other field is a manifest error, and the entry is not validated against the mode-set schema.
+
+**NORMATIVE:** An implementation **MUST** apply every mode-set rename in the same pass position as component renames: after `include`, `includeNames` and `exclude`, before `overrides` and the other `extensions`. The set keeps its `uuid`, its modes and its default. Every place the old name is a key **MUST** follow: the mode-set record and its identity (`uuid`, mode uuids), the key of every token `name` object, the key of every relationship `scope.options`, the `modeSetRestrictions` key, and `platformExtensions[].extends`. The order of the keys in a name object is kept. A manifest names the set by its **new** name in the rest of its `extensions`, including `addMode`, `removeMode`, `setDefault` and `remove` entries; a rename may sit beside those on one set. A `modeSetRestrictions` key that still holds the old name is read as the new name, unless that name is the new name of some set (a swap), where it means that set. A `modeSetRestrictions` that names a renamed set by both its old and its new name is `MANIFEST-013`.
+
+**NORMATIVE:** A rename **MUST NOT** name the foundation mode sets `colorScheme`, `scale` or `contrast`: legacy output, Figma routing and the reserved name-object keys name them, so the manifest is refused with `MANIFEST-013`. Any other mode set can be renamed. A rename whose `uuid` no mode set holds (or a set without a `uuid`), whose new name another mode set has (or a `replace` or add entry of the manifest adds), or a second rename of one set is `MANIFEST-013`, and the manifest does not apply. So is a new name that is a name-object key a token already uses for something else (`property`, `component`, `variant`, `state`, `uuid`, `value`, `legacyKey`, the other reserved keys of the name object) or a field name, and a rename that would make a token's `name` or a relationship's `scope.options` hold one key twice. The check is made against the end state, as for components: a swap of two sets' names, and a chain (`A` to `B` while `B` goes to `C`), are allowed, and each set keeps its `uuid` and its modes' uuids under its new name. A rename to the set's own name changes nothing and is `MANIFEST-010`. `basis.name` is checked against the set found by `uuid` (`MANIFEST-011`). A rename plus an `op: "replace"` of the same set is `MANIFEST-012`; a rename beside `addMode`, `removeMode` or `setDefault` is not. A host that holds no mode sets skips the pass.
+
+The field of the same name as a mode set (for example the `colorScheme` field) is not renamed with it.
+
+The severity switch at `specVersion` 1.0.0 (here and for `MANIFEST-012`) takes effect once the manifest schema accepts a `specVersion` of 1.0.0; today it requires `1.0.0-draft`.
+
+Example: an entry that changes a foundation token, and a manifest-owned record.
+
+```json
+{
+  "target": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30",
+  "value": "8px",
+  "basis": { "value": "4px" },
+  "reason": "iOS control radius"
+}
+```
+
+```json
+{
+  "name": { "property": "elevation", "component": "card-studio" },
+  "value": "4px",
+  "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f22",
+  "reason": "prototype from Studio"
+}
+```
+
+#### Ids and collisions
+
+**NORMATIVE:** An id is minted once, in the source that creates the record, and is never minted again. Export, apply, promote and demote copy ids. A move between sources keeps identity, which is why only records identified by a `uuid` move cleanly; a record identified by a name (a component, mode set, mode, term, field) is identified by a string a rename changes.
+
+| Case                                                                                 | Result                                                                                                                                                                                                                                                                                                                         |   |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | - |
+| A manifest-owned token or relationship whose `uuid` already exists in the foundation | Error `MANIFEST-008`, unless the foundation record is the deprecated stub a demotion to this platform leaves ([Artifact moves](artifact-moves.md#demotion)). The foundation record wins and the manifest's is ignored (tokens) or doubled (relationships). To change a foundation record, write a divergence entry.            |   |
+| Two entries for one target in one manifest                                           | `MANIFEST-012`, above.                                                                                                                                                                                                                                                                                                         |   |
+| A full record with a foundation **name** and no explicit replace                     | `MANIFEST-016` (warning, error from 1.0.0); an explicit `op: replace` is silent. See [Replacing a foundation record](#replacing-a-foundation-record).                                                                                                                                                                          |   |
+| The same registry term `id` in two manifests                                         | `MANIFEST-009`: different content is an error that blocks a move or promote, identical content is an info (a candidate to share). See [`extensions/registry/`](#extensionsregistry).                                                                                                                                           |   |
+| `MANIFEST-016`                                                                       | An `extensions/` component, mode set or field that replaces a foundation record without `op: "replace"`. Warning below `specVersion` 1.0.0, error from 1.0.0. Also warnings for `op: "replace"` on an unknown name and a `uuid` match under another name. See [Replacing a foundation record](#replacing-a-foundation-record). |   |
+| `MANIFEST-017`                                                                       | An `extensions/fields` entry whose `serialization.position` a foundation field the manifest does not replace holds (error), or that another manifest field holds (warning). See [`extensions/fields/`](#extensionsfields).                                                                                                     |   |
+| `MANIFEST-018`                                                                       | An `extensions/fields` entry that is not a field declaration: no `name`, no `serialization.position`, or an unknown `impliesTokenTier`. Error; the manifest does not apply.                                                                                                                                                    |   |
+| `MANIFEST-019`                                                                       | A token in `extensions/tokens` whose `name` object holds a field that neither the foundation field catalog nor the manifest's `extensions/fields` declares (warning). A declared field holding a value of the wrong type is `SPEC-137` (error). See [`extensions/fields/`](#extensionsfields).                                 |   |
+| The same token or relationship `uuid` in two manifests                               | `MANIFEST-009` with a peer (`validate-manifest --peer`): identical content is an info (promotion evidence), different content is an error that blocks a move. `platform promote` and `platform demote` report it for every other platform of the project.                                                                      |   |
+
+#### Deriving a delta
+
+The rules below constrain a validator; the commands that use them (`promote`, `demote`, a manifest-to-manifest diff) are not yet specified.
+
+1. **Normalize.** Apply each manifest to the foundation it pins. To compare against the foundation itself, apply nothing.
+2. **Match by identity**: `uuid` for tokens and relationships, name for the rest. **MUST NOT** match by label or value.
+3. **Classify** each identity: only in A, only in B, in both and different (list the changed fields), or in both and equal.
+4. **Attribute** each difference to the entry that caused it, so a delta row names the entry to move.
+
+**NORMATIVE:** A component that keeps its `uuid` and changes its name between A and B is one **renamed** row, never a removed row plus an added row. A component, a relationship, a token or a mode set matches by `uuid` when both sides carry one, and two different `uuid`s are two records even under one name; a record matches by name only when one side has no `uuid`, so a renamed record without one is still a removal plus an addition. A visual recipe follows its component: it matches under the component's name, and under the new name after a rename. A mode set is a record of its own layer (`mode-set`, identified by `uuid`), so a mode set rename is also one renamed row.
+
+**NORMATIVE:** A row that changed only because a component was renamed (the same record with the old component name replaced by the new one in a component reference, that is a `component`, `item` or `accepts` field: a relationship's `scope.component`, a token's `name.component`, a recipe's `component`, another component's slot `accepts` or `demo`; the same text in any other field, such as a `context`, is not a reference) **MUST NOT** be a row of its own. It is listed under the rename row (`cascade`), and the entry that renames the component is the one cause of all of them. A row that also changes something else stays a row of its own, attributed to the entry that changed that.
+
+**RATIONALE:** One rename rewrites hundreds of records; reporting each as a change hides the one manifest entry a reviewer must read.
+
+`validate-manifest` and `platform doctor` apply the same comparison to the foundation:
+
+* an `overrides[]` entry whose `value`, `$ref` and `name` all equal the foundation's is **redundant** (`MANIFEST-010`, warning);
+* an entry whose `basis` no longer matches the foundation has **drifted** (`MANIFEST-011`, warning). Drift is reported and never merged silently.
+
+Both compare against the foundation the data source resolves to; whether that matches `foundationVersion` is the separate `MANIFEST-002` check.
 
 ### Identity fields
 
@@ -162,6 +356,7 @@ extensions/
   implementations/       <component>.json      one component's implementation rows
   visuals/               <component>.json      one visual recipe per file
   deviations/            <component>.json      one component's deviations
+  registry/              <registry>.json       terms added to the registry the file names
 ```
 
 **NORMATIVE:** Each subdirectory is discovered by a recursive glob for `*.json` files (for
@@ -203,6 +398,8 @@ load time — this is enforced reference-SDK behavior, not an aspirational goal:
 * **`implementations/`** → `implementation-mapping.schema.json` (see
   [`extensions/implementations/`](#extensionsimplementations) below)
 * **`tokens/`** → `cascade-file.schema.json` (see above)
+* **`registry/`** → `registry-extension.schema.json` (see
+  [`extensions/registry/`](#extensionsregistry) below)
 * **`deviations/`** → `platform-deviation.schema.json` (see
   [`extensions/deviations/`](#extensionsdeviations) below)
 
@@ -229,17 +426,27 @@ declared) references field names by string — a platform that renames or remove
 also references there is self-inconsistent; that is a manifest-authoring concern, not enforced
 by the reference SDK.
 
+**NORMATIVE:** In the applied graph the field catalog gains each declared field's position, validation, scope, whether it has a registry, `valueType`, `excludeFromLegacyKey`, `allowedTokenTiers` and `impliesTokenTier`; naming (structured name, legacy key) and specificity read them as they read a foundation field's. A field that omits `impliesTokenTier` implies no tier; the foundation catalog is stricter, and every foundation field **MUST** declare it (the registry codegen refuses one that does not), so a missing value there is a mistake rather than a choice.
+
+**NORMATIVE:** A token's name object holds a manifest field as its `valueType` says (`string`, `integer`, or an array of strings); the token schema admits all three (an array is non-empty) and SPEC-137 reports a value of the wrong type, or an empty array, in the applied graph or an applied dataset directory; `validate-manifest` does not read a manifest's tokens. An integer or array field **MUST** set `excludeFromLegacyKey: true` for now: the legacy key reads only string values, so such a field adds nothing to it and two tokens that differ only in that field would share a key.
+
+**NORMATIVE:** A field entry **MUST** have a `name` and a `serialization.position`. A validator **MUST** report an entry without them as `MANIFEST-018`, an error, and the manifest does not apply. A host that checks the schema first **MUST** still report that code, not only a schema error. A validator **MUST** report `MANIFEST-017` for an entry whose `serialization.position` a foundation field holds, unless the same manifest replaces that foundation field: it is an error, as the foundation's own order and every legacy key derived from it would change. It **MUST** report `MANIFEST-017` as a warning for an entry whose position another entry of the same manifest holds under a different name, because the order between them (manifest order) is defined but easy to get wrong. A field entry that reuses a foundation field's `name` without `op: "replace"` is `MANIFEST-016` (see [Replacing a foundation record](#replacing-a-foundation-record)); its own previous position is not a collision.
+
+**NORMATIVE:** A manifest `include`, `exclude` or override query MAY name a field the same manifest declares. Fields at the same `serialization.position` are ordered foundation fields first, then manifest entries in manifest order, and a legacy key follows that order.
+
+**NORMATIVE (`MANIFEST-019`):** A validator **MUST** report, as a warning, a token in `extensions/tokens` whose `name` object holds a key that the field catalog does not declare, with the manifest's own `extensions/fields` merged into the catalog first. Two kinds of key are exempt: `legacyKey` (the pin of the legacy name), and the name of a mode set, whether the foundation declares it or the manifest adds it in `extensions/modeSets`. When the manifest's `extensions/fields` cannot be merged into the catalog, the validator **MUST NOT** report the manifest's tokens under this rule; the field error is reported by the apply step. A host that gives the manifest its own catalog (not the foundation's) judges the token against that one. A validator **MUST** also judge the same tokens' name-object values against the `valueType` of the merged catalog with the check of `SPEC-137`, and report a wrong type as `SPEC-137`, an error, with the same message `validate` gives; it **MAY** do so in a diagnostics-only pass over the manifest, without an applied dataset.
+
 #### `extensions/mode-sets/`
 
 Platform-local mode-set declarations and edits, injected into the mode-set catalog for this
-platform's resolution. A mode set's `name` is its stable key (there is no separate `uuid`, unlike
-relationships) — every entry, add or op alike, identifies its target by `name`:
+platform's resolution. A mode set's `name` is its lookup key (it **MAY** also carry an optional `uuid`,
+which does not replace the name as the key) — every entry, add or op alike, identifies its target by `name`:
 
-* **Add / replace:** an entry with no `op` field is a full mode-set object (**NORMATIVE:** MUST
+* **Add / replace:** an entry with no `op` field, or with `"op": "replace"` ([Replacing a foundation record](#replacing-a-foundation-record)), is a full mode-set object (**NORMATIVE:** MUST
   validate against `mode-set.schema.json`, requiring `name`, `modes`, `default`). A `name` not
   already in the foundation catalog is a clean new platform axis (e.g. `interfaceLevel: [base,
   elevated]`); a `name` matching a foundation mode set replaces it, for this platform only — the
-  foundation catalog is untouched.
+  foundation catalog is untouched. A replace without `"op": "replace"` is reported as `MANIFEST-016`.
 * **`"op": "addMode"`** — appends one mode value (`mode`) to an existing set, without restating its
   other modes. **NORMATIVE:** the target set (by `name`) MUST already exist and MUST NOT already
   contain `mode`; either condition failing is a manifest error.
@@ -264,9 +471,127 @@ with `extensions/relationships/`'s override/remove ops above. `default ∈ modes
 concern for the resolved graph as a whole, enforced by SPEC-005 against whichever mode sets end up
 there, foundation or platform-declared alike.
 
+##### Mode values
+
+A token carries a mode as a name-object key that is a mode set (`"interfaceLevel": "elevated"`). A manifest names a mode value in three places: an `extensions/tokens` token's `name`, an `overrides[]` rename's `name`, and a `modeSetRestrictions` `allowed` list. The mode-set ops (`addMode`, `removeMode`, `setDefault`, `remove`) already reject a mode that is not in the set at apply time, so those never reach a token.
+
+**NORMATIVE:** A mode value in those three places **SHOULD** be a mode of the set it names, judged against the set as the manifest leaves it: after every `addMode`, `removeMode`, `setDefault`, `remove` and whole-set replace, whatever the file order. A value outside the set is reported as `MANIFEST-014` (warning). The manifest still applies, because cascade matching compares a token's mode with the context's and never with the set's `modes`, so the value is kept and only a context that names it selects it; for every mode of the set the token never applies. A reader **MUST NOT** treat the warning as the engine having dropped the value.
+
+The check does **not** cover a mode named in an `exclude` or `include` selector (`colorScheme=wireframx`; that matches nothing, which `SPEC-132` reports for an `overrides[]` target only), a misspelled name key on an extension token (`colrScheme` is not a mode-set key, so it is not read as one), or a `modeSetRestrictions` entry for a set that does not exist (`SPEC-041` warns).
+
 Contrast with `modeSetRestrictions` ([Mode Sets — Platform restrictions](mode-sets.md#platform-restrictions)), a top-level manifest field that only *narrows* the allowed values of an
 existing mode set at resolution time — it cannot add, remove, or retarget a mode value, or declare
 a new axis.
+
+#### `extensions/registry/`
+
+Terms the platform **adds** to a foundation registry. **NORMATIVE:** each file **MUST** validate
+against `registry-extension.schema.json`: an object whose `values` array holds full registry term
+records (the shape of an entry in a foundation registry file, `registry-value.json`
+`$defs/value`, so `id` and `label` are required). The file name without `.json` names the
+registry (`states.json` adds to the states registry; a field name such as `state.json` names the
+same registry). A name that is not a registry the implementation knows is a manifest error, and
+so is a term that fails the schema. Files naming one registry are concatenated in sorted path
+order.
+
+**NORMATIVE:** An added term is part of the registry for the rest of the manifest and for
+validation of the applied graph: a token or a `platform-extensions/` `termId` **MAY**
+use it, and an id that is in neither the foundation registry nor this directory is still
+rejected with the same message as before. The foundation registry file is not changed. A term
+with a name the foundation registry already holds is not added; see the first-record-wins rule
+below. A manifest author **SHOULD NOT** rely on a skipped term being accepted:
+it is reported as `MANIFEST-015` (warning; see below).
+
+**NORMATIVE:** A term is added whole only when none of its names is already held. If its `id` or
+any alias equals an id or alias the foundation registry holds, or one an earlier term of this
+manifest added, the whole term is skipped: **the first record wins** (the foundation first, then
+manifest terms in file sort order, then array order within a file). Two records with one `id` in
+one fragment therefore keep the first.
+
+**NORMATIVE:** A validator **MUST** report each skipped term as `MANIFEST-015` (warning), naming
+the id or alias that was already held and whether the foundation or an earlier term of the
+manifest held it. This covers a term whose `id` or alias is a foundation id or alias, a second
+record with one `id` in a fragment (or across fragments naming one registry), and an alias
+collision. The manifest still applies; the first record is the one in force. The check judges a
+manifest against the foundation with no manifest applied, so it is stable under file order.
+
+**NORMATIVE (`MANIFEST-009`):** When a validator is given other manifests to compare against
+(its peers), a registry term of this manifest whose `id` is also the `id` of a term in the same
+registry of a peer **MUST** be reported. Registries are compared by registry, so `state.json`
+and `states.json` name one. If the two records are equal as JSON values (object key order and
+whitespace ignored, array order significant) the finding is an **info**: both manifests own the
+same term, a candidate to move into a shared source. If they differ in any field the finding is
+an **error**, and a move or promote of the term **MUST NOT** proceed until the manifests agree.
+Only the `id` is compared for identity; an alias that equals a peer's id or alias is not
+reported. A validator run with no peers raises no `MANIFEST-009`, so `validate` alone never
+reports it; the reference CLI takes peers with `validate-manifest --peer <FILE>` (repeatable,
+each a manifest file merged like `--manifest`). `platform doctor` and the wasm host (`diagnoseManifest`) take one manifest and cannot supply peers, so they never report `MANIFEST-009`. `validate-manifest` prints the info finding (a JSON `infos` array, and a note in the pretty output) without changing its exit code.
+
+#### Same uuid in two manifests
+
+**NORMATIVE (`MANIFEST-009`):** When a validator is given peers, a token or a plain-add relationship (an entry with no `op`) in this manifest's `extensions/tokens/` or `extensions/relationships/` whose `uuid` a peer also holds in the same place **MUST** be reported. The records are compared as JSON values with `reason` and `basis` (the manifest's notes, not part of the record) left out. Equal records are an **info**: both manifests own the same record, a candidate to promote. Records that differ are an **error**, and a promote of the record **MUST NOT** proceed until the manifests agree. `design-data platform promote` and `platform demote` run this comparison against every other platform of the project and refuse on an error ([Artifact moves](artifact-moves.md#the-commands)).
+
+**Data carried.** A manifest may add terms to every registry. The term's `id` and `aliases`
+become valid values (for `anatomy-terms` only the `id` is a value; an alias is recorded as an
+alias, SPEC-035). Beyond that, `tokenName` (such as `sizes`), `precedence` (`states`),
+`standaloneScope` and aliases (`anatomy-terms`), and `deprecated` (`property-terms`) are read.
+Four registries carry more than names, and a term for them carries that data:
+
+| Registry                | Required                                                                         | Optional                                            |
+| ----------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `facets`                | `values` (non-empty array of strings), `source` (`interaction` or `state-group`) | `stateName`, `blocksInteraction` (array of strings) |
+| `environment`           | `values` (non-empty array of strings), `initial` (one of `values`)               |                                                     |
+| `relationship-contexts` | `label` (non-blank string)                                                       | `aliases` (array of strings)                        |
+| `behavior-exemptions`   | `reason` (non-empty string)                                                      |                                                     |
+
+**NORMATIVE:** A term for one of these four registries that lacks a required field, or whose
+field has the wrong type, **MUST** be rejected at manifest load with
+`registry "<name>": <what is missing>`; it would otherwise be a valid id with an empty record.
+An applied term is visible wherever the graph's registry is read, that is on the graph-apply
+paths: the Rust API (`TokenGraph::apply_platform_manifest`) and the wasm `applyPlatform`. There a
+facet is seen by the behavior rules, an environment property (its `initial` seeds every behavior
+run on that graph) likewise, a relationship context by the context checks (the lower-cased words
+of its `label` and `aliases` resolve to it), and a behavior exemption by SPEC-123. The reference
+CLI does not apply manifest registries on every path yet: `behavior test` and
+`validate-dataset --platform` read the foundation registries only, so a manifest-added facet is
+still reported there (SPEC-118).
+
+A `relationship-contexts` term any of whose label or alias words, compared lower-cased with
+whitespace collapsed, another term already holds is skipped whole under first-record-wins,
+because the word would otherwise change what the other term's contexts mean. A compound word
+(`a and b`, `a, b`) is tried whole before it is split, so it collides with each constituent word
+another term holds. An alias **MUST NOT** be blank. `MANIFEST-009` and `MANIFEST-015` apply to
+these registries as to any other; `MANIFEST-009` compares by id only, so two peers giving one
+label word to different ids are not reported.
+
+**Inline form.** An implementation that takes the manifest as one object (the wasm
+`diagnoseManifest`, `applyPlatform` and `applyPlatformChecked`, which read no files) reads `extensions.registry` as an object keyed by
+registry name whose values are arrays of term records:
+`{ "extensions": { "registry": { "states": [{ "id": "long-pressed", "label": "Long pressed" }] } } }`.
+Inline terms are not checked against `registry-extension.schema.json`; only a string `id` is
+required, an unknown registry name is an error as above, and a value that is not an array is
+ignored.
+
+Worked example. `extensions/registry/states.json`:
+
+```json
+{
+  "values": [
+    { "id": "long-pressed", "label": "Long pressed", "aliases": ["held"] }
+  ]
+}
+```
+
+adds `long-pressed` (and its alias `held`) to the states registry. A
+`platform-extensions/ios-states.json` with `extends: "states"` and
+`{ "termId": "long-pressed", "platformTerm": "longPress" }` then validates, where without the
+registry file it fails with "termId "long-pressed" … does not exist".
+
+**NORMATIVE:** `extensions/registry/` is applied first, before `include`, `includeNames`,
+`exclude` and `overrides`, and so before everything in [Application order](#application-order)
+that follows (extension tokens, components, implementations, visuals, fields, mode-sets,
+platform extensions, guidelines, relationships, deviations). Every later step, and validation of
+the applied graph, sees the registry already completed by the manifest's terms.
 
 #### `extensions/platform-extensions/`
 
@@ -274,8 +599,9 @@ Platform terminology annotations for **existing** registry entries or mode-set v
 example, platform-specific state or contrast names). **NORMATIVE:** each file **MUST**
 validate against `platform-extension.json`. `extends` **MUST** name a foundation registry
 (by field name or registry-file basename) or an active mode set. Every `termId` **MUST**
-exist in that registry or the mode set's `modes`, after applying the manifest's mode-set
-edits. This mechanism annotates existing ids and modes; it does **NOT** introduce new ones.
+exist in that registry (including the terms [`extensions/registry/`](#extensionsregistry) adds) or
+the mode set's `modes`, after applying the manifest's mode-set edits. This mechanism annotates
+existing ids and modes; it does **NOT** introduce new ones.
 
 #### `extensions/implementations/`
 
@@ -426,17 +752,27 @@ dataset (`packages/design-data/*`), not a pre-cascade legacy release predating t
 `name` object, mode sets, and UUIDs — a manifest cascaded against a pre-cascade pin is not
 meaningful. Report a pre-cascade pin as an error per product policy.
 
-**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. They are not registry rules, so `validate` does not run them.
+**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` and `MANIFEST-018` are not registry rules, so `validate` does not run them. `MANIFEST-008` to `MANIFEST-017` and `MANIFEST-019` (except `MANIFEST-009`, which needs peers) are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. `SPEC-137` also judges the name-object values of the tokens a manifest adds against the catalog with the manifest's own fields merged, so a wrong-typed value is reported by these tools and not only by `validate` on an applied dataset. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
 
-| Id             | Reports                                                                                                                                                               |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MANIFEST-001` | A platform recipe binding a token or relationship the data does not have.                                                                                             |
-| `MANIFEST-002` | `foundationVersion` and the project's `[source]` pin naming different releases.                                                                                       |
-| `MANIFEST-003` | A relationship the platform adds or overrides whose component, option value, state or `$ref` does not resolve (SPEC-051 to SPEC-055, on the platform's records only). |
-| `MANIFEST-004` | An `extensions/relationships` `override` or `remove` whose `uuid` targets no record.                                                                                  |
-| `MANIFEST-005` | An `extensions/implementations` entry naming a component that does not exist, or an `op: "remove"` that matches none of the platform's rows.                          |
-| `MANIFEST-006` | A `componentAliases` entry SPEC-081 rejects, or whose target component is deprecated.                                                                                 |
-| `MANIFEST-007` | A deviation whose component, part, state or option no longer resolves (not yet implemented; see [`extensions/deviations/`](#extensionsdeviations)).                   |
+| Id             | Reports                                                                                                                                                                                               |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MANIFEST-001` | A platform recipe binding a token or relationship the data does not have.                                                                                                                             |
+| `MANIFEST-002` | `foundationVersion` and the project's `[source]` pin naming different releases.                                                                                                                       |
+| `MANIFEST-003` | A relationship the platform adds or overrides whose component, option value, state or `$ref` does not resolve (SPEC-051 to SPEC-055, on the platform's records only).                                 |
+| `MANIFEST-004` | An `extensions/relationships` `override` or `remove` whose `uuid` targets no record.                                                                                                                  |
+| `MANIFEST-005` | An `extensions/implementations` entry naming a component that does not exist, or an `op: "remove"` that matches none of the platform's rows.                                                          |
+| `MANIFEST-006` | A `componentAliases` entry SPEC-081 rejects, or whose target component is deprecated.                                                                                                                 |
+| `MANIFEST-007` | A deviation whose component, part, state or option no longer resolves (not yet implemented; see [`extensions/deviations/`](#extensionsdeviations)).                                                   |
+| `MANIFEST-008` | A manifest-owned token or relationship whose `uuid` already exists in the foundation, unless that record is a demotion stub for this platform. Error. See [Ids and collisions](#ids-and-collisions).  |
+| `MANIFEST-009` | A registry term `id`, or a token or relationship `uuid`, that another manifest (a peer) also owns. Error when the records differ, info when equal. See [`extensions/registry/`](#extensionsregistry). |
+| `MANIFEST-010` | An `overrides[]` entry that sets the value, `$ref` and name the foundation already has (redundant). Warning. See [Deriving a delta](#deriving-a-delta).                                               |
+| `MANIFEST-011` | An `overrides[]` entry whose `basis` no longer matches the foundation (drift). Warning.                                                                                                               |
+| `MANIFEST-012` | Two entries for one target in one manifest. Warning below `specVersion` 1.0.0, error from 1.0.0. See [Canonical form](#canonical-form).                                                               |
+| `MANIFEST-013` | An `overrides[]` rename that targets more than one token, or takes a name another token has. Error. See [Renaming a token](#renaming-a-token).                                                        |
+| `MANIFEST-014` | A mode value in a manifest-owned token, a rename or a `modeSetRestrictions` list that is not a mode of its set. Warning. See [Mode values](#mode-values).                                             |
+| `MANIFEST-015` | A registry term skipped under first-record-wins (its id or an alias is held by the foundation or an earlier term). Warning. See [`extensions/registry/`](#extensionsregistry).                        |
+
+`MANIFEST-009` covers registry terms, and token and relationship `uuid`s ([same uuid in two manifests](#same-uuid-in-two-manifests)).
 
 ## Automated upgrades
 

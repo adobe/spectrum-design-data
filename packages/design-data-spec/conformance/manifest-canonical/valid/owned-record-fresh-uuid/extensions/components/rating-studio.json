@@ -1,0 +1,10 @@
+{
+  "$id": "https://example.com/components/rating-studio",
+  "name": "rating-studio",
+  "displayName": "Rating (Studio)",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://example.com"
+  },
+  "reason": "prototype from Studio"
+}

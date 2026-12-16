@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "modeBehavior",
+  "description": "Terms describing how a token's value responds to mode changes. This is a starting vocabulary: new terms should be added here as patterns are identified.",
+  "values": [
+    {
+      "id": "static",
+      "uuid": "c37c4441-7214-4e2c-b504-c5baaa4d70ba",
+      "label": "Static",
+      "description": "Keeps the same value in every mode."
+    }
+  ]
+}

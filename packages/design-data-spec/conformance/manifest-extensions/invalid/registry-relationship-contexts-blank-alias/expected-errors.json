@@ -1,0 +1,7 @@
+{
+  "errors": [
+    {
+      "message_pattern": "relationship context .x.: .aliases. must be an array of non-blank strings"
+    }
+  ]
+}

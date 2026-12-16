@@ -2,6 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "qualifier",
+  "uuid": "10fd76c5-c549-45e4-8b20-9d82119bc440",
   "description": "Behavioral or layout modifier that narrows a property/anatomy without being a state, variant, or position (e.g. stacked, multiline, precision, collapsed, expanded, drag, highlight).",
   "kind": "semantic",
   "registry": "packages/design-data/registry/qualifiers.json",

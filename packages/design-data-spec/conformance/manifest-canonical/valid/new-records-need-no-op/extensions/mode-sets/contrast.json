@@ -1,0 +1,5 @@
+{
+  "name": "contrast",
+  "modes": ["compact", "regular", "spacious"],
+  "default": "regular"
+}

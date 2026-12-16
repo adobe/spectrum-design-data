@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/rating.json",
   "specVersion": "1.0.0-draft",
   "name": "rating",
+  "uuid": "44864d06-3f3f-4cea-974c-e4dc755c7f45",
   "displayName": "Rating",
   "description": "The rating component lets users apply a rating to an item or experience, such as an image, a forum post, an item for sale in a marketplace, and more.",
   "meta": {

@@ -1,0 +1,11 @@
+[
+  {
+    "layer": "mode-set",
+    "kind": "mode-set",
+    "change": "renamed",
+    "id": "ms-1",
+    "name": "theme",
+    "before": "colorScheme",
+    "cascade": []
+  }
+]

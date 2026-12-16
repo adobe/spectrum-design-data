@@ -9,6 +9,7 @@ const VARIANTS_JSON: &str = r##"{
   "values": [
     {
       "id": "accent",
+      "uuid": "59efe32a-534e-4f1e-b04e-4ed892b2b700",
       "label": "Accent",
       "description": "Primary accent color variant",
       "category": "emphasis",
@@ -16,6 +17,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "negative",
+      "uuid": "e2284ed6-aa23-43d4-8935-65b37b9f3a45",
       "label": "Negative",
       "description": "Destructive or negative action variant",
       "category": "semantic",
@@ -23,6 +25,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "primary",
+      "uuid": "b7551a19-68b6-48bf-92a5-2fa54a9fae7c",
       "label": "Primary",
       "description": "Primary emphasis variant",
       "category": "emphasis",
@@ -30,6 +33,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "secondary",
+      "uuid": "e820b16b-a7ff-4eaa-9198-b8b709d730c9",
       "label": "Secondary",
       "description": "Secondary emphasis variant",
       "category": "emphasis",
@@ -37,6 +41,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "quiet",
+      "uuid": "aff4f152-5557-4ce2-9b89-a59f439b9a29",
       "label": "Quiet",
       "description": "Reduced-visual-weight emphasis variant (e.g. no visible border/background until interaction)",
       "category": "emphasis",
@@ -44,6 +49,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "positive",
+      "uuid": "d157652e-73c5-4ba1-a7d7-c831a4344042",
       "label": "Positive",
       "description": "Affirmative or positive action variant",
       "category": "semantic",
@@ -51,6 +57,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "notice",
+      "uuid": "05b6ed49-915e-4425-b25b-ca06664f4b84",
       "label": "Notice",
       "description": "Notice or attention variant",
       "category": "semantic",
@@ -58,6 +65,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "informative",
+      "uuid": "606103d1-3de1-4074-9bd1-a6748695f9e6",
       "label": "Informative",
       "description": "Informational variant",
       "category": "semantic",
@@ -65,6 +73,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "neutral",
+      "uuid": "dea4f254-817b-4e3e-bb16-e15be65dbfa3",
       "label": "Neutral",
       "description": "Neutral variant",
       "category": "semantic",
@@ -72,6 +81,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "gray",
+      "uuid": "dc271727-cd3a-4ff3-8863-45cc5635ef76",
       "label": "Gray",
       "description": "Gray color variant",
       "category": "color",
@@ -79,6 +89,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "red",
+      "uuid": "cc6152d5-6b0d-4645-b8d6-eb6fe7ab52b8",
       "label": "Red",
       "description": "Red color variant",
       "category": "color",
@@ -86,6 +97,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "orange",
+      "uuid": "62cacc96-a6d4-46d3-bcfe-e01f8b228e3f",
       "label": "Orange",
       "description": "Orange color variant",
       "category": "color",
@@ -93,6 +105,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "yellow",
+      "uuid": "7862097a-0ecc-4bfd-82e9-a86048862966",
       "label": "Yellow",
       "description": "Yellow color variant",
       "category": "color",
@@ -100,6 +113,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "chartreuse",
+      "uuid": "0e6705ba-49fe-4f65-bb97-b3cc544d3980",
       "label": "Chartreuse",
       "description": "Chartreuse color variant",
       "category": "color",
@@ -107,6 +121,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "celery",
+      "uuid": "7446ca8e-e27f-47cc-afe6-35238c8f5615",
       "label": "Celery",
       "description": "Celery color variant",
       "category": "color",
@@ -114,6 +129,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "green",
+      "uuid": "b2ee10eb-fe19-4ea8-b5ab-c54bb251310d",
       "label": "Green",
       "description": "Green color variant",
       "category": "color",
@@ -121,6 +137,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "seafoam",
+      "uuid": "6507a0ef-b2af-4411-9829-b6da35724433",
       "label": "Seafoam",
       "description": "Seafoam color variant",
       "category": "color",
@@ -128,6 +145,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "cyan",
+      "uuid": "c0d9a121-b5c3-406a-9970-cd6bc8fa546a",
       "label": "Cyan",
       "description": "Cyan color variant",
       "category": "color",
@@ -135,6 +153,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "blue",
+      "uuid": "9c7a3352-431a-4323-8f0c-7ef607be3145",
       "label": "Blue",
       "description": "Blue color variant",
       "category": "color",
@@ -142,6 +161,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "indigo",
+      "uuid": "ad0a56e0-d3ee-420e-8c91-db483042081f",
       "label": "Indigo",
       "description": "Indigo color variant",
       "category": "color",
@@ -149,6 +169,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "purple",
+      "uuid": "cda6f008-476c-4c2e-8e63-dd07663bd8f5",
       "label": "Purple",
       "description": "Purple color variant",
       "category": "color",
@@ -156,6 +177,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "fuchsia",
+      "uuid": "8cbfc752-6a95-44d7-970e-de56b842847c",
       "label": "Fuchsia",
       "description": "Fuchsia color variant",
       "category": "color",
@@ -163,6 +185,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "magenta",
+      "uuid": "0b67df42-319d-4825-bc43-0429d73f1e20",
       "label": "Magenta",
       "description": "Magenta color variant",
       "category": "color",
@@ -170,6 +193,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "pink",
+      "uuid": "9fdbc01a-4e1a-4c9d-9e46-039350eb69a9",
       "label": "Pink",
       "description": "Pink color variant",
       "category": "color",
@@ -177,6 +201,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "over-background",
+      "uuid": "0ce5c095-80ad-483b-a2c4-bb38a5bc3f5b",
       "label": "Over Background",
       "aliases": ["over background"],
       "description": "Designed to be used over backgrounds",
@@ -185,6 +210,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "brown",
+      "uuid": "ba544290-5d7a-4aaf-8c0c-58ede7db1083",
       "label": "Brown",
       "description": "Brown color variant",
       "category": "color",
@@ -192,6 +218,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "cinnamon",
+      "uuid": "5bf8dba9-720c-4a8f-b019-7dea35e8e3a0",
       "label": "Cinnamon",
       "description": "Cinnamon color variant",
       "category": "color",
@@ -199,6 +226,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "silver",
+      "uuid": "d480dc80-903d-43ad-8af3-a4aafb869705",
       "label": "Silver",
       "description": "Silver color variant",
       "category": "color",
@@ -206,6 +234,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "subtle",
+      "uuid": "d77f3ef3-217a-48d5-8dcb-f0401bb602fd",
       "label": "Subtle",
       "description": "Reduced emphasis variant for less prominent surfaces",
       "category": "emphasis",
@@ -213,6 +242,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "subdued",
+      "uuid": "97925cf1-bcf1-491d-aecc-e348916bbe35",
       "label": "Subdued",
       "description": "Lower emphasis variant for quieter backgrounds",
       "category": "emphasis",
@@ -220,6 +250,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "emphasized",
+      "uuid": "c54f1bef-51c6-4ce7-b62f-93a4b31e379d",
       "label": "Emphasized",
       "description": "Elevated emphasis variant for prominent surfaces (e.g. drop shadows)",
       "category": "emphasis",
@@ -227,6 +258,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "hero",
+      "uuid": "21550046-b213-4bb3-99b0-c165fe754770",
       "label": "Hero",
       "description": "Large featured-card layout variant with maximized visual prominence",
       "category": "emphasis",
@@ -234,6 +266,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "component",
+      "uuid": "34c113ba-9250-43f1-94fe-39e3dadcd296",
       "label": "Component",
       "description": "Compact in-component typography scale, alongside the page-level body/detail/heading/title roles",
       "category": "typography-role",
@@ -241,6 +274,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "title",
+      "uuid": "139b37e9-cd7a-43af-9e0d-20861b5148d4",
       "label": "Title",
       "description": "Page-level title typography role",
       "category": "typography-role",
@@ -248,6 +282,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "body",
+      "uuid": "456418c6-9357-4e3e-bb1f-01b7a126a53a",
       "label": "Body",
       "description": "Page-level body typography role",
       "category": "typography-role",
@@ -255,6 +290,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "static",
+      "uuid": "1052ee5b-7e90-473e-85c4-e251bce7ff26",
       "label": "Static",
       "description": "Context variant indicating the token does not change with theme",
       "category": "context",
@@ -262,6 +298,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "inverse",
+      "uuid": "b53f783e-5107-440d-b708-5eade6c40ae6",
       "label": "Inverse",
       "description": "Inverted color context variant",
       "category": "context",
@@ -269,6 +306,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "black",
+      "uuid": "92f32428-5e89-4b90-9c34-569088965a03",
       "label": "Black",
       "description": "Black color modifier, typically used with static context",
       "category": "color",
@@ -276,6 +314,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "white",
+      "uuid": "1c8fa03a-1912-4975-b985-52f740745d10",
       "label": "White",
       "description": "White color modifier, typically used with static context",
       "category": "color",
@@ -283,6 +322,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "turquoise",
+      "uuid": "7f578f1c-24c8-4dcf-9a62-c0da165805ec",
       "label": "Turquoise",
       "description": "Turquoise color variant",
       "category": "color",
@@ -290,6 +330,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "confirmation",
+      "uuid": "25fb51d6-a0cf-4538-beaf-97c96d7ffc8b",
       "label": "Confirmation",
       "description": "Confirmation dialog variant requiring user acknowledgement",
       "category": "semantic",
@@ -297,6 +338,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "destructive",
+      "uuid": "51779810-e5bf-45ae-b779-123d737e7229",
       "label": "Destructive",
       "description": "Destructive action dialog variant (stronger than negative)",
       "category": "semantic",
@@ -304,6 +346,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "warning",
+      "uuid": "86c5e91a-06a3-4eb4-bcf8-13d983a85322",
       "label": "Warning",
       "description": "Warning dialog variant for cautionary alerts",
       "category": "semantic",
@@ -311,6 +354,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "error",
+      "uuid": "120d5242-40f5-4559-bd1d-f772ce1c41e8",
       "label": "Error",
       "description": "Error state variant for failed operations",
       "category": "semantic",
@@ -318,6 +362,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "information",
+      "uuid": "26f498bf-4b97-448c-b710-f64ae8fe0439",
       "label": "Information",
       "aliases": ["info"],
       "description": "Informational dialog variant (alias for informative in alert contexts)",
@@ -326,6 +371,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "ambient",
+      "uuid": "cd1bf62a-e125-44b2-ac63-4671661928fd",
       "label": "Ambient",
       "description": "Ambient/diffuse drop-shadow context",
       "category": "context",
@@ -333,6 +379,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "dragged",
+      "uuid": "fe0fc7bf-8b5f-48d4-8e78-6c0b40abe579",
       "label": "Dragged",
       "description": "Shadow context during drag interaction",
       "category": "context",
@@ -340,6 +387,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "elevated",
+      "uuid": "ad71f3aa-e528-4ae3-8d8a-e8149aa6f082",
       "label": "Elevated",
       "description": "Elevated surface or shadow context",
       "category": "context",
@@ -347,6 +395,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "base",
+      "uuid": "c2c5face-cc54-45f7-acc6-4c16d2ea5fab",
       "label": "Base",
       "description": "Base (lowest) surface context",
       "category": "context",
@@ -354,6 +403,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "layer",
+      "uuid": "a91e1dd1-7722-490d-9d61-5cee1b63e24f",
       "label": "Layer",
       "description": "Stacked surface layer context",
       "category": "context",
@@ -361,6 +411,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "pasteboard",
+      "uuid": "cfb601ec-ddaa-4c50-8904-887ccda69a92",
       "label": "Pasteboard",
       "description": "Pasteboard surface context",
       "category": "context",
@@ -368,6 +419,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "elevated-key",
+      "uuid": "d2b8e0eb-c058-4dcb-88b0-af83cdc55186",
       "label": "Elevated Key",
       "description": "Key-light shadow context on an elevated surface",
       "category": "context",
@@ -375,6 +427,7 @@ const VARIANTS_JSON: &str = r##"{
     },
     {
       "id": "dragged-key",
+      "uuid": "da5b8bc0-59f5-4ee1-95e0-0a23324bd1ed",
       "label": "Dragged Key",
       "description": "Key-light shadow context during drag interaction",
       "category": "context",
@@ -390,473 +443,567 @@ const COMPONENTS_JSON: &str = r##"{
   "values": [
     {
       "id": "accordion",
+      "uuid": "8feb17b5-ae1e-4e85-9b4c-5b1f407ee4ad",
       "label": "Accordion",
       "documentationUrl": "https://spectrum.adobe.com/page/accordion/"
     },
     {
       "id": "action-bar",
+      "uuid": "ea228941-491a-483d-84ae-4559446375fc",
       "label": "Action Bar",
       "documentationUrl": "https://spectrum.adobe.com/page/action-bar/"
     },
     {
       "id": "action-button",
+      "uuid": "8c5d6efa-0ee9-470b-b89e-9a8d48156628",
       "label": "Action Button",
       "documentationUrl": "https://spectrum.adobe.com/page/action-button/"
     },
     {
       "id": "action-group",
+      "uuid": "5c97e58d-a217-4d47-bc10-b79961fc6aeb",
       "label": "Action Group",
       "documentationUrl": "https://spectrum.adobe.com/page/action-group/"
     },
     {
       "id": "alert-banner",
+      "uuid": "7dcbdf14-7283-4c7b-ad3e-359b8571f1da",
       "label": "Alert Banner",
       "documentationUrl": "https://spectrum.adobe.com/page/alert-banner/"
     },
     {
       "id": "alert-dialog",
+      "uuid": "2ce7765e-b594-4005-8e43-db5e50a5dfaf",
       "label": "Alert Dialog",
       "documentationUrl": "https://spectrum.adobe.com/page/alert-dialog/"
     },
     {
       "id": "avatar",
+      "uuid": "bfee5699-7caf-40d1-a04d-747b55a3f352",
       "label": "Avatar",
       "documentationUrl": "https://spectrum.adobe.com/page/avatar/"
     },
     {
       "id": "avatar-group",
+      "uuid": "c5b5fc57-be19-4b8e-b91c-89acb0270a80",
       "label": "Avatar Group",
       "documentationUrl": "https://spectrum.adobe.com/page/avatar-group/"
     },
     {
       "id": "badge",
+      "uuid": "aba26c6f-2f4d-4cbe-9514-57acb98367b3",
       "label": "Badge",
       "documentationUrl": "https://spectrum.adobe.com/page/badge/"
     },
     {
       "id": "bar-panel",
+      "uuid": "f2e46e4c-90f2-4fcd-b2a3-a5ec371d6a50",
       "label": "Bar Panel",
       "description": "A panel anchored to an edge that holds a bar of actions and a drag handle; also called a toolbar.",
       "aliases": ["toolbar"]
     },
     {
       "id": "body",
+      "uuid": "1ad16e2a-96ac-4eed-961a-be5dbdfd2856",
       "label": "Body",
       "documentationUrl": "https://spectrum.adobe.com/page/body/"
     },
     {
       "id": "breadcrumbs",
+      "uuid": "59cda2a1-0a05-4e5a-a160-cc17a6753d8b",
       "label": "Breadcrumbs",
       "documentationUrl": "https://spectrum.adobe.com/page/breadcrumbs/"
     },
     {
       "id": "button",
+      "uuid": "45bb462a-db82-4db7-a8cf-84aecd75f36f",
       "label": "Button",
       "documentationUrl": "https://spectrum.adobe.com/page/button/"
     },
     {
       "id": "button-group",
+      "uuid": "611ec89a-b7a0-41a3-b260-a287231b255a",
       "label": "Button Group",
       "documentationUrl": "https://spectrum.adobe.com/page/button-group/"
     },
     {
       "id": "calendar",
+      "uuid": "34ea59f8-c766-4bc7-aa91-edea3ccd1189",
       "label": "Calendar",
       "documentationUrl": "https://spectrum.adobe.com/page/calendar/"
     },
     {
       "id": "card",
+      "uuid": "5e73130b-4a0b-46d0-8282-3d0a7dfe6805",
       "label": "Card",
       "documentationUrl": "https://spectrum.adobe.com/page/card/"
     },
     {
       "id": "card-horizontal",
+      "uuid": "3925a140-abcf-4af5-af00-9c07cf6feede",
       "label": "Card Horizontal",
       "documentationUrl": "https://spectrum.adobe.com/page/card-horizontal/"
     },
     {
       "id": "checkbox",
+      "uuid": "0a7d2475-752c-4a7e-bc97-d7bc09684858",
       "label": "Checkbox",
       "documentationUrl": "https://spectrum.adobe.com/page/checkbox/"
     },
     {
       "id": "checkbox-group",
+      "uuid": "18bfccb5-05b1-4ea2-ad30-a9b0196899a5",
       "label": "Checkbox Group",
       "documentationUrl": "https://spectrum.adobe.com/page/checkbox-group/"
     },
     {
       "id": "close-button",
+      "uuid": "c07412b7-a63e-4661-8cf4-00c9d0a40bf4",
       "label": "Close Button",
       "documentationUrl": "https://spectrum.adobe.com/page/close-button/"
     },
     {
       "id": "coach-indicator",
+      "uuid": "094a99da-79c8-4409-a8c6-a39e68f9da85",
       "label": "Coach Indicator",
       "documentationUrl": "https://spectrum.adobe.com/page/coach-indicator/"
     },
     {
       "id": "coach-mark",
+      "uuid": "cc6bc4db-8f37-4ffe-a9a5-94fa90e2b665",
       "label": "Coach Mark",
       "documentationUrl": "https://spectrum.adobe.com/page/coach-mark/"
     },
     {
       "id": "code",
+      "uuid": "fefb4054-02a5-454f-a68a-2c9e4d576912",
       "label": "Code",
       "documentationUrl": "https://spectrum.adobe.com/page/code/"
     },
     {
       "id": "collection-card",
+      "uuid": "c2a3142a-2048-4f89-b797-066fe585a1c8",
       "label": "Collection Card",
       "documentationUrl": "https://spectrum.adobe.com/page/collection-card/"
     },
     {
       "id": "color-area",
+      "uuid": "8c56fdeb-c4a6-4033-8816-dde24ad81cd6",
       "label": "Color Area",
       "documentationUrl": "https://spectrum.adobe.com/page/color-area/"
     },
     {
       "id": "color-control",
+      "uuid": "52d994ea-145c-4f04-9273-d3ee2dd063b9",
       "label": "Color Control",
       "description": "A cross-cutting anatomy sub-part shared by color-selection components (e.g. color slider, color wheel) rather than a standalone top-level component."
     },
     {
       "id": "color-handle",
+      "uuid": "bae1ed3d-ac47-4ba2-9bdd-79d4770d102e",
       "label": "Color Handle",
       "documentationUrl": "https://spectrum.adobe.com/page/color-handle/"
     },
     {
       "id": "color-loupe",
+      "uuid": "36e46ea4-7086-4a12-ba67-5d8aceb99f75",
       "label": "Color Loupe",
       "documentationUrl": "https://spectrum.adobe.com/page/color-loupe/"
     },
     {
       "id": "color-slider",
+      "uuid": "193b3e64-fc14-4155-b2e4-437c1dbb17f7",
       "label": "Color Slider",
       "documentationUrl": "https://spectrum.adobe.com/page/color-slider/"
     },
     {
       "id": "color-wheel",
+      "uuid": "1ddc89f5-ec24-4a05-aea5-d6b5537a18cf",
       "label": "Color Wheel",
       "documentationUrl": "https://spectrum.adobe.com/page/color-wheel/"
     },
     {
       "id": "combo-box",
+      "uuid": "716a50ee-1b84-48cc-9318-a48b19a33f9f",
       "label": "Combo Box",
       "documentationUrl": "https://spectrum.adobe.com/page/combo-box/"
     },
     {
       "id": "contextual-help",
+      "uuid": "d6b3c858-b8ec-4f9a-b7fe-4c599d9a5ef6",
       "label": "Contextual Help",
       "documentationUrl": "https://spectrum.adobe.com/page/contextual-help/"
     },
     {
       "id": "date-field",
+      "uuid": "3770c308-fb31-45d8-81e5-c9d711631a53",
       "label": "Date Field",
       "documentationUrl": "https://spectrum.adobe.com/page/date-field/"
     },
     {
       "id": "date-picker",
+      "uuid": "beee231a-a10d-47c7-9d4d-374a822e6069",
       "label": "Date Picker",
       "documentationUrl": "https://spectrum.adobe.com/page/date-picker/",
       "aliases": ["date-range-picker"]
     },
     {
       "id": "detail",
+      "uuid": "339e2423-83dc-4d35-84b1-b66572a5b51d",
       "label": "Detail",
       "documentationUrl": "https://spectrum.adobe.com/page/detail/"
     },
     {
       "id": "divider",
+      "uuid": "5d88c7ff-b773-4724-9545-f85d45babc52",
       "label": "Divider",
       "documentationUrl": "https://spectrum.adobe.com/page/divider/"
     },
     {
       "id": "double-calendar",
+      "uuid": "7810ad86-7ae0-46ba-a746-86411ae55d9d",
       "label": "Double Calendar",
       "documentationUrl": "https://spectrum.adobe.com/page/double-calendar/"
     },
     {
       "id": "drop-zone",
+      "uuid": "1aa295cb-c6b4-4504-a0a1-dba00ae617cc",
       "label": "Drop Zone",
       "documentationUrl": "https://spectrum.adobe.com/page/drop-zone/"
     },
     {
       "id": "field",
+      "uuid": "9fc3e913-74a2-45ae-954e-dcc4e4ad11d5",
       "label": "Field",
       "description": "A cross-cutting anatomy sub-part shared by multiple form-adjacent components rather than a standalone top-level component."
     },
     {
       "id": "field-label",
+      "uuid": "b4d51313-dd1c-464b-b213-0ac584cfd533",
       "label": "Field Label",
       "documentationUrl": "https://spectrum.adobe.com/page/field-label/"
     },
     {
       "id": "floating-action-button",
+      "uuid": "c8b715a5-f533-4128-9208-3823420c26d6",
       "label": "Floating Action Button",
       "documentationUrl": "https://spectrum.adobe.com/page/floating-action-button/"
     },
     {
       "id": "form-item",
+      "uuid": "f88c6327-6116-434b-9221-d617ee2522e3",
       "label": "Form Item",
       "documentationUrl": "https://spectrum.adobe.com/page/form-item/"
     },
     {
       "id": "heading",
+      "uuid": "11ab4836-85b3-4d83-8816-99243d2eb434",
       "label": "Heading",
       "documentationUrl": "https://spectrum.adobe.com/page/heading/"
     },
     {
       "id": "help-text",
+      "uuid": "b1dd92b8-9ed6-4004-a1ca-7c700e1bdfb3",
       "label": "Help Text",
       "documentationUrl": "https://spectrum.adobe.com/page/help-text/"
     },
     {
       "id": "illustrated-message",
+      "uuid": "e0822b5a-38c0-4b28-8659-036a818d9b27",
       "label": "Illustrated Message",
       "documentationUrl": "https://spectrum.adobe.com/page/illustrated-message/"
     },
     {
       "id": "in-field-button",
+      "uuid": "d01d8b10-a519-46b1-87f7-bd1f2e762549",
       "label": "In-Field Button"
     },
     {
       "id": "in-field-progress-circle",
+      "uuid": "900f12bb-48d8-4a4b-a020-6734f604af9e",
       "label": "In-Field Progress Circle",
       "documentationUrl": "https://spectrum.adobe.com/page/in-field-progress-circle/"
     },
     {
       "id": "in-line-alert",
+      "uuid": "555b7a0a-dc1d-4245-9f42-d80ff68a252e",
       "label": "In-Line Alert",
       "documentationUrl": "https://spectrum.adobe.com/page/in-line-alert/"
     },
     {
       "id": "link",
+      "uuid": "729b8ce8-99a0-4d0b-8752-a9cc54029f93",
       "label": "Link",
       "documentationUrl": "https://spectrum.adobe.com/page/link/"
     },
     {
       "id": "list-view",
+      "uuid": "135ed6d4-c867-472f-aec7-f8d0117dab32",
       "label": "List View",
       "documentationUrl": "https://spectrum.adobe.com/page/list-view/"
     },
     {
       "id": "menu",
+      "uuid": "f06aba38-8fad-4636-9cae-a12eac29d6e1",
       "label": "Menu",
       "documentationUrl": "https://spectrum.adobe.com/page/menu/"
     },
     {
       "id": "meter",
+      "uuid": "82d76da2-3ae2-4aed-a1ea-74f6167fdff6",
       "label": "Meter",
       "documentationUrl": "https://spectrum.adobe.com/page/meter/"
     },
     {
       "id": "number-field",
+      "uuid": "4c7dd255-9725-4975-a6e6-36269e865e6a",
       "label": "Number Field",
       "documentationUrl": "https://spectrum.adobe.com/page/number-field/"
     },
     {
       "id": "opacity-checkerboard",
+      "uuid": "1935143c-977b-4d48-8eef-6b0faf435d24",
       "label": "Opacity Checkerboard",
       "documentationUrl": "https://spectrum.adobe.com/page/opacity-checkerboard/"
     },
     {
       "id": "picker",
+      "uuid": "a84ea2ee-a223-46a3-be5d-60c0bf978b55",
       "label": "Picker",
       "documentationUrl": "https://spectrum.adobe.com/page/picker/"
     },
     {
       "id": "popover",
+      "uuid": "8fdd7584-01fe-4d58-b2d1-79e57f27ae95",
       "label": "Popover",
       "documentationUrl": "https://spectrum.adobe.com/page/popover/"
     },
     {
       "id": "progress-bar",
+      "uuid": "1033ff4d-5ae3-4529-a1a5-5903c060e053",
       "label": "Progress Bar",
       "documentationUrl": "https://spectrum.adobe.com/page/progress-bar/"
     },
     {
       "id": "progress-circle",
+      "uuid": "dc9a04e6-9ee8-4c47-bc82-5a671c461fa9",
       "label": "Progress Circle",
       "documentationUrl": "https://spectrum.adobe.com/page/progress-circle/"
     },
     {
       "id": "radio-button",
+      "uuid": "6b6cce89-c64b-4f11-89ae-71f7f1fe764a",
       "label": "Radio Button",
       "documentationUrl": "https://spectrum.adobe.com/page/radio-button/"
     },
     {
       "id": "radio-group",
+      "uuid": "2667daac-6c99-4ac6-9885-e64cab0cd693",
       "label": "Radio Group",
       "documentationUrl": "https://spectrum.adobe.com/page/radio-group/"
     },
     {
       "id": "rating",
+      "uuid": "2633eb79-eb88-42d1-8931-f5cba0c41a38",
       "label": "Rating",
       "documentationUrl": "https://spectrum.adobe.com/page/rating/"
     },
     {
       "id": "search-field",
+      "uuid": "aab95ec4-9e72-4c62-9f76-1ed331d7e6bf",
       "label": "Search Field",
       "documentationUrl": "https://spectrum.adobe.com/page/search-field/"
     },
     {
       "id": "segmented-control",
+      "uuid": "5f715311-87b8-4435-87ac-419e4bfe2dba",
       "label": "Segmented Control",
       "documentationUrl": "https://spectrum.adobe.com/page/segmented-control/"
     },
     {
       "id": "segmented-text-field",
+      "uuid": "7eeeacea-205b-470b-8a33-b4d47f54a900",
       "label": "Segmented Text Field",
       "documentationUrl": "https://spectrum.adobe.com/page/segmented-text-field/",
       "description": "The shared segment base: a row of editable segments that date-field, time-field and date-picker copy."
     },
     {
       "id": "select-box",
+      "uuid": "a3cc710b-ad62-45c7-bf2d-103cf271fbf7",
       "label": "Select Box",
       "documentationUrl": "https://spectrum.adobe.com/page/select-box/"
     },
     {
       "id": "select-box-group",
+      "uuid": "5d904fdd-1c9e-4739-aa63-fdf4a3dbcb26",
       "label": "Select Box Group",
       "documentationUrl": "https://spectrum.adobe.com/page/select-box/"
     },
     {
       "id": "side-navigation",
+      "uuid": "93128c2e-da72-4639-b202-9354b57e00fa",
       "label": "Side Navigation",
       "documentationUrl": "https://spectrum.adobe.com/page/side-navigation/"
     },
     {
       "id": "single-calendar",
+      "uuid": "fd52203b-fb28-4d57-a5db-d467f8e03455",
       "label": "Single Calendar",
       "documentationUrl": "https://spectrum.adobe.com/page/single-calendar/"
     },
     {
       "id": "slider",
+      "uuid": "5f7fc6ee-d4db-4af5-aa2d-141aa58f016b",
       "label": "Slider",
       "documentationUrl": "https://spectrum.adobe.com/page/slider/"
     },
     {
       "id": "stack-item",
+      "uuid": "7249cb87-3d3f-4951-9720-e191785e272c",
       "label": "Stack Item",
       "description": "A cross-cutting anatomy sub-part shared by multiple stacking-layout components rather than a standalone top-level component."
     },
     {
       "id": "standard-dialog",
+      "uuid": "c148a3f9-4bcb-4fcf-8838-99f958be817a",
       "label": "Standard Dialog",
       "documentationUrl": "https://spectrum.adobe.com/page/standard-dialog/"
     },
     {
       "id": "standard-panel",
+      "uuid": "46bd30c6-4449-4f5d-8cf5-a0a8008a7048",
       "label": "Standard Panel",
       "documentationUrl": "https://spectrum.adobe.com/page/standard-panel/"
     },
     {
       "id": "status-light",
+      "uuid": "5bf82d20-6ebe-491d-9987-4d558d40df05",
       "label": "Status Light",
       "documentationUrl": "https://spectrum.adobe.com/page/status-light/"
     },
     {
       "id": "steplist",
+      "uuid": "94ae0df5-98f8-4e73-bcd9-d8590a2163fb",
       "label": "Steplist",
       "documentationUrl": "https://spectrum.adobe.com/page/steplist/"
     },
     {
       "id": "swatch",
+      "uuid": "2fc01e39-94f1-4317-8ed1-3b8f8460db9c",
       "label": "Swatch",
       "documentationUrl": "https://spectrum.adobe.com/page/swatch/"
     },
     {
       "id": "swatch-group",
+      "uuid": "6bc95367-3324-48f9-a181-d8ace0e3d5a6",
       "label": "Swatch Group",
       "documentationUrl": "https://spectrum.adobe.com/page/swatch-group/"
     },
     {
       "id": "switch",
+      "uuid": "4f676d31-c298-4dc8-be05-546bc7f5f0f5",
       "label": "Switch",
       "documentationUrl": "https://spectrum.adobe.com/page/switch/"
     },
     {
       "id": "table",
+      "uuid": "27c64b3e-1898-4156-980d-62c51d9180bd",
       "label": "Table",
       "documentationUrl": "https://spectrum.adobe.com/page/table/"
     },
     {
       "id": "tabs",
+      "uuid": "56ce2f34-230d-40ab-a9d7-cddcb1bc3865",
       "label": "Tabs",
       "documentationUrl": "https://spectrum.adobe.com/page/tabs/"
     },
     {
       "id": "tag",
+      "uuid": "7c64e7eb-8acf-4b7c-ba0a-190d50d64c2a",
       "label": "Tag",
       "documentationUrl": "https://spectrum.adobe.com/page/tag/"
     },
     {
       "id": "tag-field",
+      "uuid": "de4b0290-ee4f-4588-9606-45a38dc85b68",
       "label": "Tag Field",
       "documentationUrl": "https://spectrum.adobe.com/page/tag-field/"
     },
     {
       "id": "tag-group",
+      "uuid": "15025a7c-2beb-429c-844e-c065b8c200a8",
       "label": "Tag Group",
       "documentationUrl": "https://spectrum.adobe.com/page/tag-group/"
     },
     {
       "id": "takeover-dialog",
+      "uuid": "4e368f55-b4a9-4133-8346-0dae67a43ccf",
       "label": "Takeover Dialog",
       "documentationUrl": "https://spectrum.adobe.com/page/takeover-dialog/"
     },
     {
       "id": "text-area",
+      "uuid": "d69347e8-f9f5-476c-9fe5-4a6cf932c8f0",
       "label": "Text Area",
       "documentationUrl": "https://spectrum.adobe.com/page/text-area/"
     },
     {
       "id": "text-field",
+      "uuid": "89b742f3-9fcc-4e53-b2ec-ea67238cf23a",
       "label": "Text Field",
       "documentationUrl": "https://spectrum.adobe.com/page/text-field/"
     },
     {
       "id": "thumbnail",
+      "uuid": "bac62f30-ffb5-4ee8-9ad9-47b712477889",
       "label": "Thumbnail",
       "documentationUrl": "https://spectrum.adobe.com/page/thumbnail/"
     },
     {
       "id": "time-field",
+      "uuid": "aa5bc385-e8f9-4317-9c3b-56e56ac67c81",
       "label": "Time Field",
       "documentationUrl": "https://spectrum.adobe.com/page/time-field/"
     },
     {
       "id": "title",
+      "uuid": "00a743d6-ff23-4140-8db8-8989da1ce347",
       "label": "Title",
       "documentationUrl": "https://spectrum.adobe.com/page/title/"
     },
     {
       "id": "toast",
+      "uuid": "a8a1e76c-0818-497f-b27f-0722a65a7d60",
       "label": "Toast",
       "documentationUrl": "https://spectrum.adobe.com/page/toast/"
     },
     {
       "id": "tooltip",
+      "uuid": "4eef5ad1-c65d-4678-8e4e-0220f8f6d368",
       "label": "Tooltip",
       "documentationUrl": "https://spectrum.adobe.com/page/tooltip/"
     },
     {
       "id": "tray",
+      "uuid": "354cc9f4-5229-4bf9-b13c-1651dd55d41e",
       "label": "Tray",
       "documentationUrl": "https://spectrum.adobe.com/page/tray/"
     },
     {
       "id": "tree-view",
+      "uuid": "39c86539-e0fa-456b-963e-55c82e30277a",
       "label": "Tree View",
       "documentationUrl": "https://spectrum.adobe.com/page/tree-view/"
     },
     {
       "id": "triple-calendar",
+      "uuid": "e466828f-b948-4db8-897f-52a891579e48",
       "label": "Triple Calendar",
       "documentationUrl": "https://spectrum.adobe.com/page/triple-calendar/"
     },
     {
       "id": "user-card",
+      "uuid": "c3feb125-2ff2-4651-9a4e-bf126a255983",
       "label": "User Card",
       "documentationUrl": "https://spectrum.adobe.com/page/user-card/"
     }
@@ -870,51 +1017,61 @@ const STRUCTURES_JSON: &str = r##"{
   "values": [
     {
       "id": "base",
+      "uuid": "782598bd-9371-4d47-88d8-cab92c1d8bde",
       "label": "Base",
       "description": "Foundation structure shared across components"
     },
     {
       "id": "container",
+      "uuid": "c6713259-c790-4168-aa06-2fbe2d84d810",
       "label": "Container",
       "description": "Enclosing structure that holds child elements"
     },
     {
       "id": "list",
+      "uuid": "95c6367e-0b4f-4b39-8253-398f2ee48dcf",
       "label": "List",
       "description": "Ordered or unordered collection of items"
     },
     {
       "id": "accessory",
+      "uuid": "933424ec-ee45-40d5-a24f-a5b39a985de7",
       "label": "Accessory",
       "description": "Supplementary element attached to a primary structure"
     },
     {
       "id": "group",
+      "uuid": "add63aad-adc5-463c-b44f-9300c91f0570",
       "label": "Group",
       "description": "Collection of similar UI elements or related controls"
     },
     {
       "id": "banner",
+      "uuid": "311b878a-ccab-47c5-af3f-2de3c131406e",
       "label": "Banner",
       "description": "Prominent element for displaying non-permanent information or actions"
     },
     {
       "id": "table",
+      "uuid": "ce76045e-d2ec-45e8-b408-0b9cbf5d2e1d",
       "label": "Table",
       "description": "Tabular layout of rows and columns for structured data"
     },
     {
       "id": "body",
+      "uuid": "64b52d8b-7a1f-4887-945e-a41be1e5310a",
       "label": "Body",
       "description": "Body text typography scale — used for standard paragraph and UI text"
     },
     {
       "id": "drop-shadow",
+      "uuid": "6fb5dd54-6f3f-4bc7-8d8f-8472e9328b4a",
       "label": "Drop Shadow",
       "description": "Elevated shadow effect applied to components and containers"
     },
     {
       "id": "drop-target",
+      "uuid": "c8bccb39-21a3-45ab-8114-ea1633b85bde",
       "label": "Drop Target",
       "description": "Drag-and-drop destination structure"
     }
@@ -928,6 +1085,7 @@ const SUBSTRUCTURES_JSON: &str = r##"{
   "values": [
     {
       "id": "item",
+      "uuid": "74852a2b-8d63-4025-87ea-6a6d871192be",
       "label": "Item",
       "description": "Individual element within a parent structure (e.g., list item)"
     }
@@ -941,6 +1099,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
   "values": [
     {
       "id": "text",
+      "uuid": "8d6331ba-7bb4-4695-8f9d-44bc209d3fbc",
       "label": "Text",
       "description": "Text content or labels",
       "usedIn": ["tokens"],
@@ -948,6 +1107,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "control",
+      "uuid": "f2142480-6761-47df-9fba-bebe14f3064b",
       "label": "Control",
       "description": "Interactive control elements like checkboxes or radio buttons",
       "usedIn": ["tokens"],
@@ -955,6 +1115,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "icon",
+      "uuid": "ba7ce704-01fb-4a73-987f-97ad1f963b9d",
       "label": "Icon",
       "description": "Icon elements",
       "usedIn": ["tokens", "component-schemas"],
@@ -963,30 +1124,35 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "label",
+      "uuid": "f483a339-9b32-4354-be5b-130612ce9a2a",
       "label": "Label",
       "description": "Text labels",
       "usedIn": ["tokens", "component-schemas"]
     },
     {
       "id": "body",
+      "uuid": "83e88bea-45f0-4a00-a6c4-36522003e5d3",
       "label": "Body",
       "description": "Main body or content container",
       "usedIn": ["tokens"]
     },
     {
       "id": "header",
+      "uuid": "d9e9c6a4-33c4-4df7-9de2-51ee1bc2aa76",
       "label": "Header",
       "description": "Header section",
       "usedIn": ["tokens"]
     },
     {
       "id": "footer",
+      "uuid": "10934798-9fad-447e-b6fd-e0e33dee5e4e",
       "label": "Footer",
       "description": "Footer section: the area at the bottom of a component that holds its closing text or controls",
       "usedIn": ["tokens"]
     },
     {
       "id": "divider",
+      "uuid": "aec07114-0a68-402e-acc4-d9820061a4c3",
       "label": "Divider",
       "description": "Dividing line or separator",
       "aliases": ["small-divider"],
@@ -994,12 +1160,14 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "handle",
+      "uuid": "2e12590f-3802-47e9-8316-32e2884df857",
       "label": "Handle",
       "description": "Draggable handle element",
       "usedIn": ["tokens"]
     },
     {
       "id": "indicator",
+      "uuid": "fbaeabf4-cf47-4021-a3b4-515b5c887e9e",
       "label": "Indicator",
       "description": "Visual indicator or marker",
       "usedIn": ["tokens"],
@@ -1007,6 +1175,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "track",
+      "uuid": "2eb432a3-7cc6-4ff4-8ea6-a5ae9f5cad1e",
       "label": "Track",
       "description": "Track or rail element (e.g., in sliders)",
       "usedIn": ["tokens"],
@@ -1014,30 +1183,35 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "thumb",
+      "uuid": "07f51b41-6593-432e-a743-3a7cc434ade9",
       "label": "Thumb",
       "description": "Draggable thumb element (e.g., in sliders)",
       "usedIn": ["tokens"]
     },
     {
       "id": "avatar",
+      "uuid": "f90aa27d-091b-4b8a-a9db-0447f1adc3a9",
       "label": "Avatar",
       "description": "User avatar or profile image",
       "usedIn": ["tokens"]
     },
     {
       "id": "badge",
+      "uuid": "477bac5c-94c2-4a0e-9278-d11c57842315",
       "label": "Badge",
       "description": "Badge or notification indicator",
       "usedIn": ["tokens"]
     },
     {
       "id": "pill",
+      "uuid": "5956c4ff-f9fa-4094-bbc0-c6463d3769a5",
       "label": "Pill",
       "description": "Pill-shaped element",
       "usedIn": ["tokens"]
     },
     {
       "id": "title",
+      "uuid": "b8d7af35-3e2a-47da-bb48-d826a9955da5",
       "label": "Title",
       "description": "Title text element within a component. In a calendar it is the month and year text of each month.",
       "usedIn": ["tokens"],
@@ -1045,36 +1219,42 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "description",
+      "uuid": "b798a404-6a3e-40e4-8d16-918d719a2310",
       "label": "Description",
       "description": "Descriptive text element within a component",
       "usedIn": ["tokens"]
     },
     {
       "id": "row",
+      "uuid": "40fe1249-c162-47a6-afd3-96d3ea41686f",
       "label": "Row",
       "description": "Table or list row element",
       "usedIn": ["tokens"]
     },
     {
       "id": "step",
+      "uuid": "f6b3e0c7-e626-4e47-af2d-49264f84bd21",
       "label": "Step",
       "description": "Individual step element in a step list or wizard",
       "usedIn": ["tokens"]
     },
     {
       "id": "counter",
+      "uuid": "7f85dc63-aaa9-4f7b-9baa-afa37d655603",
       "label": "Counter",
       "description": "Numeric counter or badge element",
       "usedIn": ["tokens"]
     },
     {
       "id": "preview",
+      "uuid": "9765cf00-d459-47ca-924e-ff0b408475de",
       "label": "Preview",
       "description": "Preview area or thumbnail within a component",
       "usedIn": ["tokens"]
     },
     {
       "id": "tip",
+      "uuid": "4560aa2e-62bf-4452-9cb1-02bdccb88034",
       "label": "Tip",
       "description": "Tooltip tip or arrow element",
       "usedIn": ["tokens"],
@@ -1082,36 +1262,42 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "tip-top",
+      "uuid": "c4aff791-ace2-4a72-bd7b-1ae447a13c5e",
       "label": "Tip (top)",
       "description": "Tip drawn on the top edge of the container, shown for the placement that faces the source from that edge",
       "usedIn": ["tokens"]
     },
     {
       "id": "tip-bottom",
+      "uuid": "259dcdf5-d307-4560-9852-99a8fd1ea060",
       "label": "Tip (bottom)",
       "description": "Tip drawn on the bottom edge of the container, shown for the placement that faces the source from that edge",
       "usedIn": ["tokens"]
     },
     {
       "id": "tip-start",
+      "uuid": "7b5aabfe-df70-474d-8004-62e04de64b5e",
       "label": "Tip (start)",
       "description": "Tip drawn on the start edge of the container, shown for the placement that faces the source from that edge",
       "usedIn": ["tokens"]
     },
     {
       "id": "tip-end",
+      "uuid": "84fc718c-33af-45d2-ab49-9538b448fd3b",
       "label": "Tip (end)",
       "description": "Tip drawn on the end edge of the container, shown for the placement that faces the source from that edge",
       "usedIn": ["tokens"]
     },
     {
       "id": "selection",
+      "uuid": "91a22396-02e0-45f1-b896-9bfad378a946",
       "label": "Selection",
       "description": "Region of a component that holds selection controls (the plate that holds a card's selection checkbox). The marker on a selected item is selection-indicator",
       "usedIn": ["tokens"]
     },
     {
       "id": "selection-indicator",
+      "uuid": "f7590dd8-2a15-4b26-8072-7caa3f61c778",
       "label": "Selection indicator",
       "description": "Marker drawn inside an item to show it is selected: the underline of a tab, the selection bar of a side navigation item, the fill and border of a selected segment",
       "aliases": ["underline", "selection-bar", "indicator", "selection"],
@@ -1119,18 +1305,21 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "media",
+      "uuid": "5ea1861b-4758-4d16-86b7-dc34869789e5",
       "label": "Media",
       "description": "Media container (image, video) within a component",
       "usedIn": ["tokens"]
     },
     {
       "id": "ring",
+      "uuid": "a150b12c-5f17-48a7-9fb4-6754ee568699",
       "label": "Ring",
       "description": "Focus ring or outline indicator",
       "usedIn": ["tokens"]
     },
     {
       "id": "field",
+      "uuid": "f93cbbed-189c-42ab-acda-9b46412871b3",
       "label": "Field",
       "description": "The box of an input component: the bordered or filled area that holds the value and its in-field icons and buttons (text-field, number-field, combo-box, picker, etc.). The labeled whole is the container.",
       "usedIn": ["tokens", "s2-docs"],
@@ -1138,18 +1327,21 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "fill",
+      "uuid": "e2b73428-9ed4-48b3-8431-7f6d4619b1be",
       "label": "Fill",
       "description": "Active/completed portion of a track-based component (slider, meter, progress-bar, progress-circle), or the color a color control or preview shows (color handle, color loupe, color slider gradient, swatch)",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "value",
+      "uuid": "6e1d0da5-abeb-4a81-b0cc-6c1c0e9f6b2c",
       "label": "Value",
       "description": "Displayed data value within a component (numeric readout, selected text, menu item value)",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "container",
+      "uuid": "991b7b4b-6519-414d-a504-508028c16e3b",
       "label": "Container",
       "description": "Outer wrapper element of a component (cards, swatch, thumbnail, avatar)",
       "usedIn": ["tokens", "s2-docs"],
@@ -1157,24 +1349,28 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "chevron",
+      "uuid": "30e22627-e3a8-4d3d-8ebd-c5cf68830b18",
       "label": "Chevron",
       "description": "Directional arrow indicator (disclosure, navigation, drill-in)",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "color-loupe",
+      "uuid": "ce408265-4531-4d68-934f-2c70c29d342f",
       "label": "Color Loupe",
       "description": "The color-loupe component when used as an anatomy part of the color handle: a floating magnified preview of the sampled color",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "tooltip",
+      "uuid": "8aa90872-cb58-4aee-8422-db5fa45c3a45",
       "label": "Tooltip",
       "description": "The tooltip component when used as an anatomy part of another component (swatch): a floating label shown on hover",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "dot",
+      "uuid": "90d229b3-1b43-4112-8e22-b9387b91bf6b",
       "label": "Dot",
       "description": "Small circular indicator element (status-light)",
       "usedIn": ["tokens", "s2-docs"],
@@ -1182,12 +1378,14 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "separator",
+      "uuid": "2fddfd2a-2b2c-4cb8-b807-37be15550e3d",
       "label": "Separator",
       "description": "Visual separator between items (breadcrumbs)",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "line",
+      "uuid": "323e2a30-e4da-4df0-a701-1a5d6aaeb0db",
       "label": "Line",
       "description": "A one-dimensional mark that divides adjacent content (divider)",
       "usedIn": ["tokens"],
@@ -1195,42 +1393,49 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "checkmark",
+      "uuid": "adabcd15-ba76-45a5-a738-168e5c9b7167",
       "label": "Checkmark",
       "description": "Check or confirmation icon element within a component",
       "usedIn": ["tokens"]
     },
     {
       "id": "box",
+      "uuid": "42acc250-a554-46f1-9606-ccf677b07c5b",
       "label": "Box",
       "description": "Rounded square that holds a mark (e.g., a checkbox)",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "dash",
+      "uuid": "1ea0c3bf-6266-4d65-b688-6c86c7eaeb3a",
       "label": "Dash",
       "description": "Short horizontal bar icon element, e.g. the indeterminate mark of a checkbox",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "area",
+      "uuid": "e7829279-bc81-41fe-9d84-3c44a21edf15",
       "label": "Area",
       "description": "Interactive surface region (color-area gradient surface)",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "illustration",
+      "uuid": "974e8b44-4160-4487-be71-05fd05a5b3a5",
       "label": "Illustration",
       "description": "Decorative or explanatory illustration within a component",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "heading",
+      "uuid": "e2dfb18d-637f-4474-ac76-565b3a9a1aea",
       "label": "Heading",
       "description": "Heading text element within a component section",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "focus-indicator",
+      "uuid": "4e52488f-8503-4255-8e99-443ad55cc857",
       "label": "Focus Indicator",
       "description": "Visual indicator showing keyboard focus state on a component. Named for its intent, not its shape: it may be a ring or a side indicator. Its tokens are focus-indicator color, gap and thickness.",
       "usedIn": ["tokens"],
@@ -1238,6 +1443,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "workflow-icon",
+      "uuid": "f8621e1f-7762-46bd-b61d-de29b2a9e7a9",
       "label": "Workflow Icon",
       "description": "Standard workflow icon element within a component (distinct from UI icons)",
       "usedIn": ["tokens", "s2-docs"],
@@ -1245,30 +1451,35 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "ui-icon",
+      "uuid": "9c04da50-ef36-40bb-8961-8771b21472c2",
       "label": "UI Icon",
       "description": "System UI icon element (chevrons, checkmarks, close icons) within a component",
       "usedIn": ["tokens"]
     },
     {
       "id": "action-button",
+      "uuid": "c837e0be-a121-4d58-8d84-5cca36327ae4",
       "label": "Action Button",
       "description": "An action button used as a named part within another component (e.g. tag-group toolbar, tree-view item actions)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "action-menu",
+      "uuid": "2f624791-a269-4b21-861d-b95b8ed37f72",
       "label": "Action Menu",
       "description": "Overflow action menu within a component (e.g. action-group overflow)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "button",
+      "uuid": "8bfddb0a-7e8d-4444-b075-63085d55fbfb",
       "label": "Button",
       "description": "A button element used as a named anatomy part within another component (e.g. drop-zone CTA, alert-banner action)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "button-group",
+      "uuid": "b844e033-8cbd-4abe-9431-04f15354acb2",
       "label": "Button Group",
       "description": "A grouped set of action buttons, typically in dialog footers or coach-mark controls",
       "usedIn": ["s2-docs"],
@@ -1276,30 +1487,35 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "clear-button",
+      "uuid": "854cc23f-fe02-4b29-848b-eb53795428d9",
       "label": "Clear Button",
       "description": "Button that removes or clears a value inside a component (the remove control on a tag, the clear control in a search field). React Spectrum ClearButton; an in-field button.",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "close-button",
+      "uuid": "d9f8919b-e8a9-443c-be13-37755913a7b9",
       "label": "Close Button",
       "description": "Dismiss or close button element within a component (dialogs, alerts, tags, panels)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "back-button",
+      "uuid": "b7fccd27-a450-4f8f-92a5-a1cef4924882",
       "label": "Back Button",
       "description": "Back-navigation button within a panel or multi-step component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "hold-icon",
+      "uuid": "51e3b01f-3416-4f40-881d-3e07d8de01bc",
       "label": "Hold Icon",
       "description": "Small indicator icon on action-button signaling a hold interaction is available",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "actions",
+      "uuid": "927c8a2d-e2ba-423f-ad41-5ac7ff212e10",
       "label": "Actions",
       "description": "Group of action controls within a list item, tree node, accordion header or tag group (action buttons, icon buttons)",
       "aliases": ["direct-actions"],
@@ -1307,6 +1523,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "list-item",
+      "uuid": "9bbbfb61-5b8f-41cc-95cd-40f6ebae1e4f",
       "label": "List Item",
       "description": "Individual row within a list-view component",
       "usedIn": ["tokens", "s2-docs"],
@@ -1314,78 +1531,91 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "menu-item",
+      "uuid": "d217498e-da86-4ad3-ba35-51ff1343c762",
       "label": "Menu Item",
       "description": "Individual selectable item within a menu",
       "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "section-header",
+      "uuid": "6fcadfed-1fb8-4869-bec4-a8eb8ec82e24",
       "label": "Section Header",
       "description": "Label separating a named group of items within a menu or list-view",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "section-divider",
+      "uuid": "4dee7883-4dba-4846-ac9a-4e8801751219",
       "label": "Section Divider",
       "description": "Visual line separating sections within a menu or list",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "section-description",
+      "uuid": "341a1195-1bf7-45a8-9517-7b87dbaf8eaa",
       "label": "Section Description",
       "description": "Optional descriptive text accompanying a menu or list section header",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "drill-in-chevron",
+      "uuid": "e767d174-2137-46d7-9ed8-e3a1de77da8b",
       "label": "Drill-in Chevron",
       "description": "Chevron icon indicating a sub-menu or drill-in navigation action on a menu item",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "link-out-icon",
+      "uuid": "ae26d8bd-9c65-4f54-accb-8386465549a4",
       "label": "Link-out Icon",
       "description": "Icon indicating a menu item opens an external link in a new context",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "thumbnail",
+      "uuid": "29b6dc5f-67c2-4ae7-8fed-84285eda932e",
       "label": "Thumbnail",
       "description": "Small image preview element used as a named part within list, menu, or card components",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "checkbox",
+      "uuid": "4743e41b-6d5e-44ac-84c5-ecd548f6794e",
       "label": "Checkbox",
       "description": "Checkbox control used as a named anatomy part within another component (list-view, cards, tree-view)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "switch",
+      "uuid": "55512ba4-846d-4a7a-99c5-477ea8677c22",
       "label": "Switch",
       "description": "Toggle switch used as a named anatomy part within another component (e.g. menu item)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "popover",
+      "uuid": "f81b1933-2748-4339-8dc5-3484d1aede22",
       "label": "Popover",
       "description": "Popover shell used as a named anatomy part within another component (menu, contextual-help, date-picker)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "help-text",
+      "uuid": "c590a63c-2a5b-49e7-aa27-d954de2ceb7b",
       "label": "Help Text",
       "description": "Instructional or error message text displayed below a form field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "character-count",
+      "uuid": "d7ba99ed-d30a-4424-85a6-29fb7e9a817b",
       "label": "Character Count",
       "description": "Remaining-character counter shown in text-field and text-area components",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "necessity-indicator",
+      "uuid": "8c77b893-4f45-4108-a8fe-04b9756cef38",
       "label": "Necessity Indicator",
       "description": "Label or asterisk indicating whether a field is required or optional (field-label, combo-box)",
       "aliases": ["required-asterisk", "required-text"],
@@ -1393,6 +1623,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "validation-marker",
+      "uuid": "df598a31-4d30-41ec-9241-275e2ad9df98",
       "label": "Validation Marker",
       "description": "Icon or mark indicating valid input state on a form field",
       "usedIn": ["s2-docs"],
@@ -1400,83 +1631,97 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "error-icon",
+      "uuid": "672c6f48-49d6-4f42-88d2-113fa64856c2",
       "label": "Error Icon",
       "description": "Icon indicating an error state on a form field (text-field, picker, number-field)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "placeholder",
+      "uuid": "c4aca92d-1a77-41c7-8411-4ac89869f2df",
       "label": "Placeholder",
       "description": "Placeholder text shown in a form field before a value is selected or entered",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "in-field-button",
+      "uuid": "8d1ac502-483a-442b-a69d-fe89e91945e2",
       "label": "In-field Button",
       "description": "Button rendered inside a field element (e.g. clear button in search-field, calendar trigger in date-picker)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "in-field-progress-circle",
+      "uuid": "2d5b4c48-e508-47cc-aafd-363086bc158b",
       "label": "In-field Progress Circle",
       "description": "Progress circle rendered inside a field element to indicate a loading state (e.g. in picker, combo-box, text-field)"
     },
     {
       "id": "leading-icon",
+      "uuid": "d4a0ee7e-40ca-4928-8f3f-11ce405c2e3c",
       "label": "Leading Icon",
       "description": "Icon placed at the leading (start) edge inside a field (e.g. search icon in search-field)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "opacity-checkerboard",
+      "uuid": "723e7115-4c26-4416-b5bf-3ada9a400115",
       "label": "Opacity checkerboard",
       "description": "Checkerboard pattern drawn behind transparent content (a color handle fill, a color slider track, a thumbnail image). Also a component of its own",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "prefix",
+      "uuid": "0b8cd4fa-4cf7-43b8-a299-3116022f554a",
       "label": "Prefix",
       "description": "Non-interactive text placed before the value inside a field (e.g. a currency symbol or protocol)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "field-label",
+      "uuid": "e84714eb-7910-4ab8-bfa1-e4921d16a7b4",
       "label": "Field Label",
       "description": "Field label component used as a named anatomy part within a group component (checkbox-group, radio-group, tag-field)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "number-field",
+      "uuid": "54b440e1-5545-4ef5-9192-41bc1ab9c058",
       "label": "Number Field",
       "description": "Number field component used as a named anatomy part (slider editable value)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "input",
+      "uuid": "7cb97bb1-0279-417c-acee-cc1bbb467882",
       "label": "Input",
       "description": "The actual input control(s) associated with a field-label component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "menu-container",
+      "uuid": "cd65bbc0-b8d9-4551-8523-316990d7a3f4",
       "label": "Menu Container",
       "description": "Container element that holds the dropdown menu in picker and combo-box",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "date-field",
+      "uuid": "cb8465ca-7beb-4467-82a6-458eef85ec96",
       "label": "Date Field",
       "description": "Date input component. date-picker keeps its own copy of the field parts rather than embedding a date-field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "time-field",
+      "uuid": "03bd3730-3562-4619-9f00-f9f5c183824e",
       "label": "Time Field",
       "description": "Time input component. date-picker keeps its own copy of the field parts rather than embedding a time-field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "calendar",
+      "uuid": "6ffff856-f1ee-43b8-a44e-82d75bbd82a8",
       "label": "Calendar",
       "description": "Calendar component used as an anatomy part within a date-picker (nested in its popover). Also called RangeCalendar when it selects a range, or the calendar popover when it sits in a date-picker's popover.",
       "usedIn": ["s2-docs"],
@@ -1484,12 +1729,14 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "day",
+      "uuid": "6665dde4-be77-4bcf-a357-0d90a46c4ac8",
       "label": "Day",
       "description": "One date cell of a calendar",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "month",
+      "uuid": "1b24123f-cbaa-4b52-bbd0-51d42232a8ad",
       "label": "Month",
       "description": "One month of a calendar: its header, weekday grid and day grid",
       "usedIn": ["s2-docs"],
@@ -1497,12 +1744,14 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "month-header",
+      "uuid": "8ea6b2d7-5173-49ec-829f-d65b3c13973f",
       "label": "Month Header",
       "description": "Row above a calendar month's grids: the previous button, the month title and the next button",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "weekday-grid",
+      "uuid": "6f3177fa-8e97-43c6-a9a0-848a653aa672",
       "label": "Weekday Grid",
       "description": "Grid of the weekday labels above a calendar month's day grid",
       "usedIn": ["s2-docs"],
@@ -1510,6 +1759,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "day-grid",
+      "uuid": "da73da06-28c5-4d70-a993-612fad204937",
       "label": "Day Grid",
       "description": "Grid of the day cells of one calendar month",
       "usedIn": ["s2-docs"],
@@ -1517,12 +1767,14 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "weekday-label",
+      "uuid": "015353a9-4fc3-4dd7-8331-3d62d53b47af",
       "label": "Weekday Label",
       "description": "Single-letter weekday heading above a calendar's day grid",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "range-fill",
+      "uuid": "d09d99bf-ef8c-4422-b4db-68cfc09d255a",
       "label": "Range Fill",
       "description": "Highlight band behind the days between the two ends of a selected date range",
       "usedIn": ["s2-docs"],
@@ -1530,6 +1782,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "day-fill",
+      "uuid": "5e4dd775-2c4a-4756-9090-ae8153ca08ae",
       "label": "Day Fill",
       "description": "Circle behind the day number of a calendar day: the selected, hover, keyboard-focus and error fill",
       "usedIn": ["s2-docs"],
@@ -1537,12 +1790,14 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "current-day-indicator",
+      "uuid": "945d96fb-7b85-4d4a-8208-7adb9adb63ef",
       "label": "Current Day Indicator",
       "description": "Marker that sets today's cell apart in a calendar",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "unavailable-indicator",
+      "uuid": "ae6387d1-e268-4ed1-b532-04e53671a2da",
       "label": "Unavailable Indicator",
       "description": "Line struck through the day number of an unavailable calendar day",
       "usedIn": ["s2-docs"],
@@ -1550,66 +1805,77 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "previous-button",
+      "uuid": "80dbaabf-b7de-47b8-b09c-b6a5c34d7c89",
       "label": "Previous Button",
       "description": "Quiet action button that moves a calendar to the previous month",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "next-button",
+      "uuid": "da4b6f8b-e7bc-4fb1-8c88-ce3bced84317",
       "label": "Next Button",
       "description": "Quiet action button that moves a calendar to the next month",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "segmented-control-item",
+      "uuid": "b9ace24b-c0f7-4bd0-a0ee-dca249aafd91",
       "label": "Segmented Control Item",
       "description": "Individual selectable item within a segmented-control component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "color-area",
+      "uuid": "89b10239-89b8-4f50-9b86-5aab355ac0dd",
       "label": "Color Area",
       "description": "The color-area component when used as an embedded anatomy part within another component (e.g. the color gradient area inside a color-wheel)",
       "usedIn": ["tokens"]
     },
     {
       "id": "color-handle",
+      "uuid": "3a9ed065-b619-431c-84d7-36ae8e323b03",
       "label": "Color Handle",
       "description": "Draggable handle element in color picker components (color-area, color-slider, color-wheel)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "swatch",
+      "uuid": "cae9df2f-c3db-46ae-aa9b-008868a50ca7",
       "label": "Swatch",
       "description": "Individual color swatch element used as an anatomy part within a swatch-group",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "tag",
+      "uuid": "7022da58-eccd-474e-b0ee-cc34973e8a40",
       "label": "Tag",
       "description": "Tag element used as an anatomy part within tag-group and tag-field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "text-area",
+      "uuid": "d85a31c8-5ae1-4caa-88ba-4487d5b8cfe0",
       "label": "Text Area",
       "description": "Scrollable text input region used as an anatomy part within tag-field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "image",
+      "uuid": "b9296334-fb0c-4167-95a7-cb3719920860",
       "label": "Image",
       "description": "Image element used as a named anatomy part within thumbnail, avatar, or dialog components. A gradient or photo that fills the same area is the same part",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "link",
+      "uuid": "4db406d0-4931-4a20-8551-8a08b74f6cd1",
       "label": "Link",
       "description": "Inline link element used as a named anatomy part within contextual-help or similar components",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "overlay",
+      "uuid": "64cdd553-ce26-4acd-8503-c21f8c0040d7",
       "label": "Overlay",
       "description": "Semi-transparent backdrop behind a modal dialog (alert-dialog, standard-dialog, takeover-dialog); a top-level part that owns the overlay color and opacity",
       "usedIn": ["s2-docs"],
@@ -1618,114 +1884,133 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "header-area",
+      "uuid": "87b202de-32e2-4003-a927-98d2a481cfaf",
       "label": "Header Area",
       "description": "Distinct header region within a dialog or panel component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "body-area",
+      "uuid": "4c4d8b84-c1a9-41d2-8983-fa74ccf9aa64",
       "label": "Body Area",
       "description": "Main content region within a dialog, panel, or in-line-alert component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "footer-area",
+      "uuid": "205e0061-a5c8-48c7-b2ef-6ebd504fc21f",
       "label": "Footer Area",
       "description": "Distinct footer region within a dialog or card component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "header-content",
+      "uuid": "93ffe740-6176-4c53-9395-e5d03cbbdb0f",
       "label": "Header Content",
       "description": "Optional content placed within the header area of a dialog or panel",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "footer-content",
+      "uuid": "64c56c24-be71-41c3-9753-90b512bf77bf",
       "label": "Footer Content",
       "description": "Optional content placed within the footer area of a dialog",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "cover-image",
+      "uuid": "91e6f054-3e87-4157-a6d0-368c35a34828",
       "label": "Cover Image",
       "description": "Large decorative image at the top of a standard dialog or coach mark",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "keyboard-shortcut",
+      "uuid": "3acaba3f-55d7-46b0-a746-6bb27417d0b0",
       "label": "Keyboard Shortcut",
       "description": "Hint that shows the keyboard shortcut of an action (coach-mark)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "primary-action",
+      "uuid": "896971a5-7785-49c5-87f0-cf090bd6d90b",
       "label": "Primary Action",
       "description": "Primary call-to-action button within a dialog or alert component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "secondary-action",
+      "uuid": "fcae9413-05cd-4479-a0b5-a7e86dbd8a5f",
       "label": "Secondary Action",
       "description": "Secondary action button within a dialog component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "cancel-action",
+      "uuid": "7389b205-0a98-4c1e-93bf-cbe067f02d4a",
       "label": "Cancel Action",
       "description": "Cancel or dismiss action button within a dialog component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "column-header",
+      "uuid": "e592894b-cc90-4837-872a-e86b347a1a6f",
       "label": "Column Header",
       "description": "Header cell of a table column, typically containing a label and optional sort control",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "sort-icon",
+      "uuid": "9a8c858c-8830-40ec-bace-c6237478047d",
       "label": "Sort Icon",
       "description": "Icon indicating sort direction on a table column header",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "column-divider",
+      "uuid": "a4a16aaa-b1e7-4e4a-8fc4-95936d1ba2a5",
       "label": "Column Divider",
       "description": "Vertical separator between table columns",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "row-divider",
+      "uuid": "8655902c-7352-4317-a893-7e5bdc9d293e",
       "label": "Row Divider",
       "description": "Horizontal separator between table rows",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "cell",
+      "uuid": "aaf6d9e3-7bba-4962-a8bc-382fd84b1062",
       "label": "Cell",
       "description": "Individual data cell within a table row",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "preview-well",
+      "uuid": "b699aa5c-c618-4af5-82bd-eff11b9a101e",
       "label": "Preview Well",
       "description": "Preview/asset display area within a card component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "metadata",
+      "uuid": "0ff8fe38-8dac-4337-b894-5c60b9571be3",
       "label": "Metadata",
       "description": "Supplemental metadata content area within a card component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "accordion",
+      "uuid": "5acb0c12-39c4-4b7e-ad36-98f2851781ae",
       "label": "Accordion",
       "description": "Accordion component used as an anatomy part within a panel (standard-panel)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "tab-item",
+      "uuid": "bab9f35a-f6f2-4aac-8136-4b2af4e311d1",
       "label": "Tab Item",
       "aliases": ["tab"],
       "description": "Individual tab button within a tabs component",
@@ -1733,102 +2018,119 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "breadcrumb-item",
+      "uuid": "3a5cb0a7-366d-44d8-aeae-d8882c99416c",
       "label": "Breadcrumb Item",
       "description": "Individual item in a breadcrumbs navigation trail",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "breadcrumb-title",
+      "uuid": "53cfd4d9-b135-4d2d-b90b-c76b0655abd5",
       "label": "Breadcrumb Title",
       "description": "Current-page title element at the end of a breadcrumbs trail",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "truncated-menu",
+      "uuid": "1477e44d-c682-491b-a8fb-0d9fdfdd657b",
       "label": "Truncated Menu",
       "description": "Overflow menu replacing collapsed breadcrumb items when space is limited",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "container-divider",
+      "uuid": "372cd63b-394f-48db-b54d-a20eef8e8c82",
       "label": "Container Divider",
       "description": "Divider that opens a list of items, drawn once on the container above the first item (distinct from the divider each item draws at its own end)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "accordion-item",
+      "uuid": "644e6ecc-f67f-4050-82b7-529b21fb6389",
       "label": "Accordion Item",
       "description": "Individual collapsible section within an accordion component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "item",
+      "uuid": "61cfafee-54a9-4180-b03e-37630652ccb5",
       "label": "Item",
       "description": "Generic individual item element within a list, navigation, or container component (use a more specific term such as accordion-item, list-item, or tab-item where available)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "tree-view-item",
+      "uuid": "241151a8-2d86-46dc-85e3-6f0c4c50e13c",
       "label": "Tree View Item",
       "description": "Individual node element within a tree-view component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "disclosure-button",
+      "uuid": "ef74d804-a6e2-45cc-bc08-28eaa43b649f",
       "label": "Disclosure Button",
       "description": "Interactive collapse/expand button on a tree-view or side-navigation item, with its own states",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "context-area",
+      "uuid": "84273137-977d-4203-b352-d1c45d70aacd",
       "label": "Context Area",
       "description": "Optional icon or thumbnail context slot on the leading edge of a tree-view item",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "user-image",
+      "uuid": "072310b6-b699-4b77-bbe2-0064f38cbb8c",
       "label": "User Image",
       "description": "User profile photo displayed within an avatar component",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "initials",
+      "uuid": "03c55b25-cf70-49ab-b54e-1c50365ac1aa",
       "label": "Initials",
       "description": "Text initials displayed in an avatar when no image is available",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "guest-icon",
+      "uuid": "358c4996-d967-46cb-94b8-9518728670ae",
       "label": "Guest Icon",
       "description": "Icon displayed in an avatar representing an unauthenticated guest user",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "disclosure-triangle",
+      "uuid": "6d9f7352-17a9-48aa-b8db-1af71c5b0689",
       "label": "Disclosure Triangle",
       "description": "Expand/collapse indicator for accordion, tree, or disclosure components",
       "usedIn": ["tokens", "component-schemas"]
     },
     {
       "id": "picker",
+      "uuid": "73070d64-ec8e-468c-b95b-9886912973bc",
       "label": "Picker",
       "description": "Dropdown trigger area — the visible affordance, not the overlay",
       "usedIn": ["tokens", "component-schemas"]
     },
     {
       "id": "progress-bar",
+      "uuid": "a0337840-4b08-4c4e-a706-20c8312c6e4b",
       "label": "Progress Bar",
       "description": "Visual progress fill track indicating completion level",
       "usedIn": ["tokens", "component-schemas"]
     },
     {
       "id": "content",
+      "uuid": "c6313995-d3ad-4eb8-a6c6-51672b277b3c",
       "label": "Content",
       "description": "The main content area of a component",
       "usedIn": ["tokens"]
     },
     {
       "id": "visual",
+      "uuid": "d4173e3d-c042-4fb6-b8d1-bfba020e34d5",
       "label": "Visual",
       "description": "A leading visual element such as an icon or thumbnail",
       "usedIn": ["tokens"],
@@ -1836,42 +2138,49 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "action",
+      "uuid": "0bf95a52-c816-4d11-94a0-f0305de4a4ed",
       "label": "Action",
       "description": "An interactive action affordance",
       "usedIn": ["tokens"]
     },
     {
       "id": "navigation",
+      "uuid": "7461a70a-77c0-41db-9ac5-a35228134321",
       "label": "Navigation",
       "description": "A navigation control or affordance",
       "usedIn": ["tokens"]
     },
     {
       "id": "disclosure",
+      "uuid": "6f879e36-9c38-40a2-b25a-1847c20c145a",
       "label": "Disclosure",
       "description": "An expand/collapse affordance",
       "usedIn": ["tokens"]
     },
     {
       "id": "content-area",
+      "uuid": "98d4ed04-58d2-4337-b1fd-29a49b3245d4",
       "label": "Content area",
       "description": "The container region that wraps a component's main content",
       "usedIn": ["tokens"]
     },
     {
       "id": "disclosure-indicator",
+      "uuid": "12609418-ebfb-4906-8602-d7ca475ffafa",
       "label": "Disclosure indicator",
       "description": "A visual affordance showing expand/collapse state",
       "usedIn": ["tokens"]
     },
     {
       "id": "disclosure-icon",
+      "uuid": "85f4ce5c-5c5b-4644-bccc-c912a9e58ae4",
       "label": "Disclosure icon",
       "description": "An icon affordance showing expand/collapse state",
       "usedIn": ["tokens"]
     },
     {
       "id": "segment",
+      "uuid": "9fb71f64-0c98-4de7-adff-db67b7e2c865",
       "label": "Segment",
       "description": "One editable unit of a segmented field (the day, month or year of a date; the hour or minute of a time)",
       "usedIn": ["s2-docs"],
@@ -1879,6 +2188,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "drag-handle",
+      "uuid": "b929f349-eb13-43f2-8337-67e201abc610",
       "label": "Drag handle",
       "description": "A grip affordance for dragging: moves a panel or bar (standard-panel, bar-panel) or reorders an item in a list",
       "aliases": ["gripper"],
@@ -1886,6 +2196,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "in-field-stepper",
+      "uuid": "677f62c6-c221-47c1-b5b5-245b4abb23a9",
       "label": "In-field stepper",
       "description": "A stepper control embedded within a field element (e.g. number-field)",
       "usedIn": ["tokens"],
@@ -1893,6 +2204,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "banner",
+      "uuid": "25ef2bb0-17a3-4f76-86d5-b20153dd7820",
       "label": "Banner",
       "description": "A pill or strip of text drawn over a component to announce a state (drop-zone replace message); not the alert-banner component",
       "aliases": ["Drop info", "replace message"],
@@ -1900,42 +2212,49 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "pagination",
+      "uuid": "1e22935d-c9d4-42d1-aeda-a93f733d42a6",
       "label": "Pagination",
       "description": "Paged-navigation indicator element (e.g. step dots, step count text or a page indicator)",
       "usedIn": ["tokens"]
     },
     {
       "id": "slash",
+      "uuid": "cce6a42b-58f8-4042-815b-84b7231445c4",
       "label": "Slash",
       "description": "Diagonal line element indicating an unavailable or crossed-out state (e.g. swatch)",
       "usedIn": ["tokens"]
     },
     {
       "id": "light-tile",
+      "uuid": "f3b3f481-9d80-479a-b8b5-4710d57060cd",
       "label": "Light tile",
       "description": "The lighter of the two alternating tiles of an opacity checkerboard",
       "usedIn": ["tokens"]
     },
     {
       "id": "dark-tile",
+      "uuid": "248840f1-422c-4913-8b28-fce517c53484",
       "label": "Dark tile",
       "description": "The darker of the two alternating tiles of an opacity checkerboard",
       "usedIn": ["tokens"]
     },
     {
       "id": "square",
+      "uuid": "a0b3239e-3934-46ed-a8bc-9def0852321c",
       "label": "Square",
       "description": "Square-shaped anatomy element (e.g. checkerboard tile)",
       "usedIn": ["tokens"]
     },
     {
       "id": "well",
+      "uuid": "c9955d9f-cbd4-4e1b-a761-ef317cefc951",
       "label": "Well",
       "description": "Recessed background area within a component (e.g. card)",
       "usedIn": ["tokens"]
     },
     {
       "id": "bar",
+      "uuid": "62dae1e4-21ce-43ad-81e2-c47cb1edfdc6",
       "label": "Bar",
       "description": "Linear anatomy element used to represent a value or range",
       "usedIn": ["tokens"],
@@ -1943,54 +2262,63 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "action-group",
+      "uuid": "f9cb9213-a102-4e2b-a8bb-ba599a3dee5c",
       "label": "Action Group",
       "description": "Group of action buttons as a named part of a larger component (action-bar)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "avatars",
+      "uuid": "f2fe2b9d-3c0a-4fcf-bdeb-970b07db2252",
       "label": "Avatars",
       "description": "Host of the overlapping avatars in an avatar-group",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "item-counter",
+      "uuid": "a2180bbf-9b68-4b1c-8547-f501d3b0c63e",
       "label": "Item Counter",
       "description": "Text showing how many items are selected (action-bar)",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "options",
+      "uuid": "126d7a06-b0e7-400b-8a2a-6de38780414a",
       "label": "Options",
       "description": "Host of the repeated checkbox or radio button options in checkbox-group and radio-group",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "tags",
+      "uuid": "19da26a2-d466-4670-b0d4-3dc14ea30fc4",
       "label": "Tags",
       "description": "Host of the wrapping row of tags in a tag-group",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "column-header-row",
+      "uuid": "7129f397-fad1-4379-96b4-e20bef47a292",
       "label": "Column Header Row",
       "description": "Header row of a table that holds the column headers",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "row-checkbox",
+      "uuid": "e10e0042-5b9d-40b7-8115-1d47c25c9f13",
       "label": "Row Checkbox",
       "description": "Selection checkbox within a table row",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "header-row-checkbox",
+      "uuid": "1cdc2efa-6363-45c9-b5cf-6c08c89e2a37",
       "label": "Header Row Checkbox",
       "description": "Select-all checkbox within the header row of a table",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "trailing-accessory-area",
+      "uuid": "155f8182-3ab1-4719-9847-f318ce4e5582",
       "label": "Trailing Accessory Area",
       "description": "Trailing area of an item for accessory content such as counts or actions",
       "usedIn": ["s2-docs"]
@@ -2005,26 +2333,31 @@ const TOKEN_OBJECTS_JSON: &str = r##"{
   "values": [
     {
       "id": "background",
+      "uuid": "f699d420-7f37-4896-a8bf-9f8772d4b6af",
       "label": "Background",
       "description": "Background surface or fill"
     },
     {
       "id": "border",
+      "uuid": "6341d39d-5c2e-486a-8f12-2bc7c31f0e87",
       "label": "Border",
       "description": "Border or outline of a component"
     },
     {
       "id": "edge",
+      "uuid": "505d2f55-a86d-4c8d-8cfc-ed795ae2f963",
       "label": "Edge",
       "description": "Outer boundary of a component (used in spacing tokens)"
     },
     {
       "id": "visual",
+      "uuid": "bfd9e2e1-4748-4991-9809-6b5cb434c2bd",
       "label": "Visual",
       "description": "Visible graphic element area (may be inset from edge)"
     },
     {
       "id": "content",
+      "uuid": "1dcc44ec-e55b-45fe-a20c-e987f8fb43e4",
       "label": "Content",
       "description": "Main content area"
     }
@@ -2038,6 +2371,7 @@ const SCRIPTS_JSON: &str = r##"{
   "values": [
     {
       "id": "cjk",
+      "uuid": "dfa6fdf8-caaa-423f-87fc-0d9f801166da",
       "label": "CJK",
       "description": "Ideographic scripts used for Chinese, Japanese, and Korean (e.g. Adobe Clean Han)"
     }
@@ -2051,16 +2385,19 @@ const TYPOGRAPHY_FAMILIES_JSON: &str = r##"{
   "values": [
     {
       "id": "sans-serif",
+      "uuid": "0a2c74d5-bc24-41d6-b8ca-493f1224428a",
       "label": "Sans-Serif",
       "description": "Sans-serif typeface family (e.g. Adobe Clean)"
     },
     {
       "id": "serif",
+      "uuid": "7ee31939-e92f-4197-8fd7-79c3167098d0",
       "label": "Serif",
       "description": "Serif typeface family (e.g. Adobe Clean Serif)"
     },
     {
       "id": "code",
+      "uuid": "3d5b32eb-7388-487e-8988-1fc12727dc8b",
       "label": "Code",
       "description": "Monospace typeface family for code and technical content"
     }
@@ -2074,26 +2411,31 @@ const TYPOGRAPHY_EMPHASIS_JSON: &str = r##"{
   "values": [
     {
       "id": "emphasized",
+      "uuid": "35de087b-b770-48da-a41b-795744a4f462",
       "label": "Emphasized",
       "description": "Standard emphasis"
     },
     {
       "id": "strong",
+      "uuid": "570697e3-8b52-4cf1-84e6-fb9773b3b2e8",
       "label": "Strong",
       "description": "Strong emphasis (heavier than emphasized)"
     },
     {
       "id": "heavy",
+      "uuid": "f04bd373-10ac-45d8-8686-a767e6b4b2e1",
       "label": "Heavy",
       "description": "Heaviest emphasis"
     },
     {
       "id": "light",
+      "uuid": "ee44f712-01e5-45b9-b5f0-e5702b79a048",
       "label": "Light",
       "description": "Lighter than default emphasis"
     },
     {
       "id": "non-emphasized",
+      "uuid": "86407995-39cd-44b6-a631-b7ae5ab1efe2",
       "label": "Non-Emphasized",
       "description": "Explicitly not emphasized (maps to isEmphasized: false)"
     }
@@ -2107,11 +2449,13 @@ const PROPERTY_TERMS_JSON: &str = r##"{
   "values": [
     {
       "id": "color",
+      "uuid": "c0d0f15e-fc82-4bb2-89dd-244321855e5d",
       "label": "Color",
       "description": "Color of a paint. A relationship with this property names where the paint goes in `scope.attribute`: background, border, content, shadow or overlay"
     },
     {
       "id": "background-color",
+      "uuid": "985bf37e-afbf-44c2-aabf-2d53db0821b3",
       "label": "Background Color",
       "description": "Background fill color. Deprecated: use `color` with `scope.attribute: background` in a relationship. A token may keep it in `name.property` while a legacy name needs it.",
       "deprecated": true,
@@ -2122,6 +2466,7 @@ const PROPERTY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "border-color",
+      "uuid": "def557f6-7610-4225-84cf-adb9f13ff3d4",
       "label": "Border Color",
       "description": "Border or outline color. Deprecated: use `color` with `scope.attribute: border` in a relationship. A token may keep it in `name.property` while a legacy name needs it.",
       "deprecated": true,
@@ -2132,331 +2477,397 @@ const PROPERTY_TERMS_JSON: &str = r##"{
     },
     {
       "id": "fill-color",
+      "uuid": "8f895559-731e-41e0-ad1d-09c1b6c26c8e",
       "label": "Fill Color",
       "description": "SVG or icon fill color"
     },
     {
       "id": "icon-color",
+      "uuid": "c225ac3f-f1e7-4fb1-9d20-3f40478b5742",
       "label": "Icon Color",
       "description": "Foreground color of an icon"
     },
     {
       "id": "content-color",
+      "uuid": "e67dff1b-1b29-402c-92ad-fdcac8cd3acd",
       "label": "Content Color",
       "description": "Color of a component's content area"
     },
     {
       "id": "visual-color",
+      "uuid": "57f027ce-e3f3-4872-bb9a-abb4e310eca7",
       "label": "Visual Color",
       "description": "Color of a component's visible graphic (visual) area"
     },
     {
       "id": "shadow-color",
+      "uuid": "916ad3ea-78e5-4936-a834-b187cad5ff48",
       "label": "Shadow Color",
       "description": "Drop shadow color component"
     },
     {
       "id": "outline-color",
+      "uuid": "b31b6f32-8995-4a82-be25-500daceafab4",
       "label": "Outline Color",
       "description": "CSS outline color"
     },
     {
       "id": "square-dark",
+      "uuid": "da09a592-787f-4ebf-8dd9-7cb2b42ae06c",
       "label": "Square (Dark)",
       "description": "Color of the darker of the two alternating tiles in an opacity checkerboard pattern. \"Dark\" identifies the tile's fixed relative lightness (paired with square-light), not the surrounding colorScheme theme — this token still varies per colorScheme."
     },
     {
       "id": "square-light",
+      "uuid": "bd3d5637-4e56-4478-9096-b1338c9561fd",
       "label": "Square (Light)",
       "description": "Color of the lighter of the two alternating tiles in an opacity checkerboard pattern. \"Light\" identifies the tile's fixed relative lightness (paired with square-dark), not the surrounding colorScheme theme — this token still varies per colorScheme."
     },
     {
       "id": "opacity",
+      "uuid": "aa23a51e-c9c0-4c2f-9785-447ad505eb5f",
       "label": "Opacity",
       "description": "Element transparency level"
     },
     {
       "id": "border-opacity",
+      "uuid": "0ff79754-01a9-452c-8411-0d776599ed0b",
       "label": "Border Opacity",
       "description": "Border transparency level"
     },
     {
       "id": "width",
+      "uuid": "12f8e7e7-4547-4075-9d88-fe14bd988885",
       "label": "Width",
       "description": "Element width"
     },
     {
       "id": "indent",
+      "uuid": "f25911df-c26d-49af-9cef-824fa038b248",
       "label": "Indent",
       "description": "Horizontal offset applied to nested or hierarchical elements"
     },
     {
       "id": "height",
+      "uuid": "4e157d66-5f50-4dff-9035-d968fed271f4",
       "label": "Height",
       "description": "Element height"
     },
     {
       "id": "min-width",
+      "uuid": "d8fd0550-7ba2-4754-be72-44b76925f489",
       "label": "Min Width",
       "description": "Minimum element width"
     },
     {
       "id": "max-width",
+      "uuid": "f9173fed-de9c-4b5b-aef0-400dd4a1ad8d",
       "label": "Max Width",
       "description": "Maximum element width"
     },
     {
       "id": "min-height",
+      "uuid": "bd879a26-ed7e-425d-850f-89687f3fca8b",
       "label": "Min Height",
       "description": "Minimum element height"
     },
     {
       "id": "max-height",
+      "uuid": "3f3aba71-d8f1-48ed-8341-34db27763370",
       "label": "Max Height",
       "description": "Maximum element height"
     },
     {
       "id": "size",
+      "uuid": "d7c7864b-c8ec-4aeb-95b9-98a7a3ae1653",
       "label": "Size",
       "description": "General dimension size (non-directional)"
     },
     {
       "id": "padding",
+      "uuid": "090d8494-5f90-4a0e-8ebf-635a190d3fb7",
       "label": "Padding",
       "description": "Internal spacing on all sides"
     },
     {
       "id": "padding-horizontal",
+      "uuid": "1c58755c-6523-4785-b83b-582e07d5ab7a",
       "label": "Horizontal Padding",
       "description": "Internal horizontal (left/right) spacing"
     },
     {
       "id": "padding-vertical",
+      "uuid": "18c4f9ae-0382-4854-a907-9bec0c3d8822",
       "label": "Vertical Padding",
       "description": "Internal vertical (top/bottom) spacing"
     },
     {
       "id": "gap",
+      "uuid": "b5c6bac5-cca5-493c-b34d-b4de1e401a08",
       "label": "Gap",
       "description": "Space between flex or grid children"
     },
     {
       "id": "spacing",
+      "uuid": "11aad6bb-3076-45a6-9161-02a7ff970a44",
       "label": "Spacing",
       "description": "General spacing between elements"
     },
     {
       "id": "border-width",
+      "uuid": "e927a0ad-a397-40b3-b0b0-c0bd56791407",
       "label": "Border Width",
       "description": "Border or stroke thickness"
     },
     {
       "id": "corner-radius",
+      "uuid": "7566c7bd-4775-43ff-8319-e497c8873164",
       "label": "Corner Radius",
       "description": "Corner rounding radius"
     },
     {
       "id": "rounding-increment",
+      "uuid": "9eb8f9ed-f5cc-4880-bae4-4c1a6da34c9f",
       "label": "Rounding Increment",
       "description": "Step size added to a ring or ring-like anatomy's corner rounding per nesting level"
     },
     {
       "id": "outline-width",
+      "uuid": "27d7694c-e80f-4e10-ae38-06e153db5150",
       "label": "Outline Width",
       "description": "CSS outline thickness"
     },
     {
       "id": "blur",
+      "uuid": "6c1a0e5a-6b34-4421-8eeb-3e902638321e",
       "label": "Blur",
       "description": "Blur radius (backdrop or drop shadow)"
     },
     {
       "id": "shadow",
+      "uuid": "f04c576d-8ab5-4512-8add-74dc1f0f381d",
       "label": "Shadow",
       "description": "Full box or drop shadow definition"
     },
     {
       "id": "font-size",
+      "uuid": "26b8dcda-709a-42c8-ae5f-09a1b7a2d5a2",
       "label": "Font Size",
       "description": "Typeface size"
     },
     {
       "id": "font-weight",
+      "uuid": "4a1a29ad-1b11-4da9-978e-8274df6175ab",
       "label": "Font Weight",
       "description": "Typeface weight (boldness)"
     },
     {
       "id": "font-family",
+      "uuid": "5a8d4057-ad48-42d6-a9b8-8aec8a600ee0",
       "label": "Font Family",
       "description": "Typeface family name"
     },
     {
       "id": "font-style",
+      "uuid": "d0bb686b-f6c9-4448-bff4-78f1fc2f1fdb",
       "label": "Font Style",
       "description": "Typeface style (normal, italic, oblique)"
     },
     {
       "id": "line-height",
+      "uuid": "103ebfef-efbd-43a7-900d-61835b5060c4",
       "label": "Line Height",
       "description": "Vertical spacing between lines of text"
     },
     {
       "id": "letter-spacing",
+      "uuid": "c369c002-da2e-4517-afaf-d14373945881",
       "label": "Letter Spacing",
       "description": "Horizontal spacing between characters"
     },
     {
       "id": "typography",
+      "uuid": "2b7eeee1-3c8f-4a02-8db4-ac926efdc3f4",
       "label": "Typography",
       "description": "Composite type style bundling font family, size, weight, letter-spacing, and line-height in one value"
     },
     {
       "id": "type-style",
+      "uuid": "0fa6e62f-f585-4b4b-890f-0c496208e44b",
       "label": "Type Style",
       "description": "A component's type style: the property of a relationship record whose $ref is a typography composite token"
     },
     {
       "id": "text-align",
+      "uuid": "887cfc65-8083-4baf-9060-e92625855921",
       "label": "Text Align",
       "description": "Horizontal alignment of text content"
     },
     {
       "id": "duration",
+      "uuid": "5fd7ff96-7469-4ac0-a5f6-00c65bf9c42a",
       "label": "Duration",
       "description": "Animation or transition duration"
     },
     {
       "id": "easing",
+      "uuid": "38927db1-6f9a-4af4-832a-373c63e091f7",
       "label": "Easing",
       "description": "Animation or transition easing function"
     },
     {
       "id": "margin",
+      "uuid": "f9250dee-10ad-46fb-b978-799c5e9e0679",
       "label": "Margin",
       "description": "External spacing on all sides (used for typography block margin multipliers)"
     },
     {
       "id": "margin-top",
+      "uuid": "e7875839-f01a-4bbb-a1f8-84d048509744",
       "label": "Margin Top",
       "description": "External spacing above a block element"
     },
     {
       "id": "margin-bottom",
+      "uuid": "737fb4e0-f200-4f13-88ba-d42192ae517c",
       "label": "Margin Bottom",
       "description": "External spacing below a block element"
     },
     {
       "id": "line-height-multiplier",
+      "uuid": "ce5baf0b-72fc-4700-b03f-6427f843e070",
       "label": "Line Height Multiplier",
       "description": "Unitless line-height ratio (multiplier), distinct from the absolute px line-height paired with a specific font-size tier"
     },
     {
       "id": "margin-multiplier",
+      "uuid": "3ce0ab81-9e49-47a7-856b-cd9b148b9b00",
       "label": "Margin Multiplier",
       "description": "Unitless margin ratio (multiplier), applied to both top and bottom of a typography block"
     },
     {
       "id": "margin-top-multiplier",
+      "uuid": "1b8ff1f7-ef75-4682-be7c-e6260dd19c76",
       "label": "Margin Top Multiplier",
       "description": "Unitless margin ratio (multiplier) applied above a typography block"
     },
     {
       "id": "margin-bottom-multiplier",
+      "uuid": "d6193eea-8fc0-44c8-88c5-b751516465cc",
       "label": "Margin Bottom Multiplier",
       "description": "Unitless margin ratio (multiplier) applied below a typography block"
     },
     {
       "id": "text-transform",
+      "uuid": "c88e4d3b-eed6-4b41-a674-caff3c839deb",
       "label": "Text Transform",
       "description": "Case transformation applied to text content (e.g. uppercase, lowercase)"
     },
     {
       "id": "minimum-width",
+      "uuid": "1fa57a9c-573c-4488-96c5-68aa3bb58aa1",
       "label": "Minimum Width",
       "description": "CSS min-width constraint (design-system abstraction)"
     },
     {
       "id": "default-width",
+      "uuid": "94b018ea-315f-497f-b02e-86df3adf2270",
       "label": "Default Width",
       "description": "Default width sizing for field components (design-system abstraction)"
     },
     {
       "id": "minimum-height",
+      "uuid": "c02430de-4d34-43bd-bac0-cb6b3eb6f127",
       "label": "Minimum Height",
       "description": "CSS min-height constraint (design-system abstraction)"
     },
     {
       "id": "maximum-width",
+      "uuid": "44349033-09cf-49d6-abe8-de9a2a5293a7",
       "label": "Maximum Width",
       "description": "CSS max-width constraint (design-system abstraction)"
     },
     {
       "id": "width-multiplier",
+      "uuid": "a737f6a4-e535-492b-955b-fc62153babf0",
       "label": "Width Multiplier",
       "description": "Unitless ratio used at the implementation level to derive a width from another dimension (design-system abstraction; design-data has no calc(), reuses the multiplier value schema shared with line-height/margin)"
     },
     {
       "id": "minimum-width-multiplier",
+      "uuid": "7d0a8093-0708-4789-9a0a-a4fc1035b43c",
       "label": "Minimum Width Multiplier",
       "description": "Unitless ratio used at the implementation level to derive a minimum width from another dimension (design-system abstraction; design-data has no calc(), reuses the multiplier value schema shared with line-height/margin)"
     },
     {
       "id": "maximum-width-multiplier",
+      "uuid": "56e62d19-f494-4d84-bea5-ac1358a46981",
       "label": "Maximum Width Multiplier",
       "description": "Unitless ratio used at the implementation level to derive a maximum width from another dimension (design-system abstraction; design-data has no calc(), reuses the multiplier value schema shared with line-height/margin)"
     },
     {
       "id": "thickness",
+      "uuid": "a092bc09-34e2-4446-89f2-b1b26769133e",
       "label": "Thickness",
       "description": "Stroke or line thickness (design-system abstraction; not a standard CSS property)"
     },
     {
       "id": "space-between",
+      "uuid": "db248f22-7d9b-403a-bd48-196fd2344e91",
       "label": "Space Between",
       "description": "Spacing between two named endpoints (e.g. an edge and an anatomy part, or two anatomy parts). The endpoints are carried by the paired `from`/`to` name-object fields, not by this term; the legacy key is reconstructed as {from}-to-{to} and omits this property term."
     },
     {
       "id": "x",
+      "uuid": "3e9db2f8-a781-4f9a-8317-b079ef7ddc93",
       "label": "X",
       "description": "Horizontal offset (e.g. drop-shadow x offset)"
     },
     {
       "id": "y",
+      "uuid": "ab1c613a-11b2-4611-a6ea-dbf87f925813",
       "label": "Y",
       "description": "Vertical offset (e.g. drop-shadow y offset)"
     },
     {
       "id": "minimum",
+      "uuid": "aafdf9d7-274b-43c1-aaff-7f61bc0f0e65",
       "label": "Minimum",
       "description": "Lower-bound constraint modifier (design-system abstraction; distinct from the compound minimum-width/minimum-height terms)"
     },
     {
       "id": "minimum-padding-vertical",
+      "uuid": "d3d9a713-c9b3-4ee5-98d1-7147c61185af",
       "label": "Minimum Vertical Padding",
       "description": "Lower-bound constraint on internal vertical (top/bottom) spacing"
     },
     {
       "id": "component-size-minimum-perspective",
+      "uuid": "ff758e91-dbcb-4559-b6af-143bd5e8be6b",
       "label": "Component Size Minimum Perspective",
       "description": "Lower bound used to calculate the CSS perspective transform for a component's S2 pressed/'down'-state scale-down effect (not applicable to all components)"
     },
     {
       "id": "component-size-maximum-perspective",
+      "uuid": "24600245-73b4-4d63-b8a1-0c68ec198f6a",
       "label": "Component Size Maximum Perspective",
       "description": "Upper bound used to calculate the CSS perspective transform for a component's S2 pressed/'down'-state scale-down effect (not applicable to all components)"
     },
     {
       "id": "component-size-difference",
+      "uuid": "5222162a-7864-4776-8815-13f3a623f475",
       "label": "Component Size Difference",
       "description": "Size delta used to calculate the CSS perspective transform for a component's S2 pressed/'down'-state scale-down effect (not applicable to all components)"
     },
     {
       "id": "component-size-width-ratio",
+      "uuid": "61e6753f-e6e8-44d2-8a6f-ddac97c9e6b7",
       "label": "Component Size Width Ratio",
       "description": "Width ratio used to calculate the CSS perspective transform for a component's S2 pressed/'down'-state scale-down effect (not applicable to all components)"
     },
     {
       "id": "aspect-ratio",
+      "uuid": "8a6fbca6-d5a7-43c6-9e82-c1bfc884d044",
       "label": "Aspect Ratio",
       "description": "Unitless width-to-height ratio (for example 4:3 as 1.333), used to derive a width from a height"
     }
@@ -2470,11 +2881,13 @@ const ORIENTATIONS_JSON: &str = r##"{
   "values": [
     {
       "id": "vertical",
+      "uuid": "1c321767-65b0-4faf-b047-bf7b162bb712",
       "label": "Vertical",
       "description": "Top-to-bottom direction"
     },
     {
       "id": "horizontal",
+      "uuid": "4ab6d3c1-fc27-4d70-b12c-01f6bad7a1ab",
       "label": "Horizontal",
       "description": "Left-to-right (or right-to-left) direction"
     }
@@ -2488,68 +2901,81 @@ const POSITIONS_JSON: &str = r##"{
   "values": [
     {
       "id": "affixed",
+      "uuid": "9aa25613-d97f-482d-b1db-cf9db8156833",
       "label": "Affixed",
       "description": "Attached to another element in a fixed position"
     },
     {
       "id": "top",
+      "uuid": "8d7d9f0b-9c9d-4d5d-a13e-8370cf1fe8fb",
       "label": "Top",
       "description": "Top position relative to a reference element"
     },
     {
       "id": "bottom",
+      "uuid": "43e9cca7-59e9-4e52-ad7b-ef576a44703c",
       "label": "Bottom",
       "description": "Bottom position relative to a reference element"
     },
     {
       "id": "start",
+      "uuid": "44da36a7-9882-4b7c-81d2-448a789475a9",
       "label": "Start",
       "description": "Start position (left in LTR, right in RTL)"
     },
     {
       "id": "end",
+      "uuid": "43534b16-0b9f-4518-b9b8-603b506d9a04",
       "label": "End",
       "description": "End position (right in LTR, left in RTL)"
     },
     {
       "id": "edge",
+      "uuid": "95fdef28-346c-4b27-b4da-819e86f2be8b",
       "label": "Edge",
       "description": "Outer boundary of an element"
     },
     {
       "id": "start-edge",
+      "uuid": "b8a08bac-52de-41bd-8303-2bbe56bc6a7d",
       "label": "Start edge",
       "description": "Outer boundary at the start (left in LTR, right in RTL)"
     },
     {
       "id": "end-edge",
+      "uuid": "828e5c10-17ac-4926-87e9-9d71f8a8d6b2",
       "label": "End edge",
       "description": "Outer boundary at the end (right in LTR, left in RTL)"
     },
     {
       "id": "top-edge",
+      "uuid": "dc86c47a-0a9b-45b4-8b56-1952c698e292",
       "label": "Top edge",
       "description": "Outer boundary at the top"
     },
     {
       "id": "bottom-edge",
+      "uuid": "d247d9ea-a80e-42c6-8078-f4b012d798ce",
       "label": "Bottom edge",
       "description": "Outer boundary at the bottom"
     },
     {
       "id": "inner",
+      "uuid": "ed7c5584-f5d5-4a79-a7c8-5ebf8e901555",
       "label": "Inner",
       "description": "Interior-facing side of an element",
       "usedIn": ["tokens"]
     },
     {
       "id": "outer",
+      "uuid": "af60104c-c977-42e4-bdfc-0adea4964e5d",
       "label": "Outer",
       "description": "Exterior-facing side of an element",
       "usedIn": ["tokens"]
     },
     {
       "id": "below",
+      "uuid": "fce20a91-f20d-4b67-96f4-4d47f9856ba2",
       "label": "Below",
       "description": "Positioned underneath a reference element",
       "usedIn": ["tokens"]
@@ -2564,6 +2990,7 @@ const SIZES_JSON: &str = r##"{
   "values": [
     {
       "id": "xxxs",
+      "uuid": "64f80f5c-09ab-46a6-ac22-4b1aa602337c",
       "label": "3X Small",
       "aliases": ["3x-small"],
       "tokenName": "3x-small",
@@ -2571,6 +2998,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "xxs",
+      "uuid": "696ca6d5-cef1-4db2-9a2c-2ebd85cd1a6a",
       "label": "2X Small",
       "aliases": ["2x-small"],
       "tokenName": "2x-small",
@@ -2578,6 +3006,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "xs",
+      "uuid": "7443b664-130e-4072-bf48-23776451fbe1",
       "label": "Extra Small",
       "aliases": ["extra-small"],
       "tokenName": "extra-small",
@@ -2585,6 +3014,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "s",
+      "uuid": "c2be18e5-0649-474e-8d59-362e989091ba",
       "label": "Small",
       "aliases": ["small"],
       "tokenName": "small",
@@ -2592,6 +3022,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "m",
+      "uuid": "394db8de-ec4a-458f-8346-120778eba6fd",
       "label": "Medium",
       "aliases": ["medium"],
       "tokenName": "medium",
@@ -2600,6 +3031,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "l",
+      "uuid": "316fb1a0-56d2-48e7-8a17-dd2fb84e65c6",
       "label": "Large",
       "aliases": ["large"],
       "tokenName": "large",
@@ -2607,6 +3039,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "xl",
+      "uuid": "0e58ffc2-5ac7-4775-8acd-1c2920cd67c9",
       "label": "Extra Large",
       "aliases": ["extra-large"],
       "tokenName": "extra-large",
@@ -2614,6 +3047,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "xxl",
+      "uuid": "2a7c40a0-1817-409c-922c-ffb274e695a7",
       "label": "2X Large",
       "aliases": ["2x-large"],
       "tokenName": "2x-large",
@@ -2621,6 +3055,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "xxxl",
+      "uuid": "5ae1a6a3-cbdf-4165-94d7-13f61148876c",
       "label": "3X Large",
       "aliases": ["3x-large"],
       "tokenName": "3x-large",
@@ -2628,6 +3063,7 @@ const SIZES_JSON: &str = r##"{
     },
     {
       "id": "xxxxl",
+      "uuid": "ad8141eb-48bf-4021-87ec-60b9183f25d5",
       "label": "4X Large",
       "aliases": ["4x-large"],
       "tokenName": "4x-large",
@@ -2643,11 +3079,13 @@ const DENSITIES_JSON: &str = r##"{
   "values": [
     {
       "id": "spacious",
+      "uuid": "8045c62b-c685-44d7-8077-2f8faac7a706",
       "label": "Spacious",
       "description": "More space within and around component parts"
     },
     {
       "id": "compact",
+      "uuid": "b9a5efe8-7e40-4f60-8bfc-e6c04a31c936",
       "label": "Compact",
       "description": "Less space within and around component parts"
     }
@@ -2661,21 +3099,25 @@ const SHAPES_JSON: &str = r##"{
   "values": [
     {
       "id": "uniform",
+      "uuid": "02ada96f-08a4-4186-95b7-a75742890f6c",
       "label": "Uniform",
       "description": "Equal proportions (e.g., 1:1 ratio between horizontal and vertical padding)"
     },
     {
       "id": "rectangle",
+      "uuid": "ba663293-08c5-460e-a40d-0a5a4a655283",
       "label": "Rectangle",
       "description": "Rectangular (non-uniform) proportions"
     },
     {
       "id": "full",
+      "uuid": "a01bded3-a76c-4ef6-8c98-5e3f209470a4",
       "label": "Full",
       "description": "Fully rounded corners (e.g. a pill or circle) regardless of the object's dimensions"
     },
     {
       "id": "none",
+      "uuid": "a6c52c0c-2385-4621-a429-488274defc97",
       "label": "None",
       "description": "No corner rounding (square corners)"
     }
@@ -2691,6 +3133,7 @@ const STATES_JSON: &str = r##"{
   "values": [
     {
       "id": "default",
+      "uuid": "0731b138-a5d7-4705-8463-63742e923f07",
       "label": "Default",
       "description": "The default, resting state of a component",
       "default": true,
@@ -2724,6 +3167,7 @@ const STATES_JSON: &str = r##"{
     },
     {
       "id": "hover",
+      "uuid": "8a069702-3703-40ab-8ea6-ce82043634ff",
       "label": "Hover",
       "description": "Mouse hover state",
       "precedence": 50,
@@ -2771,6 +3215,7 @@ const STATES_JSON: &str = r##"{
     },
     {
       "id": "active",
+      "uuid": "f538a7a6-122d-4808-b3a6-70476959616c",
       "label": "Active",
       "aliases": ["pressed"],
       "description": "Active or pressed state",
@@ -2780,6 +3225,7 @@ const STATES_JSON: &str = r##"{
     },
     {
       "id": "focus",
+      "uuid": "8f12a07f-8914-47ec-a7cb-1a3bcba781cf",
       "label": "Focus",
       "description": "Focused state (generic)",
       "precedence": 60,
@@ -2787,6 +3233,7 @@ const STATES_JSON: &str = r##"{
     },
     {
       "id": "keyboard-focus",
+      "uuid": "13bb80d7-87da-4768-b522-687f8c6500bc",
       "label": "Keyboard Focus",
       "aliases": ["keyboard focus", "key-focus"],
       "description": "Focused via keyboard navigation",
@@ -2841,12 +3288,14 @@ const STATES_JSON: &str = r##"{
     },
     {
       "id": "disabled",
+      "uuid": "260595a7-2385-4b55-a637-b46bfa41b5de",
       "label": "Disabled",
       "description": "Disabled or inactive state",
       "usedIn": ["component-options", "component-schemas"]
     },
     {
       "id": "down",
+      "uuid": "363079af-3175-4c84-a16c-019efd117df7",
       "label": "Down",
       "description": "Pressed or down state (mouse button down)",
       "precedence": 70,
@@ -2855,18 +3304,21 @@ const STATES_JSON: &str = r##"{
     },
     {
       "id": "pending",
+      "uuid": "83116688-8146-49fd-854d-c05dd8b06452",
       "label": "Pending",
       "description": "Loading or pending state",
       "usedIn": ["tokens"]
     },
     {
       "id": "selected",
+      "uuid": "37e1bdc6-097e-4a2c-a3b4-619e6aada068",
       "label": "Selected",
       "description": "Selected or chosen state",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "drag-and-drop",
+      "uuid": "80817b21-9a4b-4309-a336-12b6417375be",
       "label": "Drag and Drop",
       "aliases": ["drag and drop"],
       "description": "Being dragged or drag target state",
@@ -2874,12 +3326,14 @@ const STATES_JSON: &str = r##"{
     },
     {
       "id": "collapsed",
+      "uuid": "7f4bf9f6-593a-49ed-884e-b704695d434f",
       "label": "Collapsed",
       "description": "Resting, smaller size of an animated indicator (coach-indicator pulse)",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "expanded",
+      "uuid": "6e9d6ce1-6fc3-4f58-8f95-fe198658e7d2",
       "label": "Expanded",
       "description": "Peak, larger size of an animated indicator (coach-indicator pulse)",
       "usedIn": ["component-schemas"]
@@ -2894,41 +3348,49 @@ const COLOR_ROLES_JSON: &str = r##"{
   "values": [
     {
       "id": "primary",
+      "uuid": "fa93688b-848b-4cd4-983a-37dc8e78cf63",
       "label": "Primary",
       "description": "Primary color role — the main foreground color for an element"
     },
     {
       "id": "background",
+      "uuid": "25ef8ab5-1196-4674-a25d-99fc1c4922ec",
       "label": "Background",
       "description": "Background color role — fill or surface color behind an element"
     },
     {
       "id": "neutral",
+      "uuid": "90d11dec-6aba-4028-af7f-f7d8098c20d0",
       "label": "Neutral",
       "description": "Neutral semantic color role, distinct from a specific hue"
     },
     {
       "id": "accent",
+      "uuid": "0173708b-5fe1-49f6-b3f0-2bcd8b96f24d",
       "label": "Accent",
       "description": "Accent semantic color role"
     },
     {
       "id": "informative",
+      "uuid": "61c0cbc1-ea47-4997-bf52-8e8dacf64bbc",
       "label": "Informative",
       "description": "Informative semantic color role"
     },
     {
       "id": "negative",
+      "uuid": "65764991-0cfe-457d-a3d6-e61fbc0519b7",
       "label": "Negative",
       "description": "Negative/destructive semantic color role"
     },
     {
       "id": "notice",
+      "uuid": "5d0e3440-410a-4cd9-812f-9caeca8782cb",
       "label": "Notice",
       "description": "Notice/attention semantic color role"
     },
     {
       "id": "positive",
+      "uuid": "199afffd-a8a2-432d-8de6-09ee49670a53",
       "label": "Positive",
       "description": "Positive/affirmative semantic color role"
     }
@@ -2942,191 +3404,229 @@ const COLOR_FAMILIES_JSON: &str = r##"{
   "values": [
     {
       "id": "blue",
+      "uuid": "d05682dd-cb6c-47b8-9b5d-15bda74dd2bf",
       "label": "Blue",
       "description": "Blue hue family"
     },
     {
       "id": "brown",
+      "uuid": "cbc7e2e9-f453-45a8-bad9-e995526364f1",
       "label": "Brown",
       "description": "Brown hue family"
     },
     {
       "id": "celery",
+      "uuid": "92e82728-e8c1-490b-8cde-67dd449006d1",
       "label": "Celery",
       "description": "Celery (yellow-green) hue family"
     },
     {
       "id": "chartreuse",
+      "uuid": "8e4ee2cc-c458-4e94-9ac0-2c6c4893d469",
       "label": "Chartreuse",
       "description": "Chartreuse (green-yellow) hue family"
     },
     {
       "id": "cinnamon",
+      "uuid": "25b261e2-da7e-4fbb-b156-14219b2fb4e1",
       "label": "Cinnamon",
       "description": "Cinnamon (warm orange-brown) hue family"
     },
     {
       "id": "cyan",
+      "uuid": "45027dfd-d173-4968-a67f-8b0df5933c1d",
       "label": "Cyan",
       "description": "Cyan hue family"
     },
     {
       "id": "fuchsia",
+      "uuid": "de523e90-a6d5-4f1f-b15b-f2b016b8e6dc",
       "label": "Fuchsia",
       "description": "Fuchsia (pink-purple) hue family"
     },
     {
       "id": "gray",
+      "uuid": "7a8fe3dd-4193-4f1b-8644-672b30553282",
       "label": "Gray",
       "description": "Gray neutral hue family"
     },
     {
       "id": "green",
+      "uuid": "c9607751-a1bb-4378-97ef-258b9a44208d",
       "label": "Green",
       "description": "Green hue family"
     },
     {
       "id": "indigo",
+      "uuid": "9efd50e6-ed24-413d-837c-17742fd17e9c",
       "label": "Indigo",
       "description": "Indigo (blue-violet) hue family"
     },
     {
       "id": "magenta",
+      "uuid": "801f6b69-efc9-4bf6-8034-78e269f69977",
       "label": "Magenta",
       "description": "Magenta hue family"
     },
     {
       "id": "orange",
+      "uuid": "8650d2c6-f415-4c43-aa94-84563c0bf019",
       "label": "Orange",
       "description": "Orange hue family"
     },
     {
       "id": "pink",
+      "uuid": "4cc4839e-af5b-4ee5-a6f4-21491d939414",
       "label": "Pink",
       "description": "Pink hue family"
     },
     {
       "id": "purple",
+      "uuid": "238244c8-f23b-426e-b955-a63b4fa807f6",
       "label": "Purple",
       "description": "Purple hue family"
     },
     {
       "id": "red",
+      "uuid": "957da00f-63fb-4941-a4ba-2913184254aa",
       "label": "Red",
       "description": "Red hue family"
     },
     {
       "id": "seafoam",
+      "uuid": "35b4b792-fc43-4713-ad94-b4a943218cf3",
       "label": "Seafoam",
       "description": "Seafoam (teal-green) hue family"
     },
     {
       "id": "silver",
+      "uuid": "7d1cd853-4e8d-4efa-830d-8575b0d6e143",
       "label": "Silver",
       "description": "Silver neutral hue family"
     },
     {
       "id": "turquoise",
+      "uuid": "93972eb0-7ad9-4f95-8a3d-b6fd1139de1a",
       "label": "Turquoise",
       "description": "Turquoise hue family"
     },
     {
       "id": "yellow",
+      "uuid": "f306d241-87e0-46e6-8018-bbe72052f0d7",
       "label": "Yellow",
       "description": "Yellow hue family"
     },
     {
       "id": "black",
+      "uuid": "46cadcbc-5a0e-4bb3-9f23-05e25dc888f6",
       "label": "Black",
       "description": "Black neutral endpoint"
     },
     {
       "id": "white",
+      "uuid": "603e6f86-0d59-4396-8a04-24cf8a3e9b43",
       "label": "White",
       "description": "White neutral endpoint"
     },
     {
       "id": "static-blue",
+      "uuid": "6da1466f-0862-4268-b4aa-96155f605b3b",
       "label": "Static Blue",
       "description": "Blue palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-chartreuse",
+      "uuid": "fe15cdc6-e425-47cb-9b10-5992e15df945",
       "label": "Static Chartreuse",
       "description": "Chartreuse palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-cyan",
+      "uuid": "9104ebf8-f1e9-473b-9e87-790abfe471d0",
       "label": "Static Cyan",
       "description": "Cyan palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-fuchsia",
+      "uuid": "998b98c5-37d8-4687-af38-d93d53c8565a",
       "label": "Static Fuchsia",
       "description": "Fuchsia palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-green",
+      "uuid": "54d27295-8e8d-4da3-b237-490fba83637d",
       "label": "Static Green",
       "description": "Green palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-indigo",
+      "uuid": "a28c7997-35a4-4d4e-8778-413ed0eac887",
       "label": "Static Indigo",
       "description": "Indigo palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-magenta",
+      "uuid": "d539274e-5e47-470a-8ce5-586a1a588a50",
       "label": "Static Magenta",
       "description": "Magenta palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-orange",
+      "uuid": "8993bd6e-14d5-45c1-94b8-338ad059ba5a",
       "label": "Static Orange",
       "description": "Orange palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-purple",
+      "uuid": "4cd7d79e-430f-496d-8b2d-b2b97681d7ad",
       "label": "Static Purple",
       "description": "Purple palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-red",
+      "uuid": "5af4d5d4-fb96-4f94-9bce-d4f44b7036a1",
       "label": "Static Red",
       "description": "Red palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-turquoise",
+      "uuid": "d5f40efa-7209-4f66-9aad-460376541829",
       "label": "Static Turquoise",
       "description": "Turquoise palette family that remains fixed in all color schemes"
     },
     {
       "id": "transparent-black",
+      "uuid": "ff7d6278-d599-49ac-8231-afc193f98589",
       "label": "Transparent Black",
       "description": "Black-based transparent color family for overlay and shadow effects"
     },
     {
       "id": "transparent-neutral",
+      "uuid": "f5cf1cd2-3504-4446-9e30-23ae9bae3cda",
       "label": "Transparent Neutral",
       "description": "Theme-aware transparent color family: black-based in Light/Wireframe, white-based in Dark"
     },
     {
       "id": "transparent-neutral-inverse",
+      "uuid": "a28740e7-e19f-42d4-8042-2e0281fbdaca",
       "label": "Transparent Neutral Inverse",
       "description": "Theme-aware transparent color family: white-based in Light/Wireframe, black-based in Dark"
     },
     {
       "id": "transparent-static-black",
+      "uuid": "f942a44d-2838-463c-a5ee-bb15649e8671",
       "label": "Transparent Static Black",
       "description": "Black-based transparent color family that remains fixed in all color schemes, aligned to the opacity foundation scale"
     },
     {
       "id": "transparent-static-white",
+      "uuid": "4802b78e-83fd-41d7-8d1d-59d8b796e8f6",
       "label": "Transparent Static White",
       "description": "White-based transparent color family that remains fixed in all color schemes, aligned to the opacity foundation scale"
     },
     {
       "id": "transparent-white",
+      "uuid": "7532e155-be4a-4642-b3d2-e19f28a21906",
       "label": "Transparent White",
       "description": "White-based transparent color family for overlay and highlight effects"
     }
@@ -3140,31 +3640,37 @@ const TYPOGRAPHY_WEIGHTS_JSON: &str = r##"{
   "values": [
     {
       "id": "light",
+      "uuid": "808c0504-89b4-4f36-8937-6690c91591a9",
       "label": "Light",
       "description": "Light weight (font-weight 300)"
     },
     {
       "id": "regular",
+      "uuid": "fbcaaa7c-4c44-43f2-ae51-a48594657fe1",
       "label": "Regular",
       "description": "Regular weight (font-weight 400)"
     },
     {
       "id": "medium",
+      "uuid": "03aab481-8587-4abb-a6fe-28fd88c69299",
       "label": "Medium",
       "description": "Medium weight (font-weight 500)"
     },
     {
       "id": "bold",
+      "uuid": "94bf30c8-9a7e-42d5-b134-55f6b6670efe",
       "label": "Bold",
       "description": "Bold weight (font-weight 700)"
     },
     {
       "id": "extra-bold",
+      "uuid": "93244b6a-bca2-40bb-9f70-d498c89ce9a9",
       "label": "Extra Bold",
       "description": "Extra bold weight (font-weight 800)"
     },
     {
       "id": "black",
+      "uuid": "400f330f-acf5-4278-97f0-a4735b90a112",
       "label": "Black",
       "description": "Black weight (font-weight 900)"
     }
@@ -3178,16 +3684,19 @@ const TYPOGRAPHY_STYLES_JSON: &str = r##"{
   "values": [
     {
       "id": "normal",
+      "uuid": "03336b42-4783-4323-a0e6-a20c595dd707",
       "label": "Normal",
       "description": "Default upright font style (font-style: normal)"
     },
     {
       "id": "italic",
+      "uuid": "fe827fb4-6bd4-4eef-95ec-d208769f57f0",
       "label": "Italic",
       "description": "Italic font style (font-style: italic)"
     },
     {
       "id": "oblique",
+      "uuid": "65f38c5a-b370-4395-add5-ef7d9d47c00d",
       "label": "Oblique",
       "description": "Oblique font style (font-style: oblique)"
     }
@@ -3201,26 +3710,31 @@ const MOTION_ROLES_JSON: &str = r##"{
   "values": [
     {
       "id": "enter",
+      "uuid": "ae02e17c-6202-472f-8027-e3fb3d00a896",
       "label": "Enter",
       "description": "Animation for an element entering the viewport or becoming visible"
     },
     {
       "id": "exit",
+      "uuid": "b4a09633-aea4-4e26-a43c-505bf6a2d3ea",
       "label": "Exit",
       "description": "Animation for an element leaving the viewport or becoming hidden"
     },
     {
       "id": "transition",
+      "uuid": "7d1aff7e-9965-4221-80fe-49ae912bc82d",
       "label": "Transition",
       "description": "Animation for state changes on a persistent element (e.g. hover, selection)"
     },
     {
       "id": "emphasis",
+      "uuid": "d309ab3d-c361-4f6b-b423-97407f40a1e6",
       "label": "Emphasis",
       "description": "Animation that draws attention to an element without entering or exiting"
     },
     {
       "id": "loading",
+      "uuid": "20d2141c-eb48-4973-9e0e-73d0ab25806d",
       "label": "Loading",
       "description": "Animation for indeterminate loading or progress states"
     }
@@ -3234,36 +3748,43 @@ const EASING_CURVES_JSON: &str = r##"{
   "values": [
     {
       "id": "linear",
+      "uuid": "c26d80b0-9c46-4936-9ad0-1f6a80783ad4",
       "label": "Linear",
       "description": "Constant-rate animation with no acceleration or deceleration"
     },
     {
       "id": "ease-in",
+      "uuid": "5dd02762-7a19-49b3-bb4f-1c0827d997c5",
       "label": "Ease In",
       "description": "Animation that starts slow and accelerates toward the end"
     },
     {
       "id": "ease-out",
+      "uuid": "674ad012-2c9e-4ed6-8fc1-32a179af9bc4",
       "label": "Ease Out",
       "description": "Animation that starts fast and decelerates toward the end"
     },
     {
       "id": "ease-in-out",
+      "uuid": "9f123f52-9b96-41a0-bddb-53019a79b9f1",
       "label": "Ease In-Out",
       "description": "Animation that starts slow, accelerates through the middle, and decelerates at the end"
     },
     {
       "id": "standard",
+      "uuid": "6438c6fc-3627-4cc5-9067-00cef13dfeb4",
       "label": "Standard",
       "description": "Spectrum standard easing curve for general UI motion"
     },
     {
       "id": "decelerate",
+      "uuid": "3e07ff90-f506-49f7-ba29-f224fec7b394",
       "label": "Decelerate",
       "description": "Decelerate curve for elements entering the screen"
     },
     {
       "id": "accelerate",
+      "uuid": "b88d5d89-9035-4291-9099-20189d6fc35a",
       "label": "Accelerate",
       "description": "Accelerate curve for elements leaving the screen"
     }
@@ -3277,16 +3798,19 @@ const ALIGNMENTS_JSON: &str = r##"{
   "values": [
     {
       "id": "start",
+      "uuid": "616eb3fa-580f-444c-87ed-9e023510d0df",
       "label": "Start",
       "description": "Align text to the inline-start edge"
     },
     {
       "id": "center",
+      "uuid": "6da8fe05-38bd-48f6-9975-a7e56d5327a4",
       "label": "Center",
       "description": "Center text horizontally"
     },
     {
       "id": "end",
+      "uuid": "5e93ef37-1a4e-46e8-9293-f6b217cd0b97",
       "label": "End",
       "description": "Align text to the inline-end edge"
     }
@@ -3300,46 +3824,55 @@ const QUALIFIERS_JSON: &str = r##"{
   "values": [
     {
       "id": "stacked",
+      "uuid": "600ffbe3-042a-49f4-9e4f-38ec4ba4b8ca",
       "label": "Stacked",
       "description": "Layout arranged in a stacked (vertical) configuration"
     },
     {
       "id": "multiline",
+      "uuid": "cd6e2aca-5832-4148-81c1-0675b77ef6c6",
       "label": "Multiline",
       "description": "Content spanning more than one line"
     },
     {
       "id": "precision",
+      "uuid": "41449468-d6ba-4ec6-8cdc-72e6bd232a3b",
       "label": "Precision",
       "description": "Fine-grained/precision interaction mode"
     },
     {
       "id": "collapsed",
+      "uuid": "4ecfff90-47be-490d-b8f1-efee0e2749ed",
       "label": "Collapsed",
       "description": "Contracted/minimized display configuration"
     },
     {
       "id": "expanded",
+      "uuid": "f8780a45-508a-4fee-b166-2cb6c2ad9d34",
       "label": "Expanded",
       "description": "Extended/enlarged display configuration"
     },
     {
       "id": "drag",
+      "uuid": "2f84505a-27e9-4602-bc93-d762772734dd",
       "label": "Drag",
       "description": "Drag interaction modifier"
     },
     {
       "id": "highlight",
+      "uuid": "87389a39-403a-41aa-aa89-68b91472d5b8",
       "label": "Highlight",
       "description": "Emphasized highlight treatment"
     },
     {
       "id": "has-stepper",
+      "uuid": "4c552d21-3e47-4107-a9c3-60b1ba6eebb3",
       "label": "Has stepper",
       "description": "Configuration where the in-field stepper buttons are shown; inverse of the hideStepper component option."
     },
     {
       "id": "hero-image",
+      "uuid": "d28e937e-e267-44db-a40f-00053d679b16",
       "label": "Hero image",
       "description": "Configuration where the card leads with a large hero image, which sets a taller minimum height."
     }
@@ -3353,13 +3886,43 @@ const ROLES_JSON: &str = r##"{
   "values": [
     {
       "id": "container",
+      "uuid": "84150b01-8d71-43b0-add9-3c5e27800005",
       "label": "Container",
       "description": "The outer, container-level object in a nesting relationship (e.g. an action button or picker)"
     },
     {
       "id": "control",
+      "uuid": "d2d5bbcf-5e0b-4c84-8adf-5aff6cba64ac",
       "label": "Control",
       "description": "The inner, nested control object in a nesting relationship (e.g. a checkbox's control box), sized smaller than its container to create a visually balanced gap"
+    }
+  ]
+}
+"##;
+const RENDERING_BEHAVIORS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "renderingBehavior",
+  "description": "Terms describing how a color token is composited when rendered. This is a starting vocabulary: new terms should be added here as patterns are identified.",
+  "values": [
+    {
+      "id": "transparent",
+      "uuid": "6cd6eadc-1183-4b88-9268-96ea502eb580",
+      "label": "Transparent",
+      "description": "Rendered with partial alpha over whatever sits beneath it."
+    }
+  ]
+}
+"##;
+const MODE_BEHAVIORS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "modeBehavior",
+  "description": "Terms describing how a token's value responds to mode changes. This is a starting vocabulary: new terms should be added here as patterns are identified.",
+  "values": [
+    {
+      "id": "static",
+      "uuid": "c37c4441-7214-4e2c-b504-c5baaa4d70ba",
+      "label": "Static",
+      "description": "Keeps the same value in every mode."
     }
   ]
 }
@@ -3371,12 +3934,14 @@ const ICON_TERMS_JSON: &str = r##"{
   "values": [
     {
       "id": "icon",
+      "uuid": "9dd9ebaa-5520-4b3b-9449-cc4c06c1df5e",
       "label": "Icon",
       "description": "Generic icon token, not tied to a specific glyph",
       "usedIn": ["tokens"]
     },
     {
       "id": "ui",
+      "uuid": "d5861643-8d40-48ad-ac4e-01c58a0398f1",
       "label": "UI Icon",
       "description": "Generic UI icon glyph",
       "tokenName": "ui-icon",
@@ -3384,6 +3949,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "checkmark",
+      "uuid": "cf87d829-71f5-4644-be54-557027ed4d39",
       "label": "Checkmark Icon",
       "description": "Checkmark glyph",
       "tokenName": "checkmark-icon",
@@ -3391,6 +3957,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "chevron",
+      "uuid": "b3bf8362-ea09-44f3-aa0b-74734f6cb31f",
       "label": "Chevron Icon",
       "description": "Chevron glyph",
       "tokenName": "chevron-icon",
@@ -3398,6 +3965,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "dash",
+      "uuid": "68bdfd13-9f1a-4969-976c-4e8d60b5b0d9",
       "label": "Dash Icon",
       "description": "Dash glyph",
       "tokenName": "dash-icon",
@@ -3405,6 +3973,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "arrow",
+      "uuid": "50bb6608-2f29-4a47-a095-c2d7f380e44a",
       "label": "Arrow Icon",
       "description": "Arrow glyph",
       "tokenName": "arrow-icon",
@@ -3412,6 +3981,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "cross",
+      "uuid": "440f3a5f-999c-4ede-9c42-e9551cd4c9ab",
       "label": "Cross Icon",
       "description": "Cross (close) glyph",
       "tokenName": "cross-icon",
@@ -3419,6 +3989,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "add",
+      "uuid": "40f5301d-5bf2-4ba8-93f6-e0e3d19c6c92",
       "label": "Add Icon",
       "description": "Add (plus) glyph",
       "tokenName": "add-icon",
@@ -3426,6 +3997,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "link-out",
+      "uuid": "e8e37d32-3595-459f-ab37-0db8736cb6f6",
       "label": "Link Out Icon",
       "description": "External-link glyph",
       "tokenName": "link-out-icon",
@@ -3433,6 +4005,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "drag-handle",
+      "uuid": "e80bd9be-37e3-493b-9818-832344e9560c",
       "label": "Drag Handle Icon",
       "description": "Drag handle glyph",
       "tokenName": "drag-handle-icon",
@@ -3440,6 +4013,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "asterisk",
+      "uuid": "7cc3ab19-2850-42d1-8392-dd4bd9b1e86c",
       "label": "Asterisk Icon",
       "description": "Asterisk glyph",
       "tokenName": "asterisk-icon",
@@ -3447,6 +4021,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "gripper",
+      "uuid": "7abe79f3-d790-480d-9fd6-120527ae9534",
       "label": "Gripper Icon",
       "description": "Gripper glyph",
       "tokenName": "gripper-icon",
@@ -3454,6 +4029,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "alert",
+      "uuid": "ff53a256-5160-44dc-93f0-5c6c0f5e0ec7",
       "label": "Alert Icon",
       "description": "Alert/error glyph",
       "tokenName": "alert-icon",
@@ -3461,6 +4037,7 @@ const ICON_TERMS_JSON: &str = r##"{
     },
     {
       "id": "validation",
+      "uuid": "d025e4e9-576d-440b-a63b-c477bb7551a4",
       "label": "Validation Icon",
       "description": "Field validation-state glyph",
       "tokenName": "validation-icon",
@@ -3476,48 +4053,56 @@ const CATEGORIES_JSON: &str = r##"{
   "values": [
     {
       "id": "actions",
+      "uuid": "aa0499c3-a4a6-47df-aa85-fe7dea610073",
       "label": "Actions",
       "description": "Components that allow users to perform actions",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "containers",
+      "uuid": "f9bcd498-bc57-4193-96eb-6e2206d5a414",
       "label": "Containers",
       "description": "Components that contain or organize other content",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "data-visualization",
+      "uuid": "cc8e4d35-e9ac-48b3-a187-17fd1865373b",
       "label": "Data Visualization",
       "description": "Components for displaying data and charts",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "feedback",
+      "uuid": "8471851d-1d04-4071-8e5b-c469ed21ad85",
       "label": "Feedback",
       "description": "Components that provide feedback to users",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "inputs",
+      "uuid": "1e5e0314-8cdf-4a98-84e6-d842667b24e1",
       "label": "Inputs",
       "description": "Components for user input and data entry",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "navigation",
+      "uuid": "9578c738-a659-413c-ae7d-ed2ff3772386",
       "label": "Navigation",
       "description": "Components for navigation and wayfinding",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "status",
+      "uuid": "0bbcddac-fd9b-4c2f-9325-e4bd5bcfac3b",
       "label": "Status",
       "description": "Components that indicate status or state",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "typography",
+      "uuid": "76aa6994-ce9f-4988-b309-110de658051a",
       "label": "Typography",
       "description": "Text and typography components",
       "usedIn": ["component-schemas"]
@@ -3532,6 +4117,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
   "values": [
     {
       "id": "spacing",
+      "uuid": "d78532b9-c0e6-4405-96d8-ca1dc5cb0d70",
       "label": "Spacing",
       "description": "Distance between parts or from an edge to a part",
       "aliases": [
@@ -3551,6 +4137,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "background",
+      "uuid": "8e077985-c4ee-481e-ba0f-917ea0833ca8",
       "label": "Background",
       "description": "Fill behind a part",
       "aliases": [
@@ -3562,6 +4149,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "border",
+      "uuid": "c30c57e2-d754-420c-90b6-25662c7dfb1a",
       "label": "Border",
       "description": "Outline or stroke around a part",
       "aliases": [
@@ -3577,6 +4165,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "label",
+      "uuid": "1062e042-60bd-4cbc-9c83-2823d72fdfab",
       "label": "Label",
       "description": "Text content of a part",
       "aliases": [
@@ -3601,6 +4190,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "icon",
+      "uuid": "42156ae6-5dda-4797-a24c-281d78e444a0",
       "label": "Icon",
       "description": "Icon glyph or asset",
       "aliases": [
@@ -3626,6 +4216,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "width",
+      "uuid": "58e743c9-7059-4b05-82d9-e4dcb77b8d37",
       "label": "Width",
       "description": "Width, including minimum and maximum width",
       "aliases": [
@@ -3642,6 +4233,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "height",
+      "uuid": "8263cb65-9f61-4b26-a903-bfb07e31390d",
       "label": "Height",
       "description": "Height, including minimum height",
       "aliases": [
@@ -3657,11 +4249,13 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "square",
+      "uuid": "4ff2d201-b5db-4e69-91a6-a2209ebcfa15",
       "label": "Square",
       "description": "The colors of the two alternating tiles of an opacity checkerboard"
     },
     {
       "id": "size",
+      "uuid": "88dd6566-fc40-47da-a111-2d9fb40efaa7",
       "label": "Size",
       "description": "Overall or part size",
       "aliases": [
@@ -3681,6 +4275,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "rounding",
+      "uuid": "7aafa1b6-bb66-485f-a2d1-1c8b597b26a2",
       "label": "Rounding",
       "description": "Corner radius",
       "aliases": [
@@ -3693,18 +4288,21 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "thickness",
+      "uuid": "b1e36856-f471-4ea1-ade4-874c4fad14b9",
       "label": "Thickness",
       "description": "Stroke or track thickness",
       "aliases": ["s1 thickness", "slash thickness", "steplist track thickness"]
     },
     {
       "id": "value",
+      "uuid": "0417a341-3aa0-4d6a-91ec-1b1f3d15ae27",
       "label": "Value",
       "description": "A displayed or selected value",
       "aliases": ["counter", "day values", "current day"]
     },
     {
       "id": "control",
+      "uuid": "3f9976cc-62c8-44a7-a9f1-80270dfd3adb",
       "label": "Control",
       "description": "Interactive control and its handle",
       "aliases": [
@@ -3719,6 +4317,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "track",
+      "uuid": "a0ac2334-52df-4bd8-9732-df24984fbd04",
       "label": "Track",
       "description": "Track, fill and progress visuals",
       "aliases": [
@@ -3732,6 +4331,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "focus",
+      "uuid": "48f45a37-20ca-4343-b450-d78c99a69ae0",
       "label": "Focus",
       "description": "Focus ring or indicator",
       "aliases": [
@@ -3745,12 +4345,14 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "shadow",
+      "uuid": "d78e2250-8f9b-44e1-aba0-be0fa77dbdbb",
       "label": "Shadow",
       "description": "Drop shadow",
       "aliases": ["drop shadow", "dragged shadow", "shadows", "s1 shadows"]
     },
     {
       "id": "state",
+      "uuid": "9b8040ce-248a-4c3e-89a1-9217fca36fc5",
       "label": "State",
       "description": "A named interaction state",
       "aliases": [
@@ -3765,6 +4367,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "layout",
+      "uuid": "20da00ab-6258-4c0f-960d-f3d247e6bb16",
       "label": "Layout",
       "description": "Container and row structure",
       "aliases": [
@@ -3785,17 +4388,20 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "prefix",
+      "uuid": "1111813e-c90c-4acf-b97a-68d45ccc9a81",
       "label": "Prefix",
       "description": "Prefix part"
     },
     {
       "id": "step",
+      "uuid": "a99305cd-6926-499b-bd5b-0f4e87a23689",
       "label": "Step",
       "description": "Step visual and step text",
       "aliases": ["step visual", "step visual text"]
     },
     {
       "id": "illustration",
+      "uuid": "89b62820-262a-4887-a64c-447d6c914a78",
       "label": "Illustration",
       "description": "Illustrative color or pattern",
       "aliases": [
@@ -3806,17 +4412,20 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "slash",
+      "uuid": "7ee5615d-caf2-42ee-bd03-6e47f751fb69",
       "label": "Slash",
       "description": "Slash glyph"
     },
     {
       "id": "pagination",
+      "uuid": "c655a664-dba7-4116-842e-eee3a0509f05",
       "label": "Pagination",
       "description": "Pagination and breadcrumb items",
       "aliases": ["breadcrumb items"]
     },
     {
       "id": "navigation",
+      "uuid": "934c97d9-fb15-44c1-b465-f259042de3b6",
       "label": "Navigation",
       "description": "Navigation items and indicators",
       "aliases": [
@@ -3827,30 +4436,35 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "gripper",
+      "uuid": "f690673d-2cdb-499b-b330-86be90b5b2ae",
       "label": "Gripper",
       "description": "Drag handle used to move or resize a panel or item",
       "relatedTerms": ["control"]
     },
     {
       "id": "section-header",
+      "uuid": "740dd59f-4b73-417a-8714-f9ed7c825c9c",
       "label": "Section header",
       "description": "Heading row that introduces a group of items in a list or menu",
       "relatedTerms": ["label", "layout"]
     },
     {
       "id": "selection",
+      "uuid": "0042168e-dfba-41fc-8197-9b0400b3ca4c",
       "label": "Selection",
       "description": "Indicator or highlight showing that something is chosen",
       "relatedTerms": ["control", "state"]
     },
     {
       "id": "preview",
+      "uuid": "ba9134dd-ed18-4e1f-a283-eb7a4acb3185",
       "label": "Preview",
       "description": "Thumbnail or sample of content shown inside a component",
       "relatedTerms": ["illustration"]
     },
     {
       "id": "tab-item",
+      "uuid": "8611865a-a9e8-4dce-9181-b0cdb8302c86",
       "label": "Tab item",
       "description": "One tab in a tab strip",
       "category": "item",
@@ -3858,6 +4472,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "breadcrumb-item",
+      "uuid": "407c433c-8c67-4d89-b402-39017b366acb",
       "label": "Breadcrumb item",
       "description": "One crumb in a breadcrumb trail",
       "category": "item",
@@ -3865,6 +4480,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "navigation-item",
+      "uuid": "2af5368d-1b44-49de-9869-2edf1c5ae976",
       "label": "Navigation item",
       "description": "One entry in a navigation list",
       "category": "item",
@@ -3872,6 +4488,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "menu-item",
+      "uuid": "7d14c8f7-fd71-494d-ab40-3f94be86241d",
       "label": "Menu item",
       "description": "One entry in a menu",
       "category": "item",
@@ -3879,6 +4496,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "list-view-item",
+      "uuid": "abbcc1cf-3694-44fb-a13e-b4501e25e062",
       "label": "List view item",
       "description": "One row in a list view",
       "category": "item",
@@ -3886,6 +4504,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "tree-view-item",
+      "uuid": "11ea66bc-cb94-49c3-aab1-1c4f126f86d3",
       "label": "Tree view item",
       "description": "One node in a tree view",
       "category": "item",
@@ -3893,6 +4512,7 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
     },
     {
       "id": "segmented-control-item",
+      "uuid": "7a269595-b1b0-4cdd-9e10-c34b96883575",
       "label": "Segmented control item",
       "description": "One segment in a segmented control",
       "category": "item",
@@ -3908,41 +4528,49 @@ const ATTRIBUTES_JSON: &str = r##"{
   "values": [
     {
       "id": "border",
+      "uuid": "849973c2-1285-4b65-a32d-74a4aa43e11b",
       "label": "Border",
       "description": "Border or outline of an element"
     },
     {
       "id": "content",
+      "uuid": "7b81120b-39b2-425a-857b-316ef8344247",
       "label": "Content",
       "description": "Foreground paint of an element's content: the color of its text or icon"
     },
     {
       "id": "background",
+      "uuid": "e208d802-91b8-4ae9-a3f1-d4375a8209f3",
       "label": "Background",
       "description": "Background surface or fill"
     },
     {
       "id": "dash",
+      "uuid": "0e914fb5-4ff0-4f4e-8928-725cff2fde2b",
       "label": "Dash",
       "description": "Dashed-line styling attribute"
     },
     {
       "id": "shadow",
+      "uuid": "f4fb1722-511e-4c87-9d6d-63ab9d5cf87b",
       "label": "Shadow",
       "description": "Drop or box shadow attribute"
     },
     {
       "id": "corner",
+      "uuid": "1b22a7f7-b7f3-4ec6-8e93-8df8f5b5c284",
       "label": "Corner",
       "description": "Corner rounding attribute"
     },
     {
       "id": "overlay",
+      "uuid": "97c24324-01e9-4bfa-bb5d-51fedea33999",
       "label": "Overlay",
       "description": "Overlay or scrim tint attribute"
     },
     {
       "id": "gradient",
+      "uuid": "54a3d5d5-5f5c-4801-acaa-78af479a65a2",
       "label": "Gradient",
       "description": "Gradient styling attribute"
     }
@@ -3956,6 +4584,7 @@ const FACETS_JSON: &str = r##"{
   "values": [
     {
       "id": "checked",
+      "uuid": "c26b6184-a2bb-4781-8d49-f883cc588bbd",
       "label": "Checked",
       "description": "Whether a control is checked. Derived from `isSelected`, and for a tri-state control also `isIndeterminate` (first matching value wins; Checkbox is the worked example).",
       "source": "state-group",
@@ -3964,6 +4593,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "disabled",
+      "uuid": "d7f8a344-659a-4aa7-95b3-c583945ef726",
       "label": "Disabled",
       "description": "Whether the control ignores all interaction and focus.",
       "source": "state-group",
@@ -3973,6 +4603,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "removable",
+      "uuid": "b37b51c3-b8de-435e-a4ab-ae2ebb24bce4",
       "label": "Removable",
       "description": "Whether the item shows a control that removes it. Derived from `isRemovable`.",
       "source": "state-group",
@@ -3981,6 +4612,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "hasValue",
+      "uuid": "8563b683-773b-4376-8ad9-7320b6b1f63b",
       "label": "Has value",
       "description": "Whether a text input holds a value: `false` while `value` is unset, null or an empty string, else `true`. A contract writes it as an any-of list plus `otherwise` (spec/behavior-contract.md, Text inputs), which a recipe cannot select.",
       "source": "state-group",
@@ -3989,6 +4621,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "invalid",
+      "uuid": "c9fb7441-ca5c-4544-8ab3-4b5e7d7af6fe",
       "label": "Invalid",
       "description": "Whether a text input shows an invalid state. Derived from `isError` (a later change adds validation rules to the derivation); `true` always wins. Drives `aria-invalid` and which message the help text shows.",
       "source": "state-group",
@@ -3997,6 +4630,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "hasHelpText",
+      "uuid": "63ae858a-51a0-4732-b723-34e4890008c8",
       "label": "Has help text",
       "description": "Whether `helpText` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
       "source": "state-group",
@@ -4005,6 +4639,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "hasErrorMessage",
+      "uuid": "fcf6b777-0847-4e49-90ca-7b129e0d3477",
       "label": "Has error message",
       "description": "Whether `errorMessage` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
       "source": "state-group",
@@ -4013,6 +4648,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "hasSelection",
+      "uuid": "790a4874-981b-479b-8704-01cb77a9ecbf",
       "label": "Has selection",
       "description": "Whether the collection a control acts on has selected items: `false` while the selected item count is unset, null, false or 0, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
       "source": "state-group",
@@ -4021,6 +4657,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "readOnly",
+      "uuid": "c9273e46-92a7-44f4-8abc-7556f18b9d4f",
       "label": "Read only",
       "description": "Whether the control keeps focus and announces its state but ignores activation.",
       "source": "state-group",
@@ -4029,6 +4666,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "orientation",
+      "uuid": "f41197fb-4d0c-4642-bc5e-ee56f36ec1fb",
       "label": "Orientation",
       "description": "Whether a group lays its items out horizontally or vertically. Derived from `orientation`.",
       "source": "state-group",
@@ -4037,6 +4675,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "arrowOrder",
+      "uuid": "3db7ce77-56c2-42a4-a6c0-6f87719365f4",
       "label": "Arrow order",
       "description": "Whether a group's Left and Right arrows swap: `mirrored` only when the group is horizontal and `direction` is `rtl`, else `natural`. Up and Down never swap.",
       "source": "state-group",
@@ -4045,6 +4684,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "selected",
+      "uuid": "21a7211e-7d29-40da-9d75-c04a37945393",
       "label": "Selected",
       "description": "Whether a pressable control or an item of a group is selected (aria-pressed on a toggle button, aria-selected on a tab). Derived from `isSelected`.",
       "source": "state-group",
@@ -4053,6 +4693,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "selection",
+      "uuid": "c627a694-b9fe-4f9a-8446-f27d0ce2c41d",
       "label": "Selection",
       "description": "How a group of items is chosen: `none` (selection is off), `single` or `multiple`. Derived from `enableSelection` and `selectionMode` (first matching value wins).",
       "source": "state-group",
@@ -4061,6 +4702,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "allowsEmpty",
+      "uuid": "b54c2711-8e78-4894-a0c0-66247c8c436e",
       "label": "Allows empty",
       "description": "Whether a group may have no item chosen. Derived from `allowsEmptySelection`.",
       "source": "state-group",
@@ -4069,6 +4711,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "followsFocus",
+      "uuid": "bc1ae70c-1941-4dca-93e8-21df54621261",
       "label": "Follows focus",
       "description": "Whether moving focus with the arrow keys also selects the item. Derived from `keyboardActivation`: `true` for `automatic`, `false` for `manual`.",
       "source": "state-group",
@@ -4077,6 +4720,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "pending",
+      "uuid": "40046a07-431e-4f4b-bb3f-884e1fa195e8",
       "label": "Pending",
       "description": "Whether the control is waiting on work and ignores presses. Derived from `isPending`.",
       "source": "state-group",
@@ -4085,6 +4729,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "current",
+      "uuid": "e2b4a810-c8a5-43d4-8cd3-4184206b6947",
       "label": "Current",
       "description": "Whether a collection item is the current one (aria-current): the current location in side navigation, the current page in breadcrumbs. Derived from `isSelected` or `isCurrent`, whichever the component declares.",
       "source": "state-group",
@@ -4093,6 +4738,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "sortDirection",
+      "uuid": "ab802dd8-7c20-444b-b09e-4daa0928e36d",
       "label": "Sort direction",
       "description": "How a sortable column is ordered (aria-sort): `ascending`, `descending` or `none` (the default). Derived from `sortDirection`.",
       "source": "state-group",
@@ -4101,6 +4747,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "expanded",
+      "uuid": "a4c437da-1e15-4ef0-a5f3-7d43423ee42c",
       "label": "Expanded",
       "description": "Whether a disclosure item shows its content (aria-expanded). Derived from `isExpanded`.",
       "source": "state-group",
@@ -4109,6 +4756,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "expansion",
+      "uuid": "9845b84d-a8d7-48a2-80c9-0d5b5d8c81c6",
       "label": "Expansion",
       "description": "Whether a group of disclosure items lets one item or several be expanded at once. Derived from `isMultiple`.",
       "source": "state-group",
@@ -4117,6 +4765,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "stepState",
+      "uuid": "346bec9b-31ca-4c43-a849-7fafd908f309",
       "label": "Step state",
       "description": "Where a step stands in a step list: `completed` (completed default or hover), `current` or `incomplete`. Derived from `stepState`.",
       "source": "state-group",
@@ -4125,6 +4774,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "open",
+      "uuid": "ee191e9c-3845-4a1a-8f92-78950e6814d9",
       "label": "Open",
       "description": "Whether the tooltip is showing. Derived from `isOpen`. The trigger carries `aria-describedby` pointing at the tooltip exactly while this is `true`.",
       "source": "state-group",
@@ -4133,6 +4783,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "hovered",
+      "uuid": "0962f8dc-8f27-4f16-b9f4-c4f64ae600bb",
       "label": "Hovered",
       "description": "Whether a pointer is over the control.",
       "source": "interaction",
@@ -4142,6 +4793,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "pressed",
+      "uuid": "21bca648-9679-43ec-aad3-fd0661c67ad2",
       "label": "Pressed",
       "description": "Whether a press is in progress on the control.",
       "source": "interaction",
@@ -4150,6 +4802,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "focusVisible",
+      "uuid": "1f113499-b183-4619-9553-aa57d2e7539a",
       "label": "Focus visible",
       "description": "Whether focus is shown, which is when it arrived by keyboard.",
       "source": "interaction",
@@ -4159,6 +4812,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "dismissible",
+      "uuid": "90b74338-cb99-48d0-b801-61b3c7c767c4",
       "label": "Dismissible",
       "description": "Whether the user can dismiss the component. Derived from `isDismissible`.",
       "source": "state-group",
@@ -4167,6 +4821,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "autoDismissible",
+      "uuid": "2ca36b3b-6762-4ae5-93a5-0f6c665595d4",
       "label": "Auto-dismissible",
       "description": "Whether the component closes itself when its timer ends (the `timeout` intent). Derived from `isAutoDismissible`.",
       "source": "state-group",
@@ -4175,6 +4830,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "politeness",
+      "uuid": "a96bc66c-fe02-48ad-a141-6d31b4c25d12",
       "label": "Live-region politeness",
       "description": "How assistive technology announces a feedback message: `assertive` for the `negative` variant, `polite` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select.",
       "source": "state-group",
@@ -4183,6 +4839,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "liveRole",
+      "uuid": "6704a65c-762e-4f66-b09b-a6542b109c15",
       "label": "Live-region role",
       "description": "The ARIA role of a feedback message: `alert` for the `negative` variant, `status` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select. It moves with `politeness`; both exist because `semantics` exposes one attribute per facet.",
       "source": "state-group",
@@ -4191,6 +4848,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "menuTrigger",
+      "uuid": "a74adcb0-d5ce-453b-922a-7eb3711f4a2c",
       "label": "Menu trigger",
       "description": "What opens a combo box's popup list: `input` (typing), `focus` (also when the field takes the focus) or `manual` (only an explicit open, ArrowDown or ArrowUp). Derived from `menuTrigger`; a contract writes it with `order: first match wins` so an unset value reads as `input`.",
       "source": "state-group",
@@ -4199,6 +4857,7 @@ const FACETS_JSON: &str = r##"{
     },
     {
       "id": "overflow",
+      "uuid": "2107b216-0964-4402-aead-6fbe73d9be5a",
       "label": "Overflow",
       "description": "How a group handles more items than fit: `wrap` lays them out on further lines, `collapse` moves the extra ones into an overflow menu. Derived from `overflowMode`; anything but `collapse` reads as `wrap`.",
       "source": "state-group",
@@ -4215,258 +4874,301 @@ const INTENTS_JSON: &str = r##"{
   "values": [
     {
       "id": "trigger",
+      "uuid": "f30d533c-a119-474f-b0b2-aefbfc29b2b0",
       "label": "Trigger",
       "description": "Activates or invokes an action",
       "usedAs": ["intents"]
     },
     {
       "id": "select",
+      "uuid": "5a1d6646-ca76-4687-943b-04c2a2bb60c1",
       "label": "Select",
       "description": "Selects from a set of options",
       "usedAs": ["intents"]
     },
     {
       "id": "navigate",
+      "uuid": "b8915c29-0d0b-4b91-a229-f49776f085d7",
       "label": "Navigate",
       "description": "Moves the user to another context",
       "usedAs": ["intents"]
     },
     {
       "id": "expand",
+      "uuid": "fda19174-0ee1-48f5-97e3-2d71994c87da",
       "label": "Expand",
       "description": "Reveals additional content",
       "usedAs": ["intents", "keyboardIntents"]
     },
     {
       "id": "collapse",
+      "uuid": "3aa3c8c6-027f-4210-bea6-aab3c89384cf",
       "label": "Collapse",
       "description": "Conceals content",
       "usedAs": ["intents", "keyboardIntents"]
     },
     {
       "id": "input",
+      "uuid": "279bc367-b10b-4e14-82df-ce85ef1cc743",
       "label": "Input",
       "description": "Accepts user-typed text",
       "usedAs": ["intents"]
     },
     {
       "id": "choose",
+      "uuid": "837a2268-8bdb-4f04-b5d2-e091a2bdf8d3",
       "label": "Choose",
       "description": "Picks a value from a range or discrete set",
       "usedAs": ["intents"]
     },
     {
       "id": "dismiss",
+      "uuid": "5184b16e-6834-4f0a-84ff-8074115e5218",
       "label": "Dismiss",
       "description": "Closes or removes an element",
       "usedAs": ["intents", "keyboardIntents"]
     },
     {
       "id": "activate",
+      "uuid": "e217add6-6a5e-4aa9-8bfe-d68052ff4f8e",
       "label": "Activate",
       "description": "Triggers the component's primary action",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "navigate-options",
+      "uuid": "41ad61fa-b195-4ab5-b44c-ecd8808c5513",
       "label": "Navigate options",
       "description": "Moves focus through a list of options",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "navigate-items",
+      "uuid": "189f7974-ef67-425a-9a04-d7d6ad6608d8",
       "label": "Navigate items",
       "description": "Moves focus between peer elements (tabs, toolbar items)",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "increment",
+      "uuid": "5162043e-1d3e-42e7-b0e8-935c710abdef",
       "label": "Increment",
       "description": "Increases a numeric or ranged value",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "decrement",
+      "uuid": "dd8c04bf-cd0a-47b2-9287-371f57664feb",
       "label": "Decrement",
       "description": "Decreases a numeric or ranged value",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "increment-page",
+      "uuid": "7426c9e0-2521-4ce1-ada4-4cda886bc9c5",
       "label": "Increment page",
       "description": "Increases a ranged value by a page",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "decrement-page",
+      "uuid": "724cb0f4-d01d-4063-bf25-bff84b1d25ec",
       "label": "Decrement page",
       "description": "Decreases a ranged value by a page",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "sort",
+      "uuid": "d4a20ce7-d687-4dac-9714-5346ba7a2cc1",
       "label": "Sort",
       "description": "Activating a sortable column header requests a sort by that column. The behavior runner sorts nothing; the adapter sorts the data.",
       "usedAs": ["intents"]
     },
     {
       "id": "set-min",
+      "uuid": "fbbb4fbb-d9e2-48de-8d10-2da80599c386",
       "label": "Set min",
       "description": "Sets a ranged value to its minimum",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "set-max",
+      "uuid": "ab9335b4-d370-4ab6-a1f6-d598e91a76e2",
       "label": "Set max",
       "description": "Sets a ranged value to its maximum",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "clear",
+      "uuid": "63d2c4a6-ed39-48c2-a9d0-9cbe26b74c59",
       "label": "Clear",
       "description": "Empties a text input's value",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "submit",
+      "uuid": "2d494b18-5d7f-487c-9aa2-348bb2f875c9",
       "label": "Submit",
       "description": "Submits a text input's value without changing it",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "clear-selection",
+      "uuid": "6cd9a3e9-e082-4c18-a653-4d6ce57946ce",
       "label": "Clear selection",
       "description": "Deselects every item of the collection a control acts on",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "select-all",
+      "uuid": "56a0de05-a7ec-4ea3-80cc-354fff6ad104",
       "label": "Select all",
       "description": "Selects all items in a collection",
       "usedAs": ["keyboardIntents"]
     },
     {
       "id": "focus",
+      "uuid": "b1c6ffbc-e795-4278-9507-986c2e25193a",
       "label": "Focus",
       "description": "The part receives focus. `via` (`keyboard`, `pointer`, `programmatic`) decides `focusVisible`.",
       "category": "event"
     },
     {
       "id": "blur",
+      "uuid": "476c8b3d-14e2-43fe-8a36-170bc7f03c01",
       "label": "Blur",
       "description": "Focus leaves the part.",
       "category": "event"
     },
     {
       "id": "press-start",
+      "uuid": "d29613a2-492f-4d9e-af6b-684221aba234",
       "label": "Press start",
       "description": "A press begins on the part.",
       "category": "event"
     },
     {
       "id": "press-end",
+      "uuid": "094f8b2b-b5ad-4b7a-be21-9576e5cbb887",
       "label": "Press end",
       "description": "A press completes on the part; the part's `press` intent follows.",
       "category": "event"
     },
     {
       "id": "press-cancel",
+      "uuid": "77a54cca-dc00-445e-b949-1780cd2fd37a",
       "label": "Press cancel",
       "description": "A press ends somewhere other than the part.",
       "category": "event"
     },
     {
       "id": "pointer-enter",
+      "uuid": "f8c267bb-912e-4007-8378-fb1a56959c90",
       "label": "Pointer enter",
       "description": "A pointer moves over the part. Needs `pointer-hover`.",
       "category": "event"
     },
     {
       "id": "pointer-leave",
+      "uuid": "06b9724b-4d34-4e57-8d12-a1065e94ea0c",
       "label": "Pointer leave",
       "description": "A pointer moves off the part. Needs `pointer-hover`.",
       "category": "event"
     },
     {
       "id": "timeout",
+      "uuid": "5e474f15-363e-40fe-8387-b7c1bdb3f1e0",
       "label": "Timeout",
       "description": "Time has passed. The behavior vector runner raises it when a `tick` step advances its clock; a platform adapter raises it when its own timer ends. What it does is contract data.",
       "category": "event"
     },
     {
       "id": "typeahead",
+      "uuid": "6805c2ba-af09-4b57-9a2e-7c5a2319284e",
       "label": "Typeahead",
       "description": "A printable character typed on a collection. The behavior vector runner raises it for a `type` step; a platform adapter raises it for a printable key. A collection with `typeahead` moves its focus to the first item whose label starts with the characters typed since the buffer last reset; no match keeps the focus.",
       "category": "event"
     },
     {
       "id": "navigate-next",
+      "uuid": "313b5467-fc13-46f1-a1a1-25dbfcd73d24",
       "label": "Navigate next",
       "description": "Logical movement to the next peer. The platform maps arrows and flips them for right-to-left.",
       "category": "event"
     },
     {
       "id": "navigate-previous",
+      "uuid": "b51b7bf9-3383-4939-9e8c-d0c42bacde95",
       "label": "Navigate previous",
       "description": "Logical movement to the previous peer.",
       "category": "event"
     },
     {
       "id": "navigate-first",
+      "uuid": "281921bf-06f0-4d81-8ed8-31d194dcf400",
       "label": "Navigate first",
       "description": "Logical movement to the first peer.",
       "category": "event"
     },
     {
       "id": "navigate-last",
+      "uuid": "39d5b554-e8a2-404a-a279-1ead5f86dad1",
       "label": "Navigate last",
       "description": "Logical movement to the last peer.",
       "category": "event"
     },
     {
       "id": "navigate-in",
+      "uuid": "815702c0-e18d-4c24-830e-0947afa0ede4",
       "label": "Navigate in",
       "description": "Logical movement into a nested item: expands a collapsed item that has children, else moves to its first child. Only a collection whose traversal has a `hierarchy` handles it. The platform maps the arrow and flips it for right-to-left.",
       "category": "event"
     },
     {
       "id": "navigate-out",
+      "uuid": "2850ec19-0316-4511-bd08-a1042466e098",
       "label": "Navigate out",
       "description": "Logical movement out of a nested item: collapses an expanded item, else moves to its parent. Only a collection whose traversal has a `hierarchy` handles it.",
       "category": "event"
     },
     {
       "id": "navigate-page-next",
+      "uuid": "a41a461a-a942-4111-a03c-1268a29156f2",
       "label": "Navigate page next",
       "description": "A page move forward in a grid collection (PageDown). The runner does not move the focus: it raises `visible-range-change` with direction `next` and unit `page`, and the adapter moves the visible range.",
       "category": "event"
     },
     {
       "id": "navigate-page-previous",
+      "uuid": "1bcfe28b-2ddf-4c8c-8dcb-1281c2f18ed6",
       "label": "Navigate page previous",
       "description": "A page move back in a grid collection (PageUp). Raises `visible-range-change` with direction `previous` and unit `page`; the focus stays on the same index.",
       "category": "event"
     },
     {
       "id": "navigate-year-next",
+      "uuid": "5cb1a5c0-a21c-4d4c-b68f-ec8e0ec0be48",
       "label": "Navigate year next",
       "description": "A larger move forward in a grid collection (Shift+PageDown). Raises `visible-range-change` with direction `next` and unit `year`; the focus stays on the same index.",
       "category": "event"
     },
     {
       "id": "navigate-year-previous",
+      "uuid": "86718073-42fc-4ff6-9e88-a0167a56a579",
       "label": "Navigate year previous",
       "description": "A larger move back in a grid collection (Shift+PageUp). Raises `visible-range-change` with direction `previous` and unit `year`; the focus stays on the same index.",
       "category": "event"
     },
     {
       "id": "press-outside",
+      "uuid": "2bf60f10-a536-4103-acc7-e13f1c1ef848",
       "label": "Press outside",
       "description": "A press that lands outside the component. Only a non-modal popup dismisses on it; a modal overlay has no transition for it.",
       "category": "event"
     },
     {
       "id": "move",
+      "uuid": "2fdb772f-dbc9-4a9e-a90c-19a212904449",
       "label": "Move",
       "description": "A pointer drag moves a ranged value to a logical position, 0 to 1 from the minimum; the adapter resolves geometry and direction.",
       "category": "event"
@@ -4481,16 +5183,19 @@ const CAPABILITIES_JSON: &str = r##"{
   "values": [
     {
       "id": "pointer-hover",
+      "uuid": "6210de9c-a0ab-455e-bbd8-02ed95e08ffa",
       "label": "Pointer hover",
       "description": "The platform has a pointer that can hover without pressing. Without it (touch), the `hovered` facet never becomes true."
     },
     {
       "id": "keyboard",
+      "uuid": "cf3552c7-0901-430a-936f-ad1ed0104066",
       "label": "Keyboard",
       "description": "The platform has a keyboard, so focus can arrive by keyboard and `focusVisible` can become true."
     },
     {
       "id": "assistive-activation",
+      "uuid": "d78bacc1-8f56-4ae4-910e-6a13183f96db",
       "label": "Assistive activation",
       "description": "The platform lets assistive technology activate a control directly (a VoiceOver double tap, a screen reader activate action)."
     }
@@ -4504,6 +5209,7 @@ const ENVIRONMENT_JSON: &str = r##"{
   "values": [
     {
       "id": "direction",
+      "uuid": "31b234bc-6421-4c35-ab9d-33a66b7820f9",
       "label": "Direction",
       "description": "The text direction of the layout. A horizontal group swaps its Left and Right arrows when it is `rtl`.",
       "values": ["ltr", "rtl"],
@@ -4519,26 +5225,31 @@ const RELATION_ROLES_JSON: &str = r##"{
   "values": [
     {
       "id": "trigger",
+      "uuid": "df60cba9-b9f7-40ba-a102-f982a0832dc1",
       "label": "Trigger",
       "description": "The element that shows, opens or controls the component and is supplied by the host (the control a tooltip describes). It is not part of the component's anatomy."
     },
     {
       "id": "owner",
+      "uuid": "a7946419-1e45-4abb-9d63-d5a3f1af9120",
       "label": "Owner",
       "description": "The element that contains or owns the component in the host's tree (the field a help text belongs to)."
     },
     {
       "id": "label",
+      "uuid": "c04b7744-cbc4-471b-9401-bc8632e2a34c",
       "label": "Label",
       "description": "An element outside the component's anatomy that names it."
     },
     {
       "id": "item",
+      "uuid": "e8fb7833-5ce0-4864-b63f-41067bd0176a",
       "label": "Item",
       "description": "The focused item of the contract's `collection`, which a host that keeps DOM focus elsewhere (a combo box input) names as its `activedescendant`. Only the `to` end of an `activedescendant` relation may name it."
     },
     {
       "id": "description",
+      "uuid": "cd8370b9-a312-4c38-8ce0-30982bbe1566",
       "label": "Description",
       "description": "An element outside the component's anatomy that describes it."
     }
@@ -4552,31 +5263,37 @@ const EXEMPTION_REASONS_JSON: &str = r##"{
   "values": [
     {
       "id": "static-text",
+      "uuid": "ef232203-c6fe-47c4-a9c9-28fe71df4abf",
       "label": "Static text",
       "description": "Text that is read, not operated: a heading, a body paragraph, a label or help text. Nothing to press, focus or change."
     },
     {
       "id": "static-display",
+      "uuid": "075f3f9c-e0c2-4557-804d-f3b3393b2f93",
       "label": "Static display",
       "description": "Presents information or an image and takes no input: a badge, a status light, an avatar, a divider. If a platform makes one pressable or selectable, it needs a contract instead."
     },
     {
       "id": "container",
+      "uuid": "b3078cbd-98ec-4a72-9d72-eeeca7cba0ae",
       "label": "Container",
       "description": "Lays out, groups or wraps other components and has no interaction of its own: a card, a panel, a form item. Any behavior belongs to the components inside it."
     },
     {
       "id": "decorative",
+      "uuid": "1c239e6a-755d-48e5-a002-90c8007837a4",
       "label": "Decorative",
       "description": "Visual embellishment with no meaning for assistive technology: a checkerboard behind a transparent color, a pulsing marker. The component it decorates carries any behavior."
     },
     {
       "id": "sub-part",
+      "uuid": "41445c20-63fe-4863-b760-9baa73a855db",
       "label": "Sub-part",
       "description": "Part of another component, covered by the parent's contract: a draggable handle inside a color area, slider or wheel. It is not a stand-alone control, so the parent's contract carries its behavior."
     },
     {
       "id": "deprecated",
+      "uuid": "a65928a3-3673-495d-873b-06204ad2a29a",
       "label": "Deprecated",
       "description": "Deprecated component kept for legacy data; new work uses its replacement"
     }
@@ -4590,178 +5307,379 @@ const BEHAVIOR_EXEMPTIONS_JSON: &str = r##"{
   "values": [
     {
       "id": "body",
+      "uuid": "12f05200-b8ce-4559-900a-3430e68dc886",
       "label": "Body",
       "reason": "static-text"
     },
     {
       "id": "code",
+      "uuid": "ea239c9c-0d19-4c20-beb7-eaac6e02c723",
       "label": "Code",
       "reason": "static-text"
     },
     {
       "id": "detail",
+      "uuid": "0d5ab1e1-ce18-4a8e-9806-a5917aaf2b0e",
       "label": "Detail",
       "reason": "static-text"
     },
     {
       "id": "heading",
+      "uuid": "23ca1409-4e64-4d27-bb63-7c63429fa173",
       "label": "Heading",
       "reason": "static-text"
     },
     {
       "id": "title",
+      "uuid": "96f51d5a-d9e6-4872-981d-b553eff15626",
       "label": "Title",
       "reason": "static-text"
     },
     {
       "id": "field-label",
+      "uuid": "a57176c5-3428-4e54-aed1-03904b540836",
       "label": "Field label",
       "reason": "static-text"
     },
     {
       "id": "help-text",
+      "uuid": "8973d375-e98d-42a6-92d0-7bf1f6d25f59",
       "label": "Help text",
       "reason": "static-text"
     },
     {
       "id": "badge",
+      "uuid": "d62174b5-66ff-41e4-9eb0-b7289a0b5315",
       "label": "Badge",
       "reason": "static-display"
     },
     {
       "id": "status-light",
+      "uuid": "bf705b50-5ea3-4dea-ac3a-0729352201ef",
       "label": "Status light",
       "reason": "static-display"
     },
     {
       "id": "illustrated-message",
+      "uuid": "52e36548-c0bf-448a-a7d8-9bd2e3cdd1f4",
       "label": "Illustrated message",
       "reason": "static-display"
     },
     {
       "id": "color-loupe",
+      "uuid": "ebd86b64-dd5d-45f6-850b-290bbf3ba214",
       "label": "Color loupe",
       "reason": "static-display"
     },
     {
       "id": "divider",
+      "uuid": "37a0d1bc-92e9-47c5-ad8e-91624aace126",
       "label": "Divider",
       "reason": "static-display"
     },
     {
       "id": "avatar",
+      "uuid": "8ca6b8be-906a-4d13-b3f7-5af37de3e911",
       "label": "Avatar",
       "reason": "static-display",
       "description": "A pressable avatar is carried by the component that contains it (avatar-group)."
     },
     {
       "id": "thumbnail",
+      "uuid": "9963e44e-4053-421b-ad29-3cf6bb125308",
       "label": "Thumbnail",
       "reason": "static-display",
       "description": "Exempt unless selectable in a collection; a selectable thumbnail needs a contract through that collection."
     },
     {
       "id": "opacity-checkerboard",
+      "uuid": "e957188d-8ab5-4835-ada7-86613b09f4cb",
       "label": "Opacity checkerboard",
       "reason": "decorative"
     },
     {
       "id": "coach-indicator",
+      "uuid": "ef049d90-4c21-4ca3-b905-7b5560b9e878",
       "label": "Coach indicator",
       "reason": "decorative",
       "description": "Coach mark carries the behavior."
     },
     {
       "id": "bar-panel",
+      "uuid": "d2513b83-1541-4d7c-bbf6-a63567229816",
       "label": "Bar panel",
       "reason": "container"
     },
     {
       "id": "card",
+      "uuid": "be011302-75b6-44db-8dfd-420db908a267",
       "label": "Card",
       "reason": "container"
     },
     {
       "id": "card-horizontal",
+      "uuid": "1e591b7e-356f-4753-8196-3e7de37abf77",
       "label": "Card horizontal",
       "reason": "container"
     },
     {
       "id": "collection-card",
+      "uuid": "87f36a8d-aacd-4df2-a7d3-1dd26d2e0957",
       "label": "Collection card",
       "reason": "container"
     },
     {
       "id": "user-card",
+      "uuid": "f0259b2b-cdd3-489f-a2a9-d5f51dfdfb85",
       "label": "User card",
       "reason": "container"
     },
     {
       "id": "stack-item",
+      "uuid": "4f901f79-6b9f-41fc-941e-034ad5e43c9f",
       "label": "Stack item",
       "reason": "container"
     },
     {
       "id": "standard-panel",
+      "uuid": "3a3f55d4-6fd2-45fd-b9a3-f20bdc531b34",
       "label": "Standard panel",
       "reason": "container"
     },
     {
       "id": "field",
+      "uuid": "869ae616-2ee2-4242-ac2b-8bdaf25a1ece",
       "label": "Field",
       "reason": "container",
       "description": "The label and description association rule goes in the contract of each control."
     },
     {
       "id": "form-item",
+      "uuid": "f1fa0205-cbab-4ce9-a2b9-7bea67a1d54a",
       "label": "Form item",
       "reason": "container",
       "description": "The label and description association rule goes in the contract of each control."
     },
     {
       "id": "color-handle",
+      "uuid": "070e023e-0a6e-4f88-bef4-1c4fdeac3f14",
       "label": "Color handle",
       "reason": "sub-part",
       "description": "A sub-part of color-area, color-slider and color-wheel, covered by their contracts."
     },
     {
       "id": "color-control",
+      "uuid": "2f97f86e-0732-48dd-be39-6d2889395fa4",
       "label": "Color control",
       "reason": "sub-part",
       "description": "The shared track base under color-slider, color-area and color-wheel (it declares a track part only), covered by their contracts."
     },
     {
       "id": "single-calendar",
+      "uuid": "36813ef0-e691-418f-bb0d-91dcc843ca6e",
       "label": "Single calendar",
       "reason": "deprecated",
       "description": "Deprecated; use calendar instead."
     },
     {
       "id": "double-calendar",
+      "uuid": "3a31e3b7-99b4-4545-b821-983e3c6b5da3",
       "label": "Double calendar",
       "reason": "deprecated",
       "description": "Deprecated; use calendar instead."
     },
     {
       "id": "triple-calendar",
+      "uuid": "5a5540ad-a598-4a39-8d42-614c09399547",
       "label": "Triple calendar",
       "reason": "deprecated",
       "description": "Deprecated; use calendar instead."
     },
     {
       "id": "scroll-zoom-bar",
+      "uuid": "89e0ab01-2953-4ba3-9fd9-2b56a5a2692e",
       "label": "Scroll zoom bar",
       "reason": "deprecated"
     },
     {
       "id": "bottom-navigation-android",
+      "uuid": "83c35802-e365-45a4-9c08-74b9a85dea4d",
       "label": "Bottom navigation (Android)",
       "reason": "deprecated"
     },
     {
       "id": "tray",
+      "uuid": "78645ef7-4f3b-497f-bc14-2f441c55191b",
       "label": "Tray",
       "reason": "deprecated"
+    }
+  ]
+}
+"##;
+const KEYBOARD_KEYS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "keyboard-key",
+  "description": "Key names a behavior key binding or key vector may use (behaviors/bindings/<platform>.json `key`, vector `input.key`). Arrow keys are physical: right-to-left mirroring stays in the `navigate-*` intents, never in a binding. SPEC-138 reads this list.",
+  "values": [
+    {
+      "id": "Space",
+      "uuid": "5bcadce2-6cb3-4eba-a09d-3a980c04ab0a",
+      "label": "Space",
+      "description": "The Space key"
+    },
+    {
+      "id": "Enter",
+      "uuid": "91da28f3-329c-4fb4-8b27-67e4f2d12dba",
+      "label": "Enter",
+      "description": "The Enter key"
+    },
+    {
+      "id": "Escape",
+      "uuid": "9130060d-2252-4cc8-bb0b-38ad85db8300",
+      "label": "Escape",
+      "description": "The Escape key"
+    },
+    {
+      "id": "Tab",
+      "uuid": "e4218e23-3003-4acf-bc93-1ce9b088c6c0",
+      "label": "Tab",
+      "description": "The Tab key"
+    },
+    {
+      "id": "ArrowUp",
+      "uuid": "5d5216bc-8c3c-4ca7-b81d-459e1c636ed6",
+      "label": "ArrowUp",
+      "description": "The ArrowUp key"
+    },
+    {
+      "id": "ArrowDown",
+      "uuid": "fea4890b-9c3d-45b9-8d66-babd0dca405f",
+      "label": "ArrowDown",
+      "description": "The ArrowDown key"
+    },
+    {
+      "id": "ArrowLeft",
+      "uuid": "b0739bb8-763b-4519-99da-2ae67c76a3e7",
+      "label": "ArrowLeft",
+      "description": "The ArrowLeft key"
+    },
+    {
+      "id": "ArrowRight",
+      "uuid": "03b24718-0b8c-4b83-b724-3f839ac7a3cc",
+      "label": "ArrowRight",
+      "description": "The ArrowRight key"
+    },
+    {
+      "id": "Home",
+      "uuid": "9da9ba7a-d1ed-4c81-98e4-fc7f30f7c3e4",
+      "label": "Home",
+      "description": "The Home key"
+    },
+    {
+      "id": "End",
+      "uuid": "be2e0008-41d1-490c-bebf-03c6346169ca",
+      "label": "End",
+      "description": "The End key"
+    },
+    {
+      "id": "PageUp",
+      "uuid": "a452b89a-b9d6-4eca-9ae4-b3887a945653",
+      "label": "PageUp",
+      "description": "The PageUp key"
+    },
+    {
+      "id": "PageDown",
+      "uuid": "6882766f-cc00-4304-9864-a11e399746c7",
+      "label": "PageDown",
+      "description": "The PageDown key"
+    },
+    {
+      "id": "Backspace",
+      "uuid": "e9f85f71-b2c2-40ec-9728-bb0e36ba356c",
+      "label": "Backspace",
+      "description": "The Backspace key"
+    },
+    {
+      "id": "Delete",
+      "uuid": "1b170ac1-31eb-43ce-9a31-56b8a5d62bb8",
+      "label": "Delete",
+      "description": "The Delete key"
+    },
+    {
+      "id": "Shift+PageUp",
+      "uuid": "f284ee4e-c9b7-4305-ba02-cf9094353f77",
+      "label": "Shift+PageUp",
+      "description": "The PageUp key held with Shift"
+    },
+    {
+      "id": "Shift+PageDown",
+      "uuid": "5c1dafb2-384e-4464-bb0d-f5de5e262577",
+      "label": "Shift+PageDown",
+      "description": "The PageDown key held with Shift"
+    },
+    {
+      "id": "Control+Home",
+      "uuid": "cea0b1ef-030e-4f9a-a78d-1315949478aa",
+      "label": "Control+Home",
+      "description": "The Home key held with Control"
+    },
+    {
+      "id": "Control+End",
+      "uuid": "8dfeea14-fc91-404b-8284-fc2b6052f0db",
+      "label": "Control+End",
+      "description": "The End key held with Control"
+    }
+  ]
+}
+"##;
+const GUIDELINE_CATEGORIES_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "guideline-category",
+  "description": "High-level categories that classify a guideline within the guidance corpus (guidelines/*.json `category`). SPEC-139 reads this list.",
+  "values": [
+    {
+      "id": "designing",
+      "uuid": "68cfd7b7-e359-400b-bb8c-62a613bfdd15",
+      "label": "Designing",
+      "description": "Guidance on designing with the system"
+    },
+    {
+      "id": "fundamentals",
+      "uuid": "22e147ed-d36a-481a-8933-adda78194433",
+      "label": "Fundamentals",
+      "description": "Foundational concepts and principles"
+    },
+    {
+      "id": "developing",
+      "uuid": "81d7576d-2f88-4481-81f7-29b7e7537a49",
+      "label": "Developing",
+      "description": "Guidance on building with the system"
+    },
+    {
+      "id": "support",
+      "uuid": "6555ab8c-c0a2-492a-a11b-e85f15164679",
+      "label": "Support",
+      "description": "Support and process pages"
+    }
+  ]
+}
+"##;
+const ICON_SETS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "icon-set",
+  "description": "Icon sets of the icons/ catalog that a recipe icon part may name (`icon.set`). SPEC-140 reads this list.",
+  "values": [
+    {
+      "id": "ui",
+      "uuid": "af6b8b31-ff27-426a-afc1-e740f516ffe6",
+      "label": "UI",
+      "description": "The UI icon set: one drawing per size"
+    },
+    {
+      "id": "workflow",
+      "uuid": "f4d47939-31bb-4f23-a08e-287c9b00a736",
+      "label": "Workflow",
+      "description": "The workflow icon set: one drawing per icon"
     }
   ]
 }
@@ -4770,142 +5688,157 @@ const FACETS_RUNTIME_JSON: &str = r##"{"values":[{"id":"checked","values":["unch
 const ENVIRONMENT_RUNTIME_JSON: &str = r##"{"values":[{"id":"direction","values":["ltr","rtl"],"initial":"ltr"}]}"##;
 const CAPABILITIES_RUNTIME_JSON: &str = r##"{"values":[{"id":"pointer-hover"},{"id":"keyboard"},{"id":"assistive-activation"}]}"##;
 
-pub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &["variant", "component", "structure", "substructure", "anatomy", "object", "script", "family", "emphasis", "property", "orientation", "position", "size", "density", "shape", "state", "colorRole", "colorFamily", "weight", "style", "motionRole", "easing", "alignment", "qualifier", "role", "icon"];
+pub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &["variant", "component", "structure", "substructure", "anatomy", "object", "script", "family", "emphasis", "property", "orientation", "position", "size", "density", "shape", "state", "colorRole", "colorFamily", "weight", "style", "motionRole", "easing", "alignment", "qualifier", "role", "renderingBehavior", "modeBehavior", "icon"];
+
+pub(crate) const REGISTRY_SOURCE_STEMS: &[&str] = &["alignments", "anatomy-terms", "attributes", "behavior-exemptions", "capabilities", "categories", "color-families", "color-roles", "components", "densities", "easing-curves", "environment", "exemption-reasons", "facets", "guideline-categories", "icon-sets", "icon-terms", "intents", "keyboard-keys", "mode-behaviors", "motion-roles", "orientations", "positions", "property-terms", "qualifiers", "relation-roles", "relationship-contexts", "rendering-behaviors", "roles", "scripts", "shapes", "sizes", "states", "structures", "substructures", "token-objects", "typography-emphasis", "typography-families", "typography-styles", "typography-weights", "variants"];
 
 pub(crate) fn build_registry_map(
+    src: &dyn Fn(&str) -> Option<String>,
 ) -> std::collections::HashMap<String, std::collections::HashSet<String>> {
     let mut map = std::collections::HashMap::new();
-    map.insert("variant".to_string(), parse_registry(VARIANTS_JSON));
-    map.insert("variants".to_string(), parse_registry(VARIANTS_JSON));
-    map.insert("component".to_string(), parse_registry(COMPONENTS_JSON));
-    map.insert("components".to_string(), parse_registry(COMPONENTS_JSON));
-    map.insert("structure".to_string(), parse_registry(STRUCTURES_JSON));
-    map.insert("structures".to_string(), parse_registry(STRUCTURES_JSON));
-    map.insert("substructure".to_string(), parse_registry(SUBSTRUCTURES_JSON));
-    map.insert("substructures".to_string(), parse_registry(SUBSTRUCTURES_JSON));
-    map.insert("anatomy".to_string(), parse_registry(ANATOMY_TERMS_JSON));
-    map.insert("anatomy-terms".to_string(), parse_registry(ANATOMY_TERMS_JSON));
-    map.insert("object".to_string(), parse_registry(TOKEN_OBJECTS_JSON));
-    map.insert("token-objects".to_string(), parse_registry(TOKEN_OBJECTS_JSON));
-    map.insert("script".to_string(), parse_registry(SCRIPTS_JSON));
-    map.insert("scripts".to_string(), parse_registry(SCRIPTS_JSON));
-    map.insert("family".to_string(), parse_registry(TYPOGRAPHY_FAMILIES_JSON));
-    map.insert("typography-families".to_string(), parse_registry(TYPOGRAPHY_FAMILIES_JSON));
-    map.insert("emphasis".to_string(), parse_registry(TYPOGRAPHY_EMPHASIS_JSON));
-    map.insert("typography-emphasis".to_string(), parse_registry(TYPOGRAPHY_EMPHASIS_JSON));
-    map.insert("property".to_string(), parse_registry(PROPERTY_TERMS_JSON));
-    map.insert("property-terms".to_string(), parse_registry(PROPERTY_TERMS_JSON));
-    map.insert("orientation".to_string(), parse_registry(ORIENTATIONS_JSON));
-    map.insert("orientations".to_string(), parse_registry(ORIENTATIONS_JSON));
-    map.insert("position".to_string(), parse_registry(POSITIONS_JSON));
-    map.insert("positions".to_string(), parse_registry(POSITIONS_JSON));
-    map.insert("size".to_string(), parse_registry(SIZES_JSON));
-    map.insert("sizes".to_string(), parse_registry(SIZES_JSON));
-    map.insert("density".to_string(), parse_registry(DENSITIES_JSON));
-    map.insert("densities".to_string(), parse_registry(DENSITIES_JSON));
-    map.insert("shape".to_string(), parse_registry(SHAPES_JSON));
-    map.insert("shapes".to_string(), parse_registry(SHAPES_JSON));
-    map.insert("state".to_string(), parse_registry(STATES_JSON));
-    map.insert("states".to_string(), parse_registry(STATES_JSON));
-    map.insert("colorRole".to_string(), parse_registry(COLOR_ROLES_JSON));
-    map.insert("color-roles".to_string(), parse_registry(COLOR_ROLES_JSON));
-    map.insert("colorFamily".to_string(), parse_registry(COLOR_FAMILIES_JSON));
-    map.insert("color-families".to_string(), parse_registry(COLOR_FAMILIES_JSON));
-    map.insert("weight".to_string(), parse_registry(TYPOGRAPHY_WEIGHTS_JSON));
-    map.insert("typography-weights".to_string(), parse_registry(TYPOGRAPHY_WEIGHTS_JSON));
-    map.insert("style".to_string(), parse_registry(TYPOGRAPHY_STYLES_JSON));
-    map.insert("typography-styles".to_string(), parse_registry(TYPOGRAPHY_STYLES_JSON));
-    map.insert("motionRole".to_string(), parse_registry(MOTION_ROLES_JSON));
-    map.insert("motion-roles".to_string(), parse_registry(MOTION_ROLES_JSON));
-    map.insert("easing".to_string(), parse_registry(EASING_CURVES_JSON));
-    map.insert("easing-curves".to_string(), parse_registry(EASING_CURVES_JSON));
-    map.insert("alignment".to_string(), parse_registry(ALIGNMENTS_JSON));
-    map.insert("alignments".to_string(), parse_registry(ALIGNMENTS_JSON));
-    map.insert("qualifier".to_string(), parse_registry(QUALIFIERS_JSON));
-    map.insert("qualifiers".to_string(), parse_registry(QUALIFIERS_JSON));
-    map.insert("role".to_string(), parse_registry(ROLES_JSON));
-    map.insert("roles".to_string(), parse_registry(ROLES_JSON));
-    map.insert("icon".to_string(), parse_registry(ICON_TERMS_JSON));
-    map.insert("icon-terms".to_string(), parse_registry(ICON_TERMS_JSON));
-    map.insert("categories".to_string(), parse_registry(CATEGORIES_JSON));
-    map.insert("facets".to_string(), parse_registry(FACETS_JSON));
-    map.insert("intents".to_string(), parse_registry(INTENTS_JSON));
-    map.insert("capabilities".to_string(), parse_registry(CAPABILITIES_JSON));
-    map.insert("environment".to_string(), parse_registry(ENVIRONMENT_JSON));
-    map.insert("relation-roles".to_string(), parse_registry(RELATION_ROLES_JSON));
-    map.insert("exemption-reasons".to_string(), parse_registry(EXEMPTION_REASONS_JSON));
-    map.insert("behavior-exemptions".to_string(), parse_registry(BEHAVIOR_EXEMPTIONS_JSON));
-    map.insert("relationship-contexts".to_string(), parse_registry(RELATIONSHIP_CONTEXTS_JSON));
-    map.insert("attribute".to_string(), parse_registry(ATTRIBUTES_JSON));
+    map.insert("variant".to_string(), parse_registry(&reg_text(src, "variants", VARIANTS_JSON)));
+    map.insert("variants".to_string(), parse_registry(&reg_text(src, "variants", VARIANTS_JSON)));
+    map.insert("component".to_string(), parse_registry(&reg_text(src, "components", COMPONENTS_JSON)));
+    map.insert("components".to_string(), parse_registry(&reg_text(src, "components", COMPONENTS_JSON)));
+    map.insert("structure".to_string(), parse_registry(&reg_text(src, "structures", STRUCTURES_JSON)));
+    map.insert("structures".to_string(), parse_registry(&reg_text(src, "structures", STRUCTURES_JSON)));
+    map.insert("substructure".to_string(), parse_registry(&reg_text(src, "substructures", SUBSTRUCTURES_JSON)));
+    map.insert("substructures".to_string(), parse_registry(&reg_text(src, "substructures", SUBSTRUCTURES_JSON)));
+    map.insert("anatomy".to_string(), parse_registry(&reg_text(src, "anatomy-terms", ANATOMY_TERMS_JSON)));
+    map.insert("anatomy-terms".to_string(), parse_registry(&reg_text(src, "anatomy-terms", ANATOMY_TERMS_JSON)));
+    map.insert("object".to_string(), parse_registry(&reg_text(src, "token-objects", TOKEN_OBJECTS_JSON)));
+    map.insert("token-objects".to_string(), parse_registry(&reg_text(src, "token-objects", TOKEN_OBJECTS_JSON)));
+    map.insert("script".to_string(), parse_registry(&reg_text(src, "scripts", SCRIPTS_JSON)));
+    map.insert("scripts".to_string(), parse_registry(&reg_text(src, "scripts", SCRIPTS_JSON)));
+    map.insert("family".to_string(), parse_registry(&reg_text(src, "typography-families", TYPOGRAPHY_FAMILIES_JSON)));
+    map.insert("typography-families".to_string(), parse_registry(&reg_text(src, "typography-families", TYPOGRAPHY_FAMILIES_JSON)));
+    map.insert("emphasis".to_string(), parse_registry(&reg_text(src, "typography-emphasis", TYPOGRAPHY_EMPHASIS_JSON)));
+    map.insert("typography-emphasis".to_string(), parse_registry(&reg_text(src, "typography-emphasis", TYPOGRAPHY_EMPHASIS_JSON)));
+    map.insert("property".to_string(), parse_registry(&reg_text(src, "property-terms", PROPERTY_TERMS_JSON)));
+    map.insert("property-terms".to_string(), parse_registry(&reg_text(src, "property-terms", PROPERTY_TERMS_JSON)));
+    map.insert("orientation".to_string(), parse_registry(&reg_text(src, "orientations", ORIENTATIONS_JSON)));
+    map.insert("orientations".to_string(), parse_registry(&reg_text(src, "orientations", ORIENTATIONS_JSON)));
+    map.insert("position".to_string(), parse_registry(&reg_text(src, "positions", POSITIONS_JSON)));
+    map.insert("positions".to_string(), parse_registry(&reg_text(src, "positions", POSITIONS_JSON)));
+    map.insert("size".to_string(), parse_registry(&reg_text(src, "sizes", SIZES_JSON)));
+    map.insert("sizes".to_string(), parse_registry(&reg_text(src, "sizes", SIZES_JSON)));
+    map.insert("density".to_string(), parse_registry(&reg_text(src, "densities", DENSITIES_JSON)));
+    map.insert("densities".to_string(), parse_registry(&reg_text(src, "densities", DENSITIES_JSON)));
+    map.insert("shape".to_string(), parse_registry(&reg_text(src, "shapes", SHAPES_JSON)));
+    map.insert("shapes".to_string(), parse_registry(&reg_text(src, "shapes", SHAPES_JSON)));
+    map.insert("state".to_string(), parse_registry(&reg_text(src, "states", STATES_JSON)));
+    map.insert("states".to_string(), parse_registry(&reg_text(src, "states", STATES_JSON)));
+    map.insert("colorRole".to_string(), parse_registry(&reg_text(src, "color-roles", COLOR_ROLES_JSON)));
+    map.insert("color-roles".to_string(), parse_registry(&reg_text(src, "color-roles", COLOR_ROLES_JSON)));
+    map.insert("colorFamily".to_string(), parse_registry(&reg_text(src, "color-families", COLOR_FAMILIES_JSON)));
+    map.insert("color-families".to_string(), parse_registry(&reg_text(src, "color-families", COLOR_FAMILIES_JSON)));
+    map.insert("weight".to_string(), parse_registry(&reg_text(src, "typography-weights", TYPOGRAPHY_WEIGHTS_JSON)));
+    map.insert("typography-weights".to_string(), parse_registry(&reg_text(src, "typography-weights", TYPOGRAPHY_WEIGHTS_JSON)));
+    map.insert("style".to_string(), parse_registry(&reg_text(src, "typography-styles", TYPOGRAPHY_STYLES_JSON)));
+    map.insert("typography-styles".to_string(), parse_registry(&reg_text(src, "typography-styles", TYPOGRAPHY_STYLES_JSON)));
+    map.insert("motionRole".to_string(), parse_registry(&reg_text(src, "motion-roles", MOTION_ROLES_JSON)));
+    map.insert("motion-roles".to_string(), parse_registry(&reg_text(src, "motion-roles", MOTION_ROLES_JSON)));
+    map.insert("easing".to_string(), parse_registry(&reg_text(src, "easing-curves", EASING_CURVES_JSON)));
+    map.insert("easing-curves".to_string(), parse_registry(&reg_text(src, "easing-curves", EASING_CURVES_JSON)));
+    map.insert("alignment".to_string(), parse_registry(&reg_text(src, "alignments", ALIGNMENTS_JSON)));
+    map.insert("alignments".to_string(), parse_registry(&reg_text(src, "alignments", ALIGNMENTS_JSON)));
+    map.insert("qualifier".to_string(), parse_registry(&reg_text(src, "qualifiers", QUALIFIERS_JSON)));
+    map.insert("qualifiers".to_string(), parse_registry(&reg_text(src, "qualifiers", QUALIFIERS_JSON)));
+    map.insert("role".to_string(), parse_registry(&reg_text(src, "roles", ROLES_JSON)));
+    map.insert("roles".to_string(), parse_registry(&reg_text(src, "roles", ROLES_JSON)));
+    map.insert("renderingBehavior".to_string(), parse_registry(&reg_text(src, "rendering-behaviors", RENDERING_BEHAVIORS_JSON)));
+    map.insert("rendering-behaviors".to_string(), parse_registry(&reg_text(src, "rendering-behaviors", RENDERING_BEHAVIORS_JSON)));
+    map.insert("modeBehavior".to_string(), parse_registry(&reg_text(src, "mode-behaviors", MODE_BEHAVIORS_JSON)));
+    map.insert("mode-behaviors".to_string(), parse_registry(&reg_text(src, "mode-behaviors", MODE_BEHAVIORS_JSON)));
+    map.insert("icon".to_string(), parse_registry(&reg_text(src, "icon-terms", ICON_TERMS_JSON)));
+    map.insert("icon-terms".to_string(), parse_registry(&reg_text(src, "icon-terms", ICON_TERMS_JSON)));
+    map.insert("categories".to_string(), parse_registry(&reg_text(src, "categories", CATEGORIES_JSON)));
+    map.insert("facets".to_string(), parse_registry(&reg_text(src, "facets", FACETS_JSON)));
+    map.insert("intents".to_string(), parse_registry(&reg_text(src, "intents", INTENTS_JSON)));
+    map.insert("capabilities".to_string(), parse_registry(&reg_text(src, "capabilities", CAPABILITIES_JSON)));
+    map.insert("environment".to_string(), parse_registry(&reg_text(src, "environment", ENVIRONMENT_JSON)));
+    map.insert("relation-roles".to_string(), parse_registry(&reg_text(src, "relation-roles", RELATION_ROLES_JSON)));
+    map.insert("exemption-reasons".to_string(), parse_registry(&reg_text(src, "exemption-reasons", EXEMPTION_REASONS_JSON)));
+    map.insert("behavior-exemptions".to_string(), parse_registry(&reg_text(src, "behavior-exemptions", BEHAVIOR_EXEMPTIONS_JSON)));
+    map.insert("keyboard-keys".to_string(), parse_registry(&reg_text(src, "keyboard-keys", KEYBOARD_KEYS_JSON)));
+    map.insert("guideline-categories".to_string(), parse_registry(&reg_text(src, "guideline-categories", GUIDELINE_CATEGORIES_JSON)));
+    map.insert("icon-sets".to_string(), parse_registry(&reg_text(src, "icon-sets", ICON_SETS_JSON)));
+    map.insert("relationship-contexts".to_string(), parse_registry(&reg_text(src, "relationship-contexts", RELATIONSHIP_CONTEXTS_JSON)));
+    map.insert("attribute".to_string(), parse_registry(&reg_text(src, "attributes", ATTRIBUTES_JSON)));
     map
 }
 
 pub(crate) fn build_token_name_map(
+    src: &dyn Fn(&str) -> Option<String>,
 ) -> std::collections::HashMap<String, std::collections::HashMap<String, String>> {
     let mut map = std::collections::HashMap::new();
-    map.insert("variant".to_string(), parse_token_name_map(VARIANTS_JSON));
-    map.insert("component".to_string(), parse_token_name_map(COMPONENTS_JSON));
-    map.insert("structure".to_string(), parse_token_name_map(STRUCTURES_JSON));
-    map.insert("substructure".to_string(), parse_token_name_map(SUBSTRUCTURES_JSON));
-    map.insert("anatomy".to_string(), parse_token_name_map(ANATOMY_TERMS_JSON));
-    map.insert("object".to_string(), parse_token_name_map(TOKEN_OBJECTS_JSON));
-    map.insert("script".to_string(), parse_token_name_map(SCRIPTS_JSON));
-    map.insert("family".to_string(), parse_token_name_map(TYPOGRAPHY_FAMILIES_JSON));
-    map.insert("emphasis".to_string(), parse_token_name_map(TYPOGRAPHY_EMPHASIS_JSON));
-    map.insert("property".to_string(), parse_token_name_map(PROPERTY_TERMS_JSON));
-    map.insert("orientation".to_string(), parse_token_name_map(ORIENTATIONS_JSON));
-    map.insert("position".to_string(), parse_token_name_map(POSITIONS_JSON));
-    map.insert("size".to_string(), parse_token_name_map(SIZES_JSON));
-    map.insert("density".to_string(), parse_token_name_map(DENSITIES_JSON));
-    map.insert("shape".to_string(), parse_token_name_map(SHAPES_JSON));
-    map.insert("state".to_string(), parse_token_name_map(STATES_JSON));
-    map.insert("colorRole".to_string(), parse_token_name_map(COLOR_ROLES_JSON));
-    map.insert("colorFamily".to_string(), parse_token_name_map(COLOR_FAMILIES_JSON));
-    map.insert("weight".to_string(), parse_token_name_map(TYPOGRAPHY_WEIGHTS_JSON));
-    map.insert("style".to_string(), parse_token_name_map(TYPOGRAPHY_STYLES_JSON));
-    map.insert("motionRole".to_string(), parse_token_name_map(MOTION_ROLES_JSON));
-    map.insert("easing".to_string(), parse_token_name_map(EASING_CURVES_JSON));
-    map.insert("alignment".to_string(), parse_token_name_map(ALIGNMENTS_JSON));
-    map.insert("qualifier".to_string(), parse_token_name_map(QUALIFIERS_JSON));
-    map.insert("role".to_string(), parse_token_name_map(ROLES_JSON));
-    map.insert("icon".to_string(), parse_token_name_map(ICON_TERMS_JSON));
+    map.insert("variant".to_string(), parse_token_name_map(&reg_text(src, "variants", VARIANTS_JSON)));
+    map.insert("component".to_string(), parse_token_name_map(&reg_text(src, "components", COMPONENTS_JSON)));
+    map.insert("structure".to_string(), parse_token_name_map(&reg_text(src, "structures", STRUCTURES_JSON)));
+    map.insert("substructure".to_string(), parse_token_name_map(&reg_text(src, "substructures", SUBSTRUCTURES_JSON)));
+    map.insert("anatomy".to_string(), parse_token_name_map(&reg_text(src, "anatomy-terms", ANATOMY_TERMS_JSON)));
+    map.insert("object".to_string(), parse_token_name_map(&reg_text(src, "token-objects", TOKEN_OBJECTS_JSON)));
+    map.insert("script".to_string(), parse_token_name_map(&reg_text(src, "scripts", SCRIPTS_JSON)));
+    map.insert("family".to_string(), parse_token_name_map(&reg_text(src, "typography-families", TYPOGRAPHY_FAMILIES_JSON)));
+    map.insert("emphasis".to_string(), parse_token_name_map(&reg_text(src, "typography-emphasis", TYPOGRAPHY_EMPHASIS_JSON)));
+    map.insert("property".to_string(), parse_token_name_map(&reg_text(src, "property-terms", PROPERTY_TERMS_JSON)));
+    map.insert("orientation".to_string(), parse_token_name_map(&reg_text(src, "orientations", ORIENTATIONS_JSON)));
+    map.insert("position".to_string(), parse_token_name_map(&reg_text(src, "positions", POSITIONS_JSON)));
+    map.insert("size".to_string(), parse_token_name_map(&reg_text(src, "sizes", SIZES_JSON)));
+    map.insert("density".to_string(), parse_token_name_map(&reg_text(src, "densities", DENSITIES_JSON)));
+    map.insert("shape".to_string(), parse_token_name_map(&reg_text(src, "shapes", SHAPES_JSON)));
+    map.insert("state".to_string(), parse_token_name_map(&reg_text(src, "states", STATES_JSON)));
+    map.insert("colorRole".to_string(), parse_token_name_map(&reg_text(src, "color-roles", COLOR_ROLES_JSON)));
+    map.insert("colorFamily".to_string(), parse_token_name_map(&reg_text(src, "color-families", COLOR_FAMILIES_JSON)));
+    map.insert("weight".to_string(), parse_token_name_map(&reg_text(src, "typography-weights", TYPOGRAPHY_WEIGHTS_JSON)));
+    map.insert("style".to_string(), parse_token_name_map(&reg_text(src, "typography-styles", TYPOGRAPHY_STYLES_JSON)));
+    map.insert("motionRole".to_string(), parse_token_name_map(&reg_text(src, "motion-roles", MOTION_ROLES_JSON)));
+    map.insert("easing".to_string(), parse_token_name_map(&reg_text(src, "easing-curves", EASING_CURVES_JSON)));
+    map.insert("alignment".to_string(), parse_token_name_map(&reg_text(src, "alignments", ALIGNMENTS_JSON)));
+    map.insert("qualifier".to_string(), parse_token_name_map(&reg_text(src, "qualifiers", QUALIFIERS_JSON)));
+    map.insert("role".to_string(), parse_token_name_map(&reg_text(src, "roles", ROLES_JSON)));
+    map.insert("renderingBehavior".to_string(), parse_token_name_map(&reg_text(src, "rendering-behaviors", RENDERING_BEHAVIORS_JSON)));
+    map.insert("modeBehavior".to_string(), parse_token_name_map(&reg_text(src, "mode-behaviors", MODE_BEHAVIORS_JSON)));
+    map.insert("icon".to_string(), parse_token_name_map(&reg_text(src, "icon-terms", ICON_TERMS_JSON)));
     map
 }
 
 pub(crate) fn build_field_catalog() -> Vec<FieldCatalogEntry> {
     vec![
-        FieldCatalogEntry { name: "variant", position: 0, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "component", position: 1, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("component") },
-        FieldCatalogEntry { name: "structure", position: 2, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "substructure", position: 3, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "anatomy", position: 4, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "object", position: 5, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "script", position: 6, validation: FieldValidation::Advisory, scope: Some("typography"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "family", position: 7, validation: FieldValidation::Advisory, scope: Some("typography"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "emphasis", position: 8, validation: FieldValidation::Advisory, scope: Some("typography"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "property", position: 9, validation: FieldValidation::Advisory, scope: None, required: true, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "orientation", position: 10, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "position", position: 11, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "size", position: 12, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "density", position: 13, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "shape", position: 14, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "state", position: 15, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "array", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "colorScheme", position: 16, validation: FieldValidation::Strict, scope: None, required: false, has_registry: false, value_type: "string", exclude_from_legacy_key: true, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "scale", position: 17, validation: FieldValidation::Strict, scope: None, required: false, has_registry: false, value_type: "string", exclude_from_legacy_key: true, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "contrast", position: 18, validation: FieldValidation::Strict, scope: None, required: false, has_registry: false, value_type: "string", exclude_from_legacy_key: true, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "colorRole", position: 19, validation: FieldValidation::Advisory, scope: Some("color"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: true, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "colorFamily", position: 20, validation: FieldValidation::Advisory, scope: Some("color"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: true, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "weight", position: 21, validation: FieldValidation::Advisory, scope: Some("typography"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "style", position: 22, validation: FieldValidation::Advisory, scope: Some("typography"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "motionRole", position: 23, validation: FieldValidation::Advisory, scope: Some("motion"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "easing", position: 24, validation: FieldValidation::Advisory, scope: Some("motion"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "from", position: 25, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: false, value_type: "string", exclude_from_legacy_key: true, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "to", position: 26, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: false, value_type: "string", exclude_from_legacy_key: true, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "alignment", position: 27, validation: FieldValidation::Advisory, scope: Some("typography"), required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "qualifier", position: 28, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "role", position: 29, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
-        FieldCatalogEntry { name: "referenceScaleIndex", position: 98, validation: FieldValidation::None, scope: None, required: false, has_registry: false, value_type: "integer", exclude_from_legacy_key: true, allowed_token_tiers: None, implies_token_tier: None },
-        FieldCatalogEntry { name: "scaleIndex", position: 99, validation: FieldValidation::None, scope: None, required: false, has_registry: false, value_type: "integer", exclude_from_legacy_key: true, allowed_token_tiers: Some(&["primitive", "semantic"]), implies_token_tier: None },
-        FieldCatalogEntry { name: "icon", position: 100, validation: FieldValidation::Advisory, scope: None, required: false, has_registry: true, value_type: "string", exclude_from_legacy_key: false, allowed_token_tiers: None, implies_token_tier: Some("semantic") },
+        FieldCatalogEntry::embedded_entry("variant", 0, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("component", 1, FieldValidation::Advisory, None, false, true, "string", false, None, Some("component")),
+        FieldCatalogEntry::embedded_entry("structure", 2, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("substructure", 3, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("anatomy", 4, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("object", 5, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("script", 6, FieldValidation::Advisory, Some("typography"), false, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("family", 7, FieldValidation::Advisory, Some("typography"), false, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("emphasis", 8, FieldValidation::Advisory, Some("typography"), false, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("property", 9, FieldValidation::Advisory, None, true, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("orientation", 10, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("position", 11, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("size", 12, FieldValidation::Advisory, None, false, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("density", 13, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("shape", 14, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("state", 15, FieldValidation::Advisory, None, false, true, "array", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("colorScheme", 16, FieldValidation::Strict, None, false, false, "string", true, None, None),
+        FieldCatalogEntry::embedded_entry("scale", 17, FieldValidation::Strict, None, false, false, "string", true, None, None),
+        FieldCatalogEntry::embedded_entry("contrast", 18, FieldValidation::Strict, None, false, false, "string", true, None, None),
+        FieldCatalogEntry::embedded_entry("colorRole", 19, FieldValidation::Advisory, Some("color"), false, true, "string", true, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("colorFamily", 20, FieldValidation::Advisory, Some("color"), false, true, "string", true, None, None),
+        FieldCatalogEntry::embedded_entry("weight", 21, FieldValidation::Advisory, Some("typography"), false, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("style", 22, FieldValidation::Advisory, Some("typography"), false, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("motionRole", 23, FieldValidation::Advisory, Some("motion"), false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("easing", 24, FieldValidation::Advisory, Some("motion"), false, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("from", 25, FieldValidation::Advisory, None, false, false, "string", true, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("to", 26, FieldValidation::Advisory, None, false, false, "string", true, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("alignment", 27, FieldValidation::Advisory, Some("typography"), false, true, "string", false, None, None),
+        FieldCatalogEntry::embedded_entry("qualifier", 28, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("role", 29, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("renderingBehavior", 30, FieldValidation::Advisory, Some("color"), false, true, "string", false, Some(&["primitive", "semantic"]), None),
+        FieldCatalogEntry::embedded_entry("modeBehavior", 31, FieldValidation::Advisory, Some("color"), false, true, "string", false, Some(&["primitive", "semantic"]), None),
+        FieldCatalogEntry::embedded_entry("referenceScaleIndex", 98, FieldValidation::None, None, false, false, "integer", true, None, None),
+        FieldCatalogEntry::embedded_entry("scaleIndex", 99, FieldValidation::None, None, false, false, "integer", true, Some(&["primitive", "semantic"]), None),
+        FieldCatalogEntry::embedded_entry("icon", 100, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
     ]
 }

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/progress-circle.json",
   "specVersion": "1.0.0-draft",
   "name": "progress-circle",
+  "uuid": "6a2a0841-6864-4b3f-b575-36b8fb4f1c96",
   "displayName": "Progress circle",
   "description": "Progress circles show the progression of a system operation such as downloading, uploading, processing, etc. in a visual way. They can represent determinate or indeterminate progress.",
   "meta": {

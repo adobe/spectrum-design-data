@@ -2,6 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "object",
+  "uuid": "f84f9473-6c1f-49e6-8118-3363fba6daf4",
   "description": "Styling surface being targeted (e.g. background, border, edge, visual). Refers to what is being styled, not the property value.",
   "kind": "semantic",
   "registry": "packages/design-data/registry/token-objects.json",

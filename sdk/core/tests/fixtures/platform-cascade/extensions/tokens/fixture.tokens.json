@@ -3,7 +3,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fixture",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light"
     },
     "value": "rgb(7, 7, 7)",

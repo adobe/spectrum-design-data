@@ -1,0 +1,10 @@
+{
+  "name": "hapticStyle",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": { "position": 9 },
+  "$extensions": {
+    "com.adobe.spectrum-studio": { "layer": "chrome", "n": 1, "tags": ["a"] }
+  }
+}

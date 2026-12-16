@@ -427,7 +427,7 @@ fn screen_3_assembled_token_serializes_every_mode_row_as_sets() {
     };
     assert_eq!(ws.values.rows.len(), 2, "two mode-combo rows expected");
 
-    let token = ws.assembled_token();
+    let token = ws.assembled_token(design_data_core::registry::FieldCatalog::embedded());
     let sets = token
         .get("sets")
         .and_then(|v| v.as_object())

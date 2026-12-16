@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/action-button.json",
   "specVersion": "1.0.0-draft",
   "name": "action-button",
+  "uuid": "53312f10-12fd-4d95-a70d-28a010d53474",
   "displayName": "Action button",
   "description": "Action buttons allow users to perform an action or mark a selection. They're used for similar, task-based options within a workflow, and are ideal for interfaces where buttons aren't meant to draw a lot of attention.",
   "meta": {

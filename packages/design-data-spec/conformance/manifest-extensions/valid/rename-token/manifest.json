@@ -1,0 +1,19 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "overrides": [
+    {
+      "target": "u-btn-bg",
+      "name": {
+        "property": "background-color",
+        "component": "button",
+        "variant": "accent"
+      },
+      "basis": {
+        "name": { "property": "background-color", "component": "button" }
+      },
+      "reason": "the platform calls this the accent background"
+    }
+  ]
+}

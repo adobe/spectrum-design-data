@@ -46,7 +46,7 @@ mod spec036;
 mod spec037;
 mod spec038;
 mod spec039;
-mod spec040;
+pub(crate) mod spec040;
 mod spec041;
 mod spec042;
 mod spec043;
@@ -57,6 +57,7 @@ mod behavior_util;
 pub(crate) mod color_util;
 mod deviation_util;
 pub mod manifest_bindings;
+pub mod manifest_canonical;
 pub mod manifest_extensions;
 mod spec045;
 mod spec046;
@@ -147,6 +148,10 @@ mod spec133;
 mod spec134;
 mod spec135;
 mod spec136;
+mod spec137;
+mod spec138;
+mod spec139;
+mod spec140;
 mod visual_util;
 
 use std::collections::HashSet;
@@ -233,7 +238,8 @@ use crate::registry::RegistryData;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 
-/// Lazily initialized embedded registry data (parsed once, reused).
+/// The embedded registry data, for tests that build a context by hand.
+#[cfg(test)]
 fn embedded_registry() -> &'static RegistryData {
     RegistryData::embedded()
 }
@@ -376,9 +382,24 @@ pub fn default_rules() -> Vec<Box<dyn ValidationRule>> {
         Box::new(spec131::Rule),
         Box::new(spec132::Rule),
         Box::new(spec133::Rule),
+        Box::new(manifest_canonical::Rule008),
+        Box::new(manifest_canonical::Rule010),
+        Box::new(manifest_canonical::Rule011),
+        Box::new(manifest_canonical::Rule009),
+        Box::new(manifest_canonical::Rule012),
+        Box::new(manifest_canonical::Rule013),
+        Box::new(manifest_canonical::Rule014),
+        Box::new(manifest_canonical::Rule015),
+        Box::new(manifest_canonical::Rule016),
+        Box::new(manifest_canonical::Rule017),
+        Box::new(manifest_canonical::Rule019),
         Box::new(spec134::Rule),
         Box::new(spec135::Rule),
         Box::new(spec136::Rule),
+        Box::new(spec137::Rule),
+        Box::new(spec138::Rule),
+        Box::new(spec139::Rule),
+        Box::new(spec140::Rule),
     ]
 }
 
@@ -391,7 +412,7 @@ pub fn run_rules(
     naming_exceptions: &HashSet<String>,
     manifest: Option<&serde_json::Value>,
 ) -> Vec<Diagnostic> {
-    let registry = embedded_registry();
+    let registry = graph.registry();
     let ctx = ValidationContext {
         graph,
         naming_exceptions,

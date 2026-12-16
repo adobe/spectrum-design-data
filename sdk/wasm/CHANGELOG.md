@@ -1,5 +1,203 @@
 # @adobe/design-data-wasm
 
+## 0.51.0
+
+### Minor Changes
+
+- [#2634](https://github.com/adobe/spectrum-design-data/pull/2634) [`0e2c6d9`](https://github.com/adobe/spectrum-design-data/commit/0e2c6d9fe0d6029d006720eaed02b1c6fd415936) Thanks [@NateBaldwinDesign](https://github.com/NateBaldwinDesign)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Add batch value resolution for editors that resolve many tokens across mode contexts at once.
+  - **ValueResolver**: resolves a batch of tokens against caller-declared mode sets, keeping
+    identities, contexts, structured values and issues. Modes may be strings or `{ name, uuid }`
+    objects; a mode without a name is rejected.
+  - **Diagnostics**: tied siblings, undeclared mode axes or modes, duplicate ids and null values
+    return an issue and a null value, never an arbitrary selection.
+  - **design-data resolve-values**: CLI command with the same JSON contract, read from stdin.
+
+- [#2631](https://github.com/adobe/spectrum-design-data/pull/2631) [`9c0ac76`](https://github.com/adobe/spectrum-design-data/commit/9c0ac76332d962e845457606d520f15ef9dbf6eb) Thanks [@GarthDB](https://github.com/GarthDB)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Support live component rendering from caller-supplied design data.
+  - **Dataset.fromSource**: load tokens and rendering catalogs into an independent dataset
+    using the existing resolver, scene measurements, and SVG renderer.
+
+- [#2632](https://github.com/adobe/spectrum-design-data/pull/2632) [`6db2b3f`](https://github.com/adobe/spectrum-design-data/commit/6db2b3f8710563135407727c3cc38b70d3394f00) Thanks [@GarthDB](https://github.com/GarthDB)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Let `Dataset.fromSource` take a caller-owned field catalog and registries.
+  - **`fields`**: optional field declarations (the `fields/*.json` shape). When given they replace the
+    embedded catalog; `[]` means no fields; omitted keeps the embedded one.
+  - **`registries`**: optional registry documents keyed by registry file name. Each replaces the
+    embedded registry of that name; registries not named keep the embedded copy.
+  - Mode-set `uuid`s in the source are now recorded as identity, so `op: rename` by uuid works on a
+    `fromSource` dataset (the foundation `colorScheme`, `scale` and `contrast` stay refused).
+
+### Patch Changes
+
+- [#2630](https://github.com/adobe/spectrum-design-data/pull/2630) [`a5bb8f4`](https://github.com/adobe/spectrum-design-data/commit/a5bb8f4014340de17179d41a22d14b4ae01ed320) Thanks [@GarthDB](https://github.com/GarthDB)! - Update the `ManifestDiagnostic` and `diagnoseManifest` doc comments to list every manifest code
+  (MANIFEST-001 to 006 and 008 to 018).
+
+## 0.50.1
+
+### Patch Changes
+
+- [#2620](https://github.com/adobe/spectrum-design-data/pull/2620) [`059f91a`](https://github.com/adobe/spectrum-design-data/commit/059f91aac56f6211c14cd67bb641ec10f51679ea) Thanks [@GarthDB](https://github.com/GarthDB)! - Report a component rename and a mode set rename once in the platform diff.
+
+  A component that keeps its `uuid` under a new name is one `renamed` change, not a removal plus an
+  addition. The relationships, tokens, recipes and other components that changed only because they
+  name the component are rolled up under it (`cascade`), so the manifest entry that renames the
+  component is the one cause. Mode sets are a new diff layer (`mode-set`, identified by `uuid`) with
+  their own attribution to `extensions/modeSets/` entries. `Dataset.diffPlatform` and
+  `design-data platform diff` carry the new layer and the `cascade` list; the table prints
+  `old -> new (+N rolled up)`.
+
+- [#2614](https://github.com/adobe/spectrum-design-data/pull/2614) [`7663a11`](https://github.com/adobe/spectrum-design-data/commit/7663a11b763198f0f70eda93cb59fede0a7b3326) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the foundation fields `renderingBehavior` and `modeBehavior`.
+
+  Two optional name-object fields for primitive and semantic color tokens, each with a one-term
+  advisory registry (`rendering-behaviors.json`: `transparent`; `mode-behaviors.json`: `static`). An
+  unknown term only warns, so terms can be added later. The CLI embeds both registries.
+
+- [#2625](https://github.com/adobe/spectrum-design-data/pull/2625) [`b802a8e`](https://github.com/adobe/spectrum-design-data/commit/b802a8efd777c5f3b55978f604495fcc998f9ae1) Thanks [@GarthDB](https://github.com/GarthDB)! - A manifest field's position and shape are now checked.
+
+  `MANIFEST-017` reports an `extensions/fields` entry whose `serialization.position` a foundation
+  field already holds (an error, unless the same manifest replaces that field), or that another
+  manifest field holds (a warning, as manifest order then decides the legacy key).
+
+  `MANIFEST-018` reports an entry with no `name`, no `serialization.position` or an unknown
+  `impliesTokenTier`. The CLI now reports it with that code instead of a bare schema error, and
+  `diagnoseManifest` reports it instead of `SPEC-082`.
+
+  A field without `impliesTokenTier` implies no tier everywhere, including a dataset `fields/` folder
+  written by `platform apply`. A field that reuses a foundation name without `op: replace` was and
+  stays `MANIFEST-016`.
+
+- [#2622](https://github.com/adobe/spectrum-design-data/pull/2622) [`3281ab4`](https://github.com/adobe/spectrum-design-data/commit/3281ab457e3a41f67c576c14357ebdc963f73317) Thanks [@GarthDB](https://github.com/GarthDB)! - A field a platform manifest declares in `extensions/fields/` is now added to the applied graph's
+  field catalog.
+
+  Its position, validation, scope, tiers, `valueType` and `excludeFromLegacyKey` reach naming and
+  specificity as a foundation field's do. A manifest `include`, `exclude` or override query may name a
+  field the same manifest declares. A field without `impliesTokenTier` implies no tier. `op: replace`
+  of a foundation field still works, and a replace without `op` is still reported as `MANIFEST-016`.
+
+- [#2624](https://github.com/adobe/spectrum-design-data/pull/2624) [`86f0620`](https://github.com/adobe/spectrum-design-data/commit/86f0620bce09a65cf5911ef1b5bf0a8af36ee135) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `design-data platform promote` and `platform demote` for tokens and relationships.
+  - **spec/artifact-moves.md**: new "The commands" section (proposal required, uuid copied, stub left
+    on demotion, basis entries for other platforms, refusals), registry term and field rows, and
+    `MANIFEST-008` as the single-owner rule.
+  - **rules/rules.yaml**: `MANIFEST-008` accepts the deprecated stub a demotion to this platform
+    leaves. `MANIFEST-009` also compares a token or relationship `uuid` held by a peer manifest (info
+    when equal, error when different). `SPEC-077` stays reserved.
+  - **spec/manifest.md**: the same-uuid case is specified, and promoting a rename is refused.
+  - **conformance**: manifest-canonical cases for the stub exception and the peer `uuid` check.
+  - **wasm**: the new `MANIFEST-008` and `MANIFEST-009` behavior reaches `diagnoseManifest`.
+
+## 0.50.0
+
+### Minor Changes
+
+- [#2608](https://github.com/adobe/spectrum-design-data/pull/2608) [`19936f6`](https://github.com/adobe/spectrum-design-data/commit/19936f6e3df13599df4978321fd7ea3400c39d66) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `Dataset.diffPlatform(manifest, pin?)`, which diffs the foundation against the foundation with a
+  platform manifest applied and returns the `design-data platform diff --json` document as data:
+  `{ base, head, diff: { changes, resolved }, diagnostics, error? }`. Each change carries its
+  `provenance` (the manifest entries behind it). `diagnostics` is what `diagnoseManifest` reports. A
+  manifest that cannot be applied returns `diagnostics` and `error` (no `diff`) instead of throwing;
+  `error` is absent when the manifest applies, as in `applyPlatformChecked`. The dataset is not
+  modified.
+
+### Patch Changes
+
+- [#2609](https://github.com/adobe/spectrum-design-data/pull/2609) [`4ca1f5e`](https://github.com/adobe/spectrum-design-data/commit/4ca1f5e7a6466b186f8533a19ae28bed128f2e70) Thanks [@GarthDB](https://github.com/GarthDB)! - Give every component, field, mode set, mode and registry term a stable `uuid`.
+
+  Each of the 97 components, 33 fields, 3 mode sets, 7 modes and 814 registry terms now carries a
+  version 4 `uuid`, the same format as a token's. Mode entries move from a plain string to
+  `{ "name", "uuid" }`; the names are unchanged. Names and ids stay the lookup keys. Validation,
+  status, primer, legacy output, spec sheets and platform output are unchanged. The CLI's embedded
+  registry copy (`registry_data.rs`) is regenerated to include the uuids.
+
+## 0.49.0
+
+### Minor Changes
+
+- [#2587](https://github.com/adobe/spectrum-design-data/pull/2587) [`fb605af`](https://github.com/adobe/spectrum-design-data/commit/fb605afbc901757d9ca8948216395d259f23adc4) Thanks [@GarthDB](https://github.com/GarthDB)! - `Dataset` can now check a platform manifest and return the findings as data instead of a thrown
+  string.
+  - `diagnoseManifest(manifest, pin?)` returns `{ code, severity, message, target?, entry? }[]` for
+    the manifest checks (MANIFEST-001 to MANIFEST-013, SPEC-082, SPEC-132, and extensions that shadow
+    a foundation name). It does not change the dataset. The manifest arrives with its `extensions/`
+    merged inline, as for `applyPlatform`. `pin` is the release the project pins, for MANIFEST-002.
+  - `applyPlatformChecked(manifest, pin?)` applies the manifest like `applyPlatform` but returns
+    `{ modeSetRestrictions, diagnostics, error? }`; a manifest that cannot be applied sets `error` and
+    leaves the dataset unchanged.
+
+  `applyPlatform` is unchanged: it still throws on a bad manifest.
+
+### Patch Changes
+
+- [#2592](https://github.com/adobe/spectrum-design-data/pull/2592) [`1cf7fa7`](https://github.com/adobe/spectrum-design-data/commit/1cf7fa73e1abffdfd74fefa58d592aba4ff463f7) Thanks [@GarthDB](https://github.com/GarthDB)! - `diagnoseManifest` is about 5x faster on the real foundation, with identical diagnostics.
+  - **sdk/core/src/validate/rules/spec055.rs**: the `$ref` check builds the set of relationship `uuid`
+    and `setUuid` anchors once, not one scan of every relationship per unresolved `$ref`.
+  - **sdk/core/src/validate/rules/manifest_canonical.rs**: MANIFEST-010, 011 and 012 share one set of
+    override query keys per call, built only when an override target is a query.
+
+- [#2589](https://github.com/adobe/spectrum-design-data/pull/2589) [`c44b18b`](https://github.com/adobe/spectrum-design-data/commit/c44b18be5cbd81143711e5768b6d4bfc41d73c3b) Thanks [@GarthDB](https://github.com/GarthDB)! - New check `MANIFEST-014` (`manifest-mode-value-is-in-set`, warning): a mode value in a platform
+  manifest that is not a mode of the mode set it names. It covers an `extensions/tokens` token's
+  `name`, an `overrides[]` rename's `name`, and a `modeSetRestrictions` `allowed` list, for example a
+  token with `"interfaceLevel": "nope"` on a set that holds `base` and `elevated`. The engine keeps
+  such a value and no context of the set selects it, so before this the token silently never applied.
+
+  The value is judged against the mode set as the manifest leaves it, after every `addMode`,
+  `removeMode`, `setDefault`, `remove` and whole-set edit, so a manifest that adds a mode with
+  `addMode` and then uses it is clean in any file order. `validate-manifest`, `platform doctor`,
+  `validate` and `diagnose_manifest` report it. No manifest in `platforms/` changes.
+
+## 0.48.4
+
+### Patch Changes
+
+- [#2583](https://github.com/adobe/spectrum-design-data/pull/2583) [`77e7bd6`](https://github.com/adobe/spectrum-design-data/commit/77e7bd6c35a3baae0aecff99877c38dc6f8e3b03) Thanks [@GarthDB](https://github.com/GarthDB)! - `scaleIndex` in a token name object must now be an integer, in the foundation and in platform
+  `extensions/` tokens. The token schema declares it `integer`, and the new error SPEC-137
+  (`scale-index-integer`) rejects text (`"100"`) or a fraction in any token, so `design-data validate`
+  fails on both. Before, the schema had no `scaleIndex` entry, so a platform extension had to write it
+  as text and rejected a number, while the foundation used numbers.
+
+  The 18 drop-shadow foundation tokens that held `"100"`, `"200"` or `"300"` (`color` in
+  `color-aliases`, and `blur`, `x` and `y` in `layout`) now hold integers, for consistency. Their
+  uuids, names, values and legacy keys are unchanged, and so is the legacy output. The 624 imported
+  iOS tokens and the iOS override importer use integers too.
+
+  Consumers now see `scaleIndex` as a number: `query --format json` and other readers of these records
+  get a number for the 18 foundation tokens and the 624 iOS tokens.
+
+  The manifest spec says the rename collision check ignores number versus text, and `basis.name`
+  compares `scaleIndex` exactly.
+
+  Migration: write `"scaleIndex": 100`, not `"scaleIndex": "100"`, in any token.
+
+## 0.48.3
+
+### Patch Changes
+
+- [#2574](https://github.com/adobe/spectrum-design-data/pull/2574) [`fd7b902`](https://github.com/adobe/spectrum-design-data/commit/fd7b902cef56a6943f129816ddfa500e78574c8e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a demo to the action-bar `action-group` slot.
+  - **components/action-bar.json**: the slot declares three action-button
+    fills, so every slot-hosting component has a demo (the `sdk-wasm:test`
+    content-controls check expects one).
+  - **sdk/core/tests**: the demo host count rises from 16 to 17 and the
+    action-bar demo golden is added.
+
+- [#2563](https://github.com/adobe/spectrum-design-data/pull/2563) [`deee912`](https://github.com/adobe/spectrum-design-data/commit/deee912a6b9418264c2e0f4c03409a73239f924f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a visual recipe for action-bar.
+  - The bar draws its container (height, minimum width, padding, rounding, background and
+    drop shadow), the close button, the item counter and the actions, in light, dark and
+    wireframe and on the desktop and mobile scales.
+  - action-bar gains a `text` option (the item counter) and an `action-group` slot that takes
+    the action buttons. A `content` anatomy part holds the close button and the counter, so the
+    4px gap between them and the 24px gap before the actions are both drawn.
+  - Not drawn yet: the emphasized variant, and the border in the dark theme.
+
+- [#2564](https://github.com/adobe/spectrum-design-data/pull/2564) [`fc790ad`](https://github.com/adobe/spectrum-design-data/commit/fc790ade0df4eabc26330129d249f05c863750c1) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the visual recipe for avatar-group.
+  - The avatars slot draws each avatar through the avatar recipe, with a
+    stroke, side by side. Figma overlaps them by a quarter of the avatar
+    size; that is not drawn yet (no overlap token, and a numeric size
+    condition does not match in the engine).
+  - The label is an optional part (`presentWhen` the `label` option is
+    set); with it off the group draws no label and no gap.
+  - Add a four-avatar demo, goldens and snapshots; avatar-group moves from
+    L2 to L3.
+
 ## 0.48.2
 
 ### Patch Changes
