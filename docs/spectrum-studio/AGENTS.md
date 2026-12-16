@@ -45,7 +45,7 @@ This package lives at `docs/spectrum-studio` in the `adobe/spectrum-design-data`
 
 - **Tests:** this package keeps `tsx` check scripts (`tests/*.ts`) and Playwright instead of AVA (see the package exceptions in the root `TOOLING_STANDARDS.md`). `test:ci` runs the complete non-browser inventory, including typing, lint and builds. Historical failing-check records in `docs/known-debt.md` are not a current baseline.
 - **Task tracking:** debt stays in `docs/known-debt.md` (Working rule 5), not in beads (`bd`). The root `bd` rule applies to monorepo-level work.
-- **Reference data:** the design-data reference is the monorepo itself (`packages/design-data`, `packages/design-data-spec`). `DESIGN_DATA_PATH` overrides it to compare against another checkout.
+- **Reference data:** release status and runtime Migration comparisons use the locally fetched `origin/main` snapshot of `packages/design-data` and `packages/design-data-spec`. Packaged builds bundle that snapshot. Checkout-oriented scripts may still use `DESIGN_DATA_PATH`; it does not redefine runtime Released status.
 - **Moon tasks:** `moon run spectrum-studio:test` runs the complete CI profile. The local `:typecheck`, `:lint` and `:build` entries use the bounded runner; CI already includes their coverage without launching duplicate jobs. Browser tasks require selected checks through the browser profile.
 - **Node:** the monorepo toolchain pins Node 22.12.0 (Vite 8 needs `^20.19.0 || >=22.12.0`).
 
@@ -83,6 +83,7 @@ publishing any discussion or reply. Beads access for this workflow is read-only.
 | Saving, Changes, Impact                           | `src/features/changelog/`, `src/features/impact/`, `src/features/edit-session/` | `authoring-lifecycle`                        |
 | Alignment with design-data, Analysis page         | `src/features/design-data/`, `src/data/design-data-gaps.json`                   | `design-data-contract`                       |
 | UI, components, previews                          | `src/components/`, `src/panels/`, `src/views/`                                  | `component-catalog`                          |
+| View mode guides (decorative structure overlays)  | `src/components/viewGuides.ts`, `src/components/ViewGuideOverlays.tsx`          | `view-mode-guides`                           |
 | Toasts, delete confirmations, Undo                | `src/features/notifications/`, `src/components/notifications/`                  | `notifications`                              |
 
 **Data flow:** foundation formulas → primitive tokens (per mode) → code export and previews. Preview, tokens and export all read from the same generator. Edits are tracked by the change log and counted in Impact.

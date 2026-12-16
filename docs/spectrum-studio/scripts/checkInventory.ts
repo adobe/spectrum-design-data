@@ -268,6 +268,8 @@ export function checkInventory(
         "color-view-groups.ts",
         "formula-explain.ts",
         "opacity-view-groups.ts",
+        "view-guides.ts",
+        "foundation-token-lookup.ts",
         "branch-name.ts",
         "editor-picker-sources.ts",
         "presets.ts",
@@ -277,27 +279,28 @@ export function checkInventory(
         "home-hero-dots.ts",
         "studio-manifest.ts",
         "manifest-comparison.ts",
+        "main-reference.ts",
+        "token-release-status.ts",
+        "analysis-packaged-reference.ts",
       ].includes(file)
         ? { ...check, scope: "element", resources: "small" }
-        : file === "analysis-packaged-reference.ts"
-          ? { ...check, requires: ["analysis-wasm-build-sdk"] }
-          : file === "data-vis-export.ts"
-            ? {
-                ...check,
-                requires: ["adapter-build"],
-                env: {
-                  DATA_VIS_BUNDLE_PATH: join(
-                    outputDirectory,
-                    "data-vis/data-vis.js",
-                  ),
-                },
-              }
-            : /^(?:authoring-(?:edit|startup)-performance|component-catalog-cache|gray-defaults|token-inventory)\.ts$/.test(
-                  file,
-                )
-              ? // A smaller heap makes V8 collect garbage before the 4 GiB process-tree limit.
-                { ...check, args: ["--max-old-space-size=512", ...check.args] }
-              : check;
+        : file === "data-vis-export.ts"
+          ? {
+              ...check,
+              requires: ["adapter-build"],
+              env: {
+                DATA_VIS_BUNDLE_PATH: join(
+                  outputDirectory,
+                  "data-vis/data-vis.js",
+                ),
+              },
+            }
+          : /^(?:authoring-(?:edit|startup)-performance|component-catalog-cache|gray-defaults|token-inventory)\.ts$/.test(
+                file,
+              )
+            ? // A smaller heap makes V8 collect garbage before the 4 GiB process-tree limit.
+              { ...check, args: ["--max-old-space-size=512", ...check.args] }
+            : check;
     }),
     {
       ...tsx("analysis-reference-performance-work", [

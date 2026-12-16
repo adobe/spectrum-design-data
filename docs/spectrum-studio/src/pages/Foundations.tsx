@@ -22,7 +22,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { LoadingIndicator } from "../components/LoadingIndicator";
+import { PageSkeleton } from "../components/PageSkeleton";
 import { ViewSwitcher } from "../views/ViewSwitcher";
 import { SavedAgentSkills } from "../views/AgentSkillsView";
 import { subPanelTabSelectionAtom } from "../state/view/subPanelTabs";
@@ -198,7 +198,7 @@ function FoundationEditor({ header }: { header?: ReactNode }) {
       dataVis ? (
         <Suspense
           fallback={
-            <LoadingIndicator size="L" aria-label="Loading data vis examples" />
+            <PageSkeleton variant="content" label="Loading data vis examples" />
           }
         >
           <DataVisElements />
@@ -206,7 +206,7 @@ function FoundationEditor({ header }: { header?: ReactNode }) {
       ) : (
         <Suspense
           fallback={
-            <LoadingIndicator size="L" aria-label="Loading color evaluation" />
+            <PageSkeleton variant="content" label="Loading color evaluation" />
           }
         >
           <ColorEvaluation />
@@ -236,7 +236,7 @@ function FoundationEditor({ header }: { header?: ReactNode }) {
       ) : (
         <Suspense
           fallback={
-            <LoadingIndicator size="L" aria-label="Loading color analysis" />
+            <PageSkeleton variant="content" label="Loading color analysis" />
           }
         >
           <ColorAnalyze />
@@ -264,7 +264,7 @@ function FoundationEditor({ header }: { header?: ReactNode }) {
       ) : (
         <Suspense
           fallback={
-            <LoadingIndicator size="L" aria-label="Loading code evaluation" />
+            <PageSkeleton variant="content" label="Loading code evaluation" />
           }
         >
           <CssExport />
