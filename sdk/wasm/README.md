@@ -164,7 +164,16 @@ try {
 Results retain the query ID, selected record ID, label, context, structured
 value, alias chain and diagnostic. Missing optional results are `null`.
 Ambiguous identities, cycles and missing references remain diagnostics, not
-silently selected values. Free replaced resolvers to release their Rust memory.
+silently selected values. When siblings tie, or the context lacks an axis the
+concept needs, `selectedId` and `label` are `null` too. When `modeSets` is
+not empty, a context axis or mode it does not declare is a diagnostic; with an
+empty `modeSets` the context is not checked. Free replaced resolvers to
+release their Rust memory.
+
+`ValueResolver` takes token records only, not a `Dataset`. Use it for batches
+that need a per-query diagnostic, such as comparison reports. Use
+`Dataset.resolve` to resolve one token in a loaded dataset. Both match contexts
+with the same cascade rules.
 
 ### Legacy compatibility output
 

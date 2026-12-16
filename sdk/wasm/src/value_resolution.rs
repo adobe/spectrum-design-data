@@ -12,6 +12,7 @@ use crate::error::js_err;
 pub struct ValueResolutionRecord {
     id: String,
     source: String,
+    #[tsify(type = "unknown")]
     raw: serde_json::Value,
 }
 
@@ -55,6 +56,7 @@ pub struct ValueResolutionResult {
     selected_id: Option<String>,
     label: Option<String>,
     context: HashMap<String, String>,
+    #[tsify(type = "unknown")]
     value: Option<serde_json::Value>,
     chain: Vec<String>,
     issue: Option<String>,

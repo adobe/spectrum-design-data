@@ -75,10 +75,13 @@ string or a `{ "name": ..., "uuid": ... }` object, as in dataset mode sets.
 The JSON result has one entry per query: `id`, `selectedId`, `label`, `context`,
 `value`, `chain`, and `issue`. Concept selection uses the core cascade resolver:
 filter incompatible contexts, then apply declared-default specificity. UUID
-references retain exact targets. Unavailable targets, cycles, duplicate UUIDs,
-ambiguous siblings, and missing or incompatible contexts return a null value and a
-diagnostic. They never substitute an arbitrary value. Malformed batches fail
-the command with a nonzero exit status.
+references retain exact targets. Unavailable targets, cycles, duplicate ids or
+UUIDs, null values, ambiguous siblings, and missing or incompatible contexts
+return a null value and a diagnostic; tied or incomplete selections also return
+a null `selectedId` and `label`. When `modeSets` is not empty, a context axis or
+mode it does not declare is a diagnostic. They never substitute an arbitrary
+value. The command always prints JSON to standard output and reads only
+standard input. Malformed batches fail the command with a nonzero exit status.
 
 ## Configuration
 
