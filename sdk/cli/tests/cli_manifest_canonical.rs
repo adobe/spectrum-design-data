@@ -519,3 +519,81 @@ fn renaming_a_foundation_mode_set_is_manifest_013() {
             .stdout(contains("MANIFEST-013"));
     }
 }
+
+fn new_field(name: &str, position: u64) -> Value {
+    json!({"name": name, "kind": "semantic", "registry": null, "validation": "none",
+        "serialization": {"position": position}, "required": false})
+}
+
+#[test]
+fn a_field_at_a_foundation_position_is_manifest_017_error() {
+    // `property` holds position 9.
+    let dir = project(
+        json!({}),
+        &[("extensions/fields/f.json", new_field("zzFeel", 9))],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .code(1)
+        .stderr(contains("MANIFEST-017 (validate-manifest)"))
+        .stderr(contains("foundation field 'property'"));
+    run(dir.path(), &["platform", "doctor"])
+        .failure()
+        .stdout(contains("MANIFEST-017"));
+}
+
+#[test]
+fn two_manifest_fields_at_one_position_warn_manifest_017() {
+    let dir = project(
+        json!({}),
+        &[
+            ("extensions/fields/a.json", new_field("zzFeel", 50)),
+            ("extensions/fields/b.json", new_field("zzTone", 50)),
+        ],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-017 (validate-manifest)"))
+        .stderr(contains("manifest field 'zzFeel'"));
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("warn canonical"));
+}
+
+#[test]
+fn a_field_with_a_free_position_and_no_tier_is_clean() {
+    let dir = project(
+        json!({}),
+        &[("extensions/fields/f.json", new_field("zzFeel", 50))],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(predicates::str::contains("MANIFEST-017").not());
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("ok   canonical"));
+}
+
+#[test]
+fn a_field_without_a_name_or_position_is_manifest_018_not_a_raw_schema_error() {
+    for (record, what) in [
+        (
+            json!({"kind": "semantic", "registry": null, "validation": "none",
+                "serialization": {"position": 50}}),
+            "`name`",
+        ),
+        (
+            json!({"name": "zzFeel", "kind": "semantic", "registry": null, "validation": "none"}),
+            "`serialization.position`",
+        ),
+        (
+            json!({"name": "zzFeel", "kind": "semantic", "registry": null, "validation": "none",
+                "serialization": {"position": 50}, "impliesTokenTier": "bogus"}),
+            "`impliesTokenTier`",
+        ),
+    ] {
+        let dir = project(json!({}), &[("extensions/fields/f.json", record)]);
+        run(dir.path(), &["platform", "doctor"])
+            .failure()
+            .stdout(contains("MANIFEST-018"));
+        run(dir.path(), &["validate-manifest"])
+            .failure()
+            .stderr(contains("MANIFEST-018 (validate-manifest)"))
+            .stderr(contains(what));
+    }
+}

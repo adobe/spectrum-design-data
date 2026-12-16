@@ -1091,7 +1091,9 @@ impl TokenGraph {
             .and_then(Value::as_array)
         {
             let merged = self.registry().with_extra_fields(fields).map_err(|why| {
-                CoreError::ParseError(format!("platform manifest extensions.fields: {why}"))
+                CoreError::ParseError(format!(
+                    "MANIFEST-018 (validate-manifest): platform manifest extensions.{why}"
+                ))
             })?;
             self.set_registry(std::sync::Arc::new(merged));
         }
@@ -4314,7 +4316,11 @@ mod tests {
         let err = g
             .apply_platform_manifest(&json!({"extensions": {"fields": [{"name": "bad"}]}}))
             .unwrap_err();
-        assert!(err.to_string().contains("serialization.position"), "{err}");
+        let msg = err.to_string();
+        assert!(
+            msg.contains("MANIFEST-018") && msg.contains("serialization.position"),
+            "{msg}"
+        );
     }
 
     #[test]
