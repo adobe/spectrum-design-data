@@ -1065,3 +1065,87 @@ fn an_equal_record_in_the_target_is_only_removed_from_the_source() {
         .path("platforms/fixture/extensions/relationships/mine.json")
         .exists());
 }
+
+#[test]
+fn the_default_version_comes_from_the_target_manifest() {
+    let s = Scratch::new();
+    s.set_manifest("other", json!({"foundationVersion": "7.7.7"}));
+    s.set_manifest("fixture", json!({"foundationVersion": "2.2.2"}));
+    s.pm("fixture", "other", M_TOKEN, &[]).success();
+    let moved = uuid_in(&s.read(OTHER_TOKENS), M_TOKEN).unwrap();
+    assert_eq!(moved["lifecycle"]["moves"][0]["version"], "7.7.7");
+    // --version wins.
+    let s = Scratch::new();
+    s.pm("fixture", "other", M_TOKEN, &["--version", "9.9.9"])
+        .success();
+    let moved = uuid_in(&s.read(OTHER_TOKENS), M_TOKEN).unwrap();
+    assert_eq!(moved["lifecycle"]["moves"][0]["version"], "9.9.9");
+}
+
+#[test]
+fn rerunning_an_interrupted_move_with_other_arguments_completes_it() {
+    for changed in ["version", "proposal", "date"] {
+        let s = Scratch::new();
+        write(&s.path("docs/proposals/002-other.md"), "# other\n");
+        rename_platforms(&s, "zplatforms");
+        let src_dir = s.path("zplatforms/fixture/extensions/tokens");
+        set_mode(&src_dir, 0o555);
+        s.pm("fixture", "other", M_TOKEN, &["--date", "2026-12-15"])
+            .failure();
+        set_mode(&src_dir, 0o755);
+        let again: Vec<&str> = match changed {
+            "version" => vec!["--version", "3.0.0", "--date", "2026-12-15"],
+            "date" => vec!["--date", "2027-01-01"],
+            _ => vec!["--date", "2026-12-15"],
+        };
+        let r = if changed == "proposal" {
+            s.run(&[
+                "platform",
+                "move",
+                "fixture",
+                "other",
+                "--entry",
+                M_TOKEN,
+                "--proposal",
+                "docs/proposals/002-other.md",
+                "--date",
+                "2026-12-15",
+            ])
+        } else {
+            s.pm("fixture", "other", M_TOKEN, &again)
+        };
+        r.success();
+        let mine = s.read("zplatforms/fixture/extensions/tokens/mine.tokens.json");
+        assert!(uuid_in(&mine, M_TOKEN).is_none(), "{changed}");
+        let moved = uuid_in(
+            &s.read("zplatforms/other/extensions/tokens/mine.tokens.json"),
+            M_TOKEN,
+        )
+        .unwrap();
+        assert_eq!(
+            moved["lifecycle"]["moves"].as_array().unwrap().len(),
+            1,
+            "{changed}"
+        );
+    }
+}
+
+#[test]
+fn a_real_run_with_json_prints_only_json() {
+    let s = Scratch::new();
+    for verb in ["promote", "demote"] {
+        let (entry, platform) = if verb == "promote" {
+            (M_TOKEN, "fixture")
+        } else {
+            (F_OTHER, "fixture")
+        };
+        let out = s.mv(verb, platform, entry, &["--json"]).success();
+        let text = String::from_utf8(out.get_output().stdout.clone()).unwrap();
+        serde_json::from_str::<Value>(&text).unwrap_or_else(|e| panic!("{verb}: {e}: {text}"));
+    }
+    let out = s.pm("fixture", "other", M_REL, &["--json"]).success();
+    let text = String::from_utf8(out.get_output().stdout.clone()).unwrap();
+    let v: Value = serde_json::from_str(&text).unwrap_or_else(|e| panic!("move: {e}: {text}"));
+    assert_eq!(v["dryRun"], false);
+    assert!(uuid_in(&s.read(OTHER_RELS), M_REL).is_some());
+}

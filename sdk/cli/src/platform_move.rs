@@ -712,11 +712,13 @@ fn finish(
                 })?;
         }
     }
-    apply_outputs(outputs)?;
-    println!(
-        "done. Run `moon run design-data:validate`, `platform doctor <id>` for each platform and \
-         the legacy-output check, then add a changeset."
-    );
+    apply_outputs(outputs, json)?;
+    if !json {
+        println!(
+            "done. Run `moon run design-data:validate`, `platform doctor <id>` for each platform \
+             and the legacy-output check, then add a changeset."
+        );
+    }
     Ok(ExitCode::SUCCESS)
 }
 
@@ -1319,7 +1321,7 @@ fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
 
 /// Apply the outputs: every add first, then the removals. On a failure nothing later is
 /// attempted, and the error names what was written and what was not.
-fn apply_outputs(out: Outputs) -> miette::Result<()> {
+fn apply_outputs(out: Outputs, quiet: bool) -> miette::Result<()> {
     let total: Vec<String> = out
         .adds
         .iter()
@@ -1331,8 +1333,10 @@ fn apply_outputs(out: Outputs) -> miette::Result<()> {
         let left: Vec<&String> = total.iter().filter(|p| !written.contains(p)).collect();
         miette::miette!(
             "failed to {what} {}: {e}\nwritten before the failure: {}\nnot written: {}\nevery \
-             record is still in at least one tree; fix the cause and run the move again after \
-             restoring the written files (`git checkout` them) if it reports a half-done move",
+             record is still in at least one tree; fix the cause and run the command again. \
+             `platform move` completes a half-done move when run again; after promote or \
+             demote, restore the written files (`git checkout` them) first if it reports a \
+             half-done move",
             at.display(),
             if written.is_empty() {
                 "nothing".to_string()
@@ -1348,7 +1352,9 @@ fn apply_outputs(out: Outputs) -> miette::Result<()> {
     for (path, text) in &out.adds {
         write_atomic(path, text).map_err(|e| fail(&written, path, "write", e))?;
         written.push(path.display().to_string());
-        println!("wrote {}", path.display());
+        if !quiet {
+            println!("wrote {}", path.display());
+        }
     }
     for (path, text) in &out.rest {
         match text {
@@ -1356,11 +1362,13 @@ fn apply_outputs(out: Outputs) -> miette::Result<()> {
             None => std::fs::remove_file(path).map_err(|e| fail(&written, path, "delete", e))?,
         }
         written.push(path.display().to_string());
-        println!(
-            "{} {}",
-            if text.is_some() { "wrote" } else { "deleted" },
-            path.display()
-        );
+        if !quiet {
+            println!(
+                "{} {}",
+                if text.is_some() { "wrote" } else { "deleted" },
+                path.display()
+            );
+        }
     }
     Ok(())
 }
