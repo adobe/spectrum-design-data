@@ -19,6 +19,7 @@ import { useComparisonWork } from "./features/changelog/useComparisonWork";
 import { PreviewSurfaceProvider } from "./components/PreviewSurfaceProvider";
 import { providerTextStyles, useBodyTextStyles } from "./utils/spectrumChrome";
 import { NumericDraftProvider } from "./features/edit-session/NumericDraftProvider";
+import { useLoadAnalysisReference } from "./features/design-data/useAnalysisReference";
 
 function ApplicationWork() {
   const storageIssues = useAtomValue(persistenceIssuesAtom);
@@ -39,6 +40,7 @@ function ApplicationWork() {
   usePaletteIntegrity();
   useDimensionArtifacts();
   useComparisonWork();
+  useLoadAnalysisReference();
   return null;
 }
 

@@ -4,7 +4,6 @@ import { useNotify } from "../../components/notifications/notificationContext";
 import {
   ActionButton,
   AlertDialog,
-  Badge,
   Button,
   ButtonGroup,
   Content,
@@ -47,8 +46,10 @@ import {
   type TaxonomyDocument,
 } from "../../features/taxonomy/model";
 import {
+  applicableModeSetIds,
   createDialogDraft,
   dialogClassification,
+  dialogRowsForMode,
   resolveDialogTokens,
   type TokenDialogDraft,
 } from "../../features/tokens/dialogModel";
@@ -73,6 +74,8 @@ import {
   overrideContrastMessage,
 } from "../../features/tokens/colorOutput";
 import { resolveColorDocument } from "../../features/color-system/resolution";
+import { useTokenReleaseStatus } from "../../features/tokens/useTokenReleaseStatus";
+import { TokenStatusBadge } from "../../views/tokens/TokenBrowserView";
 
 export interface TokenInspectorProps {
   token: BrowserToken;
@@ -82,7 +85,6 @@ export interface TokenInspectorProps {
   modeSets: ModeSet[];
   modeKey: string;
   isEditing: boolean;
-  releasedIds: ReadonlySet<string>;
   settings: ColorOutputSettings;
   colorSystem: ColorSystemDocument;
   aliases: BrowserToken[];
@@ -217,13 +219,23 @@ export function TokenInspector(props: TokenInspectorProps) {
   const aliasToken = aliasSourceToken(token);
   const editable = isEditing && !original.alias;
   const deprecated = draft.deprecated;
-  const released = props.releasedIds.has(token.id);
-  const status = deprecated ? "Deprecated" : released ? "Released" : "Draft";
-  const version = deprecated
-    ? token.lifecycle?.deprecatedIn
-    : released
-      ? token.lifecycle?.introduced
-      : undefined;
+  const release = useTokenReleaseStatus(
+    {
+      ...token,
+      rowId:
+        dialogRowsForMode(rows, draft.modeKey).find(
+          (row) => row.token.id === token.id,
+        )?.rowId ?? token.rowId,
+      status: deprecated ? "deprecated" : "draft",
+    },
+    draft.modeKey,
+    undefined,
+    { edits, modeSets: props.modeSets },
+  );
+  const version =
+    release.lifecycle === "deprecated"
+      ? release.deprecatedIn
+      : release.introduced;
   const generated =
     !token.manual &&
     !token.paletteColorId &&
@@ -262,11 +274,7 @@ export function TokenInspector(props: TokenInspectorProps) {
       props.isLoading,
     ],
   );
-  const applicableIds = new Set(
-    rows
-      .filter((row) => row.token.id === token.id)
-      .flatMap((row) => modePairs(row.context).map(([id]) => id)),
-  );
+  const applicableIds = applicableModeSetIds(token.id, rows);
   const modeSets = props.modeSets.filter(
     (set) => applicableIds.has(set.id) && set.modes.length > 1,
   );
@@ -344,15 +352,8 @@ export function TokenInspector(props: TokenInspectorProps) {
         <Dialog size="L" isKeyboardDismissDisabled={!!pendingNavigation}>
           <Heading slot="title">{title}</Heading>
           <Header>
-            <Badge
-              variant={
-                deprecated ? "negative" : released ? "informative" : "neutral"
-              }
-              fillStyle="subtle"
-            >
-              {status}
-              {version ? ` v${version}` : ""}
-            </Badge>
+            <TokenStatusBadge status={release} />
+            {version && <Text>{`v${version}`}</Text>}
           </Header>
           <Content>
             <div
@@ -507,17 +508,17 @@ export function TokenInspector(props: TokenInspectorProps) {
                     />
                   </section>
                   <Picker
-                    label="Lifecycle status"
+                    label="Local deprecation"
                     labelPosition="top"
                     selectedKey={deprecated ? "deprecated" : "active"}
                     onSelectionChange={(key) =>
                       setDraft({ ...draft, deprecated: key === "deprecated" })
                     }
                   >
-                    <PickerItem id="active">
-                      {released ? "Released" : "Draft"}
+                    <PickerItem id="active">Not marked</PickerItem>
+                    <PickerItem id="deprecated">
+                      Marked for deprecation
                     </PickerItem>
-                    <PickerItem id="deprecated">Deprecated</PickerItem>
                   </Picker>
                 </>
               )}

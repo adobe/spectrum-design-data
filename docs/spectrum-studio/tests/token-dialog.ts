@@ -11,6 +11,7 @@ import {
   modePairs,
 } from "../src/features/tokens/tokenAssignments";
 import {
+  applicableModeSetIds,
   commitDialogDraft,
   createDialogDraft,
   resolveDialogTokens,
@@ -417,5 +418,93 @@ assert.throws(
       '[["a","1"],["b","1"]]',
     ),
   /Overlapping/,
+);
+const modeRow = (
+  id: string,
+  pairs: [string, string][],
+  referenceId?: string,
+): CanonicalAliasRow => ({
+  id,
+  rowId: `${id}-${JSON.stringify(pairs)}`,
+  name: id,
+  context: JSON.stringify(pairs),
+  token: { ...tokens[1], id, name: id, referenceId },
+});
+const combos = (
+  extra: (scheme: string, contrast: string, scale: string) => string,
+  id: string,
+) =>
+  ["light", "dark"].flatMap((scheme) =>
+    ["regular", "high"].flatMap((contrast) =>
+      ["medium", "large"].map((scale) =>
+        modeRow(
+          id,
+          [
+            ["scheme", scheme],
+            ["contrast", contrast],
+            ["scale", scale],
+          ],
+          extra(scheme, contrast, scale),
+        ),
+      ),
+    ),
+  );
+const green = ["light", "dark"].flatMap((scheme) =>
+  ["regular", "high"].map((contrast) =>
+    modeRow("green", [
+      ["scheme", scheme],
+      ["contrast", contrast],
+    ]),
+  ),
+);
+assert.deepEqual(
+  [
+    ...applicableModeSetIds("positive", [
+      ...green,
+      ...combos(() => "green", "positive"),
+    ]),
+  ].sort(),
+  ["contrast", "scheme"],
+  "An alias saved for every mode combination shows only its target's mode sets.",
+);
+assert.deepEqual(
+  [
+    ...applicableModeSetIds("switching", [
+      ...green,
+      modeRow("blue", []),
+      ...combos(
+        (_, __, scale) => (scale === "large" ? "blue" : "green"),
+        "switching",
+      ),
+    ]),
+  ].sort(),
+  ["contrast", "scale", "scheme"],
+  "A mode set in which the alias changes target is shown.",
+);
+assert.deepEqual(
+  [
+    ...applicableModeSetIds("chained", [
+      ...green,
+      modeRow("middle", [], "green"),
+      ...combos(() => "middle", "chained"),
+    ]),
+  ].sort(),
+  ["contrast", "scheme"],
+  "Mode sets follow a chain of aliases.",
+);
+assert.deepEqual(
+  [
+    ...applicableModeSetIds("loopA", [
+      modeRow("loopA", [["scheme", "light"]], "loopB"),
+      modeRow("loopB", [["scheme", "light"]], "loopA"),
+    ]),
+  ],
+  [],
+  "A reference loop does not run forever.",
+);
+assert.deepEqual(
+  [...applicableModeSetIds("green", green)].sort(),
+  ["contrast", "scheme"],
+  "Tokens without references keep their own mode sets.",
 );
 console.log("Token dialog reference, mode, freeze and usage checks passed.");

@@ -28,6 +28,9 @@ import {
 } from "../../features/taxonomy/model";
 import { categoryAllowsTier } from "../../features/tokens/tier";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { useTokenReleaseStatus } from "../../features/tokens/useTokenReleaseStatus";
+import { browserModeContextAtom } from "../../features/tokens/browserState";
+import { TokenStatusBadge } from "../../views/tokens/TokenBrowserView";
 
 const subduedTextStyles = style({ color: "neutral-subdued" });
 const errorTextStyles = style({ color: "negative" });
@@ -57,6 +60,7 @@ export function TokenDetailsDialog({
   onDeleteAlias,
 }: TokenDetailsDialogProps) {
   const token = tokens[0];
+  const mode = useAtomValue(browserModeContextAtom);
   const taxonomy = useAtomValue(taxonomyDocumentAtom);
   const [classification, setClassification] = useState<Classification>(
     token?.projection?.classification ?? {},
@@ -71,6 +75,23 @@ export function TokenDetailsDialog({
   );
   const [error, setError] = useState("");
   const [pending, setPending] = useState<BrowserTokenPatch | null>(null);
+  const release = useTokenReleaseStatus(
+    undefined,
+    undefined,
+    tokens.map((item) => ({
+      token: {
+        ...item,
+        status:
+          status === "deprecated" || status === "draft" ? status : item.status,
+        value:
+          canBulkEditValue(tokens) &&
+          (bulk ? value.trim() !== "" : value !== tokenValueText(item))
+            ? value
+            : item.value,
+      },
+      modeKey: mode.key,
+    })),
+  );
   if (!token) return null;
   const editable = isEditing && tokens.every((item) => !item.alias);
   const newlyDeprecated = tokens.filter((item) => item.status !== "deprecated");
@@ -306,18 +327,16 @@ export function TokenDetailsDialog({
                 isReadOnly={!editable || !canBulkEditValue(tokens)}
               />
               <Picker
-                label="Status"
+                label="Local deprecation"
                 selectedKey={status}
                 onSelectionChange={(key) => setStatus(String(key))}
                 isDisabled={!editable}
               >
                 {bulk && <PickerItem id="unchanged">Unchanged</PickerItem>}
-                <PickerItem id="draft">Draft</PickerItem>
-                <PickerItem id="deprecated">Deprecated</PickerItem>
-                {token.status === "released" && (
-                  <PickerItem id="released">Released</PickerItem>
-                )}
+                <PickerItem id="draft">Not marked</PickerItem>
+                <PickerItem id="deprecated">Marked for deprecation</PickerItem>
               </Picker>
+              <TokenStatusBadge status={release} />
               <p className={`tokenEditScope ${subduedTextStyles}`}>
                 Value scope:{" "}
                 {tokens.every((token) => token.dataVis?.static)

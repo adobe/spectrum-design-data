@@ -14,8 +14,44 @@ import {
 import { DEFAULT_COLOR_OUTPUT } from "../../features/color-system/outputSettings";
 import { commitDialogDraft } from "../../features/tokens/dialogModel";
 import { createColorDefaults } from "../../data/defaults";
+import { createStore, Provider } from "jotai";
+import { analysisReferenceStateAtom } from "../../features/design-data/referenceState";
+import { browserReleaseRecord } from "../../features/tokens/releaseStatus";
 
 function ControlledInspector(args: TokenInspectorProps) {
+  const [store] = useState(() => {
+    const store = createStore();
+    store.set(analysisReferenceStateAtom, {
+      status: "live",
+      generation: 0,
+      error: "",
+      reference: {
+        source: {
+          kind: "reference",
+          referenceOrigin: "fetched-main",
+          root: "Story fixture",
+          revision: "a".repeat(40),
+          hash: "fixture",
+          dirty: false,
+          version: "fixture",
+          validator: "fixture",
+        },
+        records: args.rows.map((row) =>
+          browserReleaseRecord(
+            { ...row.token, rowId: row.rowId },
+            args.edits,
+            row.context,
+          ),
+        ),
+        categories: ["tokens"],
+        schemas: [],
+        errors: [],
+        limitations: [],
+        inventoryStatus: "complete",
+      },
+    });
+    return store;
+  });
   const [open, setOpen] = useState(true);
   const [edits, setEdits] = useState(args.edits);
   const rows = inspectorRows(
@@ -27,7 +63,7 @@ function ControlledInspector(args: TokenInspectorProps) {
     (row) => row.token.id === args.token.id && row.context === inspectorModeKey,
   )!.token;
   return (
-    <>
+    <Provider store={store}>
       <ActionButton onPress={() => setOpen(true)}>Open token</ActionButton>
       {open && (
         <TokenInspector
@@ -45,7 +81,7 @@ function ControlledInspector(args: TokenInspectorProps) {
           }}
         />
       )}
-    </>
+    </Provider>
   );
 }
 const rows = inspectorRows();
@@ -61,7 +97,6 @@ const meta = {
     modeSets: inspectorModeSets,
     modeKey: inspectorModeKey,
     isEditing: false,
-    releasedIds: new Set(["primary", "replacement", "spacing", "shadow"]),
     settings: DEFAULT_COLOR_OUTPUT,
     colorSystem: createColorDefaults(),
     aliases: [],

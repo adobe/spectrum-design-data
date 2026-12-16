@@ -11,7 +11,6 @@ import {
 import {
   tokenDialogCatalogAtom,
   saveTokenDialogAtom,
-  shippedTokenIdsAtom,
 } from "../src/features/tokens/dialogState";
 import { browserTokenEditsAtom } from "../src/features/tokens/browserEdits";
 import {
@@ -33,6 +32,12 @@ import {
 } from "../src/features/modes/previewState";
 import { createMode } from "../src/features/modes/model";
 import { canonicalTokenModeKey } from "../src/features/tokens/browserModel";
+import {
+  browserReleaseRecord,
+  createReleaseReference,
+  tokenReleaseStatus,
+} from "../src/features/tokens/releaseStatus";
+import type { AnalysisInput } from "../src/features/design-data/comparison";
 
 const store = createStore();
 store.set(enterEditModeAtom);
@@ -46,9 +51,43 @@ const row = catalog.rows.find(
   (row) => row.token.type === "spacing" && !row.token.semantic,
 )!;
 assert.ok(row, "The shipped spacing fixture is available.");
-const provenance = store.get(shippedTokenIdsAtom);
-assert.equal(provenance.status, "ready");
-assert.ok(provenance.status === "ready" && provenance.ids.has(row.token.id));
+const published = browserReleaseRecord(
+  { ...row.token, rowId: row.rowId },
+  {},
+  row.context,
+);
+const reference: AnalysisInput = {
+  source: {
+    kind: "reference",
+    referenceOrigin: "fetched-main",
+    root: "fixture",
+    hash: "fixture",
+    revision: "fixture",
+    dirty: false,
+    version: "fixture",
+    validator: "fixture",
+  },
+  records: [published],
+  categories: ["tokens"],
+  schemas: [],
+  errors: [],
+  limitations: [],
+  inventoryStatus: "complete",
+};
+const provenance = createReleaseReference(reference);
+assert.equal(
+  tokenReleaseStatus(published, provenance, {}).lifecycle,
+  "released",
+);
+assert.equal(
+  tokenReleaseStatus(
+    published,
+    createReleaseReference({ ...reference, records: [] }),
+    {},
+  ).assignment,
+  "unassigned",
+  "Studio-shipped membership alone is not release evidence.",
+);
 const initial = store.get(authoringSnapshotAtom);
 const draft = createDialogDraft(row.token, row.context);
 const value = Number(row.token.value) + 1;
@@ -89,6 +128,25 @@ const emitted = updated.rows.find(
     candidate.token.id === row.token.id && candidate.context === row.context,
 )!;
 const exportedValue = canonicalTaxonomyValue(emitted, updated.rows);
+const editedRelease = tokenReleaseStatus(
+  browserReleaseRecord(
+    { ...emitted.token, rowId: emitted.rowId },
+    {},
+    emitted.context,
+  ),
+  provenance,
+  {},
+);
+assert.equal(
+  editedRelease.lifecycle,
+  "released",
+  "Editing a published token does not undo its release.",
+);
+assert.equal(
+  editedRelease.verdict,
+  "fail",
+  "The edited value is assessed independently of release.",
+);
 assert.equal("value" in exportedValue && exportedValue.value, value);
 const defaults = createDefaultSnapshot();
 const authored = compareAuthoring(defaults, working);
@@ -167,6 +225,24 @@ assert.deepEqual(canonicalTaxonomyValue(latestShadow, effective.rows), {
 });
 store.set(cancelEditAtom);
 assert.deepEqual(store.get(browserTokenEditsAtom), initial.browserTokenEdits);
+const cancelled = store.get(tokenDialogCatalogAtom);
+if (cancelled.status !== "ready") throw new Error(cancelled.error);
+const cancelledRow = cancelled.rows.find(
+  (candidate) => candidate.rowId === row.rowId,
+)!;
+assert.equal(
+  tokenReleaseStatus(
+    browserReleaseRecord(
+      { ...cancelledRow.token, rowId: cancelledRow.rowId },
+      {},
+      cancelledRow.context,
+    ),
+    provenance,
+    {},
+  ).verdict,
+  "pass",
+  "Cancel restores comparison agreement without changing release identity.",
+);
 console.log(
   "Token dialog atomic Save, conflict, reload, Changes, components and Cancel checks passed.",
 );
@@ -189,12 +265,19 @@ const tableForCatalog = () => {
   );
   for (const parent of table)
     for (const child of parent.children)
-      assert.equal(
+      assert.deepEqual(
         child.token,
-        catalogTokens.get(
-          JSON.stringify([parent.token?.id, child.modeContext]),
-        ),
-        "Every displayed value comes directly from the shared catalog.",
+        {
+          ...catalogTokens.get(
+            JSON.stringify([parent.token?.id, child.modeContext]),
+          ),
+          rowId: current.rows.find(
+            (row) =>
+              row.token.id === parent.token?.id &&
+              row.context === child.modeContext,
+          )?.rowId,
+        },
+        "Displayed values and emitted UUIDs come directly from the shared catalog.",
       );
   return table;
 };

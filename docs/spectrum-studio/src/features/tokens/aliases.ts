@@ -13,6 +13,9 @@ export interface AliasDocument {
   tokens: AliasToken[];
 }
 
+export const aliasRowId = (id: string, context: string) =>
+  tokenUuid(`compatibility-alias-row:v1:${id}:${context}`);
+
 export interface AliasTarget {
   id: string;
   rowId?: string;
@@ -298,7 +301,7 @@ export function aliasReferencePacket(
           `Alias "${token.name}" has no emitted target in this mode context.`,
         );
       return {
-        uuid: tokenUuid(`compatibility-alias-row:v1:${token.id}:${context}`),
+        uuid: aliasRowId(token.id, context),
         aliasId: token.id,
         name: token.name,
         $ref: target.rowId,

@@ -14,7 +14,9 @@ import AlertTriangle from "@react-spectrum/s2/icons/AlertTriangle";
 import { Focusable } from "react-aria-components";
 import type { Key, TableProps } from "react-aria-components";
 import { tokenPanelRegistry, type TokenPanelId } from "../../features/tokens/view/tokenPanelRegistry";
-import { filterBrowserTokens, groupBrowserCards, tokenValueText, type BrowserToken, type TokenLifecycle } from "../../features/tokens/browserModel";
+import { filterBrowserTokens, groupBrowserCards, tokenValueText, type BrowserToken } from "../../features/tokens/browserModel";
+import { useTokenReleaseStatus, type TokenReleaseMode } from "../../features/tokens/useTokenReleaseStatus";
+import { releaseStatusLabels, type TokenReleaseStatus } from "../../features/tokens/releaseStatus";
 import "./TokenBrowserView.css";
 import { ValuePreview } from "../../components/value-preview/ValuePreview";
 import { TokenTypeFilters } from "../../components/tokens/TokenTypeFilters";
@@ -53,15 +55,22 @@ export interface TokenBrowserViewProps {
   generationError?: string;
 }
 
-const statusLabels: Record<TokenLifecycle, string> = { draft: "Draft", released: "Released", deprecated: "Deprecated" };
 const emptySelection = new Set<string>();
 
 // S2 forwards this React Aria option but omits it from TableViewProps.
 // Toggle selection avoids selecting a row merely by focusing a checkbox.
 const tokenTableSelectionProps = { selectionBehavior: "toggle" } satisfies Pick<TableProps, "selectionBehavior">;
 
-export function TokenStatusBadge({ status }: { status: TokenLifecycle }) {
-  return <Badge data-token-release styles={style({ width: "fit" })} variant={status === "released" ? "positive" : status === "deprecated" ? "notice" : "neutral"} fillStyle="subtle">{statusLabels[status]}</Badge>;
+export function TokenStatusBadge({ token, modeKey, modes, status }: {
+  token?: BrowserToken; modeKey?: string; modes?: readonly TokenReleaseMode[]; status?: TokenReleaseStatus;
+}) {
+  const derived = useTokenReleaseStatus(token, modeKey, modes, { includeRequiredModes: !!modes });
+  const result = status ?? derived;
+  return <span data-token-release title={result.issues.join(" ")} className={style({ display: "flex", flexWrap: "wrap", gap: 4 })}>
+    {releaseStatusLabels(result).map((label) => <Badge key={label} styles={style({ width: "fit" })}
+      variant={label === "Released" ? "positive" : label === "Deprecated" || label === "Different" ? "notice" : "neutral"}
+      fillStyle="subtle">{label}</Badge>)}
+  </span>;
 }
 
 export function TokenBrowserView(props: TokenBrowserViewProps) {
@@ -146,7 +155,9 @@ export function TokenBrowserView(props: TokenBrowserViewProps) {
           <Focusable><span tabIndex={0} className={style({ width: "fit" })}><Badge variant="notice" fillStyle="subtle" styles={style({ width: "fit" })}>Override</Badge></span></Focusable>
           <Tooltip>This value is an override to the original generated value</Tooltip>
         </TooltipTrigger>}</Cell>
-        <Cell>{token && <TokenStatusBadge status={token.status} />}</Cell>
+        <Cell>{token && <TokenStatusBadge token={token} modeKey={item.modeContext}
+          modes={allModes && !item.modeContext ? item.children.flatMap((child) =>
+            child.token && child.modeContext !== undefined ? [{ token: child.token, modeKey: child.modeContext }] : []) : undefined} />}</Cell>
         <Cell>{showValue && referenceName && <TokenNameTag name={referenceName} />}</Cell>
         <Cell><span className="tokenDescription" title={description || undefined}>{description}</span></Cell>
         {!allModes && <Cell>{token && <div className="tokenRowActions">
@@ -189,7 +200,7 @@ export function TokenBrowserView(props: TokenBrowserViewProps) {
         <Column id="token-column:name" isRowHeader width={260}>Name</Column><Column id="token-column:preview" width={100}>Preview</Column>
         <Column id="token-column:value" width={160}>Value</Column>
         <Column id="token-column:override" width={110} aria-label="Override">{null}</Column>
-        <Column id="token-column:status" width={150}>Release status</Column>
+        <Column id="token-column:status" width={300}>Release status</Column>
         <Column id="token-column:alias" width={160}>Alias</Column><Column id="token-column:description" minWidth={200}>Description</Column>{!allModes && <Column id="token-column:actions" width={100}>Actions</Column>}
       </TableHeader>
       <TableBody items={tree} dependencies={[selectedIds, isEditing]} renderEmptyState={() => <div className="tokenEmpty" role="status">{emptyMessage}</div>}>{renderRow}</TableBody>
@@ -211,7 +222,7 @@ export function TokenBrowserView(props: TokenBrowserViewProps) {
         }} onAction={(id) => onOpen(String(id))} UNSAFE_style={{ height }}>
         {(token) => <Card id={token.id} textValue={token.name}>
           <CardPreview><ValuePreview preview={previews.get(token.id)!} large /></CardPreview>
-          <Content><Text slot="title">{token.name}</Text><Text slot="description">{tokenValueText(token)}{token.alias ? ` - Alias of ${token.alias.targetName}` : token.semantic ? ` - Semantic ${"$ref" in token.semantic.token ? "alias" : "literal"}` : ""}</Text><TokenStatusBadge status={token.status} /></Content>
+          <Content><Text slot="title">{token.name}</Text><Text slot="description">{tokenValueText(token)}{token.alias ? ` - Alias of ${token.alias.targetName}` : token.semantic ? ` - Semantic ${"$ref" in token.semantic.token ? "alias" : "literal"}` : ""}</Text><TokenStatusBadge token={token} /></Content>
         </Card>}
       </CardView>
     </section>;

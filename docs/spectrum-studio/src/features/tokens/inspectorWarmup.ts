@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { atom, type Atom, type createStore } from "jotai";
 import { componentTokensAtom } from "../components/state";
-import { shippedTokenIdsAtom, tokenDialogCatalogAtom } from "./dialogState";
+import { tokenDialogCatalogAtom } from "./dialogState";
 
 type Store = ReturnType<typeof createStore>;
 export type IdleScheduler = (task: () => void) => () => void;
@@ -19,7 +19,6 @@ export const tokenUsageCatalogAtom = atom((get) => {
 
 export const tokenInspectorDataAtom = atom((get) => ({
   catalog: get(tokenDialogCatalogAtom),
-  provenance: get(shippedTokenIdsAtom),
   usageCatalog: get(tokenUsageCatalogAtom),
 }));
 
@@ -88,12 +87,7 @@ export function scheduleTokenInspectorWarmup(
 ): () => void {
   return warmAtomsWhenIdle(
     store,
-    [
-      tokenDialogCatalogAtom,
-      shippedTokenIdsAtom,
-      tokenUsageCatalogAtom,
-      tokenInspectorDataAtom,
-    ],
+    [tokenDialogCatalogAtom, tokenUsageCatalogAtom, tokenInspectorDataAtom],
     tokenInspectorWarmAtom,
     schedule,
   );

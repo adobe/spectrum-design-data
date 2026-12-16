@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import type { AliasDocument } from "./aliases";
-import { aliasTargetsForContext } from "./aliases";
+import { aliasRowId, aliasTargetsForContext } from "./aliases";
 import type { CanonicalAliasRow } from "./aliasTargets";
 import type { BrowserToken } from "./browserModel";
 import { sourceValuePreview } from "./valuePreview";
@@ -35,6 +35,11 @@ export function aliasBrowserTokens(
       {
         ...resolved,
         id: alias.id,
+        rowId: aliasRowId(alias.id, context!),
+        status: "draft",
+        lifecycle: undefined,
+        sourceId: undefined,
+        originalSource: undefined,
         name: alias.name,
         generatedName: alias.name,
         semantic: undefined,

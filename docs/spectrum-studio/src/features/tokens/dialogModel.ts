@@ -82,6 +82,60 @@ export function dialogRowsForMode(
   return [...found.values()];
 }
 
+/**
+ * Mode sets that change a token's value. An alias follows its targets, plus
+ * any mode set in which it points at a different target. Rows saved for
+ * every mode combination therefore no longer show unused pickers.
+ */
+export function applicableModeSetIds(
+  tokenId: string,
+  rows: readonly CanonicalAliasRow[],
+  visited = new Set<string>(),
+): Set<string> {
+  const result = new Set<string>();
+  if (visited.has(tokenId)) return result;
+  visited.add(tokenId);
+  const own = rows.filter((row) => row.token.id === tokenId);
+  const contextAxes = (row: CanonicalAliasRow) =>
+    modePairs(row.context).map(([axis]) => axis);
+  const references = own.filter((row) => row.token.referenceId);
+  if (!references.length) {
+    for (const row of own)
+      for (const axis of contextAxes(row)) result.add(axis);
+    return result;
+  }
+  for (const row of own)
+    if (!row.token.referenceId)
+      for (const axis of contextAxes(row)) result.add(axis);
+  for (const targetId of new Set(
+    references.map((row) => row.token.referenceId!),
+  )) {
+    if (!rows.some((row) => row.token.id === targetId)) {
+      for (const row of references)
+        if (row.token.referenceId === targetId)
+          for (const axis of contextAxes(row)) result.add(axis);
+      continue;
+    }
+    for (const axis of applicableModeSetIds(targetId, rows, visited))
+      result.add(axis);
+  }
+  for (const axis of new Set(references.flatMap(contextAxes))) {
+    const targets = new Map<string, string>();
+    for (const row of references) {
+      const rest = JSON.stringify(
+        modePairs(row.context).filter(([id]) => id !== axis),
+      );
+      const previous = targets.get(rest);
+      if (previous !== undefined && previous !== row.token.referenceId) {
+        result.add(axis);
+        break;
+      }
+      targets.set(rest, row.token.referenceId!);
+    }
+  }
+  return result;
+}
+
 function draftEdits(
   draft: TokenDialogDraft,
   edits: BrowserTokenEdits,

@@ -35,7 +35,6 @@ type InspectorData = ReturnType<(typeof tokenInspectorDataAtom)["read"]>;
 
 const pendingDataAtom = atom<InspectorData | null>(null);
 const NO_ROWS: CanonicalAliasRow[] = [];
-const NO_IDS: ReadonlySet<string> = new Set();
 
 export function TokenInspectorContainer({
   id,
@@ -99,14 +98,11 @@ export function TokenInspectorContainer({
         : [],
     [catalog, components, id, usageTokens],
   );
-  const provenance = data?.provenance;
-  if (loaded && (!catalog || provenance?.status !== "ready" || !loaded.token)) {
+  if (loaded && (!catalog || !loaded.token)) {
     const message =
       loaded.catalog.status !== "ready"
         ? loaded.catalog.error
-        : provenance && provenance.status !== "ready"
-          ? provenance.error
-          : "This token is no longer available.";
+        : "This token is no longer available.";
     return (
       <DialogContainer onDismiss={onClose}>
         <Dialog size="M">
@@ -145,7 +141,6 @@ export function TokenInspectorContainer({
       modeSets={modeSets}
       modeKey={mode.key}
       isEditing={isEditing}
-      releasedIds={provenance?.status === "ready" ? provenance.ids : NO_IDS}
       settings={source.colorSystem.settings.colorOutput}
       colorSystem={source.colorSystem}
       aliases={aliases}

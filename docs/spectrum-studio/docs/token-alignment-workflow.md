@@ -19,6 +19,23 @@ This clarification changes neither thresholds nor parameter-approval procedures.
 
 ## Record the baseline
 
+Studio uses the locally fetched `origin/main` revision for token release status
+and Migration comparisons. Local branch changes and `DESIGN_DATA_PATH` do not
+change that baseline. Development notices updates to the fetched main ref;
+packaged builds retain the main snapshot bundled at build time.
+
+A matching **mode-row UUID** means Released, even when its value has changed.
+An exact value adds no qualifier; a close color adds Acceptable; a value outside
+the existing policy adds Different. Without that UUID in a complete reference,
+the token is Draft and Unassigned. Equal names, values, concept IDs, shipped
+defaults and browser Save do not establish release.
+
+Published or locally marked deprecation takes precedence over Released. Pending
+local deprecation remains distinct from deprecation recorded on main. Mode
+summaries retain missing, unassigned, unevaluable and partly deprecated modes.
+An unavailable or stale reference is not proof that a token is Unassigned.
+These results are derived; refreshing the reference does not create Changes.
+
 For each chunk, record:
 
 | Field       | What to record                                                           |

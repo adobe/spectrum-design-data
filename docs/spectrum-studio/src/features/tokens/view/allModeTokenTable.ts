@@ -46,7 +46,7 @@ export function allModeTokenTableRows(
       children: [],
     });
   };
-  for (const row of rows) add(row.token, row.context);
+  for (const row of rows) add({ ...row.token, rowId: row.rowId }, row.context);
   for (const alias of aliases.tokens) {
     for (const context of alias.contexts) {
       const tokens = aliasBrowserTokens(
