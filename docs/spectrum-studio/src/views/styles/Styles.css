@@ -51,6 +51,30 @@
   min-width: 0;
   overflow: hidden;
 }
+.stylesNameParts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.stylesNameParts h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+.stylesNameParts ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 16px;
+}
+.stylesNameParts li span {
+  display: block;
+  opacity: 0.7;
+}
 .stylesCanvasFrame {
   position: relative;
   display: flex;

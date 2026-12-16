@@ -14,6 +14,7 @@ import { offsetAvailableToken } from "../src/features/logic/conditional";
 import type { ConditionalRule } from "../src/features/logic/model";
 import type { TaxonomyDocument } from "../src/features/taxonomy/model";
 import { stylePreview } from "../src/features/styles/preview";
+import { styleNameParts } from "../src/features/styles/nameParts";
 import { measureOutputContrast } from "../src/features/color-system/outputContrast";
 import { switchStyleColor } from "../src/features/styles/variants";
 import { createLocalVariantProperty } from "../src/features/option-groups/model";
@@ -237,6 +238,38 @@ assert(
     .filter((row) => row.outputId)
     .every((row) => row.value === "#345678"),
 );
+{
+  const hover = generated.result.rows.find(
+    (row) => row.outputId && row.familyId === "blue",
+  )!;
+  const parts = styleNameParts(interactive, hover, taxonomy, [rule]);
+  assert.deepEqual(
+    parts.map((part) => [part.value, part.source]),
+    [
+      ["Accent", "Style name"],
+      ["Blue", "Color source"],
+      ["Color", "Property"],
+      ["Hover", "State rule: Interaction"],
+    ],
+    "Each name part reports its source, in Registry order.",
+  );
+  assert.equal(
+    parts.map((part) => part.value.toLowerCase()).join("-"),
+    hover.name,
+    "The explanation matches the generated name.",
+  );
+  const brandParts = styleNameParts(interactive, hover, renamed, [rule]);
+  assert.equal(
+    brandParts[0].value,
+    "Brand",
+    "Renaming a Registry term updates the explanation.",
+  );
+  assert.deepEqual(
+    brandParts.slice(1),
+    parts.slice(1),
+    "Unrelated name parts stay unchanged.",
+  );
+}
 const unsupportedRule = generate(
   interactive,
   [context],

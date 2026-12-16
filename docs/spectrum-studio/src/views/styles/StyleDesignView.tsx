@@ -52,6 +52,7 @@ import {
   type StyleRow,
 } from "../../features/styles/generation";
 import type { StyleAppearance, StyleRecipe } from "../../features/styles/model";
+import { styleNameParts } from "../../features/styles/nameParts";
 import {
   styleVariantLabel,
   stylePreviewFamily,
@@ -720,6 +721,32 @@ const StyleDesignContent = memo(function StyleDesignContent({
               </div>
             </AccordionItemPanel>
           </AccordionItem>
+          {colors[0] && (
+            <AccordionItem id="naming">
+              <AccordionItemTitle>How this name is built</AccordionItemTitle>
+              <AccordionItemPanel>
+                <div className="stylesNameParts">
+                  {sampleRows(colors[0]).map((row) => (
+                    <section key={row.conceptId}>
+                      <h3>{row.name}</h3>
+                      <ol>
+                        {styleNameParts(recipe, row, taxonomy, rules).map(
+                          (part) => (
+                            <li key={part.categoryId}>
+                              <strong>{part.value}</strong>
+                              <span>
+                                {part.category} · from {part.source}
+                              </span>
+                            </li>
+                          ),
+                        )}
+                      </ol>
+                    </section>
+                  ))}
+                </div>
+              </AccordionItemPanel>
+            </AccordionItem>
+          )}
         </Accordion>
       </DesignEditorPanel>
     </div>
