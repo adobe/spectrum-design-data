@@ -1237,6 +1237,85 @@ impl ValidationRule for Rule017 {
     }
 }
 
+/// The name-object fields of the tokens a manifest adds (`extensions/tokens`) judged against
+/// `catalog`, which must already hold the manifest's own fields, and `mode_sets`, the names of the
+/// mode sets in scope (a token carries a mode as a name key). A field the catalog does not
+/// declare is MANIFEST-019 (a warning); a wrong-typed value is SPEC-137 (an error), through the
+/// same check `validate` runs on an applied graph.
+pub fn manifest_token_diagnostics(
+    catalog: &crate::registry::FieldCatalog,
+    mode_sets: &[&str],
+    manifest: &Value,
+    with_types: bool,
+) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    for (i, token) in entries(manifest, "/extensions/tokens").iter().enumerate() {
+        let Some(obj) = token.get("name").and_then(Value::as_object) else {
+            continue;
+        };
+        let label = token.get("uuid").and_then(Value::as_str);
+        for key in obj
+            .keys()
+            .filter(|k| catalog.get(k).is_none() && !mode_sets.contains(&k.as_str()))
+        {
+            out.push(diag(
+                "MANIFEST-019",
+                Severity::Warning,
+                format!("/extensions/tokens/{i}/name/{key}"),
+                label,
+                format!(
+                    "extensions/tokens[{i}] name field '{key}' is not in the field catalog; declare it in extensions/fields or drop it"
+                ),
+            ));
+        }
+        if with_types {
+            for (key, message) in super::spec137::name_field_problems(obj, catalog) {
+                out.push(diag(
+                    "SPEC-137",
+                    Severity::Error,
+                    format!("/extensions/tokens/{i}/name/{key}"),
+                    label,
+                    message,
+                ));
+            }
+        }
+    }
+    out
+}
+
+pub struct Rule019;
+
+impl ValidationRule for Rule019 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-019"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-token-name-field-declared"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let fields = entries(manifest, "/extensions/fields");
+        let merged = ctx.registry.with_extra_fields(fields).ok();
+        let registry = merged.as_ref().unwrap_or(ctx.registry);
+        let mut mode_sets: Vec<&str> = ctx
+            .graph
+            .mode_sets
+            .iter()
+            .map(|m| m.name.as_str())
+            .collect();
+        mode_sets.extend(
+            entries(manifest, "/extensions/modeSets")
+                .iter()
+                .filter_map(|m| m.get("name").and_then(Value::as_str)),
+        );
+        manifest_token_diagnostics(registry.fields(), &mode_sets, manifest, false)
+    }
+}
+
 /// The canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
 /// `foundation` must be the graph with no manifest applied.
 pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
@@ -1263,6 +1342,7 @@ pub fn canonical_diagnostics_with(
     out.extend(Rule015.validate(&ctx));
     out.extend(Rule016.validate(&ctx));
     out.extend(Rule017.validate(&ctx));
+    out.extend(Rule019.validate(&ctx));
     out.extend(Rule010.check(foundation, manifest, &keys));
     out.extend(Rule011.check(foundation, manifest, &keys));
     out.extend(Rule012.check(foundation, manifest, &keys));
@@ -1423,6 +1503,7 @@ mod tests {
             "MANIFEST-015",
             "MANIFEST-016",
             "MANIFEST-017",
+            "MANIFEST-019",
         ] {
             assert!(
                 default_rules().iter().any(|r| r.id() == id),

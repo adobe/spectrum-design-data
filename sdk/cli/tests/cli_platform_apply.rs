@@ -508,3 +508,45 @@ fn applied_output_reports_a_wrong_typed_integer_field_value() {
         );
     }
 }
+
+/// The tokens a manifest adds are checked against the applied catalog by the manifest commands:
+/// a wrong-typed value is SPEC-137 (an error), a name key no catalog declares is MANIFEST-019.
+#[test]
+fn manifest_commands_check_the_tokens_the_manifest_adds() {
+    let good = integer_field_project(json!(2));
+    cli(good.path(), &["validate-manifest", "--platform", "fixture"])
+        .success()
+        .stderr(
+            contains("MANIFEST-019")
+                .not()
+                .and(contains("SPEC-137").not()),
+        );
+
+    let bad = integer_field_project(json!("2"));
+    cli(bad.path(), &["validate-manifest", "--platform", "fixture"])
+        .code(1)
+        .stderr(contains("name.elevationLevel must be an integer"));
+    cli(bad.path(), &["platform", "doctor", "fixture"])
+        .code(1)
+        .stdout(contains("FAIL tokens"))
+        .stdout(contains("name.elevationLevel must be an integer"));
+
+    // The same token with the field's declaration removed: the catalog lacks the key.
+    let lacking = integer_field_project(json!(2));
+    fs::remove_file(
+        lacking
+            .path()
+            .join("extensions/fields/elevation-level.json"),
+    )
+    .unwrap();
+    cli(
+        lacking.path(),
+        &["validate-manifest", "--platform", "fixture"],
+    )
+    .success()
+    .stderr(contains("MANIFEST-019").and(contains("elevationLevel")));
+    cli(lacking.path(), &["platform", "doctor", "fixture"])
+        .success()
+        .stdout(contains("warn tokens"))
+        .stdout(contains("MANIFEST-019"));
+}

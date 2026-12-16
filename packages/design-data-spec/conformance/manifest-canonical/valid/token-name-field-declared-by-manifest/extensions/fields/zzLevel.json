@@ -1,0 +1,12 @@
+{
+  "name": "zzLevel",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "valueType": "integer",
+  "excludeFromLegacyKey": true,
+  "serialization": {
+    "position": 51
+  },
+  "required": false
+}

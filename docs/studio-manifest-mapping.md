@@ -155,7 +155,7 @@ The root `$extensions` marks the manifest as tool-written; the one on the overri
 
 Gotchas found while building it:
 
-* Name-object fields are strings, except `scaleIndex`, which is an integer (`"scaleIndex": 100`, not `"100"`), and manifest fields whose catalog `valueType` is an integer or a non-empty array of strings. Each value is checked against the field's `valueType` (SPEC-137, a `validate` rule; `diagnoseManifest` does not report it). An integer or array field must set `excludeFromLegacyKey: true` for now, because the legacy key reads strings only.
+* Name-object fields are strings, except `scaleIndex`, which is an integer (`"scaleIndex": 100`, not `"100"`), and manifest fields whose catalog `valueType` is an integer or a non-empty array of strings. Each value is checked against the field's `valueType` (SPEC-137: `validate` reports it on an applied dataset, and `diagnoseManifest`, `applyPlatformChecked`, `validate-manifest` and `platform doctor` report it for the tokens a manifest adds; a name-object key no catalog declares is the warning MANIFEST-019). An integer or array field must set `excludeFromLegacyKey: true` for now, because the legacy key reads strings only.
 * A token with `$ref` needs `$schema` `.../token-types/alias.json`; a literal needs its real type schema.
 * `--manifest <file>` is a `validate-manifest` option; `query` and `platform doctor` take `--platform <id>`.
 

@@ -2277,3 +2277,22 @@ rules:
     message: 'field ''{name}'' takes serialization.position {position}, which the foundation field ''{other}'' holds; pick a free position, or replace ''{other}'' with "op": "replace"'
     spec_ref: spec/manifest.md#extensionsfields
     introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-019
+    name: manifest-token-name-field-declared
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      The tokens an `extensions/tokens` entry adds name their fields in the `name` object. The
+      field catalog the manifest applies against is the foundation's with the manifest's own
+      `extensions/fields` merged in. A key outside it is not serialized, queried or type-checked
+      (SPEC-137 skips a key the catalog does not declare), so a typo or a field the caller's catalog
+      lacks goes unseen. A declared field with a wrong-typed value is SPEC-137; the manifest
+      diagnostics run that check on these tokens too.
+    assert: >
+      A token in a manifest's `extensions/tokens` MUST NOT hold a `name` key that the merged field
+      catalog does not declare.
+    message: "extensions/tokens[{index}] name field '{field}' is not in the field catalog; declare it in extensions/fields or drop it"
+    spec_ref: spec/manifest.md#extensionsfields
+    introduced_in: "1.0.0-draft"

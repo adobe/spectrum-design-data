@@ -1739,6 +1739,48 @@ mod manifest_extensions_conformance {
         assert_eq!(r.diagnostics[0].code, "MANIFEST-013");
     }
 
+    /// The tokens a manifest adds are judged against the applied catalog (its own fields merged):
+    /// a wrong type is SPEC-137, a key no catalog declares is MANIFEST-019, a valid token is clean.
+    #[test]
+    fn diagnose_manifest_checks_the_tokens_the_manifest_adds() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let field = serde_json::json!({"name": "zzLevel", "kind": "semantic", "registry": null,
+            "validation": "none", "serialization": {"position": 9}, "valueType": "integer"});
+        let token = |name: serde_json::Value, uuid: &str| {
+            serde_json::json!({
+            "name": name, "value": "1px", "uuid": uuid, "reason": "r"})
+        };
+        let run = |fields: Vec<serde_json::Value>, level: serde_json::Value| {
+            let mut m = rename_manifest(serde_json::json!({}));
+            m["extensions"] = serde_json::json!({
+                "fields": fields,
+                "tokens": [token(
+                    serde_json::json!({"property": "color", "component": "button", "zzLevel": level}),
+                    "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f41")],
+            });
+            let r = diagnose_manifest(&foundation, &m, &PinCheck::Skipped { reason: "t".into() });
+            assert!(r.applied, "{:?}", r.diagnostics);
+            r.diagnostics
+                .iter()
+                .filter(|d| d.code == "SPEC-137" || d.code == "MANIFEST-019")
+                .map(|d| (d.code, d.message.clone()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(run(vec![field.clone()], serde_json::json!(2)), vec![]);
+        let bad = run(vec![field], serde_json::json!("two"));
+        assert_eq!(
+            bad,
+            [(
+                "SPEC-137",
+                "name.zzLevel must be an integer, found \"two\"".to_string()
+            )]
+        );
+        let lacking = run(vec![], serde_json::json!(2));
+        assert_eq!(lacking.len(), 1, "{lacking:?}");
+        assert_eq!(lacking[0].0, "MANIFEST-019");
+    }
+
     /// The loader checks the schema first; the apply step still refuses a name that is not an
     /// object when it is called on a manifest that skipped it.
     #[test]
