@@ -96,9 +96,12 @@ impl DatasetSourceInput {
         }
 
         let mode_sets = catalog(self.mode_sets, "modeSets", "name", |name, file, raw| {
-            let modes: Vec<String> =
-                serde_json::from_value(raw.get("modes").cloned().unwrap_or(Value::Null))
-                    .map_err(|_| "modes: expected an array of mode names".to_string())?;
+            let items = raw
+                .get("modes")
+                .and_then(Value::as_array)
+                .ok_or_else(|| "modes: expected an array of mode names".to_string())?;
+            let modes = design_data_core::identity::mode_names(items)
+                .map_err(|why| format!("modes: {why}"))?;
             let mut names = HashSet::new();
             if modes.is_empty()
                 || modes
