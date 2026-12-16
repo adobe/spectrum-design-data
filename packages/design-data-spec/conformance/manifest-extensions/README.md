@@ -81,6 +81,7 @@ with an error naming the option and component.
 | `invalid/registry-term-malformed`                            | A registry term without `label` fails `registry-extension.schema.json`.                                                                      |
 | `invalid/registry-unknown-registry`                          | A registry file naming no known registry is an error.                                                                                        |
 | `valid/injects-field`                                        | A `fields/` fragment is injected.                                                                                                            |
+| `valid/integer-field-token` | An integer-valued manifest field and a token whose name object holds it as an integer: loads clean. |
 | `valid/injects-guideline`                                    | A `guidelines/` fragment is injected.                                                                                                        |
 | `valid/injects-mode-set`                                     | A `mode-sets/` fragment is injected (declare-or-replace by name).                                                                            |
 | `valid/injects-relationship`                                 | A `relationships/` plain-add fragment is injected.                                                                                           |

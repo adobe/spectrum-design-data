@@ -53,7 +53,7 @@
     },
     "nameObject": {
       "type": "object",
-      "description": "Structured token identity. Semantic fields describe identity and structure; mode-set fields drive cascade resolution. See spec/taxonomy.md and spec/token-format.md. Additional mode-set keys MUST be strings.",
+      "description": "Structured token identity. Semantic fields describe identity and structure; mode-set fields drive cascade resolution. See spec/taxonomy.md and spec/token-format.md. Additional keys (mode sets, manifest-defined fields) are a string, an integer or a non-empty array of strings, matching the field's `valueType` (string, integer, array); SPEC-137 checks the catalog's valueType.",
       "required": ["property"],
       "properties": {
         "property": {
@@ -153,7 +153,11 @@
         }
       },
       "additionalProperties": {
-        "type": "string"
+        "anyOf": [
+          { "type": "string" },
+          { "type": "integer" },
+          { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        ]
       }
     },
     "lifecycle": {

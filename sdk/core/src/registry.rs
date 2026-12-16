@@ -1123,6 +1123,20 @@ impl RegistryData {
         r
     }
 
+    #[cfg(test)]
+    pub(crate) fn without_field(&self, name: &str) -> Self {
+        let mut r = self.clone();
+        let entries = self
+            .fields
+            .entries
+            .iter()
+            .filter(|e| e.name != name)
+            .cloned()
+            .collect();
+        r.fields = std::sync::Arc::new(FieldCatalog { entries });
+        r
+    }
+
     /// A copy whose field catalog also holds the platform manifest's `extensions/fields` entries:
     /// a new name is added, a foundation name is replaced, both kept in position order. An entry
     /// without `impliesTokenTier` implies no tier. An entry that is not a field declaration
