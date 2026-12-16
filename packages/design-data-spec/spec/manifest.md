@@ -4,6 +4,43 @@
 
 This document defines the **platform manifest**: how a platform implementation repository declares its relationship to **foundation** design data — version pin, inclusion filters, typed overrides, and extensions.
 
+## Glossary of manifest kinds
+
+"Manifest" is used loosely in the CLI, the wasm API and older docs. This glossary fixes the names. There are three kinds, one per cascade layer.
+
+| Kind       | Layer | Document                                               | Tooling today                                                       |
+| ---------- | ----- | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| foundation | 1     | The foundation dataset (tokens, components)            | `validate`, `query`, `render`                                       |
+| platform   | 2     | One platform manifest (`manifest.json`, this document) | See [Which names act on which kind](#which-names-act-on-which-kind) |
+| product    | 3     | A [product context](product-context.md) document       | None. No command or API reads or validates it yet.                  |
+
+* **Implementation is not a kind.** `extensions/implementations/` is a section of a platform manifest (see [`extensions/` directory](#extensions-directory)), as are `extensions/fields/`, `extensions/mode-sets/` and `extensions/registry/`.
+* **Proposed is a qualifier, not a kind.** Any kind can be proposed: a change to it that is not yet adopted, stated against a base ref. The intended base ref is a git revision or a file under `docs/proposals/`. Only the file form ships: today `--proposal` on `platform promote`, `demote` and `move` takes a file under `docs/proposals/` and nothing else. There is no fourth or fifth kind.
+
+### Two meanings of "platform"
+
+1. **One platform manifest**: the Layer 2 document of a single platform, named by its `platform` id. `platform apply`, the wasm `applyPlatform` and `--platform <id>` mean this.
+2. **The cascade layer**: Layer 2 as a whole (`Layer::Platform` in `sdk/core/src/graph.rs`), as opposed to Foundation (1) and Product (3).
+
+When a sentence says "platform" without a layer or an id, read it as meaning 1.
+
+### Which names act on which kind
+
+| Name                                                           | Acts on                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `design-data validate-manifest`                                | One platform manifest (`--manifest`, `--peer` for other platforms) |
+| `diagnoseManifest` (wasm)                                      | One platform manifest                                              |
+| `applyPlatform`, `applyPlatformChecked` (wasm)                 | A platform manifest applied to the loaded foundation               |
+| `diffPlatform` (wasm)                                          | A platform manifest against the foundation                         |
+| `design-data platform list`, `show`, `doctor`, `diff`, `apply` | Configured `[platforms.<id>]` manifests                            |
+| `design-data platform promote`                                 | A record moves from a platform manifest to the foundation          |
+| `design-data platform demote`                                  | A record moves from the foundation to a platform manifest          |
+| `design-data platform move`                                    | A record moves between two platform manifests                      |
+
+No name in this table acts on a product context document.
+
+Published names stay. If a name is renamed later, the old name remains as a deprecated alias for two minor releases.
+
 ## Capability matrix
 
 The manifest supports a fixed, enumerated set of operations against the foundation — it does **not** allow overriding, aliasing, or removing arbitrary foundation artifacts. Support is concentrated on tokens; translations and schemas have no manifest-level override mechanism at all.
