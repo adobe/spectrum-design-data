@@ -24,6 +24,7 @@ import type { FormulaExplanation } from "../scales/formulaExplain";
 import {
   isIconsDocument,
   WORKFLOW_ICON_SCALE_ID,
+  iconScaleSourceIsFixed,
   withIconsRoundingRule,
   type GeneratedIconValue,
   type IconScale,
@@ -299,7 +300,11 @@ export const updateIconScaleAtom = atom(
     )
       return false;
     if (current.nameRef && patch.name !== undefined) return false;
-    if (current.nameRef && patch.source && patch.source !== "formula")
+    if (
+      iconScaleSourceIsFixed(current) &&
+      patch.source &&
+      patch.source !== "formula"
+    )
       return false;
     const typography = get(typographyDocumentAtom);
     const next = {

@@ -50,6 +50,8 @@ const actionButtonOffsetStyles = style({ marginTop: 24 });
 export interface DimensionScaleCardProps {
   noun: string;
   scale: DimensionScale;
+  /** The scale's name in labels; defaults to its Registry name. */
+  displayName?: string;
   values: readonly Pick<GeneratedDimensionValue, "raw" | "value">[];
   isReadOnly: boolean;
   canDelete: boolean;
@@ -69,6 +71,7 @@ export interface DimensionScaleCardProps {
 export function DimensionScaleCard({
   noun,
   scale,
+  displayName = termLabel(scale.name),
   values,
   isReadOnly,
   canDelete,
@@ -86,7 +89,7 @@ export function DimensionScaleCard({
   return (
     <section
       className={`${foundationCardStyles} ${cardStyles}`}
-      aria-label={`${termLabel(scale.name)} ${noun} scale`}
+      aria-label={`${displayName} ${noun} scale`}
       data-component="DimensionScaleCard"
       data-dimension-scale={scale.id}
     >
@@ -97,7 +100,7 @@ export function DimensionScaleCard({
             {" "}
             <ActionButton
               isQuiet
-              aria-label={`Delete ${noun} scale ${termLabel(scale.name)}`}
+              aria-label={`Delete ${noun} scale ${displayName}`}
               isDisabled={!canDelete}
               onPress={onDelete}
             >
@@ -110,7 +113,7 @@ export function DimensionScaleCard({
         <span
           className={previewStyles}
           role="img"
-          aria-label={`${termLabel(scale.name)} preview: ${values.map((value) => value.value).join(", ")}`}
+          aria-label={`${displayName} preview: ${values.map((value) => value.value).join(", ")}`}
         >
           <NumericScaleRamp values={values.map((value) => value.value)} />
         </span>

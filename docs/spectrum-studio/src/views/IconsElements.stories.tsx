@@ -30,11 +30,14 @@ export const Workflow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const section = within(
-      canvas.getByRole("region", { name: "Workflow icon scale" }),
+      canvas.getByRole("region", { name: "Workflow icons scale" }),
     );
-    const sizes = section.getByRole("list", { name: "Workflow sizes" });
+    await expect(
+      section.getByRole("heading", { name: "Workflow icons" }),
+    ).toBeVisible();
+    const sizes = section.getByRole("list", { name: "Workflow icons sizes" });
     const iconSet = section.getByRole("list", {
-      name: /^Workflow icon set at /,
+      name: /^Workflow icons at /,
     });
     await expect(sizes).toBeVisible();
     await expect(iconSet).toBeVisible();
@@ -49,7 +52,7 @@ export const Workflow: Story = {
     // The section hugs every size; only the icon browser scrolls.
     await expect(sizes.scrollHeight).toBeLessThanOrEqual(sizes.clientHeight);
     const browser = section.getByRole("group", {
-      name: "Workflow icon browser",
+      name: "Workflow icons browser",
     });
     const side = sizes.parentElement!.getBoundingClientRect();
     const browserBox = browser.getBoundingClientRect();
@@ -63,7 +66,7 @@ export const Workflow: Story = {
       scroller?.clientHeight ?? 0,
     );
     // Only the size column carries the system background; the section has no padding.
-    const region = canvas.getByRole("region", { name: "Workflow icon scale" });
+    const region = canvas.getByRole("region", { name: "Workflow icons scale" });
     await expect(sizes).toHaveAttribute("data-elements-surface");
     await expect(region).not.toHaveAttribute("data-elements-surface");
     await expect(getComputedStyle(region).padding).toBe("0px");
@@ -87,7 +90,7 @@ export const NoMatches: Story = {
   play: async ({ canvasElement }) => {
     const browser = within(
       within(canvasElement).getByRole("group", {
-        name: "Workflow icon browser",
+        name: "Workflow icons browser",
       }),
     );
     await userEvent.type(
@@ -116,18 +119,16 @@ export const TwoScales: Story = {
     <IconsElementsContent
       scales={[
         { scale: ICONS_DEFAULTS.scales[0], values: twoScaleValues("workflow") },
-        {
-          scale: { ...ICONS_DEFAULTS.scales[0], id: "ui", name: "UI" },
-          values: twoScaleValues("ui"),
-        },
+        { scale: ICONS_DEFAULTS.scales[1], values: twoScaleValues("ui") },
       ]}
     />
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    for (const name of ["Workflow", "UI"]) {
+    // Names come from each scale's Registry terms, not a typed label.
+    for (const name of ["Workflow icons", "Ui icons"]) {
       const section = within(
-        canvas.getByRole("region", { name: `${name} icon scale` }),
+        canvas.getByRole("region", { name: `${name} scale` }),
       );
       const sizes = section.getByRole("list", { name: `${name} sizes` });
       const picker = section.getByRole("combobox", { name: "Sample icon" });
@@ -137,13 +138,13 @@ export const TwoScales: Story = {
       );
       await expect(
         within(
-          section.getByRole("group", { name: `${name} icon browser` }),
+          section.getByRole("group", { name: `${name} browser` }),
         ).getByRole("searchbox", { name: "Filter icons" }),
       ).toBeVisible();
     }
     // Filtering one scale's browser leaves the other scale's browser unchanged.
     const workflowBrowser = within(
-      canvas.getByRole("group", { name: "Workflow icon browser" }),
+      canvas.getByRole("group", { name: "Workflow icons browser" }),
     );
     await userEvent.type(
       workflowBrowser.getByRole("searchbox", { name: "Filter icons" }),
@@ -155,7 +156,7 @@ export const TwoScales: Story = {
       ).toBeVisible(),
     );
     await expect(
-      canvas.getByRole("list", { name: /^UI icon set at / }),
+      canvas.getByRole("list", { name: /^Ui icons at / }),
     ).toBeVisible();
     canvasElement.dataset.playComplete = "true";
   },
@@ -176,7 +177,7 @@ export const Issue: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText("Could not show Workflow"),
+      within(canvasElement).getByText("Could not show Workflow icons"),
     ).toBeVisible();
     canvasElement.dataset.playComplete = "true";
   },

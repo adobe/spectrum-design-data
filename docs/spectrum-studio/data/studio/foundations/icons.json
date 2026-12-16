@@ -1,12 +1,19 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "roundingRuleId": "rule-text-size-rounding",
   "minIconSize": 8,
   "maxIconSize": 200,
   "scales": [
     {
       "id": "workflow",
-      "name": "Workflow",
+      "name": {
+        "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
+        "termId": "273990a0-e71e-4249-9628-7e8fa689747b",
+        "classification": {
+          "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa": "b8b5a40d-a9c1-49bd-8df7-ed52571b4206",
+          "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "273990a0-e71e-4249-9628-7e8fa689747b"
+        }
+      },
       "source": "line-height",
       "lineHeightId": "component",
       "scaleTypeId": "scale-type-typography",
@@ -18,8 +25,7 @@
     },
     {
       "id": "ca20c7d6-6b97-4281-a905-b2a83202e5df",
-      "name": "UI",
-      "nameRef": {
+      "name": {
         "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
         "termId": "273990a0-e71e-4249-9628-7e8fa689747b",
         "classification": {

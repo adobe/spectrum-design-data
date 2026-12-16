@@ -13,7 +13,9 @@ import type { SizeDocument } from "../size/model";
 import type { RadiusDocument } from "../radius/model";
 import {
   canonicalDimensionDocument,
+  canonicalNamedSource,
   resolveNamedSource,
+  type CanonicalNamedSource,
   type CanonicalSpacingDocument,
   type CanonicalSizeDocument,
 } from "../taxonomy/naming";
@@ -56,12 +58,13 @@ import { tokenUuid } from "../tokens/model";
 import { scaleIdentityContext } from "../modes/scaleKeys";
 import { canonicalJson } from "./canonicalJson";
 import {
+  iconScaleReadsTypeScale,
   publishableIconScales,
   type IconScale,
   type IconsDocument,
 } from "../icons/model";
-import { iconScaleFollowsTypeSteps, iconTokenValues } from "../icons/generate";
-import type { ComponentSize } from "../foundations/componentSizes";
+import { iconTokenValues } from "../icons/generate";
+import type { Interpolation } from "../scales/interpolationDefinition";
 import { TEXT_ZOOM_PARAMETER_ID } from "../typography/typeScale";
 import { identityFamily } from "../tokens/primitiveIdentity";
 
@@ -77,6 +80,7 @@ export interface DimensionAuthoringSource {
   size?: SizeDocument;
   radius?: RadiusDocument;
   icons?: IconsDocument;
+  interpolations?: Interpolation[];
   taxonomy?: TaxonomyDocument;
   scaleTypes?: ScaleType[];
   rules?: Rule[];
@@ -92,13 +96,17 @@ interface GenerationPlan {
   selection: Record<string, string>;
   parameters: ModeParameterValues;
 }
-/** Named Formula icon scales and the Icons settings and component size that generate them. */
+/**
+ * Every named icon scale, from any source, with the Icons settings, Typography document and
+ * interpolations that generate it. Workflow and Line height scales follow Typography's type steps.
+ */
 export interface IconArtifactSource extends Pick<
   IconsDocument,
   "roundingRuleId" | "minIconSize" | "maxIconSize"
 > {
-  componentSize: ComponentSize;
-  scales: IconScale[];
+  typography: TypographyDocument;
+  interpolations: Interpolation[];
+  scales: CanonicalNamedSource<IconScale>[];
 }
 export interface DimensionArtifactSource {
   taxonomy?: TaxonomyDocument;
@@ -189,8 +197,9 @@ export const dimensionFoundationSchema = {
           roundingRuleId: { type: "string", minLength: 1 },
           minIconSize: { type: "number" },
           maxIconSize: { type: "number" },
-          componentSize: { $ref: "#/definitions/ComponentSize" },
-          scales: list("IconScale", 32),
+          typography: { $ref: "#/definitions/TypographyDocument" },
+          interpolations: list("Interpolation", 128),
+          scales: list("CanonicalNamedSource<IconScale>", 32),
         }),
         taxonomy: { $ref: "#/definitions/TaxonomyDocument" },
         formulas: list("ScaleType", 128),
@@ -275,6 +284,7 @@ function scaleDependencyIds(
   scale: {
     bindings?: DimensionScale["bindings"];
     componentSizeScaling?: boolean;
+    source?: IconScale["source"];
   },
   owners: Record<string, string>,
 ) {
@@ -289,6 +299,12 @@ function scaleDependencyIds(
   if (domain === "size" || domain === "radius" || scale.componentSizeScaling)
     add("size.componentSize");
   if (domain === "icons") add(TEXT_ZOOM_PARAMETER_ID);
+  if (
+    domain === "icons" &&
+    scale.source !== undefined &&
+    iconScaleReadsTypeScale({ source: scale.source })
+  )
+    add("typography.textSize");
   return ids;
 }
 
@@ -329,13 +345,6 @@ function validateSource(source: DimensionArtifactSource) {
       fail(
         `Invalid formula ${formula.id}: ${scaleTypeIssues(formula).join(" ")}`,
       );
-  for (const scale of source.icons.scales)
-    if (
-      scale.source !== "formula" ||
-      !scale.nameRef ||
-      iconScaleFollowsTypeSteps(scale)
-    )
-      fail(`Icons publishes only named Formula scales: ${scale.id}.`);
   const owners = parameterOwners(source.modeSets);
   for (const plan of source.plans) {
     const scale =
@@ -450,17 +459,23 @@ export function captureDimensionSource(
   const iconsDocument =
     snapshot.icons ?? designSystemDefaults.system.foundations.icons;
   const icons = scoped({ scales: publishableIconScales(iconsDocument) });
+  const iconsReadTypeScale = icons.scales.some(iconScaleReadsTypeScale);
   const formulaIds = new Set(
     [...spacing.scales, ...size.scales, ...radius.scales, ...icons.scales].map(
       (scale) => scale.scaleTypeId,
     ),
   );
+  if (iconsReadTypeScale) formulaIds.add(snapshot.typography.scaleTypeId);
   const ruleIds = new Set(
     [...spacing.scales, ...size.scales, ...radius.scales].map(
       (scale) => scale.roundingRuleId,
     ),
   );
   if (icons.scales.length) ruleIds.add(iconsDocument.roundingRuleId);
+  if (iconsReadTypeScale) {
+    ruleIds.add(snapshot.typography.textRoundingRuleId);
+    ruleIds.add(snapshot.typography.lineHeightRoundingRuleId);
+  }
   const source: DimensionArtifactSource = structuredClone({
     unit: "px",
     spacing: canonicalDimensionDocument(spacing),
@@ -470,8 +485,10 @@ export function captureDimensionSource(
       roundingRuleId: iconsDocument.roundingRuleId,
       minIconSize: iconsDocument.minIconSize,
       maxIconSize: iconsDocument.maxIconSize,
-      componentSize: snapshot.typography.componentSize,
-      scales: icons.scales,
+      typography: snapshot.typography,
+      interpolations:
+        snapshot.interpolations ?? designSystemDefaults.system.interpolations,
+      scales: icons.scales.map(canonicalNamedSource),
     },
     taxonomy: snapshot.taxonomy ?? designSystemDefaults.system.taxonomy,
     formulas: (
@@ -612,17 +629,28 @@ export function generateDimensionPlan(
 ) {
   const rules = [...source.rules, ...pendingRules(source, plan.domain)];
   if (plan.domain === "icons") {
-    const scale =
+    const scale = resolveNamedSource(
       source.icons.scales.find((item) => item.id === plan.scaleId) ??
-      fail("Generation plan has an unresolved recipe.");
+        fail("Generation plan has an unresolved recipe."),
+      source.taxonomy ?? fail("Dimension source must include its registry."),
+      "icons",
+    );
+    const textSize = plan.parameters["typography.textSize"];
     return {
       scale,
       values: iconTokenValues(
         source.icons,
         scale,
-        source.icons,
+        Number.isFinite(textSize)
+          ? { ...source.icons.typography, textSize }
+          : source.icons.typography,
         plan.parameters[TEXT_ZOOM_PARAMETER_ID],
-        { rules, scaleTypes: source.formulas, modeValues: plan.parameters },
+        {
+          rules,
+          scaleTypes: source.formulas,
+          interpolations: source.icons.interpolations,
+          modeValues: plan.parameters,
+        },
       ),
     };
   }

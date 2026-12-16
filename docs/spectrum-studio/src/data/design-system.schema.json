@@ -88,7 +88,7 @@
                   "$ref": "#/definitions/TypographyDocument"
                 },
                 "icons": {
-                  "$ref": "#/definitions/IconsDocument"
+                  "$ref": "#/definitions/CanonicalIconsDocument"
                 },
                 "spacing": {
                   "$ref": "#/definitions/CanonicalSpacingDocument"
@@ -488,8 +488,7 @@
                       "opacity",
                       "radius",
                       "size",
-                      "spacing",
-                      "workflow-icon-size"
+                      "spacing"
                     ],
                     "type": "string"
                   }
@@ -579,8 +578,7 @@
                       "opacity",
                       "radius",
                       "size",
-                      "spacing",
-                      "workflow-icon-size"
+                      "spacing"
                     ],
                     "type": "string"
                   }
@@ -778,8 +776,7 @@
                       "opacity",
                       "radius",
                       "size",
-                      "spacing",
-                      "workflow-icon-size"
+                      "spacing"
                     ],
                     "type": "string"
                   }
@@ -916,8 +913,7 @@
                       "opacity",
                       "radius",
                       "size",
-                      "spacing",
-                      "workflow-icon-size"
+                      "spacing"
                     ],
                     "type": "string"
                   }
@@ -5701,14 +5697,10 @@
       "properties": {
         "font-size": {
           "$ref": "#/definitions/TaxonomyNameReference"
-        },
-        "workflow-icon-size": {
-          "$ref": "#/definitions/TaxonomyNameReference"
         }
       },
       "required": [
-        "font-size",
-        "workflow-icon-size"
+        "font-size"
       ]
     },
     "TypographyUnit": {
@@ -5818,12 +5810,18 @@
         "to"
       ]
     },
-    "IconsDocument": {
+    "CanonicalIconsDocument": {
       "type": "object",
       "properties": {
+        "scales": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CanonicalIconScale"
+          }
+        },
         "schemaVersion": {
           "type": "number",
-          "const": 1
+          "const": 2
         },
         "roundingRuleId": {
           "description": "Every icon scale rounds with this rule, so it is set once in System settings.",
@@ -5834,12 +5832,6 @@
         },
         "maxIconSize": {
           "type": "number"
-        },
-        "scales": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/IconScale"
-          }
         }
       },
       "additionalProperties": false,
@@ -5851,56 +5843,38 @@
         "schemaVersion"
       ]
     },
-    "IconScale": {
-      "description": "`name` is the authored display name. `nameRef` is the Registry classification a scale\npublishes its tokens under; scales without one, such as Workflow, publish no Icons tokens.\n`componentSizeScaling` applies to Formula scales only.",
+    "CanonicalIconScale": {
+      "description": "A Registry-named icon scale stores only its reference; an unregistered helper scale keeps its own name.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CanonicalNamedSource%3CIconScale%3E"
+        },
+        {
+          "$ref": "#/definitions/Omit%3CIconScale%2C%22nameRef%22%3E"
+        }
+      ]
+    },
+    "CanonicalNamedSource<IconScale>": {
+      "additionalProperties": false,
       "type": "object",
       "properties": {
+        "base": {
+          "description": "Overrides the formula's base; ignored when the formula does not allow it.",
+          "type": "number"
+        },
         "source": {
           "$ref": "#/definitions/IconSizeSource",
           "description": "Follow Typography uses the shared Type scale and `base`; Formula uses any formula; Line height uses a Typography line height."
-        },
-        "lineHeightId": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "nameRef": {
-          "$ref": "#/definitions/TaxonomyNameReference"
         },
         "componentSizeScaling": {
           "description": "Apply component size before rounding, rather than at a Structure consumer.",
           "type": "boolean"
         },
-        "hideFromPublishing": {
-          "type": "boolean"
-        },
-        "scaleTypeId": {
+        "lineHeightId": {
           "type": "string"
         },
-        "base": {
-          "description": "Overrides the formula's base; ignored when the formula does not allow it.",
-          "type": "number"
-        },
-        "below": {
-          "type": "number"
-        },
-        "above": {
-          "type": "number"
-        },
-        "startStep": {
-          "description": "Formula step that is named 100 (default 0, the base). Lets a scale start partway along its curve.",
-          "type": "number"
-        },
-        "parameters": {
-          "description": "Per-scale overrides of the formula's parameters; only parts the formula allows take effect.",
-          "type": "object",
-          "additionalProperties": {
-            "type": "number"
-          }
+        "hideFromPublishing": {
+          "type": "boolean"
         },
         "bindings": {
           "description": "Keyed by parameter id, or `base`.",
@@ -5909,11 +5883,36 @@
             "$ref": "#/definitions/ParameterBinding"
           }
         },
+        "id": {
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Per-scale overrides of the formula's parameters; only parts the formula allows take effect.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "below": {
+          "type": "number"
+        },
+        "above": {
+          "type": "number"
+        },
+        "scaleTypeId": {
+          "type": "string"
+        },
+        "startStep": {
+          "description": "Formula step that is named 100 (default 0, the base). Lets a scale start partway along its curve.",
+          "type": "number"
+        },
         "roundingRuleId": {
           "type": "string"
+        },
+        "name": {
+          "$ref": "#/definitions/TaxonomyNameReference"
         }
       },
-      "additionalProperties": false,
       "required": [
         "above",
         "below",
@@ -5974,6 +5973,76 @@
       "required": [
         "at",
         "value"
+      ]
+    },
+    "Omit<IconScale,\"nameRef\">": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "description": "Overrides the formula's base; ignored when the formula does not allow it.",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/definitions/IconSizeSource",
+          "description": "Follow Typography uses the shared Type scale and `base`; Formula uses any formula; Line height uses a Typography line height."
+        },
+        "componentSizeScaling": {
+          "description": "Apply component size before rounding, rather than at a Structure consumer.",
+          "type": "boolean"
+        },
+        "lineHeightId": {
+          "type": "string"
+        },
+        "hideFromPublishing": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bindings": {
+          "description": "Keyed by parameter id, or `base`.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/ParameterBinding"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Per-scale overrides of the formula's parameters; only parts the formula allows take effect.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "below": {
+          "type": "number"
+        },
+        "above": {
+          "type": "number"
+        },
+        "scaleTypeId": {
+          "type": "string"
+        },
+        "startStep": {
+          "description": "Formula step that is named 100 (default 0, the base). Lets a scale start partway along its curve.",
+          "type": "number"
+        },
+        "roundingRuleId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "above",
+        "below",
+        "id",
+        "name",
+        "parameters",
+        "roundingRuleId",
+        "scaleTypeId",
+        "source"
       ]
     },
     "CanonicalSpacingDocument": {
@@ -6290,7 +6359,7 @@
                   "$ref": "#/definitions/TypographyDocument"
                 },
                 "icons": {
-                  "$ref": "#/definitions/IconsDocument"
+                  "$ref": "#/definitions/CanonicalIconsDocument"
                 },
                 "spacing": {
                   "$ref": "#/definitions/CanonicalSpacingDocument"

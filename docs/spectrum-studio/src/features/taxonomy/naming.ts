@@ -15,6 +15,7 @@ import type { RadiusDocument } from "../radius/model";
 import type { DimensionScope } from "./model";
 import type { TypographyDocument } from "../typography/model";
 import type { DimensionDocument } from "../scales/foundation";
+import type { IconScale, IconsDocument } from "../icons/model";
 import {
   assertTaxonomy,
   blockingProjectionIssues,
@@ -26,7 +27,11 @@ import {
   type TaxonomyScope,
 } from "./model";
 import { foundationNameSegment } from "./formatting";
-import { normalizeTermValue } from "./termPresentation";
+import {
+  nounPhraseWords,
+  normalizeTermValue,
+  termLabel,
+} from "./termPresentation";
 import {
   contrastStepIndex,
   scaleContrasts,
@@ -100,6 +105,13 @@ export interface CanonicalRadiusDocument extends Omit<
   scales: CanonicalNamedSource<RadiusDocument["scales"][number]>[];
 }
 export type CanonicalTypographyDocument = TypographyDocument;
+/** A Registry-named icon scale stores only its reference; an unregistered helper scale keeps its own name. */
+export type CanonicalIconScale =
+  | CanonicalNamedSource<IconScale>
+  | Omit<IconScale, "nameRef">;
+export interface CanonicalIconsDocument extends Omit<IconsDocument, "scales"> {
+  scales: CanonicalIconScale[];
+}
 
 export function registeredSourceName(
   taxonomy: TaxonomyDocument,
@@ -180,6 +192,64 @@ export function canonicalNamedSource<
   const { name, nameRef, ...fields } = source;
   void name;
   return { ...fields, name: nameRef };
+}
+
+/**
+ * An icon scale's Registry name without its Property term ("workflow-icon" from
+ * "workflow-icon size"). Unregistered helper scales keep their own name.
+ */
+export function iconScaleSubject(
+  taxonomy: TaxonomyDocument,
+  scale: Pick<IconScale, "name" | "nameRef">,
+): string {
+  const reference = scale.nameRef;
+  if (!reference?.classification) return scale.name;
+  const values = projectClassification(
+    taxonomy,
+    reference.classification,
+    "icons",
+  )
+    .segments.filter((segment) => segment.categoryId !== reference.categoryId)
+    .flatMap((segment) => segment.values.map(String));
+  return values.length ? values.join(" ") : scale.name;
+}
+
+/** An icon scale's reader-facing name, such as "Workflow icons" for "workflow-icon size". */
+export function iconScaleDisplayName(
+  taxonomy: TaxonomyDocument,
+  scale: Pick<IconScale, "name" | "nameRef">,
+): string {
+  return termLabel(nounPhraseWords(iconScaleSubject(taxonomy, scale), "icons"));
+}
+
+export function canonicalIconsDocument(
+  document: IconsDocument,
+): CanonicalIconsDocument {
+  return {
+    ...document,
+    scales: document.scales.map((scale) =>
+      scale.nameRef ? canonicalNamedSource(scale) : scale,
+    ),
+  };
+}
+
+/** Registry-named icon scales take their name from the Registry; others keep their own. */
+export function resolveIconsSourceNames(
+  document: CanonicalIconsDocument,
+  taxonomy: TaxonomyDocument,
+): IconsDocument {
+  return {
+    ...document,
+    scales: document.scales.map((scale) =>
+      typeof scale.name === "string"
+        ? (scale as IconScale)
+        : resolveNamedSource(
+            scale as CanonicalNamedSource<IconScale>,
+            taxonomy,
+            "icons",
+          ),
+    ),
+  };
 }
 
 export function canonicalDimensionDocument<T extends DimensionDocument>(

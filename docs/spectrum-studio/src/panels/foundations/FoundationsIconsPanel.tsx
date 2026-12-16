@@ -26,6 +26,7 @@ import { RoundingRulePicker } from "../../components/logic/RoundingRulePicker";
 import { iconScaleFollowsTypeSteps } from "../../features/icons/generate";
 import {
   WORKFLOW_ICON_SCALE_ID,
+  iconScaleSourceIsFixed,
   isIconSizeSource,
   type IconScale,
   type IconSizeSource,
@@ -52,7 +53,11 @@ import {
 import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
 import { editDimensionScaleClassificationAtom } from "../../features/taxonomy/sourceState";
 import { ClassificationTerms } from "../tokens/ClassificationTerms";
-import { termLabel } from "../../features/taxonomy/termPresentation";
+import {
+  nounPhrase,
+  termLabel,
+} from "../../features/taxonomy/termPresentation";
+import { iconScaleSubject } from "../../features/taxonomy/naming";
 import { lineHeightName } from "../../features/typography/lineHeightNames";
 import { typographyDocumentAtom } from "../../features/typography/state";
 import { DimensionScaleCard } from "./DimensionScaleCard";
@@ -218,6 +223,9 @@ function IconScaleCard({
   );
   const scaleType = resolveScaleType(scaleTypes, scale.scaleTypeId);
   const isWorkflow = scale.id === WORKFLOW_ICON_SCALE_ID;
+  const displayName = termLabel(
+    nounPhrase(iconScaleSubject(registry, scale), "icon").name,
+  );
   const fixedSteps = iconScaleFollowsTypeSteps(scale);
   const patch = (next: IconScalePatch) => {
     try {
@@ -232,9 +240,9 @@ function IconScaleCard({
         label="Size source"
         labelPosition="side"
         selectedKey={scale.source}
-        isDisabled={isReadOnly || !!scale.nameRef}
+        isDisabled={isReadOnly || iconScaleSourceIsFixed(scale)}
         description={
-          scale.nameRef
+          iconScaleSourceIsFixed(scale)
             ? "This scale publishes tokens, so it stays a Formula scale."
             : undefined
         }
@@ -356,6 +364,7 @@ function IconScaleCard({
     <DimensionScaleCard
       noun="icon"
       scale={scale}
+      displayName={displayName}
       values={generated?.values ?? []}
       isReadOnly={isReadOnly}
       canDelete={!isWorkflow}
@@ -371,7 +380,7 @@ function IconScaleCard({
       onDelete={() =>
         notify.remove({
           kind: "dimensionScale",
-          noun: `Icon scale ${scale.name}`,
+          noun: `Icon scale ${displayName}`,
           run: (store) => store.set(removeIconScaleAtom, scale.id),
           undo: () => store.set(restoreIconScaleAtom, { scale, index }),
         })

@@ -33,18 +33,39 @@ assert.doesNotThrow(
 
 const complete = composeDesignSystemDefaults(dataset, SCALE_TYPE_DEFAULTS);
 const canonical = canonicalDesignSystemDataset(complete);
-const renamedWorkflow = structuredClone(canonical);
-renamedWorkflow.system.foundations.icons.scales.find(
+const canonicalWorkflow = canonical.system.foundations.icons.scales.find(
   (scale) => scale.id === "workflow",
-)!.name = "Custom workflow";
+)!;
 assert.equal(
-  composeDesignSystemDefaults(
-    renamedWorkflow,
-    SCALE_TYPE_DEFAULTS,
-  ).system.foundations.icons.scales.find((scale) => scale.id === "workflow")!
-    .name,
-  "Custom workflow",
-  "Workflow keeps its display name without requiring a registered token name",
+  typeof canonicalWorkflow.name,
+  "object",
+  "a Registry-named icon scale stores only its name reference",
+);
+assert.ok(!("nameRef" in canonicalWorkflow));
+const composedWorkflow = complete.system.foundations.icons.scales.find(
+  (scale) => scale.id === "workflow",
+)!;
+assert.equal(
+  composedWorkflow.name,
+  "workflow-icon size",
+  "an icon scale's display name comes from the Registry",
+);
+assert.deepEqual(composedWorkflow.nameRef, canonicalWorkflow.name);
+const withHelper = structuredClone(canonical);
+withHelper.system.foundations.icons.scales.push({
+  ...canonicalWorkflow,
+  id: "helper",
+  name: "Helper",
+});
+const composedHelper = composeDesignSystemDefaults(
+  withHelper,
+  SCALE_TYPE_DEFAULTS,
+).system.foundations.icons.scales.find((scale) => scale.id === "helper")!;
+assert.equal(composedHelper.name, "Helper");
+assert.equal(
+  composedHelper.nameRef,
+  undefined,
+  "an unregistered helper icon scale keeps its own name",
 );
 const { scaleTypes } = canonical.system;
 assert.deepEqual(
@@ -99,14 +120,6 @@ const mappings = [
     "273990a0-e71e-4249-9628-7e8fa689747b",
     "size",
     "text-size-100",
-  ],
-  [
-    "workflow-icon-size",
-    "b8b5a40d-a9c1-49bd-8df7-ed52571b4206",
-    "workflow-icon",
-    "273990a0-e71e-4249-9628-7e8fa689747b",
-    "size",
-    "workflow-icon-size-100",
   ],
   [
     "body-lineHeight",

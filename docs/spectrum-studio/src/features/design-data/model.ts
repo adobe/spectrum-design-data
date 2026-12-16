@@ -24,6 +24,7 @@ import type { ComponentsDocument } from "../components/model";
 import type { BrowserTokenEdits } from "../tokens/browserEditTypes";
 import type {
   CanonicalColorDocument,
+  CanonicalIconsDocument,
   CanonicalSpacingDocument,
   CanonicalSizeDocument,
   CanonicalTypographyDocument,
@@ -87,7 +88,7 @@ export interface CanonicalDesignSystemDataset extends Omit<
       opacity?: OpacityDocument;
       color: CanonicalColorDocument;
       typography: CanonicalTypographyDocument;
-      icons: IconsDocument;
+      icons: CanonicalIconsDocument;
       spacing: CanonicalSpacingDocument;
       size: CanonicalSizeDocument;
       radius: CanonicalRadiusDocument;

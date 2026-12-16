@@ -18,6 +18,8 @@ import {
   scaleTypesAtom,
 } from "../../features/logic/scaleTypeLibrary";
 import { modeSetsAtom } from "../../features/modes/state";
+import { iconScaleDisplayName } from "../../features/taxonomy/naming";
+import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
 import {
   comparisonSeries,
   defaultComparisonSelection,
@@ -78,15 +80,16 @@ const iconComparisonsAtom = atom((get): IconScaleComparison[] => {
 
 /** One small chart per icon scale: the default setting and its nearest neighbors. */
 function IconScaleOverviewChart({
+  name,
   scale,
   datasets,
   error,
-}: IconScaleComparison) {
+}: IconScaleComparison & { name: string }) {
   if (!datasets)
     return (
-      <ChartCard title={scale.name} label={`${scale.name} chart`}>
+      <ChartCard title={name} label={`${name} chart`}>
         <InlineAlert variant="negative">
-          <Heading>{`Could not compare ${scale.name}`}</Heading>
+          <Heading>{`Could not compare ${name}`}</Heading>
           <Content>{error}</Content>
         </InlineAlert>
       </ChartCard>
@@ -102,12 +105,12 @@ function IconScaleOverviewChart({
   );
   return (
     <ChartCard
-      title={`${scale.name} (px)`}
-      label={`${scale.name} chart`}
+      title={`${name} (px)`}
+      label={`${name} chart`}
       data-scale-chart={scale.id}
       values={
         <AnalyzeValuesTable
-          label={`${scale.name} values`}
+          label={`${name} values`}
           headings={["Token step", "Size"]}
           rows={dataset.steps.map((step, column) => ({
             id: step.id,
@@ -117,7 +120,7 @@ function IconScaleOverviewChart({
       }
     >
       <ScaleTypeGraph
-        label={`${scale.name} icon sizes by scale`}
+        label={`${name} sizes by scale`}
         series={comparisonSeries(
           dataset,
           metric,
@@ -155,6 +158,8 @@ export function IconsAnalyzeContent({
   initialScaleId?: string;
 }) {
   const [chosenScaleId, setChosenScaleId] = useState(initialScaleId);
+  const taxonomy = useAtomValue(taxonomyDocumentAtom);
+  const nameOf = (scale: IconScale) => iconScaleDisplayName(taxonomy, scale);
   const detail = comparisons.find(({ scale }) => scale.id === chosenScaleId);
   const scalePicker = (
     <Picker
@@ -170,7 +175,7 @@ export function IconsAnalyzeContent({
         </PickerItem>,
         ...comparisons.map(({ scale }) => (
           <PickerItem key={scale.id} id={scale.id}>
-            {scale.name}
+            {nameOf(scale)}
           </PickerItem>
         )),
       ]}
@@ -183,7 +188,7 @@ export function IconsAnalyzeContent({
           key={detail.scale.id}
           datasets={detail.datasets}
           error={detail.error}
-          subject={detail.scale.name}
+          subject={nameOf(detail.scale)}
           leadingSettings={scalePicker}
         />
       ) : (
@@ -197,6 +202,7 @@ export function IconsAnalyzeContent({
             {comparisons.map((comparison) => (
               <IconScaleOverviewChart
                 key={comparison.scale.id}
+                name={nameOf(comparison.scale)}
                 {...comparison}
               />
             ))}

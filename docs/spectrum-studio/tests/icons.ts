@@ -8,6 +8,7 @@ import { SCALE_TYPE_DEFAULTS } from "../src/features/scales/scaleType";
 import { ICONS_DEFAULTS } from "../src/features/icons/defaults";
 import {
   WORKFLOW_ICON_SCALE_ID,
+  iconTextLineHeight,
   isIconScale,
   isIconsDocument,
   publishedIconScales,
@@ -55,6 +56,8 @@ import {
   createDefaultSnapshot,
   enterEditModeAtom,
 } from "../src/features/edit-session/state";
+import { browserTokensAtom } from "../src/features/tokens/browserState";
+import { typographyTokenGroups } from "../src/features/typography/typographyTokens";
 
 const near = (actual: number, expected: number, message?: string) =>
   assert.ok(
@@ -88,7 +91,10 @@ assert.ok(
 assert.ok(
   !isIconsDocument({
     ...ICONS_DEFAULTS,
-    scales: [workflow, { ...workflow, id: "other", name: "WORKFLOW" }],
+    scales: [
+      workflow,
+      { ...workflow, id: "other", name: workflow.name.toUpperCase() },
+    ],
   }),
   "scale names are unique ignoring case",
 );
@@ -355,11 +361,14 @@ assert.deepEqual(
       { ...custom, id: "hidden", nameRef, hideFromPublishing: true },
     ],
   }).map((scale) => scale.id),
-  ["custom"],
+  [WORKFLOW_ICON_SCALE_ID, "custom"],
+  "every named scale publishes, whatever its size source",
 );
 
 // The UI scale moved from Size: a named Formula scale that follows component size and text zoom.
-const ui = ICONS_DEFAULTS.scales.find((scale) => scale.name === "UI")!;
+const ui = ICONS_DEFAULTS.scales.find(
+  (scale) => scale.name === "ui-icon size",
+)!;
 assert.ok(ui?.nameRef && ui.source === "formula" && ui.componentSizeScaling);
 const uiSizes = (
   modeValues: Record<string, number> = {},
@@ -372,16 +381,54 @@ assert.deepEqual(uiSizes(), [8, 10, 12, 14]);
 assert.deepEqual(uiSizes(mobileModes.modeValues), [10, 12, 16, 18]);
 assert.ok(uiSizes({}, TEXT_ZOOM_MAX).at(-1)! > 14, "text zoom scales UI icons");
 assert.ok(
-  iconTokenScales(ICONS_DEFAULTS, TYPOGRAPHY_DEFAULTS)[0].values.every(
-    (value) => value.name.startsWith("icons-"),
+  iconTokenScales(ICONS_DEFAULTS, TYPOGRAPHY_DEFAULTS).every(({ values }) =>
+    values.every((value) => value.name.startsWith("icons-")),
   ),
-  "UI icon tokens belong to the Icons family",
+  "Workflow and UI icon tokens belong to the Icons family",
 );
+
+// Icons is the only foundation that publishes icon sizes (DEBT-085 guard).
+{
+  assert.ok(
+    !typographyTokenGroups(TYPOGRAPHY_DEFAULTS).some((group) =>
+      /icon/i.test(`${group.id} ${group.label}`),
+    ),
+    "Typography publishes no icon groups",
+  );
+  const iconStore = createStore();
+  const tokens = iconStore.get(browserTokensAtom);
+  const iconTokens = tokens.filter((token) => /icon-size/.test(token.name));
+  assert.ok(iconTokens.length > 0);
+  assert.deepEqual(
+    [...new Set(iconTokens.map((token) => token.type))],
+    ["icons"],
+    "Every icon size token is an Icons token",
+  );
+  const workflow100 = tokens.find(
+    (token) => token.name === "workflow-icon-size-100",
+  )!;
+  assert.equal(workflow100.type, "icons");
+  assert.equal(
+    workflow100.id,
+    "c343b8c1-3fa0-4db5-9164-69b8ef22f7c2",
+    "Workflow tokens keep the IDs they had under Typography",
+  );
+  const workflowValues = generateIconScale(
+    ICONS_DEFAULTS,
+    workflow,
+    TYPOGRAPHY_DEFAULTS,
+  );
+  assert.equal(
+    Number(workflow100.value),
+    workflowValues.find((value) => value.step === 100)!.value,
+    "Published Workflow values match the Icons generator",
+  );
+}
 
 // Missing line heights are reported instead of producing broken sizes.
 const missing = withWorkflow({ lineHeightId: "missing" });
 assert.deepEqual(iconsGenerationIssues(missing, TYPOGRAPHY_DEFAULTS), [
-  `Workflow: ${MISSING_ICON_LINE_HEIGHT}`,
+  `${workflow.name}: ${MISSING_ICON_LINE_HEIGHT}`,
 ]);
 assert.throws(
   () => workflowIconSizes(missing, TYPOGRAPHY_DEFAULTS),
@@ -504,7 +551,10 @@ assert.equal(added.source, workflow.source, "new scales copy Workflow");
 assert.equal(store.get(generatedIconsAtom).length, document.scales.length);
 assert.ok(store.get(generatedIconsAtom).every((scale) => !scale.issue));
 assert.equal(
-  store.set(updateIconScaleAtom, { id: addedId, patch: { name: "workflow" } }),
+  store.set(updateIconScaleAtom, {
+    id: addedId,
+    patch: { name: workflow.name.toUpperCase() },
+  }),
   false,
   "a taken name is refused",
 );
@@ -563,12 +613,13 @@ store.set(updateIconScaleAtom, {
   id: WORKFLOW_ICON_SCALE_ID,
   patch: { source: "line-height", lineHeightId: iconLineHeight },
 });
-assert.ok(
+assert.deepEqual(
   lineHeightConsumers(
     store.get(typographyDocumentAtom),
     iconLineHeight,
     store.get(iconsDocumentAtom),
-  ).includes("Icons › Workflow"),
+  ),
+  [`Icons › ${workflow.name}`],
 );
 assert.throws(() => store.set(removeLineHeightAtom, { id: iconLineHeight }));
 const removedLineHeight = store.set(removeLineHeightAtom, {
@@ -582,5 +633,38 @@ assert.equal(
   store.get(iconsDocumentAtom).scales[0].lineHeightId,
   iconLineHeight,
 );
+
+// Icons with text set the label to the line height the icon is sized from.
+{
+  const step = {
+    lineHeights: { component: { length: 18 }, body: { length: 22 } },
+  };
+  assert.equal(
+    iconTextLineHeight(
+      { source: "line-height", lineHeightId: "component" },
+      step,
+    ),
+    18,
+  );
+  assert.equal(
+    iconTextLineHeight(
+      { source: "line-height", lineHeightId: "missing" },
+      step,
+    ),
+    undefined,
+  );
+  assert.equal(
+    iconTextLineHeight({ source: "follow-typography" }, step),
+    undefined,
+    "Scales not sized by a line height leave the label's line height alone",
+  );
+  assert.equal(
+    iconTextLineHeight(
+      { source: "line-height", lineHeightId: "component" },
+      { lineHeights: { component: { length: 0 } } },
+    ),
+    undefined,
+  );
+}
 
 console.log("Icons checks passed.");

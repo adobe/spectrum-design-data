@@ -44,7 +44,7 @@ export const Detail: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /Icon scale/ }));
     await userEvent.click(
       await within(canvasElement.ownerDocument.body).findByRole("option", {
-        name: ICONS_DEFAULTS.scales[0].name,
+        name: "Workflow icons",
       }),
     );
     await waitFor(() =>
@@ -70,7 +70,7 @@ export const Error: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText("Could not compare Workflow"),
+      within(canvasElement).getByText("Could not compare Workflow icons"),
     ).toBeVisible();
     canvasElement.dataset.playComplete = "true";
   },

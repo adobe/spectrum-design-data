@@ -23,6 +23,8 @@ import {
   assertRegisteredSourceNames,
   canonicalColorDocument,
   canonicalDimensionDocument,
+  canonicalIconsDocument,
+  resolveIconsSourceNames,
   resolveNamedSource,
   resolveColorSourceNames,
 } from "../taxonomy/naming";
@@ -97,7 +99,7 @@ export function canonicalDesignSystemDataset(
         radius: canonicalDimensionDocument(foundations.radius),
         elevation: foundations.elevation,
         typography: { ...foundations.typography, metricNames: { ...metrics } },
-        icons: foundations.icons,
+        icons: canonicalIconsDocument(foundations.icons),
       },
     },
   };
@@ -179,7 +181,10 @@ export function composeDesignSystemDefaults(
             ...dataset.system.foundations.typography,
             fonts: namedFonts.fonts,
           },
-          icons: dataset.system.foundations.icons,
+          icons: resolveIconsSourceNames(
+            dataset.system.foundations.icons,
+            taxonomy,
+          ),
           spacing: {
             ...dataset.system.foundations.spacing,
             scales: dataset.system.foundations.spacing.scales.map((source) =>

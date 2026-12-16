@@ -59,6 +59,12 @@ export interface IconGenerationLibrary {
   modeValues?: ModeParameterValues;
 }
 
+/** The Icons settings that every icon scale shares when it generates. */
+export type IconOutputSettings = Pick<
+  IconsDocument,
+  "roundingRuleId" | "minIconSize" | "maxIconSize"
+>;
+
 /** Formula scales follow text zoom, and component size when they opt in. */
 function formulaMultiplier(
   scale: IconScale,
@@ -92,7 +98,7 @@ function rawFormulaIconScale(
     {
       rules,
       scaleTypes,
-      valueType: "workflow-icon-size",
+      valueType: "icons",
       rawValueMultiplier: formulaMultiplier(
         scale,
         sizing,
@@ -119,7 +125,7 @@ const clampIconValues = (
 export const MISSING_ICON_LINE_HEIGHT = "Choose an available icon line height.";
 
 function rawIconScale(
-  icons: IconsDocument,
+  icons: IconOutputSettings,
   scale: IconScale,
   typography: TypographyDocument,
   textZoom: number,
@@ -156,7 +162,7 @@ function rawIconScale(
   const library = {
     rules,
     scaleTypes,
-    valueType: "workflow-icon-size" as const,
+    valueType: "icons" as const,
   };
   if (scale.source === "follow-typography")
     return generateScale(
@@ -219,7 +225,7 @@ export function generateIconScale(
 }
 
 function clampedIconScale(
-  icons: IconsDocument,
+  icons: IconOutputSettings,
   scale: IconScale,
   typography: TypographyDocument,
   textZoom: number,
@@ -246,36 +252,21 @@ function clampedIconScale(
 }
 
 /**
- * Published sizes for one named Formula scale. The token pipeline calls this with the Icons
- * settings, the document's component size and the active text zoom; it matches `generateIconScale`.
+ * Published sizes for one named icon scale, from any source. Icons is the only foundation
+ * that publishes icon sizes, so Workflow, UI and every other named scale use this one path.
+ * The values always match `generateIconScale`.
  */
 export function iconTokenValues(
-  icons: Pick<IconsDocument, "roundingRuleId" | "minIconSize" | "maxIconSize">,
+  icons: IconOutputSettings,
   scale: IconScale,
-  sizing: Pick<TypographyDocument, "componentSize">,
+  typography: TypographyDocument,
   textZoom: number,
-  {
-    rules = RULE_DEFAULTS,
-    scaleTypes = SCALE_TYPE_DEFAULTS,
-    modeValues = {},
-  }: IconGenerationLibrary = {},
+  library: IconGenerationLibrary = {},
 ): GeneratedDimensionValue[] {
-  if (scale.source !== "formula" || iconScaleFollowsTypeSteps(scale))
-    throw new Error(
-      `Icons publishes only Formula scales. "${scale.name}" follows Typography.`,
-    );
-  return clampIconValues(
-    icons,
-    rawFormulaIconScale(
-      icons,
-      scale,
-      sizing,
-      textZoom,
-      rules,
-      scaleTypes,
-      modeValues,
-    ),
-  ).map((value) => ({
+  const values = clampedIconScale(icons, scale, typography, textZoom, library);
+  if (values.some((value) => !Number.isFinite(value.value)))
+    throw new Error(`${scale.name}: ${MISSING_ICON_LINE_HEIGHT}`);
+  return values.map((value) => ({
     ...value,
     name: dimensionTokenName("icons", scale.name, value.step),
     scaleId: scale.id,
@@ -285,7 +276,7 @@ export function iconTokenValues(
 /** Token outputs for icon scales with a Registry name, shaped like dimension scales so they share the token pipeline. */
 export function iconTokenScales(
   icons: IconsDocument,
-  typography: Pick<TypographyDocument, "componentSize" | "textZoom">,
+  typography: TypographyDocument,
   textZoom = typography.textZoom,
   library: IconGenerationLibrary = {},
 ): { scale: IconScale; values: GeneratedDimensionValue[] }[] {

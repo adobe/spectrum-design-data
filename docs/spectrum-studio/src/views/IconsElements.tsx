@@ -9,12 +9,13 @@ import {
 } from "@react-spectrum/s2";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useAtom, useAtomValue } from "jotai";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useState, type ReactNode } from "react";
 import {
   IconSamplePicker,
   LazySpectrumIcon,
 } from "../components/fields/IconSamplePicker";
 import { surfaceIconTone } from "../components/fields/surfaceIconTone";
+import { GuideScope, IconKeylines } from "../components/ViewGuideOverlays";
 import {
   filterSpectrumIcons,
   SPECTRUM_ICON_OPTIONS,
@@ -26,6 +27,8 @@ import {
   type GeneratedIconScale,
 } from "../features/icons/state";
 import { elementsSurfaceStyleAtom } from "../state/view/elementsSurface";
+import { iconScaleDisplayName } from "../features/taxonomy/naming";
+import { taxonomyDocumentAtom } from "../features/taxonomy/state";
 import { formatAnalyzeNumber } from "./analyze/format";
 import { elementsSurfaceStyles } from "./elementsSurfaceStyles";
 import { FoundationsElementsHeader } from "./FoundationsElementsHeader";
@@ -160,9 +163,12 @@ const DEFAULT_SAMPLE_ICON: SpectrumIconName = "Home";
 export function IconScalePreview({
   generated,
   isViewMode = false,
+  stepName,
 }: {
   generated: GeneratedIconScale;
   isViewMode?: boolean;
+  /** Replaces a step's number in its label, such as with its token name; undefined keeps the number. */
+  stepName?: (step: number) => ReactNode | undefined;
 }) {
   const { scale, values, issue } = generated;
   const [sampleIcons, setSampleIcons] = useAtom(iconScaleSampleIconsAtom);
@@ -174,14 +180,15 @@ export function IconScalePreview({
   const gridValue = iconGridStep(values, chosenStep);
   const largestSize = Math.max(0, ...values.map((value) => value.value));
   const surfaceStyle = useAtomValue(elementsSurfaceStyleAtom);
+  const name = iconScaleDisplayName(useAtomValue(taxonomyDocumentAtom), scale);
   return (
     <section
       className={sectionStyle}
-      aria-label={`${scale.name} icon scale`}
+      aria-label={`${name} scale`}
       data-icon-scale={scale.id}
     >
       <div className={sectionHeaderStyle}>
-        {!isViewMode && <h3 className={headingStyle}>{scale.name}</h3>}
+        {!isViewMode && <h3 className={headingStyle}>{name}</h3>}
         {gridValue && (
           <Picker
             label="Preview icon size"
@@ -201,7 +208,7 @@ export function IconScalePreview({
       </div>
       {issue && (
         <InlineAlert variant="negative">
-          <Heading>{`Could not show ${scale.name}`}</Heading>
+          <Heading>{`Could not show ${name}`}</Heading>
           <Content>{issue}</Content>
         </InlineAlert>
       )}
@@ -219,41 +226,52 @@ export function IconScalePreview({
               className={`${rampStyle} ${elementsSurfaceStyles}`}
               style={surfaceStyle}
               role="list"
-              aria-label={`${scale.name} sizes`}
+              aria-label={`${name} sizes`}
               data-elements-surface
             >
-              {values.map((value) => (
-                <div
-                  key={value.step}
-                  role="listitem"
-                  className={rampItemStyle}
-                  data-icon-step={value.step}
-                  data-value={value.value}
-                >
-                  <div
-                    className={rampIconSlotStyle}
-                    style={{ width: largestSize, minHeight: value.value }}
+              {values.map((value) => {
+                const icon = (
+                  <LazySpectrumIcon
+                    name={sampleIcon}
+                    size={value.value}
+                    tone={surfaceIconTone(surfaceStyle.color)}
+                  />
+                );
+                return (
+                  <GuideScope
+                    key={value.step}
+                    visibility={isViewMode ? "hover" : undefined}
+                    role="listitem"
+                    className={rampItemStyle}
+                    data-icon-step={value.step}
+                    data-value={value.value}
                   >
-                    <LazySpectrumIcon
-                      name={sampleIcon}
-                      size={value.value}
-                      tone={surfaceIconTone(surfaceStyle.color)}
-                    />
-                  </div>
-                  <p className={previewLabelStyles}>
-                    {`${value.step}${value.index === 0 ? " (base)" : ""}`}
-                    <br />
-                    {`${formatAnalyzeNumber(value.value)}px`}
-                  </p>
-                </div>
-              ))}
+                    <div
+                      className={rampIconSlotStyle}
+                      style={{ width: largestSize, minHeight: value.value }}
+                    >
+                      {isViewMode ? (
+                        <IconKeylines size={value.value}>{icon}</IconKeylines>
+                      ) : (
+                        icon
+                      )}
+                    </div>
+                    <p className={previewLabelStyles}>
+                      {stepName?.(value.step) ?? value.step}
+                      {value.index === 0 ? " (base)" : ""}
+                      <br />
+                      {`${formatAnalyzeNumber(value.value)}px`}
+                    </p>
+                  </GuideScope>
+                );
+              })}
             </div>
           </div>
           <div className={browserSlotStyle}>
             <div
               className={browserStyle}
               role="group"
-              aria-label={`${scale.name} icon browser`}
+              aria-label={`${name} browser`}
             >
               <SearchField
                 label="Filter icons"
@@ -271,7 +289,7 @@ export function IconScalePreview({
                   <div
                     className={gridStyle}
                     role="list"
-                    aria-label={`${scale.name} icon set at ${gridValue.step}`}
+                    aria-label={`${name} at ${gridValue.step}`}
                     style={{
                       gridTemplateColumns: `repeat(auto-fill, minmax(${Math.max(96, gridValue.value + 24)}px, 1fr))`,
                     }}

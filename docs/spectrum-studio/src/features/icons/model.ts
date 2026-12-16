@@ -5,8 +5,9 @@ import { TYPOGRAPHY_SCALE_TYPE_ID } from "../scales/scaleType";
 import type { TaxonomyNameReference } from "../taxonomy/naming";
 import type { TypographyDocument } from "../typography/model";
 
-export const ICONS_SCHEMA_VERSION = 1;
-/** Workflow is the scale that publishes the existing `typography-workflow-icon-size-*` tokens. */
+/** 2: Registry-named scales take their display name from the Registry instead of storing a typed copy. */
+export const ICONS_SCHEMA_VERSION = 2;
+/** Workflow publishes the `workflow-icon-size-*` Icons tokens and sizes Typography's ramp icons. */
 export const WORKFLOW_ICON_SCALE_ID = "workflow";
 
 export const ICON_SIZE_SOURCES = [
@@ -17,8 +18,10 @@ export const ICON_SIZE_SOURCES = [
 export type IconSizeSource = (typeof ICON_SIZE_SOURCES)[number];
 
 /**
- * `name` is the authored display name. `nameRef` is the Registry classification a scale
- * publishes its tokens under; scales without one, such as Workflow, publish no Icons tokens.
+ * `name` is the display name: read from the Registry for scales with a `nameRef`, authored for
+ * unregistered helper scales. `nameRef` is the Registry classification a scale publishes its
+ * tokens under. Every scale with one publishes Icons tokens, whatever its source;
+ * Icons is the only foundation that publishes icon sizes.
  * `componentSizeScaling` applies to Formula scales only.
  */
 export interface IconScale extends DimensionScale {
@@ -51,6 +54,37 @@ export function iconScaleFollowsTypeSteps(scale: IconScale) {
   return scale.id === WORKFLOW_ICON_SCALE_ID || scale.source === "line-height";
 }
 
+/** Registry-named scales other than Workflow publish Formula sizes, so their size source is fixed. */
+export function iconScaleSourceIsFixed(
+  scale: Pick<IconScale, "id" | "nameRef">,
+) {
+  return !!scale.nameRef && scale.id !== WORKFLOW_ICON_SCALE_ID;
+}
+
+/**
+ * Line height and Follow Typography scales read Typography's type scale, so their sizes
+ * change with text size as well as text zoom. Formula scales, Workflow included, do not.
+ */
+export function iconScaleReadsTypeScale(scale: Pick<IconScale, "source">) {
+  return scale.source !== "formula";
+}
+
+/**
+ * The text line height an icon of this scale is sized to at one type step, in
+ * pixels, so icon-with-text previews set their label to the same line box.
+ * Undefined when the scale isn't sized by a line height.
+ */
+export function iconTextLineHeight(
+  scale: Pick<IconScale, "source" | "lineHeightId">,
+  typeStep: { lineHeights: Record<string, { length: number }> },
+) {
+  if (scale.source !== "line-height" || !scale.lineHeightId) return undefined;
+  const length = typeStep.lineHeights[scale.lineHeightId]?.length;
+  return typeof length === "number" && Number.isFinite(length) && length > 0
+    ? length
+    : undefined;
+}
+
 export function iconScaleRange(
   scale: IconScale,
   typography: Pick<TypographyDocument, "smallSizes" | "largeSizes">,
@@ -78,10 +112,7 @@ export function isIconScale(value: unknown): value is IconScale {
   const scale = value as Partial<IconScale>;
   return (
     scale.name!.trim().length > 0 &&
-    (scale.nameRef === undefined ||
-      (isNameReference(scale.nameRef) &&
-        scale.source === "formula" &&
-        scale.id !== WORKFLOW_ICON_SCALE_ID)) &&
+    (scale.nameRef === undefined || isNameReference(scale.nameRef)) &&
     (!scale.componentSizeScaling || scale.source === "formula") &&
     isIconSizeSource(scale.source) &&
     (scale.source !== "follow-typography" ||
@@ -114,7 +145,7 @@ export function isIconsDocument(value: unknown): value is IconsDocument {
   );
 }
 
-/** Scales with a Registry name, including hidden ones; only named Formula scales are valid. */
+/** Scales with a Registry name, including hidden ones, from any source. */
 export function publishableIconScales(document: Pick<IconsDocument, "scales">) {
   return document.scales.filter(
     (scale): scale is IconScale & { nameRef: TaxonomyNameReference } =>
