@@ -418,6 +418,20 @@ fn names_equal(old: &TokenRecord, new: &TokenRecord) -> bool {
     }
 }
 
+/// A name-object value as text: a string as is, an integer as digits, an array of strings joined by `,`.
+fn name_value_text(v: &serde_json::Value) -> String {
+    match v {
+        serde_json::Value::String(s) => s.clone(),
+        serde_json::Value::Number(n) if n.is_i64() || n.is_u64() => n.to_string(),
+        serde_json::Value::Array(a) if a.iter().all(|x| x.is_string()) => a
+            .iter()
+            .filter_map(|x| x.as_str())
+            .collect::<Vec<_>>()
+            .join(","),
+        _ => "?".to_string(),
+    }
+}
+
 /// Get a human-readable display name for a token.
 ///
 /// Cascade tokens: serialize the full `name` object as a compact string
@@ -434,7 +448,7 @@ pub fn display_name(t: &TokenRecord) -> String {
         let mut qualifiers: Vec<String> = name_obj
             .iter()
             .filter(|(k, _)| *k != "property")
-            .map(|(k, v)| format!("{k}={}", v.as_str().unwrap_or("?")))
+            .map(|(k, v)| format!("{k}={}", name_value_text(v)))
             .collect();
         qualifiers.sort();
         if qualifiers.is_empty() {

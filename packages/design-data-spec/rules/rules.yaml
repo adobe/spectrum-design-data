@@ -2014,17 +2014,19 @@ rules:
     introduced_in: "1.0.0-draft"
 
   - id: SPEC-137
-    name: scale-index-integer
+    name: name-field-value-type
     severity: error
     layer: 1
     category: type-safety
     note: >
-      `scaleIndex` in a token name object is a JSON integer, never text (`"100"`) or a fraction.
-      The token schema checks this for `extensions/` fragments; this rule also covers the
-      foundation tokens, which the schema never sees.
+      A name-object field holds the JSON type its field declaration's `valueType` names: `string`,
+      `integer` (never text such as `"100"`, never a fraction) or `array` (a non-empty array of
+      strings, as the schema's `minItems: 1`). The token schema accepts a string, an integer or an array of strings for any field it does not name,
+      so this rule reports a wrong type for foundation and manifest-defined fields alike, in the
+      foundation and in `extensions/`. `scaleIndex` is an integer even if the catalog lacks it.
     assert: >
-      A token name object's `scaleIndex`, when present, MUST be an integer.
-    message: "name.scaleIndex must be an integer, found {value}"
+      A name-object field that the field catalog declares MUST hold a value of its `valueType`.
+    message: "name.{field} must be {type}, found {value}"
     spec_ref: spec/manifest.md#renaming-a-token
     introduced_in: "1.0.0-draft"
 

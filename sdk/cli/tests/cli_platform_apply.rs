@@ -449,3 +449,62 @@ fn force_removes_stale_files_in_the_managed_directories() {
         );
     }
 }
+
+/// A manifest field with `valueType: "integer"` and a token using it: `platform apply` writes the
+/// field without hand edits, and `validate` on the output reports a wrong-typed value (SPEC-137).
+fn integer_field_project(level: Value) -> tempfile::TempDir {
+    let p = project(base_manifest("fixture"), None);
+    let write = |rel: &str, v: Value| {
+        let path = p.path().join("extensions").join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, v.to_string()).unwrap();
+    };
+    write(
+        "fields/elevation-level.json",
+        json!({"name": "elevationLevel", "kind": "semantic", "registry": null,
+               "validation": "none", "serialization": {"position": 91},
+               "valueType": "integer", "excludeFromLegacyKey": true}),
+    );
+    write(
+        "tokens/level.tokens.json",
+        json!([{
+            "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+            "name": {"property": "elevation", "component": "card", "elevationLevel": level},
+            "value": "4px",
+            "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a2f22",
+            "excludeFromLegacy": true
+        }]),
+    );
+    p
+}
+
+#[test]
+fn applied_output_reports_a_wrong_typed_integer_field_value() {
+    for (level, errors) in [(json!(2), false), (json!("2"), true)] {
+        let p = integer_field_project(level);
+        let out = p.path().join("out");
+        cli(
+            p.path(),
+            &[
+                "platform",
+                "apply",
+                "fixture",
+                "--out",
+                out.to_str().unwrap(),
+            ],
+        )
+        .success();
+        assert!(out.join("fields/elevationLevel.json").exists());
+        let tokens = out.join("tokens");
+        let assert = cli(
+            p.path(),
+            &["validate", tokens.to_str().unwrap(), "--format", "json"],
+        );
+        let stdout = String::from_utf8_lossy(&assert.get_output().stdout).to_string();
+        assert_eq!(
+            stdout.contains("name.elevationLevel must be an integer"),
+            errors,
+            "{stdout}"
+        );
+    }
+}
