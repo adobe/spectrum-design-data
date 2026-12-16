@@ -45,8 +45,9 @@ cd "$root" || exit 2
 
 fail() { echo "pr-gate: $*" >&2; exit 2; }
 
-# Prefer the freshly built CLI over a stale installed one (brew design-data breaks platform-capture:test).
-cli_dir=$(pick_cli_dir "${CARGO_TARGET_DIR:-$root/sdk/target}")
+# Prefer the built CLI of the repo version over a stale installed one (brew design-data breaks platform-capture:test).
+repo_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
+cli_dir=$(pick_cli_dir "${CARGO_TARGET_DIR:-$root/sdk/target}" "$repo_ver")
 if [ -n "$cli_dir" ]; then
   PATH="$cli_dir:$PATH"; export PATH
   cli_row="$cli_dir/design-data ($("$cli_dir/design-data" --version 2>&1 | head -1))"
@@ -54,9 +55,8 @@ if [ -n "$cli_dir" ]; then
 else
   path_cli=$(command -v design-data || true)
   path_ver=""; [ -n "$path_cli" ] && path_ver=$("$path_cli" --version 2>&1 | head -1)
-  repo_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
-  echo "pr-gate: design-data CLI ${path_cli:-none} ($path_ver), no built CLI in target dir; repo CLI $repo_ver"
-  cli_row="WARN: no built CLI in target dir; PATH binary ${path_cli:-none} ($path_ver) vs repo CLI $repo_ver: build one (cargo build -p design-data-cli)"
+  echo "pr-gate: design-data CLI ${path_cli:-none} ($path_ver), no built CLI $repo_ver in target dir; repo CLI $repo_ver"
+  cli_row="WARN: no built CLI $repo_ver in target dir; PATH binary ${path_cli:-none} ($path_ver) vs repo CLI $repo_ver: (cd sdk && cargo build -p design-data-cli)"
 fi
 
 if [ "$list_only" = 0 ]; then

@@ -116,23 +116,42 @@ pr_for_head() {
   printf '%s\n' "$out"
 }
 
-# pick_cli_dir TARGET_DIR: print the dir holding the freshest design-data, if any.
+# pick_cli_dir TARGET_DIR REPO_VER: print the dir of the freshest built design-data whose version is
+# exactly REPO_VER (L-32: 0.64.3 is not 0.64.30), if any. A stale build is not picked.
 pick_cli_dir() {
-  local d="$1" best="" b
+  local d="$1" want="$2" best="" b ver
   for b in "$d/debug/design-data" "$d/release/design-data"; do
     [ -x "$b" ] || continue
+    ver=$("$b" --version 2>&1 | head -1)
+    [ "${ver##* }" = "$want" ] || continue
     if [ -z "$best" ] || [ "$b" -nt "$best" ]; then best="$b"; fi
   done
   [ -n "$best" ] && dirname "$best"
   return 0
 }
 
-# cli_missing_result TARGETS PATH_CLI PATH_VER REPO_VER: print a FAIL line when platform-capture:test is
-# affected, no built CLI exists and the PATH one is absent or not the repo version; else nothing.
+# Targets that run ../../sdk/target/debug/design-data (moon.yml): they need a built CLI in the target dir.
+CLI_BUILT_TARGETS="design-data:validate design-data:legacy-output design-data:roundtrip-verify tokens:validateDesignData tokens:verifyDesignDataSnapshot tokens:verifyLegacyRoundtrip tokens:verifyLegacyOutput"
+# Targets that call a bare `design-data` on PATH: a PATH binary of the repo version is enough.
+CLI_PATH_TARGETS="platform-capture:test platform-usage:test root:test-swc-manifest-tokens root:test-ios-manifest-tokens root:test-react-spectrum-manifest-tokens"
+
+# cli_missing_result TARGETS PATH_CLI PATH_VER REPO_VER: called when no built CLI matches REPO_VER.
+# Prints one FAIL line naming the affected CLI target, the version it needs and the build command; else nothing.
 cli_missing_result() {
-  grep -qx 'platform-capture:test' <<<"$1" || return 0
-  [ -n "$2" ] && [ "${3##* }" = "$4" ] && return 0
-  echo "FAIL: platform-capture:test needs the repo CLI $4 and no built CLI is in the target dir; PATH has ${2:-none} ${3:-}: cargo build -p design-data-cli"
+  local t hit path_ok=0
+  for t in $CLI_BUILT_TARGETS; do
+    grep -qx "$t" <<<"$1" && { hit=$t; break; }
+  done
+  if [ -n "${hit:-}" ]; then
+    echo "FAIL: $hit needs the repo CLI $4 built in the target dir (none found; PATH has ${2:-none} ${3:-}): (cd sdk && cargo build -p design-data-cli)"; return
+  fi
+  [ -n "$2" ] && [ "${3##* }" = "$4" ] && path_ok=1
+  [ "$path_ok" = 1 ] && return 0
+  for t in $CLI_PATH_TARGETS; do
+    grep -qx "$t" <<<"$1" && { hit=$t; break; }
+  done
+  [ -n "${hit:-}" ] || return 0
+  echo "FAIL: $hit needs the repo CLI $4 and no built CLI is in the target dir; PATH has ${2:-none} ${3:-}: (cd sdk && cargo build -p design-data-cli)"
 }
 
 # sdk-wasm-visual:test latency flake. The test is "a scene solves within its latency budget"
