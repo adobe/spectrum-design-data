@@ -280,3 +280,109 @@ fn behavior_test_runs_on_a_bare_behaviors_path_with_no_project_config() {
     assert!(text.contains("FAIL zz-held"), "{text}");
     assert!(!text.contains("Error"), "{text}");
 }
+
+/// A project with one platform per `(name, facet id, facet label)`, each adding that facet.
+fn two_platforms(platforms: &[(&str, &str, &str)]) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    let mut toml = String::from("[platforms]\n");
+    for (name, id, label) in platforms {
+        let p = dir.path().join(name);
+        fs::create_dir_all(p.join("extensions/registry")).unwrap();
+        fs::write(
+            p.join("manifest.json"),
+            json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": name})
+                .to_string(),
+        )
+        .unwrap();
+        let term = json!({"id": id, "label": label, "source": "state-group",
+            "values": ["false", "true"], "from": ["isHeld"]});
+        fs::write(
+            p.join("extensions/registry/facets.json"),
+            json!({"values": [term]}).to_string(),
+        )
+        .unwrap();
+        toml.push_str(&format!("{name} = \"{name}/manifest.json\"\n"));
+    }
+    toml.push_str(&format!(
+        "[source]\ntype = \"path\"\nroot = \"{}\"\n",
+        repo().display()
+    ));
+    fs::write(dir.path().join(".design-data.toml"), toml).unwrap();
+    dir
+}
+
+/// `validate --platform` over the scratch dataset, as JSON text.
+fn validate_text(project: &Path, ds: &Path, platform: &str) -> String {
+    // No component catalog, so the zz-held contract is checked as validate-dataset checks it.
+    let empty = tempfile::tempdir().unwrap();
+    let out = run(
+        project,
+        &[
+            "validate",
+            ds.join("tokens").to_str().unwrap(),
+            "--format",
+            "json",
+            "--platform",
+            platform,
+            "--visuals-path",
+            ds.join("visuals").to_str().unwrap(),
+            "--components-path",
+            empty.path().to_str().unwrap(),
+            "--mode-sets-path",
+            ds.join("mode-sets").to_str().unwrap(),
+        ],
+    );
+    String::from_utf8_lossy(&out.stdout).to_string()
+}
+
+fn held_unknown(text: &str) -> bool {
+    text.contains("declares facet 'held'")
+}
+
+#[test]
+fn validate_platform_applies_each_platforms_own_registry_terms() {
+    let ds = dataset();
+    let proj = two_platforms(&[("ios", "held", "Held"), ("android", "other", "Other")]);
+    // The platform that adds `held` validates clean of it; the other one does not know it.
+    let ios = validate_text(proj.path(), ds.path(), "ios");
+    assert!(!held_unknown(&ios), "{ios}");
+    let android = validate_text(proj.path(), ds.path(), "android");
+    assert!(held_unknown(&android), "{android}");
+    // The merged registry is not read as the foundation: a new term is not skipped.
+    assert!(!ios.contains("MANIFEST-015"), "{ios}");
+}
+
+#[test]
+fn validate_platform_reports_a_term_the_foundation_already_holds_as_skipped() {
+    let ds = dataset();
+    // `checked` is a foundation facet: a manifest copy of it is skipped, first record wins.
+    let proj = two_platforms(&[("ios", "checked", "Checked")]);
+    let text = validate_text(proj.path(), ds.path(), "ios");
+    assert!(text.contains("MANIFEST-015"), "{text}");
+}
+
+#[test]
+fn validate_manifest_peer_reports_two_platforms_adding_one_id_differently() {
+    let proj = two_platforms(&[
+        ("ios", "held", "Held iOS"),
+        ("android", "held", "Held Android"),
+    ]);
+    let out = run(
+        proj.path(),
+        &[
+            "validate-manifest",
+            "--platform",
+            "ios",
+            "--peer",
+            "android/manifest.json",
+            "--format",
+            "json",
+        ],
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        text.contains("MANIFEST-009"),
+        "{text}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}

@@ -244,11 +244,9 @@ fn validate_all_impl(
     )?;
     crate::graph::emit_registry_warnings(&graph.registry_warnings);
     if let Some(manifest) = catalogs.registry_manifest {
-        let merged = graph
-            .registry()
-            .with_manifest_terms(manifest)
+        graph
+            .merge_manifest_registry_terms(manifest)
             .map_err(CoreError::ParseError)?;
-        graph.set_registry(std::sync::Arc::new(merged));
     }
     if let Some(dir) = catalogs.fields.filter(|d| d.is_dir()) {
         let (fields, side) = TokenGraph::load_spec_fields_with_identity(dir)?;

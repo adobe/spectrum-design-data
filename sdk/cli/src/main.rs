@@ -2569,10 +2569,10 @@ fn run_validate(explicit_path: Option<&Path>, opts: ValidateOpts) -> miette::Res
         relationships_dir.as_deref(),
         opts.visuals_path.as_deref(),
         resolved.icons.as_deref(),
-        platform_manifest,
+        platform_manifest.clone(),
         &validate::PlatformCatalogs {
             fields: fields_dir,
-            registry_manifest: None,
+            registry_manifest: platform_manifest.as_ref(),
         },
     )
     .into_diagnostic()

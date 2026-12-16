@@ -1008,7 +1008,9 @@ impl ValidationRule for Rule015 {
         let mut merged = None;
         let mut out = Vec::new();
         for (name, terms) in registry_terms(manifest) {
-            let base = merged.as_ref().unwrap_or_else(|| ctx.graph.registry());
+            let base = merged
+                .as_ref()
+                .unwrap_or_else(|| ctx.graph.foundation_registry());
             // An unknown or rejected registry is a load error, reported by the loader.
             let Ok((next, skips)) = base.with_extra_terms_reporting(name, terms) else {
                 return out;

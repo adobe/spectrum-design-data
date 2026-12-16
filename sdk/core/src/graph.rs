@@ -262,6 +262,9 @@ pub struct TokenGraph {
     /// Registry vocabulary the validation rules and the crosswalk check read. Read through
     /// [`Self::registry`], replaced through [`Self::set_registry`].
     registry: RegistryHandle,
+    /// The registry before a platform manifest's terms joined it, when one did (MANIFEST-015
+    /// judges a manifest's terms against this, not the merged copy).
+    foundation_registry: Option<std::sync::Arc<RegistryData>>,
     /// Warnings from loading the dataset's `registry/` folder: one per registry that fell back
     /// to this CLI's embedded copy. Empty when the graph carries the embedded vocabulary.
     pub registry_warnings: Vec<String>,
@@ -374,6 +377,27 @@ impl TokenGraph {
         &self.registry.0
     }
 
+    /// The registry without any platform manifest's terms: [`Self::registry`] unless
+    /// [`Self::merge_manifest_registry_terms`] added some.
+    pub fn foundation_registry(&self) -> &RegistryData {
+        self.foundation_registry
+            .as_deref()
+            .unwrap_or(&self.registry.0)
+    }
+
+    /// Add the registry terms of a platform manifest to the registry the rules read, keeping the
+    /// registry as it was for [`Self::foundation_registry`].
+    pub fn merge_manifest_registry_terms(
+        &mut self,
+        manifest: &serde_json::Value,
+    ) -> Result<(), String> {
+        let merged = self.registry.0.with_manifest_terms(manifest)?;
+        let before = self.registry.0.clone();
+        self.set_registry(std::sync::Arc::new(merged));
+        self.foundation_registry = Some(before);
+        Ok(())
+    }
+
     /// Replace the registry vocabulary.
     ///
     /// A graph carries the embedded vocabulary until this is called, and every rule reads the
@@ -382,6 +406,7 @@ impl TokenGraph {
     /// seeing the embedded terms and ignore the dataset's own.
     pub fn set_registry(&mut self, registry: std::sync::Arc<RegistryData>) {
         self.registry = RegistryHandle(registry);
+        self.foundation_registry = None;
         // The legacy keys expand registry long forms (icon and size `tokenName`s), so the index
         // built under the previous handle can disagree with this one.
         self.rebuild_legacy_name_index();
@@ -797,6 +822,7 @@ impl TokenGraph {
         }
         Self {
             registry: RegistryHandle::default(),
+            foundation_registry: None,
             registry_warnings: Vec::new(),
             peer_manifests: Vec::new(),
             tokens,
@@ -850,6 +876,7 @@ impl TokenGraph {
         }
         let mut graph = Self {
             registry: RegistryHandle::default(),
+            foundation_registry: None,
             registry_warnings: Vec::new(),
             peer_manifests: Vec::new(),
             tokens,
