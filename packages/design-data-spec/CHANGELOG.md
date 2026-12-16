@@ -1,5 +1,26 @@
 # @adobe/design-data-spec
 
+## 10.3.0
+
+### Minor Changes
+
+- [#2636](https://github.com/adobe/spectrum-design-data/pull/2636) [`f1b4f5e`](https://github.com/adobe/spectrum-design-data/commit/f1b4f5ec17a232369a1b993f366a14902e5ce082) Thanks [@GarthDB](https://github.com/GarthDB)! - Check the tokens a manifest adds against the field catalog in the manifest diagnostics.
+
+  `diagnoseManifest`, `applyPlatformChecked`, `design-data validate-manifest` and `platform doctor`
+  now judge the name object of each `extensions/tokens` token against the catalog with the manifest's
+  own `extensions/fields` merged in. A wrong-typed value (text for an integer field) is `SPEC-137`,
+  with the message `validate` gives. A name key the catalog does not declare, such as a field a
+  caller's catalog lacks, is the new warning `MANIFEST-019` (`manifest-token-name-field-declared`).
+  `validate` on a dataset is unchanged for a valid manifest.
+
+### Patch Changes
+
+- [#2639](https://github.com/adobe/spectrum-design-data/pull/2639) [`4a2af5c`](https://github.com/adobe/spectrum-design-data/commit/4a2af5c55e96f58212777273a31c5748db9bf6bd) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a glossary of manifest kinds (foundation, platform, product) to the platform manifest spec.
+
+  It names which commands and wasm functions act on which kind, separates a platform manifest from
+  the platform cascade layer, and states that product has no tooling yet. Linked from the product
+  context spec.
+
 ## 10.2.0
 
 ### Minor Changes
