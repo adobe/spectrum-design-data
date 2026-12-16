@@ -123,8 +123,55 @@ not arrays of files. Mode sets contain `name`, `modes`, and `default`.
 Supply behavior contracts and their extended patterns when recipes use facets,
 and icon sets when recipes use icons.
 
-The dataset carries the embedded default registry (fields and vocabulary); there is no
-input for custom fields or registries yet. The constructor checks catalog identities, mode declarations, and supported
+#### Caller-owned fields and registries
+
+By default the dataset carries the embedded Spectrum field catalog and registry vocabulary.
+Two optional keys replace them:
+
+```js
+const dataset = Dataset.fromSource({
+  tokens,
+  modeSets,
+  components,
+  // Field declarations: the shape of packages/design-data/fields/*.json.
+  fields: [componentField, propertyField, renderingBehaviorField],
+  // Registry documents keyed by registry file name (no .json): the shape of
+  // packages/design-data/registry/*.json.
+  registries: { states: { values: [{ id: 'default' }, { id: 'pressed' }] } },
+});
+```
+
+* `fields` omitted: the embedded field catalog. `fields` given: the list is the whole
+  catalog (replace, not merge), so `fields: []` means no fields. Each record needs a string
+  `name` and a numeric `serialization.position`; a repeated name or position is an error.
+* `registries` omitted: every embedded registry. `registries` given: each named registry
+  replaces the embedded one of that name whole, and registries not named keep the embedded
+  copy. A name that is not a known registry file name, a document without a `values` array, or
+  a value without a string `id` is an error. An empty `values` array is an empty registry.
+* Accepted registry names are the file names (without `.json`) of the registries the SDK reads:
+  `alignments`, `anatomy-terms`, `attributes`, `behavior-exemptions`, `capabilities`,
+  `categories`, `color-families`, `color-roles`, `components`, `densities`, `easing-curves`,
+  `environment`, `exemption-reasons`, `facets`, `guideline-categories`, `icon-sets`, `icon-terms`,
+  `intents`, `keyboard-keys`, `mode-behaviors`, `motion-roles`, `orientations`, `positions`,
+  `property-terms`, `qualifiers`, `relation-roles`, `relationship-contexts`,
+  `rendering-behaviors`, `roles`, `scripts`, `shapes`, `sizes`, `states`, `structures`,
+  `substructures`, `token-objects`, `typography-emphasis`, `typography-families`,
+  `typography-styles`, `typography-weights`, `variants`. Any other name throws. Six files in
+  `packages/design-data/registry/` are not accepted: `glossary`, `navigation-terms`,
+  `platform-implementations`, `platforms`, `scale-values` and `token-terminology`.
+* A registry is replaced whole, so a partial one drops the rest of its vocabulary. A partial
+  `facets` registry changes rendering silently, and a partial field catalog drops checks such
+  as SPEC-137. Supply the complete registry or field list you want.
+* Registry value ids must be nonempty and unique within a registry, and field `uuid`s must be
+  unique.
+* Errors name the record (`fields[1]`, `registries.states.values[0]`) and nothing panics.
+* Manifest methods (`diagnoseManifest`, `applyPlatform`, `applyPlatformChecked`,
+  `diffPlatform`) work on the result: they read these catalogs, the dataset's components,
+  and its mode sets. A component or mode set renamed by `op: rename` is found by its `uuid`,
+  so give each `components[]` and `modeSets[]` record its `uuid` (the mode set `uuid` is
+  also recorded as its identity).
+
+The constructor checks catalog identities, mode declarations, and supported
 relationship scope shapes. It is not a full JSON Schema validator. Render-time
 issues remain scene diagnostics. Unknown metadata in raw records is retained.
 
