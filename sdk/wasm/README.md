@@ -149,9 +149,16 @@ const dataset = Dataset.fromSource({
   copy. A name that is not a known registry file name, a document without a `values` array, or
   a value without a string `id` is an error. An empty `values` array is an empty registry.
 * Accepted registry names are the file names (without `.json`) of the registries the SDK reads:
-  `alignments`, `anatomy-terms`, `attributes`, `behavior-exemptions`, `capabilities`, `categories`, `color-families`, `color-roles`, `components`, `densities`, `easing-curves`, `environment`, `exemption-reasons`, `facets`, `guideline-categories`, `icon-sets`, `icon-terms`, `intents`, `keyboard-keys`, `mode-behaviors`, `motion-roles`, `orientations`, `positions`, `property-terms`, `qualifiers`, `relation-roles`, `relationship-contexts`, `rendering-behaviors`, `roles`, `scripts`, `shapes`, `sizes`, `states`, `structures`, `substructures`, `token-objects`, `typography-emphasis`, `typography-families`, `typography-styles`, `typography-weights`, `variants`. Any other name throws. Six files in `packages/design-data/registry/` are not accepted:
-  `glossary`, `navigation-terms`, `platform-implementations`, `platforms`, `scale-values` and
-  `token-terminology`.
+  `alignments`, `anatomy-terms`, `attributes`, `behavior-exemptions`, `capabilities`,
+  `categories`, `color-families`, `color-roles`, `components`, `densities`, `easing-curves`,
+  `environment`, `exemption-reasons`, `facets`, `guideline-categories`, `icon-sets`, `icon-terms`,
+  `intents`, `keyboard-keys`, `mode-behaviors`, `motion-roles`, `orientations`, `positions`,
+  `property-terms`, `qualifiers`, `relation-roles`, `relationship-contexts`,
+  `rendering-behaviors`, `roles`, `scripts`, `shapes`, `sizes`, `states`, `structures`,
+  `substructures`, `token-objects`, `typography-emphasis`, `typography-families`,
+  `typography-styles`, `typography-weights`, `variants`. Any other name throws. Six files in
+  `packages/design-data/registry/` are not accepted: `glossary`, `navigation-terms`,
+  `platform-implementations`, `platforms`, `scale-values` and `token-terminology`.
 * A registry is replaced whole, so a partial one drops the rest of its vocabulary. A partial
   `facets` registry changes rendering silently, and a partial field catalog drops checks such
   as SPEC-137. Supply the complete registry or field list you want.
