@@ -8,14 +8,14 @@ This document defines the **platform manifest**: how a platform implementation r
 
 "Manifest" is used loosely in the CLI, the wasm API and older docs. This glossary fixes the names. There are three kinds, one per cascade layer.
 
-| Kind       | Layer | Document                                       | Tooling today                                  |
-| ---------- | ----- | ---------------------------------------------- | ---------------------------------------------- |
-| foundation | 1     | The foundation dataset (tokens, components)    | `validate`, `query`, `render`                  |
+| Kind       | Layer | Document                                               | Tooling today                                                       |
+| ---------- | ----- | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| foundation | 1     | The foundation dataset (tokens, components)            | `validate`, `query`, `render`                                       |
 | platform   | 2     | One platform manifest (`manifest.json`, this document) | See [Which names act on which kind](#which-names-act-on-which-kind) |
-| product    | 3     | A [product context](product-context.md) document | None. No command or API reads or validates it yet. |
+| product    | 3     | A [product context](product-context.md) document       | None. No command or API reads or validates it yet.                  |
 
 * **Implementation is not a kind.** `extensions/implementations/` is a section of a platform manifest (see [`extensions/` directory](#extensions-directory)), as are `extensions/fields/`, `extensions/mode-sets/` and `extensions/registry/`.
-* **Proposed is a qualifier, not a kind.** Any kind can be proposed: a change to it that is not yet adopted, stated against a base ref. The base ref is a git revision, or a file under `docs/proposals/`, as `--proposal` records today on `platform promote`, `demote` and `move`. There is no fourth or fifth kind.
+* **Proposed is a qualifier, not a kind.** Any kind can be proposed: a change to it that is not yet adopted, stated against a base ref. The intended base ref is a git revision or a file under `docs/proposals/`. Only the file form ships: today `--proposal` on `platform promote`, `demote` and `move` takes a file under `docs/proposals/` and nothing else. There is no fourth or fifth kind.
 
 ### Two meanings of "platform"
 
@@ -26,16 +26,16 @@ When a sentence says "platform" without a layer or an id, read it as meaning 1.
 
 ### Which names act on which kind
 
-| Name                                                     | Acts on                                                        |
-| -------------------------------------------------------- | -------------------------------------------------------------- |
-| `design-data validate-manifest`                          | One platform manifest (`--manifest`, `--peer` for other platforms) |
-| `diagnoseManifest` (wasm)                                | One platform manifest                                          |
-| `applyPlatform`, `applyPlatformChecked` (wasm)           | A platform manifest applied to the loaded foundation           |
-| `diffPlatform` (wasm)                                    | A platform manifest against the foundation                     |
-| `design-data platform list`, `show`, `doctor`, `diff`, `apply` | Configured `[platforms.<id>]` manifests                  |
-| `design-data platform promote`                           | A record moves from a platform manifest to the foundation      |
-| `design-data platform demote`                            | A record moves from the foundation to a platform manifest      |
-| `design-data platform move`                              | A record moves between two platform manifests                  |
+| Name                                                           | Acts on                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `design-data validate-manifest`                                | One platform manifest (`--manifest`, `--peer` for other platforms) |
+| `diagnoseManifest` (wasm)                                      | One platform manifest                                              |
+| `applyPlatform`, `applyPlatformChecked` (wasm)                 | A platform manifest applied to the loaded foundation               |
+| `diffPlatform` (wasm)                                          | A platform manifest against the foundation                         |
+| `design-data platform list`, `show`, `doctor`, `diff`, `apply` | Configured `[platforms.<id>]` manifests                            |
+| `design-data platform promote`                                 | A record moves from a platform manifest to the foundation          |
+| `design-data platform demote`                                  | A record moves from the foundation to a platform manifest          |
+| `design-data platform move`                                    | A record moves between two platform manifests                      |
 
 No name in this table acts on a product context document.
 
