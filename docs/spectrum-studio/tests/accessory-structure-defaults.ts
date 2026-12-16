@@ -342,7 +342,7 @@ const ownedSources = new Set([
     (target) => target.reference.sourceId,
   ),
 ]);
-assert.ok(ownedSources.has("typography:workflow-icon-size"));
+assert.ok(ownedSources.has("workflow"));
 assert.ok(ownedSources.has("ca20c7d6-6b97-4281-a905-b2a83202e5df"));
 for (const scale of snapshot.spacing.scales.filter((scale) =>
   ownedSources.has(scale.id),

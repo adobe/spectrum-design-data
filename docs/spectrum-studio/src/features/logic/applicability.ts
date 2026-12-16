@@ -13,8 +13,7 @@ export const RULE_VALUE_TYPES = [
     label: "Line height multiplier",
     icon: "typography",
   },
-  { id: "workflow-icon-size", label: "Workflow icon size", icon: "typography" },
-  { id: "icons", label: "UI icon size", icon: "icons" },
+  { id: "icons", label: "Icon size", icon: "icons" },
   { id: "radius", label: "Radius", icon: "radius" },
   { id: "elevation", label: "Elevation", icon: "elevation" },
 ] as const;
@@ -79,7 +78,6 @@ export function referenceValueType(
 ): RuleValueType | undefined {
   if (reference.family !== "typography") return reference.family;
   if (reference.metricId === "font-size") return "font-size";
-  if (reference.metricId === "workflow-icon-size") return "workflow-icon-size";
   if (reference.metricId?.endsWith("-unitlessLineHeight"))
     return "line-height-multiplier";
   if (reference.metricId?.endsWith("-lineHeight")) return "line-height";

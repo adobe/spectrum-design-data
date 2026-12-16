@@ -249,7 +249,7 @@
           {
             "id": "e9119b47-25de-8a92-b1e7-9130aa3b41fe",
             "slot": "size",
-            "family": "typography",
+            "family": "icons",
             "$ref": "3e6397c1-2091-80bd-a9ed-a6de662d1c5f"
           }
         ]
@@ -267,7 +267,7 @@
           {
             "id": "c90f2fe6-6cfd-8494-b8a5-7d27a458f896",
             "slot": "size",
-            "family": "typography",
+            "family": "icons",
             "$ref": "3e6397c1-2091-80bd-a9ed-a6de662d1c5f"
           }
         ]
@@ -1498,7 +1498,7 @@
           {
             "id": "5eca9515-d5ae-87ea-a00e-d0feee567a13",
             "slot": "size",
-            "family": "typography",
+            "family": "icons",
             "$ref": "4e6b80ab-69f3-8e38-bd6d-2c4ad6b5cccc"
           }
         ]

@@ -17,6 +17,8 @@ import { resolveModeParameterValues } from "../modes/parameterResolution";
 import { parameterOwners } from "../modes/parameters";
 import { centerInMinHeight } from "../structures/resolution";
 import { clampScaleRange } from "../scales/stepNames";
+import type { DimensionScale } from "../scales/foundation";
+import { iconScaleRange, type IconScale } from "../icons/model";
 import { dimensionIssues } from "../scales/issues";
 import {
   assertStructureTaxonomy,
@@ -678,35 +680,31 @@ function buildTshirtBatch(
   const usesFamily = (family: string, ids: string[]) =>
     virtualFamilies.has(family as never) || ids.some((id) => required.has(id));
   const sourceIds = new Set<string>();
+  const scaleReferenceIds = (
+    family: "spacing" | "size" | "radius" | "icons",
+    scale: Pick<DimensionScale, "id" | "below" | "above"> &
+      Partial<Pick<IconScale, "source">>,
+  ) => {
+    const range =
+      family === "icons"
+        ? iconScaleRange(scale as IconScale, snapshot.typography)
+        : scale;
+    const { below, above } = clampScaleRange(range.below, range.above);
+    return Array.from({ length: below + above + 1 }, (_, index) =>
+      primitiveReferenceId(family, scale.id, index - below),
+    );
+  };
   for (const family of ["spacing", "size", "radius", "icons"] as const)
-    for (const scale of snapshot[family]?.scales ?? []) {
-      const { below, above } = clampScaleRange(scale.below, scale.above);
-      if (
-        usesFamily(
-          family,
-          Array.from({ length: below + above + 1 }, (_, index) =>
-            primitiveReferenceId(family, scale.id, index - below),
-          ),
-        )
-      )
+    for (const scale of snapshot[family]?.scales ?? [])
+      if (usesFamily(family, scaleReferenceIds(family, scale)))
         sourceIds.add(scale.id);
-    }
   const dimension = captureDimensionSource(snapshot, {
     includeUnpublished: true,
     sourceIds,
   });
   for (const family of ["spacing", "size", "radius", "icons"] as const)
     for (const scale of dimension[family].scales) {
-      const { below, above } = clampScaleRange(scale.below, scale.above);
-      if (
-        !usesFamily(
-          family,
-          Array.from({ length: below + above + 1 }, (_, index) =>
-            primitiveReferenceId(family, scale.id, index - below),
-          ),
-        )
-      )
-        continue;
+      if (!usesFamily(family, scaleReferenceIds(family, scale))) continue;
       const key = sourceKey(family, scale.id);
       const plans = dimension.plans.filter(
         (plan) => plan.domain === family && plan.scaleId === scale.id,

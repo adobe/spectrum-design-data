@@ -615,11 +615,15 @@ export function projectAuthoringDataset(
         observe(`${row.id}:${suffix}`, "elevation", context, "evaluation");
       }
       const typography = system.foundations.typography;
+      const resolvedTypography = resolveTypographyDocument(
+        system.foundations.typography,
+        modes,
+        undefined,
+        { modeSets: system.modeSets },
+      );
       if (isFoundationPublished(typography)) {
         const generated = generateTypography(
-          resolveTypographyDocument(typography, modes, undefined, {
-            modeSets: system.modeSets,
-          }),
+          resolvedTypography,
           undefined,
           system.rules,
           system.scaleTypes,
@@ -695,11 +699,12 @@ export function projectAuthoringDataset(
           domain === "icons"
             ? iconTokenScales(
                 system.foundations.icons,
-                system.foundations.typography,
+                resolvedTypography,
                 modeValues[TEXT_ZOOM_PARAMETER_ID],
                 {
                   rules: system.rules,
                   scaleTypes: system.scaleTypes,
+                  interpolations: system.interpolations,
                   modeValues,
                 },
               ).filter(({ scale }) => isFoundationPublished(scale))

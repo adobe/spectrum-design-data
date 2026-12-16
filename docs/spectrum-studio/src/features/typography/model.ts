@@ -23,7 +23,6 @@ export {
 } from "../foundations/componentSizes";
 export type TypographyMetricId =
   | "font-size"
-  | "workflow-icon-size"
   | `${string}-lineHeight`
   | `${string}-unitlessLineHeight`;
 export const TYPOGRAPHY_SCHEMA_VERSION = 12;
@@ -53,7 +52,6 @@ export interface TypographyLineHeight {
 export interface TypographyMetricNames {
   [id: string]: TaxonomyNameReference;
   "font-size": TaxonomyNameReference;
-  "workflow-icon-size": TaxonomyNameReference;
 }
 
 export interface TypographyDocument extends FoundationPublishingMetadata {
@@ -149,7 +147,6 @@ export function typographyMetricIds(
       `${card.id}-lineHeight`,
       `${card.id}-unitlessLineHeight`,
     ]),
-    "workflow-icon-size",
   ];
 }
 

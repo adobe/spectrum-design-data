@@ -23,7 +23,10 @@ import { opacityStopsEnabled } from "../color-system/colorScaleType";
 import { opacityOutputIssues } from "../opacity/output";
 import { isTransparentScaleGroup } from "../opacity/transparentScales";
 import { isFoundationPublished } from "../foundations/types";
-import { WORKFLOW_ICON_SCALE_ID } from "../icons/model";
+import {
+  iconScaleFollowsTypeSteps,
+  iconScaleReadsTypeScale,
+} from "../icons/model";
 import { buildTshirtArtifacts } from "../design-data/tshirtArtifacts";
 import {
   structureSlot,
@@ -315,25 +318,9 @@ function dependencyPaths(
           formula.textSizeAdaptation.interpolationId,
         ),
       );
-    const workflowIcon =
-      token.groupId === "workflow-icon-size"
-        ? snapshot.icons?.scales.find(
-            (scale) => scale.id === WORKFLOW_ICON_SCALE_ID,
-          )
-        : undefined;
-    const needsLineHeight =
-      /-(?:unitlessLineHeight|lineHeight)$/.test(token.groupId) ||
-      workflowIcon?.source === "line-height";
-    if (token.groupId === "workflow-icon-size" && snapshot.icons) {
-      for (const key of ["roundingRuleId", "minIconSize", "maxIconSize"])
-        paths.push(["icons", key]);
-      paths.push(
-        entity("icons", "scales", WORKFLOW_ICON_SCALE_ID),
-        entity("rules", undefined, snapshot.icons.roundingRuleId),
-      );
-      if (workflowIcon?.source === "formula")
-        paths.push(entity("scaleTypes", undefined, workflowIcon.scaleTypeId));
-    }
+    const needsLineHeight = /-(?:unitlessLineHeight|lineHeight)$/.test(
+      token.groupId,
+    );
     if (needsLineHeight) {
       paths.push(
         ["typography", "lineHeights"],
@@ -344,10 +331,10 @@ function dependencyPaths(
           snapshot.typography.lineHeightRoundingRuleId,
         ),
       );
-      const lineId =
-        workflowIcon?.source === "line-height"
-          ? workflowIcon.lineHeightId
-          : token.groupId.replace(/-(?:unitlessLineHeight|lineHeight)$/, "");
+      const lineId = token.groupId.replace(
+        /-(?:unitlessLineHeight|lineHeight)$/,
+        "",
+      );
       const lineHeight = snapshot.typography.lineHeights.find(
         (candidate) => candidate.id === lineId,
       );
@@ -408,10 +395,48 @@ function dependencyPaths(
     paths.push(entity("icons", "scales", token.groupId));
     for (const key of ["roundingRuleId", "minIconSize", "maxIconSize"])
       paths.push(["icons", key]);
-    paths.push(["typography", "componentSize"]);
+    paths.push(["typography", "componentSize"], ["typography", "textZoom"]);
     if (scale?.componentSizeScaling)
       paths.push(["componentSizing", "componentSize"]);
-    if (scale) paths.push(entity("scaleTypes", undefined, scale.scaleTypeId));
+    if (scale && iconScaleFollowsTypeSteps(scale))
+      paths.push(["typography", "smallSizes"], ["typography", "largeSizes"]);
+    if (scale && iconScaleReadsTypeScale(scale)) {
+      for (const key of [
+        "scaleTypeId",
+        "textSize",
+        "minTextSize",
+        "maxTextSize",
+        "textRoundingRuleId",
+      ])
+        paths.push(["typography", key]);
+      paths.push(
+        entity("scaleTypes", undefined, snapshot.typography.scaleTypeId),
+        entity("rules", undefined, snapshot.typography.textRoundingRuleId),
+      );
+    } else if (scale)
+      paths.push(entity("scaleTypes", undefined, scale.scaleTypeId));
+    if (scale?.source === "line-height") {
+      paths.push(
+        ["typography", "lineHeights"],
+        ["typography", "lineHeightRoundingRuleId"],
+        entity(
+          "rules",
+          undefined,
+          snapshot.typography.lineHeightRoundingRuleId,
+        ),
+      );
+      const lineHeight = snapshot.typography.lineHeights.find(
+        (candidate) => candidate.id === scale.lineHeightId,
+      );
+      if (lineHeight?.isAdaptive)
+        paths.push(
+          entity(
+            "interpolations",
+            undefined,
+            lineHeight.adaptive.interpolationId,
+          ),
+        );
+    }
     if (snapshot.icons)
       paths.push(entity("rules", undefined, snapshot.icons.roundingRuleId));
   }

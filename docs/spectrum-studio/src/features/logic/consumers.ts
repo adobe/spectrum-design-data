@@ -506,7 +506,7 @@ export function roundingConsumerTypes(consumer: RuleConsumer): RuleValueType[] {
       ? ["font-size"]
       : ["line-height"]
     : slot.foundation === "icons"
-      ? ["workflow-icon-size"]
+      ? ["icons"]
       : slot.foundation === "spacing" ||
           slot.foundation === "size" ||
           slot.foundation === "radius"

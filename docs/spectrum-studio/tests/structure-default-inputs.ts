@@ -73,8 +73,8 @@ for (const structure of snapshot.structures!.structures) {
     const primitive = primitives.get(binding.$ref)!;
     assert.ok(primitive);
     if (element.kind === "workflowIcon") {
-      assert.equal(binding.family, "typography");
-      assert.equal(primitive.metricId, "workflow-icon-size");
+      assert.equal(binding.family, "icons");
+      assert.equal(primitive.sourceId, "workflow");
     } else {
       assert.equal(binding.family, "icons");
       assert.equal(primitive.sourceId, "ca20c7d6-6b97-4281-a905-b2a83202e5df");

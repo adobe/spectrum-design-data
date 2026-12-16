@@ -89,7 +89,7 @@ for (const [fields, expected, scope] of [
   [
     { element: "Workflow-icon", property: "size", scaleIndex: 100 },
     "workflow-icon-size-100",
-    "typography",
+    "icons",
   ],
   [{ property: "spacing", scaleIndex: 100 }, "spacing-100", "spacing"],
   [{ property: "size", scaleIndex: 100 }, "size-100", "size"],

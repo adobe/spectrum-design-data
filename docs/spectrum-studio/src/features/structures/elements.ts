@@ -171,6 +171,7 @@ export function isStructureElement(value: unknown): value is StructureElement {
       !fields(binding, ["id", "slot", "$ref", "family", "value"]) ||
       !["size", "typography", "icons"].includes(String(binding.family)) ||
       (binding.family === "icons" && binding.slot !== "size") ||
+      (binding.family === "typography" && binding.slot === "size") ||
       typeof binding.slot !== "string" ||
       !elementSlots(kind).some((slot) => slot === binding.slot) ||
       slots.has(binding.slot) ||
@@ -198,12 +199,7 @@ export function isStructureElement(value: unknown): value is StructureElement {
           (binding.slot !== "fontSize" &&
             binding.slot !== "lineHeight" &&
             binding.family !== "size" &&
-            binding.family !== "icons" &&
-            !(
-              kind === "workflowIcon" &&
-              binding.slot === "size" &&
-              binding.family === "typography"
-            ))
+            binding.family !== "icons")
     )
       return false;
     slots.add(binding.slot);
@@ -251,7 +247,7 @@ export function elementMetricAllowed(
           metricId?.endsWith("-lineHeight") ||
           metricId?.endsWith("-unitlessLineHeight")
         )
-      : slot === "size" && metricId === "workflow-icon-size";
+      : false;
 }
 export function assertElementTaxonomy(
   elements: readonly StructureElement[],

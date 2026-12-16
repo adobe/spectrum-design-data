@@ -97,7 +97,9 @@ export function createElementFixture() {
     )!;
     const icon = references.find(
       (reference) =>
-        reference.metricId === "workflow-icon-size" && reference.index === 0,
+        reference.family === "icons" &&
+        reference.sourceId === "workflow" &&
+        reference.index === 0,
     )!;
     const size = references.find(
       (reference) => reference.family === "size" && reference.index === 0,

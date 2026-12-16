@@ -372,7 +372,9 @@ test("Ordered insertion, token binding and five-size previews preserve the compl
   await add(page, "workflowIcon", 0);
   const icon = references.find(
     (reference) =>
-      reference.metricId === "workflow-icon-size" && reference.index === 0,
+      reference.family === "icons" &&
+      reference.sourceId === "workflow" &&
+      reference.index === 0,
   )!;
   await choose(
     page,

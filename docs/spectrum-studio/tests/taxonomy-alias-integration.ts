@@ -92,7 +92,9 @@ assert(
 );
 const saved = structuredClone(store.get(authoringSnapshotAtom));
 const conflicting = store.get(taxonomyDocumentAtom);
-const iconReference = saved.typography.metricNames["workflow-icon-size"];
+const iconReference = saved.icons!.scales.find(
+  (scale) => scale.id === "workflow",
+)!.nameRef!;
 store.set(taxonomyDocumentAtom, {
   ...conflicting,
   terms: conflicting.terms.map((term) =>

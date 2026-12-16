@@ -942,9 +942,7 @@ export function assertStructureReferences(
           binding.slot === "fontSize" || binding.slot === "lineHeight"
             ? family === "typography"
             : binding.slot === "size"
-              ? family === "size" ||
-                family === "typography" ||
-                family === "icons"
+              ? family === "size" || family === "icons"
               : family === "size";
         if (!valid)
           throw new Error(

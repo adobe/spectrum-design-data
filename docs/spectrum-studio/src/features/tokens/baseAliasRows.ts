@@ -76,6 +76,7 @@ import { generatedTokenName } from "./generatedTokenName";
 import { canonicalTokenByUuid } from "./canonicalCatalogue";
 import { iconTokenScales } from "../icons/generate";
 import { ICONS_DEFAULTS } from "../icons/defaults";
+import { iconScaleReadsTypeScale } from "../icons/model";
 
 export interface AliasAuthoringSource {
   styles?: import("../styles/model").StylesDocument;
@@ -499,6 +500,7 @@ function buildCanonicalBaseAliasRows(
           (scale) => scale.id === target.groupId,
         );
         own("typography.textZoom");
+        if (scale && iconScaleReadsTypeScale(scale)) own("typography.textSize");
         if (scale?.componentSizeScaling) own("size.componentSize");
         Object.values(scale?.bindings ?? {}).forEach((binding) =>
           own(binding.modeParameterId),
@@ -617,6 +619,7 @@ function buildCanonicalBaseAliasRows(
       } else if (token.type === "icons") {
         const output = icons.find((item) => item.scale.id === token.groupId)!;
         own("typography.textZoom");
+        if (iconScaleReadsTypeScale(output.scale)) own("typography.textSize");
         if (output.scale.componentSizeScaling) own("size.componentSize");
         const value = output.values.find(
           (item) =>

@@ -25,7 +25,6 @@ const zoom: ComparisonDataset = {
   metrics: [
     ["font-size", "Font size", 14],
     ["body-lineHeight", "Body line height", 21],
-    ["workflow-icon-size", "Icon size", 18],
   ].map(([id, label, base]) => ({
     id: String(id),
     label: String(label),

@@ -453,7 +453,7 @@
     "applicability": {
       "kind": "specific",
       "types": [
-        "workflow-icon-size"
+        "icons"
       ]
     },
     "movement": "available-token",
@@ -491,7 +491,7 @@
       "types": [
         "spacing",
         "size",
-        "workflow-icon-size",
+        "icons",
         "line-height"
       ]
     },

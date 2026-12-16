@@ -83,11 +83,6 @@ const metricMappings: Record<
     element: "Text",
     property: "size",
   },
-  "workflow-icon-size": {
-    termId: "3c05ef8a-5db5-4dc7-ba17-b4a49bcf6572",
-    element: "Workflow-icon",
-    property: "size",
-  },
   "body-lineHeight": {
     termId: "e2cf6b2b-51e6-4f21-bd2f-648e7f926bc0",
     element: "Body",

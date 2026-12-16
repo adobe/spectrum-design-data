@@ -73,11 +73,6 @@ export function typographyTokenGroups(
         value: (token) => token.lineHeights[id].multiplier,
       },
     ]),
-    {
-      id: "workflow-icon-size",
-      label: "Icon size",
-      value: (token) => token.iconSize,
-    },
   ];
 }
 

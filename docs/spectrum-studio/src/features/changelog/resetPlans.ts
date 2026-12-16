@@ -3,7 +3,6 @@ import { atom } from "jotai";
 import { normalizeStructureEditorAfterReset } from "../structures/variants";
 import { rebaseGenerator } from "../logic/generator";
 import { isTshirtRule } from "../logic/model";
-import { WORKFLOW_ICON_SCALE_ID } from "../icons/model";
 import { restoreSwatchIndexAssignments } from "./swatchIndexReset";
 import { editModeAtom } from "../../state/view/editMode";
 import {
@@ -225,18 +224,14 @@ function lockedFormulaReason(
   source: BrowserTokenSource,
   snapshot: EditSessionSnapshot,
 ): string | undefined {
-  const workflowIcon =
-    source.type === "typography" && source.groupId === "workflow-icon-size"
-      ? snapshot.icons?.scales.find(
-          (scale) => scale.id === WORKFLOW_ICON_SCALE_ID,
-        )
-      : source.type === "icons"
-        ? snapshot.icons?.scales.find((scale) => scale.id === source.groupId)
-        : undefined;
+  const icon =
+    source.type === "icons"
+      ? snapshot.icons?.scales.find((scale) => scale.id === source.groupId)
+      : undefined;
   const formulaId =
-    workflowIcon?.source === "formula"
-      ? workflowIcon.scaleTypeId
-      : source.type === "typography" || workflowIcon
+    icon?.source === "formula"
+      ? icon.scaleTypeId
+      : source.type === "typography" || icon
         ? snapshot.typography.scaleTypeId
         : source.type === "spacing"
           ? snapshot.spacing?.scales.find(

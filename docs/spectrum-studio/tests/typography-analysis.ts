@@ -142,10 +142,8 @@ for (const outputUnit of TYPOGRAPHY_UNITS) {
             toTypographyUnit(token.fontSize, outputUnit),
           );
           assert.equal(
-            dataset.metrics.find(
-              (metric) => metric.id === "workflow-icon-size",
-            )!.rows[row][column].value,
-            toTypographyUnit(token.iconSize, outputUnit),
+            dataset.metrics.some((metric) => /icon/i.test(metric.id)),
+            false,
           );
           for (const card of document.lineHeights) {
             const metric = dataset.metrics.find(

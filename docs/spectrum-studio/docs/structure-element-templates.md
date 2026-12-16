@@ -245,7 +245,7 @@ Text retains its existing five layout records. Affixed names include the
 Registry property suffix, for example
 `accessory-gap-affixed-medium-accessory-presentation`.
 Scoped, unpublished Spacing sources provide the documented layout values.
-Icons reference the shared UI-icon Size and Workflow icon Typography foundations,
+Icons reference the shared UI icon and Workflow icon scales of the Icons foundation,
 not structure-specific copies. Radius remains unassigned.
 
 XS through XL use UI icons of 8/10/10/12/14px and workflow icons of
@@ -284,9 +284,9 @@ unequal XXS/XXL/XXXL/XXXXL family ranges remain outside this seed's coverage.
 
 Scoped Spacing formulas and Generator mappings provide the documented values
 without changing global sources. Both workflow-icon layers reference
-`workflow-icon-size-100` from Typography; their size rule also applies to the
-Workflow icon size metric. Accessory workflow icons use `workflow-icon-size-75`,
-retaining their 14px Medium anchor. The published UI icon Size scale has values
+`workflow-icon-size-100` from the Icons foundation; their size rule applies to
+Icon size tokens. Accessory workflow icons use `workflow-icon-size-75`,
+retaining their 14px Medium anchor. The published UI icon scale has values
 8/10/12/14px; its Generator deliberately maps S and M to the same 10px token.
 
 Base generates 45 semantic records: five each for horizontal padding,

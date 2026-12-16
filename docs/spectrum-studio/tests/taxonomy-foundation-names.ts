@@ -146,6 +146,14 @@ assert.equal(
   "ui-icon-size-100",
   "The UI icon scale keeps its name after moving from Size to Icons.",
 );
+const workflowIconScale = current.system.foundations.icons!.scales.find(
+  (item) => item.id === "workflow",
+)!;
+assert.equal(
+  name(workflowIconScale.nameRef as ClassifiedNameReference, "icons"),
+  "workflow-icon-size-100",
+  "The Workflow icon scale keeps its name after moving from Typography to Icons.",
+);
 for (const [metricId, reference] of Object.entries(
   dataset.system.foundations.typography.metricNames,
 )) {
@@ -153,9 +161,7 @@ for (const [metricId, reference] of Object.entries(
   const expectedName =
     metricId === "font-size"
       ? "text-size-100"
-      : metricId === "workflow-icon-size"
-        ? "workflow-icon-size-100"
-        : `${metricId.replace("-unitlessLineHeight", "-unitless-line-height").replace("-lineHeight", "-line-height")}-100`;
+      : `${metricId.replace("-unitlessLineHeight", "-unitless-line-height").replace("-lineHeight", "-line-height")}-100`;
   assert.equal(name(upgradedName, "typography"), expectedName);
   assert.deepEqual(
     upgradeMetricName(metricId, upgradedName, taxonomy),

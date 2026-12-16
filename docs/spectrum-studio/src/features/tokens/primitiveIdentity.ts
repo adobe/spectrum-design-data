@@ -6,7 +6,12 @@ import { tokenUuid } from "./model";
 import type { ColorSystemDocument } from "../color-system/model";
 import { dataVisMemberId } from "../color-system/data-vis/identity";
 import type { TypographyDocument } from "../typography/model";
-import type { IconsDocument } from "../icons/model";
+import {
+  iconScaleRange,
+  WORKFLOW_ICON_SCALE_ID,
+  type IconScale,
+  type IconsDocument,
+} from "../icons/model";
 import { typographyTokenGroups } from "../typography/typographyTokens";
 
 export type PrimitiveReferenceFamily =
@@ -24,6 +29,12 @@ export const authoringReferencePattern =
 export const identityFamily = <T extends string>(family: T) =>
   family === "icons" ? "size" : family;
 
+/**
+ * Workflow icon sizes were once published by Typography as `workflow-icon-size`. Icons now
+ * publishes them and keeps that identity key, so their token IDs and alias links stay stable.
+ */
+const WORKFLOW_ICON_IDENTITY = "authoring-typography:v1:workflow-icon-size";
+
 export function primitiveReferenceId(
   family: PrimitiveReferenceFamily,
   sourceId: string,
@@ -33,6 +44,8 @@ export function primitiveReferenceId(
     return tokenUuid(
       `authoring-typography:v1:${sourceId.replace(/^typography:/, "")}:${index}`,
     );
+  if (family === "icons" && sourceId === WORKFLOW_ICON_SCALE_ID)
+    return tokenUuid(`${WORKFLOW_ICON_IDENTITY}:${index}`);
   return tokenUuid(
     `authoring-primitive:v1:${identityFamily(family)}:${sourceId}:${index}`,
   );
@@ -73,6 +86,19 @@ export function dimensionReferenceIds(
   );
 }
 
+/** Reference IDs of named icon scales; Workflow and Line height scales span Typography's type steps. */
+export function iconReferenceIds(
+  scales: readonly IconScale[],
+  typography?: Pick<TypographyDocument, "smallSizes" | "largeSizes">,
+) {
+  return dimensionReferenceIds("icons", {
+    scales: scales.map((scale) => ({
+      ...scale,
+      ...(typography ? iconScaleRange(scale, typography) : {}),
+    })),
+  });
+}
+
 export function elevationReferenceIds(document: ElevationDocument) {
   const { below, above } = clampScaleRange(document.below, document.above);
   return new Set(
@@ -99,9 +125,10 @@ export function availablePrimitiveReferences(sources: {
       available.set(id, family);
   }
   if (sources.icons)
-    for (const id of dimensionReferenceIds("icons", {
-      scales: sources.icons.scales.filter((scale) => scale.nameRef),
-    }))
+    for (const id of iconReferenceIds(
+      sources.icons.scales.filter((scale) => scale.nameRef),
+      sources.typography,
+    ))
       available.set(id, "icons");
   for (const id of elevationReferenceIds(sources.elevation))
     available.set(id, "elevation");

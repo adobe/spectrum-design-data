@@ -134,6 +134,7 @@ function resourcesFor(
             {
               rules: complete.rules,
               scaleTypes: complete.scaleTypes,
+              interpolations: complete.interpolations,
               modeValues,
             },
           )

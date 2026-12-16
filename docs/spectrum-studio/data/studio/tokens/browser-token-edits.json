@@ -7897,7 +7897,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-50",
+        "sourceId": "icons-workflow-50",
         "conceptId": "cd3f3bf6-2478-4036-aad5-9ccbdbaadca6",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "1f178956-58b0-4c70-96d2-e8390edb1a5a",
@@ -7915,7 +7915,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-75",
+        "sourceId": "icons-workflow-75",
         "conceptId": "b7822625-23d1-4cf0-a90e-4a58748bbc0f",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "f3115a20-7b39-4098-b7c8-b782c9329718",
@@ -7933,7 +7933,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-100",
+        "sourceId": "icons-workflow-100",
         "conceptId": "c343b8c1-3fa0-4db5-9164-69b8ef22f7c2",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "b96089e8-6018-41fa-b632-304ecdb94a4e",
@@ -7951,7 +7951,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-200",
+        "sourceId": "icons-workflow-200",
         "conceptId": "65df6dd6-3c86-42d2-b518-d3fcb96114b7",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "419068ab-d783-441b-8a10-9d4a84b94659",
@@ -7969,7 +7969,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-300",
+        "sourceId": "icons-workflow-300",
         "conceptId": "264f2176-4534-412e-af9f-64e88330796b",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "5901f551-a42b-4e03-8fa9-7a1bb960026f",
@@ -7987,7 +7987,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-400",
+        "sourceId": "icons-workflow-400",
         "conceptId": "2ff0fd7d-29b0-4d70-9917-c5f7ab3e0848",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "244f38dd-ae17-4342-a3ea-5b45bf1fb34b",
@@ -8005,7 +8005,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-500",
+        "sourceId": "icons-workflow-500",
         "conceptId": "0fbc1a94-168e-4f40-8cb8-8499c2a31770",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "7a7850ca-0d55-49d1-ae6c-84051a98afaf",
@@ -8023,7 +8023,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-600",
+        "sourceId": "icons-workflow-600",
         "conceptId": "63f8e430-13a1-46f5-8e09-9f9691f0804b",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "2642da10-bcf4-42ab-84f6-7f277a53722b",
@@ -8041,7 +8041,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-700",
+        "sourceId": "icons-workflow-700",
         "conceptId": "4d0d7e74-9ace-456b-964d-c01877e74d6f",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "5a70d532-2df8-4535-a3a8-8ef3aea347a9",
@@ -8059,7 +8059,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-800",
+        "sourceId": "icons-workflow-800",
         "conceptId": "82bf9865-ea53-4f47-bc20-236c6c2cf16f",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "4fabeee7-df8c-4d44-8389-2d47e0c3f322",
@@ -8077,7 +8077,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-900",
+        "sourceId": "icons-workflow-900",
         "conceptId": "3f660820-69a0-4f3b-b461-fc5c7517c199",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "f9021b21-27d8-4db4-8493-fc3863595860",
@@ -8095,7 +8095,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-1000",
+        "sourceId": "icons-workflow-1000",
         "conceptId": "50e6379a-9806-4774-964f-fe4e4bc65730",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "6544f287-1181-4dcf-a891-04fa207605c5",
@@ -8113,7 +8113,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-1100",
+        "sourceId": "icons-workflow-1100",
         "conceptId": "6293c79d-b712-4c21-97ab-0b40c2f5c60f",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "a1f92104-6d77-4670-905d-9f4a114ce026",
@@ -8131,7 +8131,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-1200",
+        "sourceId": "icons-workflow-1200",
         "conceptId": "709cf270-ced3-41b2-bf1a-1e8b34f4fcf6",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "c0b5b9bd-4223-4df0-99ae-d488c8712962",
@@ -8149,7 +8149,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-1300",
+        "sourceId": "icons-workflow-1300",
         "conceptId": "a8e78317-6b64-4ca4-8c88-2c7aca74ccef",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "f7be8ee4-5a7e-4c2c-bed4-69ac6894e631",
@@ -8167,7 +8167,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-1400",
+        "sourceId": "icons-workflow-1400",
         "conceptId": "58b0b168-af4c-4eec-9739-fa3be32ca9ba",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "f2ca8d8d-cbe8-4894-aa6b-38fdc9b07b3a",
@@ -8185,7 +8185,7 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "typography-workflow-icon-size-1500",
+        "sourceId": "icons-workflow-1500",
         "conceptId": "07c3f9e5-5f21-42b9-bc44-acd0283f7bf4",
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "22eaf35b-be00-4bdb-8b73-54e93d462eb6",

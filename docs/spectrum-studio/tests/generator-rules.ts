@@ -272,15 +272,14 @@ icon.bindings = [
   {
     id: elementBindingId(icon.id, "size"),
     slot: "size",
-    family: "typography",
+    family: "icons",
     $ref: "typed-icon",
   },
 ];
 const iconStructure = { ...fixture.structure, elements: [icon] };
 const iconReference = {
   id: "typed-icon",
-  family: "typography" as const,
-  metricId: "workflow-icon-size",
+  family: "icons" as const,
 };
 assert.equal(
   appliedElementBindings(iconStructure, [restricted], [iconReference]).length,
@@ -305,7 +304,7 @@ assert.equal(
     [
       {
         ...restricted,
-        applicability: { kind: "specific", types: ["workflow-icon-size"] },
+        applicability: { kind: "specific", types: ["icons"] },
       },
     ],
     [iconReference],

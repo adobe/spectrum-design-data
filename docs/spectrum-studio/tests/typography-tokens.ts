@@ -21,7 +21,6 @@ assert.deepEqual(
     "Heading unitless line height",
     "Component line height",
     "Component unitless line height",
-    "Icon size",
   ],
 );
 assert.ok(
@@ -29,7 +28,6 @@ assert.ok(
 );
 assert.equal(table.groups[0].rows[2].cells.name.text, "font-size-100");
 assert.equal(table.groups[1].rows[2].cells.name.text, "body-line-height-100");
-assert.equal(table.groups[7].rows[2].cells.name.text, "workflow-icon-size-100");
 assert.match(table.groups[1].rows[2].cells.value.text, /^\d+(\.\d+)?rem$/);
 assert.doesNotMatch(table.groups[2].rows[2].cells.value.text, /px|rem|em|pt/);
 const taxonomy = structuredClone(designSystemDefaults.system.taxonomy);
