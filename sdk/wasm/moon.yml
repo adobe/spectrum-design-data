@@ -125,6 +125,22 @@ tasks:
       - build
       - test
 
+  test-source:
+    command: [pnpm, ava, test/source.test.js, test/render.test.js]
+    deps:
+      - build
+    inputs:
+      - "test/source.test.js"
+      - "test/render.test.js"
+      - "src/dataset_source.rs"
+      - "src/dataset.rs"
+      - "/packages/design-data/mode-sets/*.json"
+      - "/packages/design-data/components/action-button.json"
+      - "/packages/design-data/relationships/action-button.json"
+      - "/packages/design-data/visuals/action-button.json"
+      - "/packages/design-data/icons/*.json"
+      - "/packages/design-data/behaviors/**/*.json"
+
   verify-package:
     command: [node, scripts/verify-package.mjs]
     deps:
