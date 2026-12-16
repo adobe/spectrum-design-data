@@ -2292,7 +2292,8 @@ rules:
       diagnostics run that check on these tokens too.
     assert: >
       A token in a manifest's `extensions/tokens` MUST NOT hold a `name` key that the merged field
-      catalog does not declare.
+      catalog does not declare. `legacyKey` and the name of a mode set (a foundation mode set or one
+      the manifest adds) are exempt. Nothing is reported when the manifest's fields cannot be merged.
     message: "extensions/tokens[{index}] name field '{field}' is not in the field catalog; declare it in extensions/fields or drop it"
     spec_ref: spec/manifest.md#extensionsfields
     introduced_in: "1.0.0-draft"

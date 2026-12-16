@@ -1301,8 +1301,12 @@ impl ValidationRule for Rule019 {
             return vec![];
         };
         let fields = entries(manifest, "/extensions/fields");
-        let merged = ctx.registry.with_extra_fields(fields).ok();
-        let registry = merged.as_ref().unwrap_or(ctx.registry);
+        // A field list that does not merge is reported by the apply step (MANIFEST-018, MANIFEST-016);
+        // against the unmerged catalog every field the manifest adds would look undeclared.
+        let Ok(merged) = ctx.registry.with_extra_fields(fields) else {
+            return vec![];
+        };
+        let registry = &merged;
         let mut mode_sets: Vec<&str> = ctx
             .graph
             .mode_sets
@@ -1482,6 +1486,26 @@ mod tests {
             messages("invalid/registry-term-shared"),
             ["registry term 'long-pressed' in states is also owned, with the same content, by other: a candidate to share"]
         );
+    }
+
+    #[test]
+    fn a_field_list_that_does_not_merge_flags_no_token() {
+        use crate::validate::rule::{ValidationContext, ValidationRule};
+        let g = crate::graph::TokenGraph::from_pairs(vec![]);
+        let m = json!({
+            "extensions": {
+                "fields": [{"name": "zzBad"}],
+                "tokens": [{"name": {"property": "p", "zzBad": "x"}, "value": "1", "uuid": "u"}]
+            }
+        });
+        let ex = HashSet::new();
+        let ctx = ValidationContext {
+            graph: &g,
+            naming_exceptions: &ex,
+            registry: crate::validate::rules::embedded_registry(),
+            manifest: Some(&m),
+        };
+        assert!(super::Rule019.validate(&ctx).is_empty());
     }
 
     #[test]

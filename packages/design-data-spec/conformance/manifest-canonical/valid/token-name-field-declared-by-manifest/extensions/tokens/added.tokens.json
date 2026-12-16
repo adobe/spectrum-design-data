@@ -4,6 +4,7 @@
       "property": "corner-radius",
       "component": "button",
       "zzLevel": 2,
+      "zzTone": "warm",
       "legacyKey": "button-corner-radius-zz"
     },
     "value": "6px",
