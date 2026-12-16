@@ -1,0 +1,99 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Registry > Token terms in View mode. See the `view-mode-pages` skill. */
+
+/* The page scrolls itself so the terms toolbar can stay pinned under the tabs. */
+.taxonomyView[data-view-mode] {
+  flex: 1;
+  min-height: 0;
+}
+.taxonomyViewPage {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  /* Category headings land below the pinned toolbar when jumped to. */
+  --view-mode-sticky-offset: 112px;
+}
+
+/* ---------- How token names are built ---------- */
+.taxonomyNamingOrder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  counter-reset: naming;
+}
+.taxonomyNamingOrder li {
+  counter-increment: naming;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--spectrum-gray-300);
+  font-size: 14px;
+}
+.taxonomyNamingOrder li::before {
+  content: counter(naming) ". ";
+  color: var(--spectrum-gray-700);
+}
+.taxonomyNamingExample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+.taxonomyNamingExample ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.taxonomyNamingExample li {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Terms toolbar ---------- */
+/* A grouped band that pins to the top while the categories scroll under it. */
+.taxonomyViewToolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--spectrum-gray-200);
+  border-radius: 12px;
+  background: var(--spectrum-gray-25, var(--spectrum-gray-50));
+}
+.taxonomyViewToolbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.taxonomyViewCurrent {
+  margin-inline-start: auto !important;
+  font-weight: 700;
+}
+
+/* ---------- Categories ---------- */
+.taxonomyViewCategory {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.taxonomyViewCategory > p {
+  margin: 0;
+  max-width: 72ch;
+}
+.taxonomyViewTerm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}

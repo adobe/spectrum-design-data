@@ -13,6 +13,7 @@ import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { TaxonomyView } from "../views/registry/TaxonomyView";
 import { useAtomValue } from "jotai";
 import { persistenceIssuesAtom } from "../state/persist";
+import { editModeAtom } from "../state/view/editMode";
 import { CategoryIcon } from "../components/CategoryIcon";
 import { PAGE_BODY_CLASS, PageHeader } from "../components/PageHeader";
 
@@ -25,9 +26,12 @@ const pageStyles = style({
   overflow: "auto",
 });
 const tabPanelStyles = style({ marginTop: 16, minWidth: 0 });
+// In View mode the Token terms page scrolls itself, so the tabs fill the page height.
+const viewTabsStyles = style({ flexGrow: 1, minHeight: 0 });
 
 export default function Registry() {
   const issues = useAtomValue(persistenceIssuesAtom);
+  const editing = useAtomValue(editModeAtom);
   return (
     <div className="pageMainContent" data-component="Registry">
       <div className={`${pageStyles} ${PAGE_BODY_CLASS}`}>
@@ -45,6 +49,7 @@ export default function Registry() {
           density="compact"
           aria-label="Registry sections"
           disabledKeys={["components"]}
+          styles={editing ? undefined : viewTabsStyles}
         >
           <TabList>
             <Tab id="taxonomy">

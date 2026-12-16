@@ -21,14 +21,43 @@ import type { ReferencedTaxonomySource } from "../../features/taxonomy/reference
 import type { RegistryReference } from "../../features/taxonomy/registryReferences";
 import { termLabel } from "../../features/taxonomy/termPresentation";
 import { useTaxonomyValidation } from "../../features/taxonomy/useTaxonomyValidation";
+import { DeprecatedBadge } from "../../components/DeprecatedBadge";
 import { RegistryError } from "./RegistryFields";
 import {
   registryActions,
   registryField,
+  registryMuted,
   registrySurface,
   registryTableBody,
   registryTableMedium,
 } from "./registryStyles";
+
+/** Read-only term facts for View mode; the edit-only fields stay hidden. */
+function TermSummary({
+  document,
+  category,
+  term,
+}: {
+  document: TaxonomyDocument;
+  category: TaxonomyCategory;
+  term: TaxonomyTerm;
+}) {
+  const replacement = document.terms.find(
+    (item) => item.id === term.lifecycle?.replacedBy,
+  );
+  return (
+    <section className={registrySurface} aria-label="Term summary">
+      <p className={registryMuted}>{category.name}</p>
+      {term.lifecycle && (
+        <p>
+          <DeprecatedBadge lifecycle={term.lifecycle} />
+          {replacement && ` Use ${termLabel(replacement.value)} instead.`}
+        </p>
+      )}
+      {term.description.trim() && <p>{term.description}</p>}
+    </section>
+  );
+}
 
 export function TaxonomyTermDialog({
   document,
@@ -83,48 +112,50 @@ export function TaxonomyTermDialog({
       <Heading slot="title">{termLabel(term.value)}</Heading>
       <Content>
         <div className="registryTermDialog">
-          <section className={registrySurface} aria-label="Term metadata">
-            <TextField
-              label="Term"
-              value={text}
-              isRequired
-              isReadOnly={!editable}
-              styles={registryField}
-              onChange={(value) => change("value", value)}
-              isInvalid={!!validation.error(term.id, "value", text)}
-              errorMessage={
-                validation.error(term.id, "value", text) ?? undefined
-              }
-            />
-            <TextArea
-              label="Description"
-              value={draft.description}
-              isReadOnly={!editable}
-              styles={registryField}
-              onChange={(value) => change("description", value)}
-            />
-            <Checkbox
-              isSelected={
-                category.includeInProjections &&
-                draft.includeInProjections !== false
-              }
-              isDisabled={!editable || !category.includeInProjections}
-              onChange={(includeInProjections) =>
-                setDraft({ ...draft, includeInProjections })
-              }
-            >
-              Include in names and hierarchy
-            </Checkbox>
-            <RegistryError message={error || validation.failure} />
-            {validation.failure && (
-              <Button variant="secondary" onPress={validation.retry}>
-                Retry
-              </Button>
-            )}
-            {validation.showPending && (
-              <LoadingIndicator size="M" aria-label="Checking term" />
-            )}
-          </section>
+          {editable ? (
+            <section className={registrySurface} aria-label="Term metadata">
+              <TextField
+                label="Term"
+                value={text}
+                isRequired
+                styles={registryField}
+                onChange={(value) => change("value", value)}
+                isInvalid={!!validation.error(term.id, "value", text)}
+                errorMessage={
+                  validation.error(term.id, "value", text) ?? undefined
+                }
+              />
+              <TextArea
+                label="Description"
+                value={draft.description}
+                styles={registryField}
+                onChange={(value) => change("description", value)}
+              />
+              <Checkbox
+                isSelected={
+                  category.includeInProjections &&
+                  draft.includeInProjections !== false
+                }
+                isDisabled={!category.includeInProjections}
+                onChange={(includeInProjections) =>
+                  setDraft({ ...draft, includeInProjections })
+                }
+              >
+                Include in names and hierarchy
+              </Checkbox>
+              <RegistryError message={error || validation.failure} />
+              {validation.failure && (
+                <Button variant="secondary" onPress={validation.retry}>
+                  Retry
+                </Button>
+              )}
+              {validation.showPending && (
+                <LoadingIndicator size="M" aria-label="Checking term" />
+              )}
+            </section>
+          ) : (
+            <TermSummary document={document} category={category} term={term} />
+          )}
           <section className={registrySurface} aria-label="Term references">
             <h3>
               References

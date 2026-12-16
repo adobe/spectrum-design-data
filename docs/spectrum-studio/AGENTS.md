@@ -81,9 +81,10 @@ publishing any discussion or reply. Beads access for this workflow is read-only.
 | Typography                                        | `src/features/typography/`, `src/panels/typography/`, `src/views/typography/`   | `typography`                                 |
 | Elevation                                         | `src/features/elevation/`, `src/panels/elevation/`, `src/views/elevation/`      | `elevation`                                  |
 | Saving, Changes, Impact                           | `src/features/changelog/`, `src/features/impact/`, `src/features/edit-session/` | `authoring-lifecycle`                        |
-| Alignment with design-data, Analysis page         | `src/features/design-data/`, `src/data/design-data-gaps.json`                   | `design-data-contract`                       |
+| Alignment with design-data, Analysis page         | `src/features/design-data/`, `src/data/design-data-gaps.json`, `data/analysis-report.json` (CLI-generated) | `design-data-contract`                       |
 | UI, components, previews                          | `src/components/`, `src/panels/`, `src/views/`                                  | `component-catalog`                          |
 | View mode guides (decorative structure overlays)  | `src/components/viewGuides.ts`, `src/components/ViewGuideOverlays.tsx`          | `view-mode-guides`                           |
+| View mode pages (read-only doc pages)             | `src/views/view-mode/`, `src/views/foundation-view/`, `src/views/registry/TaxonomyViewPage.tsx` | `view-mode-pages`                 |
 | Toasts, delete confirmations, Undo                | `src/features/notifications/`, `src/components/notifications/`                  | `notifications`                              |
 
 **Data flow:** foundation formulas → primitive tokens (per mode) → code export and previews. Preview, tokens and export all read from the same generator. Edits are tracked by the change log and counted in Impact.

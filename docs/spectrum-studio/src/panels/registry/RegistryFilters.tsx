@@ -13,7 +13,7 @@ import {
 } from "../../features/taxonomy/registryFilters";
 import { registryFiltersAtom } from "../../state/view/registryFilters";
 
-const TIER_LABELS = {
+export const TIER_LABELS = {
   primitive: "Primitive",
   semantic: "Semantic",
   component: "Component",
