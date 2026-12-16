@@ -1,0 +1,90 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+
+/*
+ * View mode guides. The color is fixed by the app's own light or dark mode,
+ * never by the design data being edited. See the `view-mode-guides` skill.
+ */
+body {
+  --studio-guide-color: rgb(72 110 194);
+}
+
+body.spectrum--dark {
+  --studio-guide-color: rgb(64 96 170);
+}
+
+.viewGuideAnchor {
+  position: relative;
+}
+
+.viewGuideIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/*
+ * How strongly guides show inside and outside the spotlight. These are the
+ * only values that animate: also fading the element's opacity would multiply
+ * with them and overshoot mid-transition.
+ */
+@property --guide-inside {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --guide-outside {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.viewGuides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--studio-guide-color, rgb(72 110 194));
+  stroke-width: 1px;
+  --guide-inside: 0;
+  --guide-outside: 0;
+  /* A soft spotlight that follows the pointer. */
+  mask-image: radial-gradient(
+    circle var(--guide-spotlight, 160px) at var(--guide-x, 50%)
+      var(--guide-y, 50%),
+    rgb(0 0 0 / var(--guide-inside)),
+    rgb(0 0 0 / var(--guide-outside))
+  );
+  transition:
+    --guide-inside 500ms ease-out,
+    --guide-outside 500ms ease-out;
+}
+
+.viewGuides * {
+  vector-effect: non-scaling-stroke;
+}
+
+.viewGuideScope[data-guide-visibility="faint"] .viewGuides {
+  --guide-inside: 0.3;
+  --guide-outside: 0.3;
+}
+
+.viewGuideScope:hover .viewGuides {
+  --guide-inside: 1;
+  --guide-outside: 0.18;
+}
+
+/* Faint guides only brighten in the spotlight; the rest hold their level. */
+.viewGuideScope[data-guide-visibility="faint"]:hover .viewGuides {
+  --guide-outside: 0.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewGuides {
+    transition: none;
+  }
+}
