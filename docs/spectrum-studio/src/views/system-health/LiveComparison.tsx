@@ -1,105 +1,57 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useSetAtom } from "jotai";
-import { ActionButton, Heading, PickerItem, Text } from "@react-spectrum/s2";
-import Refresh from "@react-spectrum/s2/icons/Refresh";
-import { Picker } from "../../components/fields/Picker";
+import { ActionButton, Heading, Text } from "@react-spectrum/s2";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
 import { comparisonSelectionAtom } from "../../features/design-data/comparisonSelection";
-import { useAnalysisReference } from "../../features/design-data/useAnalysisReference";
-import { useManifestComparison } from "../../features/design-data/useManifestComparison";
-import { useAnalysisWork } from "../../features/design-data/useAnalysisWork";
-import {
-  authoringSummary,
-  manifestSummary,
-} from "../../features/insights/comparisonSummary";
+import { useAnalysisReport } from "../../features/design-data/useAnalysisReport";
+import { manifestSummary } from "../../features/insights/comparisonSummary";
 import { activePageAtom } from "../../state/view/navigation";
 import { ComparisonCharts } from "../analysis/ComparisonCharts";
+import { AnalysisReportStatus } from "../analysis/AnalysisReportStatus";
 
 export function LiveComparison() {
-  const [source, setSource] = useState<"manifest" | "working">("manifest");
-  const reference = useAnalysisReference();
-  const manifest = useManifestComparison(
-    reference.comparisonReference,
-    reference.generation,
-    source === "manifest",
-    reference.stale,
-  );
-  const authoring = useAnalysisWork(
-    "working",
-    source === "working" ? reference.comparisonReference : undefined,
-    false,
-    reference.stale,
-  );
+  const work = useAnalysisReport();
   const navigate = useSetAtom(activePageAtom);
   const setSelection = useSetAtom(comparisonSelectionAtom);
-  const work = source === "manifest" ? manifest : authoring;
+  const manifest = work.report?.manifest;
+  const stale = work.freshness ? !work.freshness.current : false;
   const groups = useMemo(
-    () =>
-      source === "manifest"
-        ? manifest.result
-          ? manifestSummary(manifest.result, reference.stale)
-          : []
-        : authoring.result?.report
-          ? authoringSummary(authoring.result.report, reference.stale)
-          : [],
-    [source, manifest.result, authoring.result, reference.stale],
+    () => (manifest ? manifestSummary(manifest, stale) : []),
+    [manifest, stale],
   );
+  const source = "manifest" as const;
   return (
-    <section aria-label="Live Studio comparison">
+    <section aria-label="Studio comparison">
       <Heading level={2}>Studio comparison</Heading>
-      <Picker
-        label="Comparison source"
-        selectedKey={source}
-        onSelectionChange={(key) => {
-          if (key === "manifest" || key === "working") setSource(key);
-        }}
-      >
-        <PickerItem id="manifest">Stored Studio manifest</PickerItem>
-        <PickerItem id="working">Working authoring</PickerItem>
-      </Picker>
-      <ActionButton
-        aria-label="Refresh reference and manifest"
-        onPress={reference.reload}
-      >
-        <Refresh />
-      </ActionButton>
-      <p role="status">
-        Reference: {reference.status}
-        {reference.error && `: ${reference.error}`}
-      </p>
-      {reference.stale && (
-        <p>Last-good reference evidence; current totals are unavailable.</p>
-      )}
+      <AnalysisReportStatus
+        report={work.report}
+        freshness={work.freshness}
+        onReload={work.retry}
+      />
       <p>
-        {source === "manifest"
-          ? "Manifest changes and unchanged inherited records are not measures of Studio authoring coverage."
-          : "Required mode-value results use the same comparison policies as Migration. Acceptable is not exact agreement."}{" "}
-        Do not add counts across independent mode-set groups.
+        Manifest changes and unchanged inherited records are not measures of
+        Studio authoring coverage. Do not add counts across independent mode-set
+        groups.
       </p>
       <DerivedContentBoundary
         state={work.state}
-        label="Loading Studio comparison"
+        label="Loading the Analysis report"
         error={work.error}
         onRetry={work.retry}
       >
-        {source === "manifest" && manifest.result && (
+        {manifest && (
           <>
             <p>
-              {manifest.result.source.path} ({manifest.result.source.origin});
-              pin {manifest.result.source.foundationVersion}.{" "}
-              {manifest.result.entryCount} entries;{" "}
-              {
-                new Set(manifest.result.entries.map((entry) => entry.target))
-                  .size
-              }{" "}
-              distinct declared targets; {manifest.result.diagnostics.length}{" "}
-              SDK diagnostics.
+              {manifest.source.path} ({manifest.source.origin}); pin{" "}
+              {manifest.source.foundationVersion}. {manifest.entryCount}{" "}
+              entries;{" "}
+              {new Set(manifest.entries.map((entry) => entry.target)).size}{" "}
+              distinct declared targets; {manifest.diagnostics.length}{" "}
+              diagnostics.
             </p>
-            {manifest.result.error && (
-              <p role="status">{manifest.result.error}</p>
-            )}
-            {manifest.result.limitations.map((message) => (
+            {manifest.error && <p role="status">{manifest.error}</p>}
+            {manifest.limitations.map((message) => (
               <p key={message}>{message}</p>
             ))}
           </>

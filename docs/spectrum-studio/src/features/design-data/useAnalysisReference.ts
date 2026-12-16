@@ -7,6 +7,8 @@ import {
   retainAnalysisService,
 } from "./analysisService";
 import { isArchitectureAssessment } from "./assessment";
+import { withReportValues } from "./analysisReport";
+import { loadAnalysisReport } from "./analysisReportLoader";
 import { isOutputMetadata } from "./materialization";
 import { unavailableTokenReference } from "./tokenInventory";
 import {
@@ -32,7 +34,12 @@ export function useLoadAnalysisReference() {
       controller.signal,
       generation,
     )
-      .then((input) => {
+      .then(async (loaded) => {
+        const loadedReport = await loadAnalysisReport();
+        const input = withReportValues(
+          loaded,
+          loadedReport.status === "ready" ? loadedReport.report : undefined,
+        );
         if (
           !input.source ||
           !Array.isArray(input.records) ||

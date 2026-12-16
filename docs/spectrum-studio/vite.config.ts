@@ -6,7 +6,6 @@ import macros from "unplugin-parcel-macros";
 import checker from "vite-plugin-checker";
 import { VitePWA } from "vite-plugin-pwa";
 import {
-  analysisCodeVersionPlugin,
   designDataAnalysisPlugin,
   packagedAnalysisPlugin,
 } from "./scripts/design-data-vite";
@@ -38,7 +37,6 @@ export default defineConfig(({ command, isPreview, mode }) => {
       mkcert(),
       designDataAnalysisPlugin(),
       packagedAnalysisPlugin(),
-      analysisCodeVersionPlugin(),
       VitePWA({
         // "prompt" keeps a new version waiting until the next launch or the
         // header update button; registration lives in src/features/app-status.
@@ -65,13 +63,18 @@ export default defineConfig(({ command, isPreview, mode }) => {
         },
         workbox: {
           globPatterns: ["**/*.{js,css,html,svg,png,woff,woff2,json}"],
-          globIgnores: ["**/*.map", "**/analysis-reference-*.json"],
+          globIgnores: [
+            "**/*.map",
+            "**/analysis-reference-*.json",
+            "**/analysis-report-*.json",
+          ],
           // The app and worker bundles exceed 8 MiB and must stay available offline.
           maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
           navigateFallback: "index.html",
           runtimeCaching: [
             {
-              urlPattern: /\/assets\/(?:.*\.wasm|analysis-reference-.*\.json)$/,
+              urlPattern:
+                /\/assets\/(?:.*\.wasm|analysis-(?:reference|report)-.*\.json)$/,
               handler: "CacheFirst",
               options: {
                 cacheName: "analysis-assets-v1",
@@ -93,8 +96,6 @@ export default defineConfig(({ command, isPreview, mode }) => {
         !isPreview &&
         checker({ typescript: true, enableBuild: false }),
     ],
-    // Worker bundles use their own plugin list in production builds.
-    worker: { plugins: () => [analysisCodeVersionPlugin()] },
     build: {
       sourcemap: true,
       outDir: "./dist",

@@ -129,11 +129,11 @@ const store = createStore();
 store.set(comparisonSelectionAtom, { source: "manifest", foundation: "color" });
 assert.equal(store.get(comparisonSelectionAtom).source, "manifest");
 store.set(comparisonSelectionAtom, {
-  source: "working",
+  source: "defaults",
   modes: { contrast: "regular" },
 });
 assert.deepEqual(store.get(comparisonSelectionAtom), {
-  source: "working",
+  source: "defaults",
   modes: { contrast: "regular" },
 });
 

@@ -269,7 +269,9 @@ export function checkInventory(
         "formula-explain.ts",
         "opacity-view-groups.ts",
         "view-guides.ts",
+        "registry-view-filters.ts",
         "foundation-token-lookup.ts",
+        "foundation-token-table.ts",
         "branch-name.ts",
         "editor-picker-sources.ts",
         "presets.ts",
@@ -282,6 +284,7 @@ export function checkInventory(
         "main-reference.ts",
         "token-release-status.ts",
         "analysis-packaged-reference.ts",
+        "analysis-report-file.ts",
       ].includes(file)
         ? { ...check, scope: "element", resources: "small" }
         : file === "data-vis-export.ts"
@@ -344,6 +347,9 @@ export function checkInventory(
     // Studio's intentional differences as a design-data platform manifest.
     tsx("studio-manifest-check", ["scripts/studio-manifest.ts", "--check"]),
     tsx("studio-manifest-write", ["scripts/studio-manifest.ts", "--write"]),
+    // The committed Analysis report the app reads, made with the design-data CLI.
+    tsx("analysis-snapshot-check", ["scripts/analysis-report.ts", "--check"]),
+    tsx("analysis-snapshot-write", ["scripts/analysis-report.ts", "--write"]),
     // Reads manifest values changed outside Studio back in as hand edits.
     tsx("studio-manifest-import", ["scripts/studio-manifest.ts", "--import"]),
     tsx("token-identity-adoption-write", [

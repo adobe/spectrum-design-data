@@ -107,8 +107,15 @@ is a rule in `src/data/taxonomy-crosswalk.json`. Code reads it only through
 | `pnpm test:design-data`, `test:design-data-assessment`, `test:design-data-coverage`, `test:design-data-materialization`, `test:design-data-portable-contract` | Comparison, pins, coverage, output boundaries | No (fixtures) | Yes |
 | `pnpm test:design-data-sdk` | Runs the reference SDK | Yes, plus a built SDK binary | Yes |
 | `pnpm analyze:design-data` | Writes `reports/design-data/report.{json,md}` | Yes | Exit code 1 on `invalid-input` findings |
+| `check:focused --only analysis-snapshot-write` (heavy, ask first) / `analysis-snapshot-check` | Writes or checks the committed Analysis report `data/analysis-report.json`, built with the design-data CLI against `origin/main` | Yes, plus the `design-data` CLI | Check fails when the report is out of date |
 
 Run the reference commands only when the user asks. See `verify-change`.
+
+The Analysis and Manifest Review pages read that committed report; the browser
+does not compute comparisons or platform diffs. They compare Studio's shipped
+defaults and `platforms/studio/manifest.json` with design-data, not browser
+edits. A report whose input hashes no longer match shows "Report out of date";
+regenerate it rather than adding live computation.
 
 The monorepo is the default reference. Server-only `DESIGN_DATA_PATH` in the
 ignored `.env.local` configuration can select another checkout; a shell

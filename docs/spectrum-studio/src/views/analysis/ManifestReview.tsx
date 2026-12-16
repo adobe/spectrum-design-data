@@ -1,19 +1,11 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useMemo, useState } from "react";
 import { useAtom } from "jotai";
-import {
-  ActionButton,
-  Button,
-  Heading,
-  PickerItem,
-  Text,
-} from "@react-spectrum/s2";
-import Refresh from "@react-spectrum/s2/icons/Refresh";
+import { Button, Heading, PickerItem, Text } from "@react-spectrum/s2";
 import { Picker } from "../../components/fields/Picker";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
 import { comparisonSelectionAtom } from "../../features/design-data/comparisonSelection";
-import { useAnalysisReference } from "../../features/design-data/useAnalysisReference";
-import { useManifestComparison } from "../../features/design-data/useManifestComparison";
+import { useAnalysisReport } from "../../features/design-data/useAnalysisReport";
 import {
   manifestMarkdown,
   type ManifestComparisonResult,
@@ -23,6 +15,7 @@ import {
   selectComparisonGroup,
 } from "../../features/insights/comparisonSummary";
 import { ComparisonCharts } from "./ComparisonCharts";
+import { AnalysisReportStatus } from "./AnalysisReportStatus";
 import "./AnalysisView.css";
 
 function download(result: ManifestComparisonResult, format: "json" | "md") {
@@ -51,17 +44,12 @@ const valueText = (value: unknown) =>
 
 export default function ManifestReview() {
   const [selection, setSelection] = useAtom(comparisonSelectionAtom);
-  const reference = useAnalysisReference();
-  const work = useManifestComparison(
-    reference.comparisonReference,
-    reference.generation,
-    true,
-    reference.stale,
-  );
-  const result = work.result;
+  const work = useAnalysisReport();
+  const result = work.report?.manifest;
+  const stale = work.freshness ? !work.freshness.current : false;
   const groups = useMemo(
-    () => (result ? manifestSummary(result, reference.stale) : []),
-    [result, reference.stale],
+    () => (result ? manifestSummary(result, stale) : []),
+    [result, stale],
   );
   const [selectedId, setSelectedId] = useState<string>();
   const [limit, setLimit] = useState(100);
@@ -83,26 +71,17 @@ export default function ManifestReview() {
     <section className="analysisView" data-component="ManifestReview">
       <header className="analysisHeading">
         <Heading level={1}>Migration analysis</Heading>
-        <ActionButton
-          aria-label="Refresh reference and manifest"
-          onPress={reference.reload}
-        >
-          <Refresh />
-        </ActionButton>
       </header>
       <div className="analysisToolbar">
         <Picker
           label="Comparison source"
           selectedKey="manifest"
           onSelectionChange={(key) => {
-            if (key === "defaults" || key === "saved" || key === "working")
-              setSelection({ source: key });
+            if (key === "defaults") setSelection({ source: key });
           }}
         >
           <PickerItem id="manifest">Stored Studio manifest</PickerItem>
           <PickerItem id="defaults">Shipped defaults</PickerItem>
-          <PickerItem id="saved">Saved authoring</PickerItem>
-          <PickerItem id="working">Working authoring</PickerItem>
         </Picker>
         <Button
           variant="secondary"
@@ -122,18 +101,19 @@ export default function ManifestReview() {
       <p>
         Stored platform differences, not a complete Studio authoring inventory.
       </p>
-      <p role="status">
-        Reference: {reference.status}
-        {reference.error && `: ${reference.error}`}
-      </p>
-      {reference.stale && (
+      <AnalysisReportStatus
+        report={work.report}
+        freshness={work.freshness}
+        onReload={work.retry}
+      />
+      {stale && (
         <p role="status">
-          Last-good reference evidence. Chart totals are unavailable.
+          Out-of-date report evidence. Chart totals are unavailable.
         </p>
       )}
       <DerivedContentBoundary
         state={work.state}
-        label="Comparing Studio manifest"
+        label="Loading the Analysis report"
         error={work.error}
         onRetry={work.retry}
       >

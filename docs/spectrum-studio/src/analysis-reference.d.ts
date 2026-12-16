@@ -3,9 +3,10 @@ declare module "virtual:analysis-reference" {
   const url: string;
   export default url;
 }
-declare module "virtual:analysis-code-version" {
-  const version: string;
-  export default version;
+declare module "virtual:analysis-report" {
+  /** Undefined in a production build made before the report was generated. */
+  const url: string | undefined;
+  export default url;
 }
 declare module "virtual:studio-manifest" {
   const url: string;

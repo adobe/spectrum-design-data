@@ -25,7 +25,6 @@ import {
   TableView,
 } from "@react-spectrum/s2/TableView";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
-import Refresh from "@react-spectrum/s2/icons/Refresh";
 import Download from "@react-spectrum/s2/icons/Download";
 import ChevronLeft from "@react-spectrum/s2/icons/ChevronLeft";
 import ChevronRight from "@react-spectrum/s2/icons/ChevronRight";
@@ -36,9 +35,8 @@ import {
   type AnalysisRecord,
   type AnalysisReport,
 } from "../../features/design-data/comparison";
-import { useAnalysisWork } from "../../features/design-data/useAnalysisWork";
+import { useAnalysisReport } from "../../features/design-data/useAnalysisReport";
 import { gapRegisterLoadIssues } from "../../features/design-data/gaps";
-import type { AnalysisDataset } from "../../features/design-data/analysisWork";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
 import { type AssessmentPlane } from "../../features/design-data/assessment";
 import { analysisRows, architecturalEvidence } from "./reportRows";
@@ -53,9 +51,9 @@ import "./AnalysisView.css";
 import { AnalysisTokens } from "./AnalysisTokens";
 import { modeCoverageRows } from "./colorOpacityPresentation";
 import { ClassificationReview } from "./ClassificationReview";
-import { useAnalysisReference } from "../../features/design-data/useAnalysisReference";
 import { comparisonSelectionAtom } from "../../features/design-data/comparisonSelection";
 import ManifestReview from "./ManifestReview";
+import { AnalysisReportStatus } from "./AnalysisReportStatus";
 
 const noticeTextStyles = style({ color: "neutral-subdued" });
 
@@ -101,9 +99,8 @@ export default function AnalysisView() {
 function AuthoringAnalysisView() {
   const [selection, setSelection] = useAtom(comparisonSelectionAtom);
   const storedArtifacts = useAtomValueRawSync(dimensionArtifactStateAtom);
-  const [dataset, setDataset] = useState<AnalysisDataset>(
-    selection.source === "manifest" ? "working" : selection.source,
-  );
+  // The committed report compares shipped defaults with design-data main.
+  const dataset = "defaults" as const;
   const [view, setView] = useState(
     selection.foundation || selection.modes ? "palette" : "overview",
   );
@@ -111,14 +108,17 @@ function AuthoringAnalysisView() {
   const [coverageGroup, setCoverageGroup] = useState<string>();
   const [coverageOffset, setCoverageOffset] = useState(0);
   const [plane, setPlane] = useState<AssessmentPlane>("generated-output");
-  const {
-    reference,
-    comparisonReference,
-    status,
-    error,
-    stale: staleReference,
-    reload,
-  } = useAnalysisReference();
+  const work = useAnalysisReport();
+  const stored = work.report;
+  const staleReference = work.freshness ? !work.freshness.current : false;
+  const reference = stored?.reference;
+  const status = stored
+    ? staleReference
+      ? "stale"
+      : "live"
+    : work.state === "pending"
+      ? "loading"
+      : "unavailable";
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [category, setCategory] = useState("all");
@@ -133,22 +133,16 @@ function AuthoringAnalysisView() {
   const [gapKind, setGapKind] = useState("all");
   const [gapStatus, setGapStatus] = useState("all");
 
-  const work = useAnalysisWork(
-    dataset,
-    comparisonReference,
-    view === "gaps",
-    staleReference,
-  );
-  const app = work.result?.app;
+  const app = stored?.app;
   const report = useMemo(
     () =>
-      work.result?.report
+      stored
         ? reportWithFreshness(
-            work.result.report,
+            stored.report,
             staleReference ? "stale" : "current",
           )
         : undefined,
-    [work.result?.report, staleReference],
+    [stored, staleReference],
   );
 
   useEffect(() => {
@@ -198,8 +192,7 @@ function AuthoringAnalysisView() {
   const referenceUnavailable =
     reference?.inventoryStatus === "unavailable" ||
     (reference?.records.length === 0 && Boolean(reference.errors.length));
-  const gapResults = work.gapResult?.selected ?? [];
-  const savedGapResults = work.gapResult?.saved ?? [];
+  const gapResults = stored?.gaps ?? [];
   const selectedCoverage = [
     coverage?.allTokens,
     ...(coverage?.categories ?? []),
@@ -351,21 +344,22 @@ function AuthoringAnalysisView() {
                   live: "Comparison ready",
                   packaged: "Packaged reference snapshot",
                   partial: "Validation issues",
-                  stale: "Last-good results",
-                  refreshing: "Refreshing reference",
-                  loading: "Loading reference",
-                  unavailable: "Reference unavailable",
+                  stale: "Report out of date",
+                  loading: "Loading report",
+                  unavailable: "Report unavailable",
                 } as Record<string, string>
               )[status] ?? status)}
         </Badge>
-        <ActionButton aria-label="Refresh reference" onPress={reload}>
-          <Refresh />
-        </ActionButton>
       </header>
       <Text>
         For evaluating coverage as we migrate from temporary app data to
         confirmed design-data equivalents.
       </Text>
+      <AnalysisReportStatus
+        report={stored}
+        freshness={work.freshness}
+        onReload={work.retry}
+      />
       <div className="analysisToolbar">
         <Picker
           label="Analysis view"
@@ -395,15 +389,9 @@ function AuthoringAnalysisView() {
           selectedKey={dataset}
           onSelectionChange={(key) => {
             if (key === "manifest") setSelection({ source: "manifest" });
-            if (key === "defaults" || key === "saved" || key === "working") {
-              setDataset(key);
-              setSelection({ source: key });
-            }
           }}
         >
           <PickerItem id="defaults">Shipped defaults</PickerItem>
-          <PickerItem id="saved">Saved authoring</PickerItem>
-          <PickerItem id="working">Working authoring</PickerItem>
           <PickerItem id="manifest">Stored Studio manifest</PickerItem>
         </Picker>
         {view === "overview" && (
@@ -420,11 +408,6 @@ function AuthoringAnalysisView() {
             </PickerItem>
             <PickerItem id="rows">Mode / output rows</PickerItem>
           </Picker>
-        )}
-        {dataset !== "defaults" && work.result && (
-          <Badge variant={work.result.unsaved ? "notice" : "neutral"}>
-            {work.result.unsaved ? "Unsaved changes" : "Saved"}
-          </Badge>
         )}
         <Button
           variant="secondary"
@@ -449,9 +432,9 @@ function AuthoringAnalysisView() {
       {status === "loading" && (
         <ProgressCircle aria-label="Loading reference" isIndeterminate />
       )}
-      {error && (
+      {work.error && (
         <p role="status" className="analysisError">
-          {error}
+          {work.error}
         </p>
       )}
       {gapRegisterLoadIssues.length > 0 && (
@@ -474,7 +457,7 @@ function AuthoringAnalysisView() {
       )}
       <DerivedContentBoundary
         state={work.state}
-        label="Generating comparison"
+        label="Loading the Analysis report"
         error={work.error}
         onRetry={work.retry}
       >
@@ -485,16 +468,16 @@ function AuthoringAnalysisView() {
               Color and opacity differences from this authoring source. This
               does not read, import or update the stored manifest.
             </p>
-            {work.result?.manifestCandidate && !staleReference ? (
+            {stored?.manifestCandidate && !staleReference ? (
               <>
                 <p>
-                  {work.result.manifestCandidate.manifest.overrides.length}{" "}
-                  candidate entries;{" "}
-                  {work.result.manifestCandidate.withheld.length} withheld rows;{" "}
-                  {work.result.manifestCandidate.nearMisses.length} near-misses.
+                  {stored.manifestCandidate.manifest.overrides.length} candidate
+                  entries; {stored.manifestCandidate.withheld.length} withheld
+                  rows; {stored.manifestCandidate.nearMisses.length}{" "}
+                  near-misses.
                 </p>
                 <ul>
-                  {work.result.manifestCandidate.withheld
+                  {stored.manifestCandidate.withheld
                     .slice(0, 100)
                     .map((row, index) => (
                       <li key={index}>
@@ -507,7 +490,7 @@ function AuthoringAnalysisView() {
                   variant="secondary"
                   onPress={() => {
                     const blob = new Blob(
-                      [JSON.stringify(work.result?.manifestCandidate, null, 2)],
+                      [JSON.stringify(stored?.manifestCandidate, null, 2)],
                       { type: "application/json" },
                     );
                     const url = URL.createObjectURL(blob);
@@ -622,7 +605,7 @@ function AuthoringAnalysisView() {
                   key={`${dataset}:${report.inputs.app.hash}:${report.inputs.reference.hash}:${report.freshness}`}
                   assessment={report.colorOpacity}
                   dataset={dataset}
-                  onApplied={() => setDataset("working")}
+                  onApplied={() => work.retry()}
                 />
               )}
             </section>
@@ -718,13 +701,7 @@ function AuthoringAnalysisView() {
                       {result.gap.rfc.status}.
                     </p>
                     <p>
-                      Saved evidence:{" "}
-                      {
-                        savedGapResults.find(
-                          (item) => item.gap.id === result.gap.id,
-                        )?.disposition
-                      }
-                      . {result.represented} of {result.denominator} scoped
+                      {result.represented} of {result.denominator} scoped
                       expected records.{" "}
                       {result.denominator === 0
                         ? "No content denominator is declared; manual criteria cannot be closed by token counts."
@@ -790,10 +767,10 @@ function AuthoringAnalysisView() {
                 Missing data is not inferred from failed app input.
               </p>
             )}
-            {(status === "stale" || status === "refreshing") && (
+            {status === "stale" && (
               <p className={`analysisCoverageNotice ${noticeTextStyles}`}>
-                Reference data is stale or refreshing. These are last-good
-                comparison results.
+                This report is out of date. Regenerate it to see current
+                results.
               </p>
             )}
             <div className="analysisCoverageSummary">
@@ -1171,8 +1148,8 @@ function AuthoringAnalysisView() {
                 selected authoring values. Snapshot matching is not conformance;
                 proposals are not accepted schemas. Evidence status is from the
                 last successful refresh.{" "}
-                {status === "stale" || status === "refreshing"
-                  ? "Report is stale or refreshing; downloads retain that status."
+                {status === "stale"
+                  ? "Report is out of date; downloads retain that status."
                   : ""}
               </p>
             )}
@@ -1261,8 +1238,8 @@ function AuthoringAnalysisView() {
                 <p>
                   Provenance uses the selected authoring snapshot and last
                   successful reference load.{" "}
-                  {status === "stale" || status === "refreshing"
-                    ? "Reference evidence is stale or refreshing; downloads retain stale status."
+                  {status === "stale"
+                    ? "Reference evidence is out of date; downloads retain stale status."
                     : ""}
                 </p>
                 <ul>

@@ -1,6 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { dirname, resolve } from "node:path";
-import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { existsSync, statSync, watch, type FSWatcher } from "node:fs";
 import { type Plugin } from "vite";
@@ -14,11 +13,17 @@ import type { AnalysisInput } from "../src/features/design-data/comparison";
 import { packagedAnalysisReference } from "./packaged-analysis-reference";
 import { assessmentGitWatchPaths } from "./design-data-assessment";
 import { STUDIO_MANIFEST_PATH } from "../src/features/design-data/manifestComparison";
+import { ANALYSIS_REPORT_PATH } from "../src/features/design-data/analysisReport";
 
 export const studioManifestFile = resolve(
   appRoot,
   "../..",
   STUDIO_MANIFEST_PATH,
+);
+export const analysisReportFile = resolve(
+  appRoot,
+  "../..",
+  ANALYSIS_REPORT_PATH,
 );
 
 export const analysisWatchEvents = [
@@ -68,6 +73,7 @@ export function designDataAnalysisPlugin(): Plugin {
         resolve(appRoot, "docs/design-data-target-contract.md"),
         resolve(appRoot, "docs/design-data-pr-1454-review.md"),
         studioManifestFile,
+        analysisReportFile,
         resolve(appRoot, "data/intentional-divergence.json"),
       ];
       let cached: Promise<AnalysisInput> | undefined;
@@ -172,6 +178,35 @@ export function designDataAnalysisPlugin(): Plugin {
         },
       );
       server.middlewares.use(
+        "/__design-data/analysis-report",
+        async (request, response) => {
+          if (
+            request.method !== "GET" ||
+            (request.url !== "/" && request.url !== "")
+          ) {
+            response.statusCode = 400;
+            response.end("Only the Analysis report endpoint is available.");
+            return;
+          }
+          if (!existsSync(analysisReportFile)) {
+            response.statusCode = 404;
+            response.end(`${ANALYSIS_REPORT_PATH} has not been generated.`);
+            return;
+          }
+          try {
+            const text = await readFile(analysisReportFile, "utf8");
+            response.setHeader("Content-Type", "application/json");
+            response.setHeader("Cache-Control", "no-store");
+            response.end(text);
+          } catch (error) {
+            response.statusCode = 500;
+            response.end(
+              error instanceof Error ? error.message : String(error),
+            );
+          }
+        },
+      );
+      server.middlewares.use(
         "/__design-data/reference",
         async (request, response) => {
           if (
@@ -212,23 +247,9 @@ export function designDataAnalysisPlugin(): Plugin {
   };
 }
 
-/** Hash of the Studio source that shapes Analysis results (cache version). */
-export async function analysisCodeVersion(
-  entries = [resolve(appRoot, "src/features/design-data/analysis.worker.ts")],
-) {
-  const hash = createHash("sha256");
-  for (const file of await analysisCodeFiles(entries))
-    hash.update(file.slice(appRoot.length)).update(await readFile(file));
-  return hash.digest("hex").slice(0, 16);
-}
-
-const relativeImport =
-  /\bfrom\s*["'](\.{1,2}\/[^"'?]+)[^"']*["']|\bimport\s*\(?\s*["'](\.{1,2}\/[^"'?]+)[^"']*["']/g;
-
 /**
  * Local files the entries load at runtime, following relative imports.
- * Type-only imports are skipped; package imports are covered by the
- * reference and engine parts of the cache key.
+ * Type-only imports are skipped.
  */
 export async function analysisCodeFiles(entries: readonly string[]) {
   const found = new Set<string>();
@@ -262,40 +283,13 @@ export async function analysisCodeFiles(entries: readonly string[]) {
   return [...found].sort();
 }
 
-export function analysisCodeVersionPlugin(): Plugin {
-  const id = "\0virtual:analysis-code-version";
-  const roots = [
-    resolve(appRoot, "src/features"),
-    resolve(appRoot, "src/data"),
-    resolve(appRoot, "data/studio"),
-  ];
-  return {
-    name: "analysis-code-version",
-    resolveId(source) {
-      if (source === "virtual:analysis-code-version") return id;
-    },
-    async load(source) {
-      if (source !== id) return;
-      return `export default ${JSON.stringify(await analysisCodeVersion())};`;
-    },
-    configureServer(server) {
-      const invalidate = analysisInputInvalidator(
-        roots,
-        [resolve(appRoot, "data/intentional-divergence.json")],
-        () => {
-          const module = server.moduleGraph.getModuleById(id);
-          if (module) server.moduleGraph.invalidateModule(module);
-        },
-      );
-      for (const event of analysisWatchEvents)
-        server.watcher.on(event, invalidate);
-    },
-  };
-}
+const relativeImport =
+  /\bfrom\s*["'](\.{1,2}\/[^"'?]+)[^"']*["']|\bimport\s*\(?\s*["'](\.{1,2}\/[^"'?]+)[^"']*["']/g;
 
 export function packagedAnalysisPlugin(): Plugin {
   const id = "\0virtual:analysis-reference";
   const manifestId = "\0virtual:studio-manifest";
+  const reportId = "\0virtual:analysis-report";
   let production = false;
   return {
     name: "packaged-analysis-reference",
@@ -305,8 +299,20 @@ export function packagedAnalysisPlugin(): Plugin {
     resolveId(source) {
       if (source === "virtual:analysis-reference") return id;
       if (source === "virtual:studio-manifest") return manifestId;
+      if (source === "virtual:analysis-report") return reportId;
     },
     async load(source) {
+      if (source === reportId) {
+        if (!production)
+          return 'export default "/__design-data/analysis-report";';
+        if (!existsSync(analysisReportFile)) return "export default undefined;";
+        const asset = this.emitFile({
+          type: "asset",
+          name: "analysis-report.json",
+          source: await readFile(analysisReportFile, "utf8"),
+        });
+        return `export default import.meta.ROLLUP_FILE_URL_${asset};`;
+      }
       if (source === manifestId) {
         if (!production)
           return 'export default "/__design-data/studio-manifest";';

@@ -2,43 +2,12 @@
 import type { WorkExecutor } from "../derived-work/LatestRequest";
 import type { TaskWorker, WorkerReply } from "../derived-work/workerTask";
 import type { AnalysisInput } from "./comparison";
-import type {
-  AnalysisComparisonRequest,
-  AnalysisComparisonResult,
-  AnalysisGapRequest,
-  AnalysisGapResult,
-} from "./analysisWork";
-import type {
-  ManifestComparisonRequest,
-  ManifestComparisonResult,
-} from "./manifestComparison";
 
-export type AnalysisJob =
-  | AnalysisComparisonRequest
-  | AnalysisGapRequest
-  | ManifestComparisonRequest
-  | { type: "reference"; url: string; packaged: boolean };
-export type AnalysisValue =
-  | { type: "compare"; result: AnalysisComparisonResult }
-  | { type: "gaps"; result: AnalysisGapResult }
-  | { type: "manifest"; result: ManifestComparisonResult }
-  | { type: "reference"; result: AnalysisInput };
-/** Wire form: large inputs the worker already holds are replaced by keys. */
-export type AnalysisWireJob =
-  | AnalysisComparisonRequest
-  | (Omit<AnalysisGapRequest, "comparison"> & {
-      comparison?: AnalysisComparisonResult;
-    })
-  | ManifestComparisonRequest
-  | { type: "reference"; url: string; packaged: boolean };
+export type AnalysisJob = { type: "reference"; url: string; packaged: boolean };
+export type AnalysisValue = { type: "reference"; result: AnalysisInput };
 export interface AnalysisMessage {
   id: number;
-  referenceKey?: number;
-  /** Message id of an earlier comparison whose app input the worker kept. */
-  appKey?: number;
-  /** Message id of an earlier comparison the worker kept. */
-  comparisonKey?: number;
-  input: AnalysisWireJob;
+  input: AnalysisJob;
 }
 export type AnalysisReply = WorkerReply<AnalysisValue> & { id: number };
 type AnalysisWorker = Omit<
@@ -51,35 +20,15 @@ type AnalysisWorker = Omit<
 export function createAnalysisService(createWorker: () => AnalysisWorker) {
   let worker: AnalysisWorker | undefined;
   let sequence = 0;
-  let referenceKey: number | undefined;
-  let referenceSequence = 0;
-  const keys = new WeakMap<AnalysisInput, number>();
-  const keyFor = (input: AnalysisInput) => {
-    let key = keys.get(input);
-    if (key === undefined) {
-      key = ++referenceSequence;
-      keys.set(input, key);
-    }
-    return key;
-  };
   type Job = {
     start: () => void;
     cancel: () => void;
   };
   let active: Job | undefined;
   let pending: Job | undefined;
-  // Keys are only valid for the worker instance that produced them.
-  let generation = 0;
-  const kept = new WeakMap<object, { id: number; generation: number }>();
-  const keptId = (value: object | undefined) => {
-    const entry = value && kept.get(value);
-    return entry && entry.generation === generation ? entry.id : undefined;
-  };
   const reset = () => {
     worker?.terminate();
     worker = undefined;
-    referenceKey = undefined;
-    generation++;
   };
   const execute: WorkExecutor<AnalysisJob, AnalysisValue> = (input, signal) =>
     new Promise((resolve, reject) => {
@@ -135,12 +84,6 @@ export function createAnalysisService(createWorker: () => AnalysisWorker) {
               if (settled || worker !== currentWorker || reply.id !== id)
                 return;
               if (reply.type === "ready") {
-                if (reply.value.type === "reference")
-                  referenceKey = keyFor(reply.value.result);
-                else if (reply.value.type === "compare") {
-                  kept.set(reply.value.result, { id, generation });
-                  kept.set(reply.value.result.app, { id, generation });
-                }
                 finish(undefined, reply.value);
               } else if (reply.type === "error") {
                 fail(new Error(reply.error));
@@ -161,36 +104,7 @@ export function createAnalysisService(createWorker: () => AnalysisWorker) {
                 ),
               45_000,
             );
-            const reference =
-              "reference" in input ? input.reference : undefined;
-            const key = reference && keyFor(reference);
-            const sameReference = key !== undefined && key === referenceKey;
-            let appKey: number | undefined;
-            let comparisonKey: number | undefined;
-            let wire: AnalysisWireJob = input;
-            if (input.type === "compare") {
-              appKey = keptId(input.cachedApp);
-              wire = {
-                ...input,
-                ...(sameReference && { reference: undefined }),
-                ...(appKey !== undefined && { cachedApp: undefined }),
-              };
-            } else if (input.type === "gaps") {
-              comparisonKey = keptId(input.comparison);
-              wire = {
-                ...input,
-                ...(sameReference && { reference: undefined }),
-                ...(comparisonKey !== undefined && { comparison: undefined }),
-              };
-            }
-            const message: AnalysisMessage = {
-              id,
-              ...(key !== undefined && { referenceKey: key }),
-              ...(appKey !== undefined && { appKey }),
-              ...(comparisonKey !== undefined && { comparisonKey }),
-              input: wire,
-            };
-            if (key !== undefined) referenceKey = key;
+            const message: AnalysisMessage = { id, input };
             worker.postMessage(message);
           } catch (failure) {
             reset();
@@ -239,35 +153,6 @@ export function retainAnalysisService() {
     });
   };
 }
-
-export const compareAnalysis: WorkExecutor<
-  AnalysisComparisonRequest,
-  AnalysisComparisonResult
-> = async (input, signal, progress) => {
-  const value = await analysisService.execute(input, signal, progress);
-  if (value.type !== "compare")
-    throw new Error("Unexpected Analysis comparison response.");
-  return value.result;
-};
-export const assessAnalysisGaps: WorkExecutor<
-  AnalysisGapRequest,
-  AnalysisGapResult
-> = async (input, signal, progress) => {
-  const value = await analysisService.execute(input, signal, progress);
-  if (value.type !== "gaps")
-    throw new Error("Unexpected Analysis gap response.");
-  return value.result;
-};
-
-export const compareManifest: WorkExecutor<
-  ManifestComparisonRequest,
-  ManifestComparisonResult
-> = async (input, signal, progress) => {
-  const value = await analysisService.execute(input, signal, progress);
-  if (value.type !== "manifest")
-    throw new Error("Unexpected manifest comparison response.");
-  return value.result;
-};
 
 /**
  * Shares one running load between callers with the same key. A caller that

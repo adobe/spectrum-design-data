@@ -20,7 +20,7 @@ import {
   tokenReleaseStatus,
 } from "../src/features/tokens/releaseStatus";
 import { compareTokenValue } from "../src/features/design-data/colorOpacityAssessment";
-import { analysisCacheKey } from "../src/features/design-data/analysisCache";
+import { withReportValues } from "../src/features/design-data/analysisReport";
 import { aliasBrowserTokens } from "../src/features/tokens/aliasBrowser";
 import { aliasRowId } from "../src/features/tokens/aliases";
 import { allModeTokenTableRows } from "../src/features/tokens/view/allModeTokenTable";
@@ -608,18 +608,46 @@ assert.deepEqual(
   before,
   "A reference refresh does not create token edits.",
 );
-const request = {
-  type: "compare" as const,
-  source: { dataset: "defaults" as const },
+const aliasMain = {
+  ...input,
+  records: [{ ...released, reference: "target", value: undefined }],
 };
-assert.notEqual(
-  await analysisCacheKey(request, input),
-  await analysisCacheKey(request, {
-    ...input,
-    source: { ...input.source, revision: "b".repeat(40) },
-  }),
-  "Cached comparisons retain the correct main-revision provenance.",
+const reportResolved = [
+  {
+    id: released.id,
+    context: {},
+    value: app.value,
+    chain: ["target"],
+    issue: null,
+  },
+];
+const reportFor = (hash: string, error?: string) => ({
+  reference: {
+    ...aliasMain,
+    source: { ...input.source, hash },
+    resolvedValues: reportResolved,
+    valueResolution: { datasetHash: hash, engine: "cli", error },
+  },
+});
+assert.equal(
+  tokenReleaseStatus(
+    app,
+    createReleaseReference(withReportValues(aliasMain, reportFor("main-data"))),
+    {},
+  ).verdict,
+  "pass",
+  "The report's CLI-resolved values reach release status for the same main.",
 );
+for (const report of [
+  reportFor("an-older-main"),
+  reportFor("main-data", "resolve-values failed"),
+  undefined,
+])
+  assert.equal(
+    withReportValues(aliasMain, report),
+    aliasMain,
+    "Report values from another main, a failed resolution or no report are not used.",
+  );
 console.log(
-  "Token release status: UUID identity, lifecycle, tolerance, modes, consumers and refresh passed.",
+  "Token release status: UUID identity, lifecycle, tolerance, modes, consumers, report values and refresh passed.",
 );
