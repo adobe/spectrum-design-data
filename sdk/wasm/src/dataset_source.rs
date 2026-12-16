@@ -1,12 +1,13 @@
 // Copyright 2026 Adobe. All rights reserved.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;
 
 use design_data_core::graph::{
     unsupported_scope_shape, BehaviorPatternRecord, BehaviorRecord, ComponentRecord, IconSetRecord,
     Layer, ModeSetRecord, RelationshipRecord, TokenGraph, VisualRecord,
 };
+use design_data_core::registry::{FieldCatalog, RegistryData};
 use serde::Deserialize;
 use serde_json::Value;
 use tsify_next::Tsify;
@@ -39,6 +40,22 @@ pub struct DatasetSourceInput {
     #[serde(default)]
     #[tsify(type = "Record<string, unknown>[]")]
     behavior_patterns: Vec<Value>,
+    /// Field declarations (the shape of `packages/design-data/fields/*.json`). When present the
+    /// list is the whole field catalog: it replaces the embedded one, and `[]` means no fields.
+    /// When omitted the embedded catalog is kept.
+    #[serde(default)]
+    #[tsify(optional, type = "Record<string, unknown>[]")]
+    fields: Option<Vec<Value>>,
+    /// Registry documents (`{ values: [{ id, ... }] }`, the shape of
+    /// `packages/design-data/registry/*.json`) keyed by registry file stem, for example
+    /// `states`. Each one replaces the embedded registry of that name whole; registries not
+    /// named keep the embedded copy.
+    #[serde(default)]
+    #[tsify(
+        optional,
+        type = "Record<string, { values: Record<string, unknown>[] }>"
+    )]
+    registries: Option<BTreeMap<String, Value>>,
 }
 
 fn string_field(raw: &Value, key: &str, location: &str) -> Result<String, String> {
@@ -95,6 +112,12 @@ impl DatasetSourceInput {
             tokens.push((id, PathBuf::from("input/tokens.json"), raw));
         }
 
+        let field_docs = self.fields.clone();
+        let field_catalog = field_docs
+            .as_deref()
+            .map(FieldCatalog::from_records)
+            .transpose()?;
+        let mode_set_docs = self.mode_sets.clone();
         let mode_sets = catalog(self.mode_sets, "modeSets", "name", |name, file, raw| {
             let items = raw
                 .get("modes")
@@ -194,13 +217,41 @@ impl DatasetSourceInput {
             |pattern, file, raw| Ok(BehaviorPatternRecord { pattern, file, raw }),
         )?;
 
-        Ok(TokenGraph::from_pairs(tokens)
+        let mut identity = design_data_core::identity::IdentitySide::default();
+        for doc in mode_set_docs.iter().filter_map(Value::as_object) {
+            identity.record_mode_set(doc);
+        }
+        if let Some(docs) = &field_docs {
+            for doc in docs.iter().filter_map(Value::as_object) {
+                identity.record_field(doc);
+            }
+        }
+        let registry = match (self.registries, field_catalog) {
+            (None, None) => None,
+            (registries, fields) => {
+                let base = match registries {
+                    Some(documents) => RegistryData::from_documents(&documents)?,
+                    None => RegistryData::embedded().clone(),
+                };
+                Some(match fields {
+                    Some(fields) => base.with_fields(fields),
+                    None => base,
+                })
+            }
+        };
+
+        let mut graph = TokenGraph::from_pairs(tokens)
             .with_mode_sets(mode_sets)
             .with_components(components)
             .with_relationships(relationships)
             .with_visuals(visuals)
             .with_icons(icons)
             .with_behaviors(behaviors)
-            .with_behavior_patterns(patterns))
+            .with_behavior_patterns(patterns);
+        graph.identity.merge(identity);
+        if let Some(registry) = registry {
+            graph.set_registry(std::sync::Arc::new(registry));
+        }
+        Ok(graph)
     }
 }

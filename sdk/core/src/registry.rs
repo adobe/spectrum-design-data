@@ -203,6 +203,38 @@ impl FieldCatalog {
         &self.entries
     }
 
+    /// Build the catalog from caller-supplied field records (the shape of
+    /// `packages/design-data/fields/*.json`), with no embedded fallback: the records are the
+    /// whole catalog, ordered by `serialization.position`, and an empty slice is an empty
+    /// catalog. A record that is not a field declaration, a repeated field name or a repeated
+    /// `serialization.position` is an error naming the record's index.
+    pub fn from_records(records: &[Value]) -> Result<Self, String> {
+        let mut entries: Vec<FieldCatalogEntry> = Vec::with_capacity(records.len());
+        for (i, record) in records.iter().enumerate() {
+            let entry = FieldCatalogEntry::from_field_json(record).map_err(|why| {
+                match record.get("name").and_then(Value::as_str) {
+                    Some(n) => format!("fields[{i}] ('{n}') {why}"),
+                    None => format!("fields[{i}] {why}"),
+                }
+            })?;
+            if let Some(first) = entries.iter().position(|e| e.name == entry.name) {
+                return Err(format!(
+                    "fields[{i}]: duplicate field name '{}' (also fields[{first}])",
+                    entry.name
+                ));
+            }
+            if let Some(first) = entries.iter().position(|e| e.position == entry.position) {
+                return Err(format!(
+                    "fields[{i}] ('{}'): duplicate serialization.position {} (also fields[{first}])",
+                    entry.name, entry.position
+                ));
+            }
+            entries.push(entry);
+        }
+        entries.sort_by_key(|e| e.position);
+        Ok(Self { entries })
+    }
+
     /// Build the catalog from a dataset's `fields/` folder (`*.json`, one field each).
     ///
     /// A file that cannot be read or parsed is skipped with a warning. Every embedded field the
@@ -940,6 +972,48 @@ impl RegistryData {
             )];
         }
         (Self::from_sources(&|s| accepted.get(s).cloned()), warnings)
+    }
+
+    /// Build the registry data from caller-supplied registry documents keyed by file stem
+    /// (`"states"`, see [`RegistryData::source_names`]). Each document is the JSON of a
+    /// `registry/<stem>.json` file: an object whose `values` is an array of objects with a
+    /// string `id` (an empty array is an empty registry). A supplied registry replaces the
+    /// embedded one whole; a stem not supplied keeps the embedded copy. An unknown stem or a
+    /// malformed document is an error naming it.
+    pub fn from_documents(
+        documents: &std::collections::BTreeMap<String, Value>,
+    ) -> Result<Self, String> {
+        let mut texts: HashMap<&str, String> = HashMap::new();
+        for (stem, doc) in documents {
+            let Some(&known) = REGISTRY_SOURCE_STEMS.iter().find(|s| **s == stem) else {
+                return Err(format!(
+                    "registries.{stem}: unknown registry (expected one of: {})",
+                    REGISTRY_SOURCE_STEMS.join(", ")
+                ));
+            };
+            let Some(values) = doc.get("values").and_then(Value::as_array) else {
+                return Err(format!(
+                    "registries.{stem}: expected an object with a `values` array"
+                ));
+            };
+            if let Some(i) = values
+                .iter()
+                .position(|e| e.get("id").and_then(Value::as_str).is_none())
+            {
+                return Err(format!(
+                    "registries.{stem}.values[{i}]: expected an object with a string `id`"
+                ));
+            }
+            texts.insert(known, doc.to_string());
+        }
+        Ok(Self::from_sources(&|s| texts.get(s).cloned()))
+    }
+
+    /// A copy whose field catalog is `fields` (replacing, not merging with, the current one).
+    pub fn with_fields(&self, fields: FieldCatalog) -> Self {
+        let mut out = self.clone();
+        out.fields = std::sync::Arc::new(fields);
+        out
     }
 
     /// The registry vocabulary of the dataset rooted at `root` (the folder holding `registry/`),
