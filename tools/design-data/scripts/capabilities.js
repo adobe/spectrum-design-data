@@ -21,16 +21,13 @@ export const capabilities = JSON.parse(
   readFileSync(join(pkgRoot, "capabilities.json"), "utf8"),
 );
 
-// Static MCP tool descriptions are built in code, so they are not targets.
+// llms.txt files are generated from the READMEs (pnpm ai:sync), and static MCP tool
+// descriptions are built in code, so neither is a target.
 export const TARGETS = [
-  "sdk/wasm/llms.txt",
   "sdk/wasm/README.md",
   "sdk/cli/README.md",
-  "tools/design-data/llms.txt",
   "tools/design-data/README.md",
-  "tools/design-data-agent-mcp/llms.txt",
   "tools/design-data-agent-mcp/README.md",
-  "tools/design-data-mcp/llms.txt",
   "tools/spectrum-design-data-mcp/README.md",
   "tools/design-data-skill/skills/design-data/SKILL.md",
 ];
