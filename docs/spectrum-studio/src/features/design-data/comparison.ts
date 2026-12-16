@@ -79,7 +79,7 @@ export interface AnalysisRecord {
 }
 
 export interface AnalysisSource {
-  referenceOrigin?: "live-checkout" | "packaged";
+  referenceOrigin?: "live-checkout" | "packaged" | "fetched-main";
   kind: "defaults" | "saved" | "working" | "reference";
   root: string;
   hash: string;

@@ -637,10 +637,7 @@ function AuthoringAnalysisView() {
               repository is loaded.
             </p>
             <p className="analysisProvenance">
-              {reference?.source.referenceOrigin === "packaged"
-                ? "Packaged reference: "
-                : "Configured checkout: "}
-              {reference?.source.root}
+              Main reference: {reference?.source.root}
             </p>
             <ul>
               {reference?.errors.map((issue) => (
@@ -648,8 +645,9 @@ function AuthoringAnalysisView() {
               ))}
             </ul>
             <p>
-              Set DESIGN_DATA_PATH in the local .env.local configuration,
-              restart the dev server, then refresh this comparison.
+              Fetch origin/main in this repository, then refresh this
+              comparison. Packaged builds need a new build to update their main
+              snapshot.
             </p>
           </section>
         )}

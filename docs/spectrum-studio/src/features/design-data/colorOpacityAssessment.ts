@@ -465,6 +465,61 @@ export function normalizedOpacity(value: unknown): number | undefined {
     : undefined;
 }
 
+export function compareTokenValue(
+  type: FoundationValueType,
+  app: unknown,
+  reference: unknown,
+  appUnit?: string,
+  referenceUnit?: string,
+  property?: string,
+): {
+  verdict: ValueVerdict;
+  difference?: ScalarValue;
+  deltaE2000?: number;
+  issue?: string;
+} {
+  if (type === "opacity") {
+    const av = normalizedOpacity(app),
+      bv = normalizedOpacity(reference);
+    return av === undefined || bv === undefined
+      ? {
+          verdict: "unassessable",
+          issue: "Opacity must be a finite alpha from 0 to 1.",
+        }
+      : {
+          verdict: av === bv ? "pass" : "fail",
+          difference: { value: av - bv, unit: "" },
+        };
+  }
+  if (type === "color") {
+    const comparison = exactPaletteColor(app, reference);
+    const verdict = (
+      {
+        exact: "pass",
+        close: "acceptable",
+        different: "fail",
+        unassessable: "unassessable",
+      } satisfies Record<typeof comparison.valueAlignment, ValueVerdict>
+    )[comparison.valueAlignment];
+    return {
+      verdict,
+      deltaE2000:
+        comparison.deltaE2000 ??
+        (comparison.valueAlignment === "exact" ? 0 : undefined),
+      ...(comparison.valueReason &&
+        verdict !== "pass" && { issue: comparison.valueReason }),
+    };
+  }
+  return compareFoundationValue(
+    type,
+    app,
+    reference,
+    appUnit,
+    referenceUnit,
+    property,
+  );
+}
+
 export function aggregateVerdicts(
   verdicts: readonly ValueVerdict[],
 ): ValueVerdict {
@@ -763,40 +818,18 @@ export function assessColorsAndOpacities(
         ].filter((issue): issue is string => Boolean(issue)),
       );
       if (row.issues.length) continue;
-      if (concept.type === "opacity") {
-        const av = normalizedOpacity(a.value),
-          bv = normalizedOpacity(b.value);
-        if (av === undefined || bv === undefined)
-          row.issues.push("Opacity must be a finite alpha from 0 to 1.");
-        else row.verdict = av === bv ? "pass" : "fail";
-        if (av !== undefined && bv !== undefined)
-          row.difference = { value: av - bv, unit: "" };
-      } else if (concept.type === "color") {
-        const comparison = exactPaletteColor(a.value, b.value);
-        row.deltaE2000 =
-          comparison.deltaE2000 ??
-          (comparison.valueAlignment === "exact" ? 0 : undefined);
-        row.verdict = {
-          exact: "pass",
-          close: "acceptable",
-          different: "fail",
-          unassessable: "unassessable",
-        }[comparison.valueAlignment] as ValueVerdict;
-        if (comparison.valueReason && row.verdict !== "pass")
-          row.issues.push(comparison.valueReason);
-      } else {
-        const result = compareFoundationValue(
-          concept.type,
-          a.value,
-          b.value,
-          left.unit,
-          right.unit,
-          foundationProperty(right),
-        );
-        row.verdict = result.verdict;
-        row.difference = result.difference;
-        if (result.issue) row.issues.push(result.issue);
-      }
+      const result = compareTokenValue(
+        concept.type,
+        a.value,
+        b.value,
+        left.unit,
+        right.unit,
+        foundationProperty(right),
+      );
+      row.verdict = result.verdict;
+      row.difference = result.difference;
+      row.deltaE2000 = result.deltaE2000;
+      if (result.issue) row.issues.push(result.issue);
     }
   }
   const concepts = [...grouped.values()].sort((a, b) =>

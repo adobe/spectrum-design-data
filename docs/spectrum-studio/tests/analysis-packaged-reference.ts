@@ -1,70 +1,73 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { packagedAnalysisReference } from "../scripts/packaged-analysis-reference";
-import { referenceRoot } from "../scripts/design-data-loader";
+import { packageMainReference } from "../scripts/packaged-analysis-reference";
 import {
   reconstructPackagedReference,
-  type PackagedReference,
+  verifyPackagedReference,
+  type MainPackagedReference,
+  type EmbeddedPackagedReference,
 } from "../src/features/design-data/packagedReference";
+import { mainReferenceFromFiles } from "../scripts/main-reference";
 import { referenceRecords } from "../src/features/design-data/referenceRecords";
-import { Dataset } from "@adobe/design-data-wasm";
-import { canonicalJson } from "../src/features/design-data/canonicalJson";
-import { createHash } from "node:crypto";
 
-const root = referenceRoot();
-const json = await packagedAnalysisReference(root);
-assert(
-  !json.includes(root),
-  "Packaged data must not expose the build checkout path.",
-);
-const snapshot: PackagedReference = JSON.parse(json);
-const dataset = Dataset.embedded();
-try {
-  const tokens = dataset.query("");
-  const reference = reconstructPackagedReference(
-    snapshot,
-    tokens,
-    snapshot.wasmHash,
-  );
-  assert.equal(reference.source.referenceOrigin, "packaged");
-  assert.equal(reference.architecture, undefined);
-  assert(reference.records.some((row) => row.category !== "tokens"));
-  assert.equal(
-    createHash("sha256").update(canonicalJson(reference.records)).digest("hex"),
-    snapshot.recordsHash,
-    "Embedded tokens, companion content and provenance reconstruct the exact build inventory.",
-  );
-  assert.throws(
-    () => reconstructPackagedReference(snapshot, tokens, "different-build"),
-    /different builds/,
-  );
-  assert.throws(
-    () =>
-      reconstructPackagedReference(
-        snapshot,
-        tokens.slice(1),
-        snapshot.wasmHash,
-      ),
-    /missing/,
-  );
-  assert.throws(
-    () =>
-      reconstructPackagedReference(
-        snapshot,
-        [...tokens, tokens[0]],
-        snapshot.wasmHash,
-      ),
-    /duplicate/,
-  );
-} finally {
-  dataset.free();
-}
 const raw = {
   uuid: "fixture",
   name: { property: "size", density: "compact" },
   value: { value: 8, unit: "px" },
   lifecycle: { deprecatedIn: "1.0" },
 };
+const files = new Map([
+  ["packages/design-data/package.json", '{"version":"1"}'],
+  ["packages/design-data-spec/package.json", '{"version":"1"}'],
+  ["packages/design-data/tokens/fixture.json", JSON.stringify([raw])],
+  ["packages/design-data-spec/schemas/token.json", "{}"],
+]);
+const input = mainReferenceFromFiles("a".repeat(40), files);
+const snapshot: MainPackagedReference = JSON.parse(packageMainReference(input));
+assert.equal(snapshot.schemaVersion, 2);
+const reference = await verifyPackagedReference(
+  snapshot,
+  [],
+  "unrelated-branch-wasm",
+);
+assert.deepEqual(reference.records, input.records);
+assert.equal(reference.source.referenceOrigin, "fetched-main");
+assert.equal(reference.source.revision, "a".repeat(40));
+assert(reference.limitations.some((issue) => issue.includes("build time")));
+await assert.rejects(
+  verifyPackagedReference(
+    {
+      ...snapshot,
+      input: { ...snapshot.input, records: [] },
+    },
+    [],
+    "",
+  ),
+  /fingerprint/,
+);
+assert.throws(
+  () =>
+    reconstructPackagedReference(
+      {
+        ...snapshot,
+        input: {
+          ...snapshot.input,
+          source: {
+            ...snapshot.input.source,
+            referenceOrigin: "live-checkout",
+          },
+        },
+      },
+      [],
+      "",
+    ),
+  /fetched main/,
+);
+assert.throws(
+  () => packageMainReference({ ...input, inventoryStatus: "partial" }),
+  /incomplete/,
+);
+
 const row = referenceRecords("tokens/fixture.json", [raw], ["density"])[0];
 assert.deepEqual(row.context, { density: "compact" });
 assert.equal(row.pointer, "/0");
@@ -75,6 +78,33 @@ assert.throws(
   () => referenceRecords("tokens/invalid.json", [null]),
   /expected an object/,
 );
+const embedded: EmbeddedPackagedReference = {
+  schemaVersion: 1,
+  wasmHash: "old-build",
+  recordsHash: "",
+  modeKeys: ["density"],
+  input,
+  records: [
+    { embeddedToken: "fixture", source: "tokens/fixture.json", pointer: "/0" },
+  ],
+};
+assert.equal(
+  reconstructPackagedReference(
+    embedded,
+    [{ uuid: "fixture", raw }],
+    "old-build",
+  ).records[0].identity,
+  "fixture",
+);
+assert.throws(
+  () => reconstructPackagedReference(embedded, [], "old-build"),
+  /missing/,
+);
+assert.throws(
+  () =>
+    reconstructPackagedReference(embedded, [{ uuid: "fixture", raw }], "wrong"),
+  /different builds/,
+);
 console.log(
-  "Packaged Analysis reference: full inventory parity, custom modes, provenance, source paths and mixed-build rejection passed.",
+  "Packaged main reference: offline inventory, revision, tamper rejection and independent WASM passed.",
 );

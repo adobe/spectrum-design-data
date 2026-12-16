@@ -3,18 +3,16 @@ import { dirname, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { existsSync, statSync, watch, type FSWatcher } from "node:fs";
-import { loadEnv, type Plugin } from "vite";
+import { type Plugin } from "vite";
+import { appRoot } from "./design-data-loader";
 import {
-  appRoot,
-  loadReferenceInput,
-  referenceRoot,
-} from "./design-data-loader";
+  loadMainReference,
+  mainReferenceRevision,
+  mainReferenceWatchPaths,
+} from "./main-reference";
 import type { AnalysisInput } from "../src/features/design-data/comparison";
 import { packagedAnalysisReference } from "./packaged-analysis-reference";
-import {
-  assessmentGitWatchPaths,
-  attachReferenceAssessment,
-} from "./design-data-assessment";
+import { assessmentGitWatchPaths } from "./design-data-assessment";
 import { STUDIO_MANIFEST_PATH } from "../src/features/design-data/manifestComparison";
 
 export const studioManifestFile = resolve(
@@ -54,12 +52,7 @@ export function designDataAnalysisPlugin(): Plugin {
     name: "design-data-analysis",
     apply: "serve",
     async configureServer(server) {
-      const root = referenceRoot(server.config.mode);
-      const sdk = loadEnv(
-        server.config.mode,
-        appRoot,
-        "DESIGN_DATA_",
-      ).DESIGN_DATA_SDK;
+      const root = resolve(appRoot, "../..");
       const datasetRoots = [
         resolve(root, "packages/design-data"),
         resolve(root, "packages/design-data-spec"),
@@ -78,6 +71,7 @@ export function designDataAnalysisPlugin(): Plugin {
         resolve(appRoot, "data/intentional-divergence.json"),
       ];
       let cached: Promise<AnalysisInput> | undefined;
+      let cachedRevision: string | undefined;
       let revision = 0;
       let timer: ReturnType<typeof setTimeout> | undefined;
       let gitWatchers: FSWatcher[] = [];
@@ -105,7 +99,10 @@ export function designDataAnalysisPlugin(): Plugin {
           cached = undefined;
         },
       );
-      const gitFiles = await assessmentGitWatchPaths(root);
+      const gitFiles = [
+        ...(await assessmentGitWatchPaths(root)),
+        ...(await mainReferenceWatchPaths(root)),
+      ];
       const bindGitWatchers = () => {
         gitWatchers.forEach((watcher) => watcher.close());
         gitWatchers = [];
@@ -188,13 +185,18 @@ export function designDataAnalysisPlugin(): Plugin {
             return;
           }
           try {
-            cached ??= loadReferenceInput(root, sdk);
-            // Assessment hashes/refs are checked on every request; a manual refresh
-            // never reuses stale reviewed metadata just because dataset bytes are cached.
-            const input: AnalysisInput = await attachReferenceAssessment(
-              await cached,
-              root,
+            const commit = await mainReferenceRevision(root);
+            if (commit !== cachedRevision) {
+              cached = undefined;
+              cachedRevision = commit;
+            }
+            cached ??= loadMainReference(root, commit).catch(
+              (error: unknown) => {
+                cached = undefined;
+                throw error;
+              },
             );
+            const input = await cached;
             response.setHeader("Content-Type", "application/json");
             response.setHeader("Cache-Control", "no-store");
             response.end(JSON.stringify(input));

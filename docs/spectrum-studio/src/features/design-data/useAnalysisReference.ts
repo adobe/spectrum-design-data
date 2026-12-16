@@ -1,27 +1,31 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { useAtomValue, useSetAtom, useStore } from "jotai";
 import referenceUrl from "virtual:analysis-reference";
-import { loadAnalysisReference } from "./analysisService";
-import type { AnalysisInput } from "./comparison";
+import {
+  loadAnalysisReference,
+  retainAnalysisService,
+} from "./analysisService";
 import { isArchitectureAssessment } from "./assessment";
 import { isOutputMetadata } from "./materialization";
 import { unavailableTokenReference } from "./tokenInventory";
+import {
+  analysisReferenceStateAtom,
+  reloadAnalysisReferenceAtom,
+} from "./referenceState";
 
-export function useAnalysisReference() {
-  const [reference, setReference] = useState<AnalysisInput>();
-  const previous = useRef<AnalysisInput | undefined>(undefined);
-  const [generation, setGeneration] = useState(0);
-  const [status, setStatus] = useState("loading");
-  const [error, setError] = useState("");
+/** Mounted once by ApplicationWork; every surface reads the same reference. */
+export function useLoadAnalysisReference() {
+  const store = useStore();
+  const { generation } = useAtomValue(analysisReferenceStateAtom);
+  const reload = useSetAtom(reloadAnalysisReferenceAtom);
+  useEffect(() => retainAnalysisService(), []);
   useEffect(() => {
-    const reload = () => setGeneration((value) => value + 1);
     import.meta.hot?.on("analysis:changed", reload);
     return () => import.meta.hot?.off("analysis:changed", reload);
-  }, []);
+  }, [reload]);
   useEffect(() => {
     const controller = new AbortController();
-    setStatus(previous.current ? "refreshing" : "loading");
-    setError("");
     void loadAnalysisReference(
       referenceUrl,
       !import.meta.env.DEV,
@@ -58,24 +62,35 @@ export function useAnalysisReference() {
         if (!input.records.length && input.errors.length && !input.architecture)
           throw new Error(input.errors.join("\n"));
         if (controller.signal.aborted) return;
-        previous.current = input;
-        setReference(input);
-        setError(input.valueResolution?.error ?? "");
-        setStatus(
-          input.errors.length || input.valueResolution?.error
-            ? "partial"
-            : input.source.referenceOrigin === "packaged"
-              ? "packaged"
-              : "live",
-        );
+        store.set(analysisReferenceStateAtom, {
+          reference: input,
+          generation,
+          error: input.valueResolution?.error ?? input.errors.join("\n"),
+          status:
+            input.errors.length || input.valueResolution?.error
+              ? "partial"
+              : import.meta.env.DEV
+                ? "live"
+                : "packaged",
+        });
       })
       .catch((failure: unknown) => {
         if (controller.signal.aborted) return;
-        setError(failure instanceof Error ? failure.message : String(failure));
-        setStatus(previous.current ? "stale" : "unavailable");
+        store.set(analysisReferenceStateAtom, (previous) => ({
+          ...previous,
+          error: failure instanceof Error ? failure.message : String(failure),
+          status: previous.reference ? "stale" : "unavailable",
+        }));
       });
     return () => controller.abort();
-  }, [generation]);
+  }, [generation, store]);
+}
+
+export function useAnalysisReference() {
+  const { reference, status, error, generation } = useAtomValue(
+    analysisReferenceStateAtom,
+  );
+  const reload = useSetAtom(reloadAnalysisReferenceAtom);
   const stale = status === "stale" || status === "refreshing";
   const comparisonReference = useMemo(
     () =>
@@ -94,6 +109,6 @@ export function useAnalysisReference() {
     error,
     stale,
     generation,
-    reload: () => setGeneration((value) => value + 1),
+    reload,
   };
 }

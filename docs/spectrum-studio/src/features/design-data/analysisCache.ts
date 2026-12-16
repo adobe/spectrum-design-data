@@ -41,6 +41,8 @@ export async function analysisCacheKey(
       source: request.source,
       resolveValues: Boolean(request.resolveValues),
       reference: reference.source.hash,
+      referenceRevision: reference.source.revision,
+      referenceOrigin: reference.source.referenceOrigin,
       engine: reference.valueResolution?.engine ?? null,
     }),
   );

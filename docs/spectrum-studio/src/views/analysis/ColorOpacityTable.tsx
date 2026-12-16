@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { useAtomValue } from "jotai";
 import {
   ActionBar,
   ActionButton,
@@ -85,6 +86,13 @@ import type { ModeSelection } from "../../features/design-data/modeResults";
 import { isDeprecatedInventoryToken } from "../../features/design-data/tokenInventory";
 import { canonicalJson } from "../../features/design-data/canonicalJson";
 import "../tokens/TokenBrowserView.css";
+import { releaseReferenceAtom } from "../../features/design-data/referenceState";
+import {
+  aggregateReleaseStatuses,
+  tokenReleaseStatus,
+  type TokenReleaseStatus,
+} from "../../features/tokens/releaseStatus";
+import { TokenStatusBadge } from "../tokens/TokenBrowserView";
 
 const tableStyles = style({ width: "full", height: "fit" });
 // The table rebuilds every shown row on each change, so large comparisons render in pages.
@@ -268,6 +276,59 @@ export function ColorOpacityTable({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(TOKEN_PAGE_SIZE);
+  const releaseReference = useAtomValue(releaseReferenceAtom);
+  const releaseForRow = (row: ColorOpacityRow): TokenReleaseStatus =>
+    row.app
+      ? tokenReleaseStatus(
+          row.app,
+          releaseReference,
+          row.context,
+          row.app.identity === row.reference?.identity
+            ? {
+                appValue: row.appValue,
+                referenceValue: row.referenceValue,
+                issue:
+                  row.verdict === "unassessable"
+                    ? row.issues.join(" ") ||
+                      "This mode could not be evaluated."
+                    : undefined,
+              }
+            : undefined,
+        )
+      : {
+          lifecycle: "unknown",
+          assignment: "unknown",
+          verdict: "unassessable",
+          stale: releaseReference.stale,
+          pending: releaseReference.pending,
+          identity: row.reference?.identity,
+          conceptId: row.reference?.conceptId,
+          issues: ["This required mode has no Studio token."],
+        };
+  const releaseSummary = useMemo(() => {
+    const statuses = (assessment.inventory?.entries ?? [])
+      .filter((entry) => entry.side === "app")
+      .map((entry) =>
+        tokenReleaseStatus(
+          entry.record,
+          releaseReference,
+          entry.values[0]?.context ?? {},
+        ),
+      );
+    return {
+      released: statuses.filter((status) => status.lifecycle === "released")
+        .length,
+      deprecated: statuses.filter((status) => status.lifecycle === "deprecated")
+        .length,
+      unassigned: statuses.filter(
+        (status) => status.assignment === "unassigned",
+      ).length,
+      unknown: statuses.filter(
+        (status) =>
+          status.assignment === "unknown" || status.assignment === "ambiguous",
+      ).length,
+    };
+  }, [assessment, releaseReference]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const comparisonTree = useMemo(
     () =>
@@ -416,6 +477,7 @@ export function ColorOpacityTable({
       index,
       inventoryIndex,
       surfaceForRow,
+      releaseReference,
     ],
     [
       selectedIds,
@@ -425,6 +487,7 @@ export function ColorOpacityTable({
       index,
       inventoryIndex,
       surfaceForRow,
+      releaseReference,
     ],
   );
   const renderRow = (item: TokenComparisonTreeRow): ReactElement => {
@@ -499,7 +562,18 @@ export function ColorOpacityTable({
                 ? valueText(item.sample.value, entry.record.unit)
                 : otherText)}
           </Cell>
-          <Cell>{item.sample && "Not scored"}</Cell>
+          <Cell>
+            {entry.side === "app" && (
+              <TokenStatusBadge
+                status={tokenReleaseStatus(
+                  entry.record,
+                  releaseReference,
+                  item.sample?.context ?? entry.values[0]?.context ?? {},
+                )}
+              />
+            )}
+            {item.sample && "Not scored"}
+          </Cell>
           <Cell>
             {item.sample?.issue ?? (item.sample ? "Not compared" : "")}
           </Cell>
@@ -545,6 +619,19 @@ export function ColorOpacityTable({
         </Cell>
         <Cell>
           <ResultBadge verdict={item.value?.verdict ?? item.concept.verdict} />
+          {(() => {
+            const statuses = (
+              item.value ? [item.value] : item.concept.rows
+            ).map(releaseForRow);
+            return (
+              <TokenStatusBadge
+                status={aggregateReleaseStatuses(
+                  statuses,
+                  item.value ? undefined : releaseReference,
+                )}
+              />
+            );
+          })()}
           {!item.value && pairingNote(item.concept) && (
             <span className="analysisPairingNote">
               {pairingNote(item.concept)}
@@ -631,6 +718,11 @@ export function ColorOpacityTable({
               />
             ))}
           </div>
+          <p role="status">
+            {releaseSummary.released} released token records;{" "}
+            {releaseSummary.deprecated} deprecated; {releaseSummary.unassigned}{" "}
+            unassigned; {releaseSummary.unknown} unable to evaluate.
+          </p>
         </div>
         <div className="tokenBrowserToolbar analysisTokenToolbar">
           <SearchField
@@ -833,6 +925,17 @@ export function ColorOpacityTable({
       {selection && "inventory" in selection && (
         <section aria-label="Selected token inventory details">
           <h3>{selection.inventory.label}</h3>
+          {selection.inventory.side === "app" && (
+            <TokenStatusBadge
+              status={tokenReleaseStatus(
+                selection.inventory.record,
+                releaseReference,
+                selection.sample?.context ??
+                  selection.inventory.values[0]?.context ??
+                  {},
+              )}
+            />
+          )}
           <p>{selection.inventory.reason}</p>
           <p>
             {selection.inventory.side === "app" ? "App" : "Design data"}:{" "}
@@ -862,6 +965,15 @@ export function ColorOpacityTable({
       {selection && !("inventory" in selection) && (
         <section aria-label="Selected token comparison details">
           <h3>{selection.concept.label}</h3>
+          <TokenStatusBadge
+            status={aggregateReleaseStatuses(
+              (selection.value
+                ? [selection.value]
+                : selection.concept.rows
+              ).map(releaseForRow),
+              selection.value ? undefined : releaseReference,
+            )}
+          />
           {selection.concept.differences.length ? (
             <>
               <h4>Classification differences</h4>
@@ -882,6 +994,7 @@ export function ColorOpacityTable({
           {(selection.value ? [selection.value] : selection.concept.rows).map(
             (row) => (
               <div key={row.id}>
+                <TokenStatusBadge status={releaseForRow(row)} />
                 <h4>
                   {Object.entries(row.context)
                     .map(

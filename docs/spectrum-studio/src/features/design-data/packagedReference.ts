@@ -1,8 +1,9 @@
 // Copyright 2026 Adobe. All rights reserved.
 import type { AnalysisInput, AnalysisRecord } from "./comparison";
 import { referenceRecords } from "./referenceRecords";
+import { canonicalJson } from "./canonicalJson";
 
-export interface PackagedReference {
+export interface EmbeddedPackagedReference {
   schemaVersion: 1;
   wasmHash: string;
   recordsHash: string;
@@ -18,11 +19,54 @@ export interface PackagedReference {
   )[];
 }
 
+export interface MainPackagedReference {
+  schemaVersion: 2;
+  recordsHash: string;
+  input: AnalysisInput;
+}
+
+export type PackagedReference =
+  | EmbeddedPackagedReference
+  | MainPackagedReference;
+
+export async function verifyPackagedReference(
+  snapshot: PackagedReference,
+  tokens: { uuid?: string; raw: unknown }[],
+  wasmHash: string,
+): Promise<AnalysisInput> {
+  const reference = reconstructPackagedReference(snapshot, tokens, wasmHash);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(canonicalJson(reference.records)),
+  );
+  const hash = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  if (hash !== snapshot.recordsHash)
+    throw new Error(
+      "Packaged reference inventory fingerprint does not match this build.",
+    );
+  return reference;
+}
+
 export function reconstructPackagedReference(
   snapshot: PackagedReference,
   tokens: { uuid?: string; raw: unknown }[],
   wasmHash: string,
 ): AnalysisInput {
+  if (snapshot.schemaVersion === 2) {
+    if (snapshot.input.source.referenceOrigin !== "fetched-main")
+      throw new Error(
+        "Packaged release reference must come from fetched main.",
+      );
+    return {
+      ...snapshot.input,
+      limitations: [
+        ...snapshot.input.limitations,
+        "Main snapshot packaged at build time; remote freshness is unknown.",
+      ],
+    };
+  }
   if (snapshot.schemaVersion !== 1 || snapshot.wasmHash !== wasmHash)
     throw new Error("Packaged reference and WASM belong to different builds.");
   const byId = new Map<string, unknown>();

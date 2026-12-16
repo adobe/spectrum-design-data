@@ -7,6 +7,7 @@ import type {
   PlatformDivergenceCell,
 } from "../../features/insights/model";
 import { ModuleHeading } from "./shared";
+import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { foundationLabel, formatPercent, platformName } from "./labels";
 
 // S2 palette steps invert between color schemes, so text uses gray steps that invert with them.
@@ -160,15 +161,12 @@ function TopTokens({ tokens }: { tokens: DivergentToken[] }) {
               className={style({
                 display: "flex",
                 flexDirection: "column",
+                alignItems: "start",
                 gap: 2,
                 minWidth: 0,
               })}
             >
-              <code
-                className={style({ font: "code-sm", overflowWrap: "anywhere" })}
-              >
-                {token.tokenName}
-              </code>
+              <TokenNameTag name={token.tokenName} />
               <span className={style({ font: "detail-sm", color: "gray-700" })}>
                 {foundationLabel(token.foundationId)} ·{" "}
                 {token.platformIds.length} platforms:{" "}

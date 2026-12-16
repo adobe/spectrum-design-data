@@ -19,7 +19,7 @@ import {
   wasmResolution,
 } from "./wasmResolution";
 import {
-  reconstructPackagedReference,
+  verifyPackagedReference,
   type PackagedReference,
 } from "./packagedReference";
 import {
@@ -96,27 +96,17 @@ self.onmessage = async (event: MessageEvent<AnalysisMessage>) => {
         throw new Error(`Reference request failed (${response.status}).`);
       if (input.packaged) {
         const snapshot: PackagedReference = await response.json();
-        const { module, hash } = await loadWasm();
-        const dataset = module.Dataset.embedded();
+        const runtime =
+          snapshot.schemaVersion === 1 ? await loadWasm() : undefined;
+        const dataset = runtime?.module.Dataset.embedded();
         try {
-          reference = reconstructPackagedReference(
+          reference = await verifyPackagedReference(
             snapshot,
-            dataset.query(""),
-            hash,
+            dataset?.query("") ?? [],
+            runtime?.hash ?? "",
           );
-          const digest = await crypto.subtle.digest(
-            "SHA-256",
-            new TextEncoder().encode(canonicalJson(reference.records)),
-          );
-          const recordsHash = Array.from(new Uint8Array(digest), (byte) =>
-            byte.toString(16).padStart(2, "0"),
-          ).join("");
-          if (recordsHash !== snapshot.recordsHash)
-            throw new Error(
-              "Packaged reference inventory fingerprint does not match this build.",
-            );
         } finally {
-          dataset.free();
+          dataset?.free();
         }
       } else {
         reference = (await response.json()) as AnalysisInput;
