@@ -21,6 +21,7 @@ mod doctor;
 mod format;
 mod lifecycle;
 mod platform_apply;
+mod platform_move;
 mod render_batch;
 mod spec_sheet;
 
@@ -971,6 +972,20 @@ enum PlatformSub {
         #[arg(long)]
         force: bool,
     },
+    /// Move one token or relationship from a platform manifest into the foundation, with the
+    /// same uuid: the record goes into a foundation file and out of the manifest; an `overrides`
+    /// entry for a foundation token is folded into the foundation record. Other platforms that
+    /// ship the token keep their value through `basis` override entries it adds (and reports).
+    /// Records `lifecycle.moves` on a token. Needs `--proposal <file under docs/proposals/>`.
+    /// `--dry-run` reports the impact and writes nothing. Components, mode sets, fields and
+    /// registry terms are refused (not moved yet)
+    Promote(PlatformMoveArgs),
+    /// Move one foundation token or relationship to one platform manifest, with the same uuid:
+    /// the foundation record stays as a deprecated stub (a token also records
+    /// `lifecycle.moves`), the full record goes to the platform's `extensions/`, and that
+    /// platform's `overrides` entry is folded into it. Needs `--proposal`. `--dry-run` reports
+    /// the impact and writes nothing
+    Demote(PlatformMoveArgs),
     /// Emit a standalone, publishable repo for a local `[platforms.<id>]` entry
     /// (manifest.json, extensions/, README, LICENSE, `.design-data.toml` pinned
     /// at the entry's `foundationVersion`, and a CI validation workflow), plus
@@ -992,6 +1007,56 @@ enum PlatformSub {
         #[arg(long)]
         with_consumer_smoke: bool,
     },
+}
+
+#[derive(Args)]
+struct PlatformMoveArgs {
+    /// The platform whose manifest the record leaves (promote) or enters (demote); it must be a
+    /// local `[platforms.<id>]` entry
+    id: String,
+    /// uuid of the token or relationship
+    #[arg(long, value_name = "UUID")]
+    entry: String,
+    /// The proposal: a file under `docs/proposals/` of this project, recorded as the move's
+    /// `proposal`. Required
+    #[arg(long, value_name = "FILE")]
+    proposal: PathBuf,
+    /// The foundation version that contains the move (`lifecycle.moves[].version`, and the
+    /// stub's `deprecatedIn` for a demotion)
+    #[arg(long, value_name = "VERSION")]
+    version: String,
+    /// Date the change lands, recorded as `lifecycle.moves[].date` (YYYY-MM-DD)
+    #[arg(long, value_name = "DATE")]
+    date: Option<String>,
+    /// Foundation file a promoted record goes to (default: the file holding the most tokens
+    /// of the same `$schema`, or `<component>.json` for a relationship)
+    #[arg(long, value_name = "FILE")]
+    to_file: Option<String>,
+    /// Report the impact and write nothing
+    #[arg(long)]
+    dry_run: bool,
+    /// Print the plan as JSON
+    #[arg(long)]
+    json: bool,
+}
+
+impl PlatformMoveArgs {
+    fn into_args(
+        self,
+        direction: design_data_core::move_plan::Direction,
+    ) -> platform_move::MoveArgs {
+        platform_move::MoveArgs {
+            direction,
+            platform: self.id,
+            entry: self.entry,
+            proposal: self.proposal,
+            version: self.version,
+            date: self.date,
+            to_file: self.to_file,
+            dry_run: self.dry_run,
+            json: self.json,
+        }
+    }
 }
 
 #[derive(Subcommand)]
@@ -1403,6 +1468,9 @@ fn produces_committed_output(command: &Commands) -> bool {
         | Commands::SpecSheet { .. }
         | Commands::Site { .. } => true,
         // Only the subcommands that write files: a read-only one added later is not blocked.
+        Commands::Platform { sub } => {
+            matches!(sub, PlatformSub::Promote(_) | PlatformSub::Demote(_))
+        }
         Commands::Catalog { sub } => matches!(sub, CatalogSub::Export { .. }),
         Commands::Figma { sub } => matches!(sub, FigmaSub::Export { .. }),
         _ => false,
@@ -6191,6 +6259,12 @@ fn main() -> ExitCode {
                 platform_apply::run_diff(&id, against.as_deref(), json)
             }
             PlatformSub::Apply { id, out, force } => platform_apply::run_apply(&id, &out, force),
+            PlatformSub::Promote(a) => {
+                platform_move::run(a.into_args(design_data_core::move_plan::Direction::Promote))
+            }
+            PlatformSub::Demote(a) => {
+                platform_move::run(a.into_args(design_data_core::move_plan::Direction::Demote))
+            }
             PlatformSub::Eject {
                 id,
                 out,

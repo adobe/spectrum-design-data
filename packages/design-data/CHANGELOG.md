@@ -1,5 +1,15 @@
 # @adobe/spectrum-design-data
 
+## 4.28.0
+
+### Minor Changes
+
+- [#2614](https://github.com/adobe/spectrum-design-data/pull/2614) [`7663a11`](https://github.com/adobe/spectrum-design-data/commit/7663a11b763198f0f70eda93cb59fede0a7b3326) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the foundation fields `renderingBehavior` and `modeBehavior`.
+
+  Two optional name-object fields for primitive and semantic color tokens, each with a one-term
+  advisory registry (`rendering-behaviors.json`: `transparent`; `mode-behaviors.json`: `static`). An
+  unknown term only warns, so terms can be added later. The CLI embeds both registries.
+
 ## 4.27.0
 
 ### Minor Changes

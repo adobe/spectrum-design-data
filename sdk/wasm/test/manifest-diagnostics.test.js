@@ -363,3 +363,37 @@ test("op: rename on a component is skipped on a dataset with no components", (t)
     ds.free();
   }
 });
+
+test("MANIFEST-017 and MANIFEST-018: a manifest field's position and shape", (t) => {
+  const field = (extra) => ({
+    name: "zzFeel",
+    kind: "semantic",
+    registry: null,
+    validation: "none",
+    serialization: { position: 50 },
+    ...extra,
+  });
+  const run = (...fields) => diagnose(manifest({ extensions: { fields } }));
+  t.deepEqual(codes(run(field({}))), []);
+  const held = run(field({ serialization: { position: 9 } }));
+  t.deepEqual(codes(held), ["MANIFEST-017"]);
+  t.is(held[0].severity, "error");
+  const tie = run(field({}), field({ name: "zzTone" }));
+  t.deepEqual(codes(tie), ["MANIFEST-017"]);
+  t.is(tie[0].severity, "warning");
+
+  const nameless = field({});
+  delete nameless.name;
+  const positionless = field({});
+  delete positionless.serialization;
+  for (const bad of [
+    nameless,
+    positionless,
+    field({ impliesTokenTier: "bogus" }),
+  ]) {
+    const d = run(bad);
+    t.deepEqual(codes(d), ["MANIFEST-018"], JSON.stringify(d));
+    t.is(d[0].severity, "error");
+  }
+  t.deepEqual(codes(run(field({ impliesTokenTier: "none" }))), []);
+});

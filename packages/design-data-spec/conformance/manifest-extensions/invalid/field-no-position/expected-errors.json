@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "message_pattern": "MANIFEST-018"
+    },
+    {
+      "message_pattern": "without\\ a\\ valid\\ `serialization\\.position`"
+    }
+  ]
+}

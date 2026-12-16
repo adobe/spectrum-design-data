@@ -1,5 +1,99 @@
 # @adobe/design-data-spec
 
+## 10.1.0
+
+### Minor Changes
+
+- [#2625](https://github.com/adobe/spectrum-design-data/pull/2625) [`b802a8e`](https://github.com/adobe/spectrum-design-data/commit/b802a8efd777c5f3b55978f604495fcc998f9ae1) Thanks [@GarthDB](https://github.com/GarthDB)! - A manifest field's position and shape are now checked.
+
+  `MANIFEST-017` reports an `extensions/fields` entry whose `serialization.position` a foundation
+  field already holds (an error, unless the same manifest replaces that field), or that another
+  manifest field holds (a warning, as manifest order then decides the legacy key).
+
+  `MANIFEST-018` reports an entry with no `name`, no `serialization.position` or an unknown
+  `impliesTokenTier`. The CLI now reports it with that code instead of a bare schema error, and
+  `diagnoseManifest` reports it instead of `SPEC-082`.
+
+  A field without `impliesTokenTier` implies no tier everywhere, including a dataset `fields/` folder
+  written by `platform apply`. A field that reuses a foundation name without `op: replace` was and
+  stays `MANIFEST-016`.
+
+- [#2622](https://github.com/adobe/spectrum-design-data/pull/2622) [`3281ab4`](https://github.com/adobe/spectrum-design-data/commit/3281ab457e3a41f67c576c14357ebdc963f73317) Thanks [@GarthDB](https://github.com/GarthDB)! - A field a platform manifest declares in `extensions/fields/` is now added to the applied graph's
+  field catalog.
+
+  Its position, validation, scope, tiers, `valueType` and `excludeFromLegacyKey` reach naming and
+  specificity as a foundation field's do. A manifest `include`, `exclude` or override query may name a
+  field the same manifest declares. A field without `impliesTokenTier` implies no tier. `op: replace`
+  of a foundation field still works, and a replace without `op` is still reported as `MANIFEST-016`.
+
+- [#2617](https://github.com/adobe/spectrum-design-data/pull/2617) [`b6afefb`](https://github.com/adobe/spectrum-design-data/commit/b6afefb8a3008e16a6c29147bc137cb95d696012) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `op: "rename"` for components to platform manifest `extensions/components/` entries.
+
+  An entry with `"op": "rename"`, a foundation component's `uuid` and a new `name` (and optionally
+  `basis.name` with the old name, and `reason`) renames that component for the platform's applied
+  graph. The rename is one pass after `include`, `includeNames` and `exclude` and before `overrides`.
+  The component keeps its `uuid`, and every use of the old name follows: the component's anatomy, slot
+  demo and `accepts` entries, visuals, behavior contracts, `composes` and `collection.item`,
+  relationship `scope.component` and token `name.component`. A pinned `legacyKey` is not rewritten, so
+  legacy output stays stable.
+
+  `MANIFEST-013` now also covers a component rename whose `uuid` no foundation component holds, or
+  whose new name another component has. `MANIFEST-012` covers `extensions/components`: a rename plus a
+  `replace` of one component, and two `replace` entries of one name, are one target twice.
+  `MANIFEST-010` and `MANIFEST-011` check a rename's name and `basis.name`. A rename entry is not
+  checked against the component schema, and `op: "rename"` on a field or mode set is still a load
+  error. A host with no components catalog (the wasm `Dataset.fromTokens`) skips the pass.
+
+- [#2621](https://github.com/adobe/spectrum-design-data/pull/2621) [`6c60d8d`](https://github.com/adobe/spectrum-design-data/commit/6c60d8d75010f5a289fff635c462b6976338aa70) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `op: "rename"` for mode sets to platform manifest `extensions/mode-sets/` entries.
+
+  An entry with `"op": "rename"`, a mode set's `uuid` and a new `name` (and optionally `basis.name`
+  and `reason`) renames that set for the platform's applied graph, in the same pass as component
+  renames and before `overrides`. The set keeps its `uuid`, modes and default, and every key the old
+  name was follows: token `name` object keys, relationship `scope.options` keys, the
+  `modeSetRestrictions` key and `platformExtensions[].extends`. Other mode-set ops on the set (and the
+  rest of the manifest) use the new name; a rename may sit beside `addMode`, `removeMode` and
+  `setDefault`. A swap or chain of set names is allowed; a new name that is a reserved name-object key
+  or a field name is refused.
+
+  The foundation mode sets `colorScheme`, `scale` and `contrast` cannot be renamed: the manifest is
+  refused with `MANIFEST-013`, which also covers an unknown `uuid`, a name another mode set has and a
+  second rename of one set. `MANIFEST-012` covers a rename plus a `replace` of one set, and
+  `MANIFEST-010` and `MANIFEST-011` check a rename's name and `basis.name`. A host with no mode sets
+  skips the pass. The field of the same name as a mode set is not renamed with it.
+
+- [#2624](https://github.com/adobe/spectrum-design-data/pull/2624) [`86f0620`](https://github.com/adobe/spectrum-design-data/commit/86f0620bce09a65cf5911ef1b5bf0a8af36ee135) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `design-data platform promote` and `platform demote` for tokens and relationships.
+  - **spec/artifact-moves.md**: new "The commands" section (proposal required, uuid copied, stub left
+    on demotion, basis entries for other platforms, refusals), registry term and field rows, and
+    `MANIFEST-008` as the single-owner rule.
+  - **rules/rules.yaml**: `MANIFEST-008` accepts the deprecated stub a demotion to this platform
+    leaves. `MANIFEST-009` also compares a token or relationship `uuid` held by a peer manifest (info
+    when equal, error when different). `SPEC-077` stays reserved.
+  - **spec/manifest.md**: the same-uuid case is specified, and promoting a rename is refused.
+  - **conformance**: manifest-canonical cases for the stub exception and the peer `uuid` check.
+  - **wasm**: the new `MANIFEST-008` and `MANIFEST-009` behavior reaches `diagnoseManifest`.
+
+### Patch Changes
+
+- [#2623](https://github.com/adobe/spectrum-design-data/pull/2623) [`9f6fa8c`](https://github.com/adobe/spectrum-design-data/commit/9f6fa8c26fca53594ff8de4f1e6eb00ab24912e9) Thanks [@GarthDB](https://github.com/GarthDB)! - Apply a platform manifest's registry terms and the fields catalog on the CLI path.
+
+  `design-data behavior test` and `design-data validate-dataset --platform` now add the selected
+  platform manifest's `extensions.registry` terms to the dataset's registry, so SPEC-118 no longer
+  reports a facet the manifest adds and the runner honors a manifest facet's `blocksInteraction`.
+  `behavior test` has its own `--platform` (key bindings), so it reads the manifest from
+  `DESIGN_DATA_PLATFORM` or `default_platform`. `design-data validate --platform` now loads the
+  foundation `fields/` catalog, so a manifest field that replaces a foundation field without
+  `op: "replace"` reports MANIFEST-016, as components and mode sets already did. Output is unchanged
+  when no manifest is selected.
+
+- [#2620](https://github.com/adobe/spectrum-design-data/pull/2620) [`059f91a`](https://github.com/adobe/spectrum-design-data/commit/059f91aac56f6211c14cd67bb641ec10f51679ea) Thanks [@GarthDB](https://github.com/GarthDB)! - Report a component rename and a mode set rename once in the platform diff.
+
+  A component that keeps its `uuid` under a new name is one `renamed` change, not a removal plus an
+  addition. The relationships, tokens, recipes and other components that changed only because they
+  name the component are rolled up under it (`cascade`), so the manifest entry that renames the
+  component is the one cause. Mode sets are a new diff layer (`mode-set`, identified by `uuid`) with
+  their own attribution to `extensions/modeSets/` entries. `Dataset.diffPlatform` and
+  `design-data platform diff` carry the new layer and the `cascade` list; the table prints
+  `old -> new (+N rolled up)`.
+
 ## 10.0.0
 
 ### Major Changes

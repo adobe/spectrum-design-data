@@ -32,6 +32,9 @@
 //!   are equal. Silent when no peer is given, so `validate` alone never reports it.
 //! * `MANIFEST-015`: a manifest registry term skipped under first-record-wins, because the
 //!   foundation or an earlier term of the manifest holds its id or an alias. Warning.
+//! * `MANIFEST-017`: an `extensions/fields` entry whose `serialization.position` a foundation field
+//!   (one the manifest does not replace) already holds: error. A position another manifest field
+//!   holds: warning, as the order between them is defined (manifest order) but easy to get wrong.
 //! * `MANIFEST-016`: an `extensions/components`, `mode-sets` or `fields` entry that replaces a
 //!   foundation record by name without `op: replace`. Warning, an error from spec 1.0.0. Also a
 //!   warning: `op: replace` on a name the foundation does not have (skipped when the foundation
@@ -111,6 +114,40 @@ fn mode_set_renames(manifest: &Value) -> impl Iterator<Item = (usize, &Value)> {
         .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
 }
 
+/// Whether a foundation record is the deprecated stub a demotion to this manifest's platform
+/// leaves (`spec/artifact-moves.md#demotion`): it is deprecated, and it names the platform.
+/// A token names it in a `lifecycle.moves` entry (`direction: demote`, `from` the foundation,
+/// `to` this platform); a relationship has no `moves`, so its `deprecatedComment` names the
+/// platform in backticks. The stub's notice window is not checked here.
+fn is_demotion_stub(record: &Value, manifest: &Value, has_moves: bool) -> bool {
+    let Some(platform) = manifest.get("platform").and_then(Value::as_str) else {
+        return false;
+    };
+    let lc = record.get("lifecycle");
+    let deprecated = lc
+        .and_then(|l| l.get("deprecatedIn"))
+        .and_then(Value::as_str)
+        .is_some_and(|s| !s.is_empty());
+    if !deprecated {
+        return false;
+    }
+    if has_moves {
+        lc.and_then(|l| l.get("moves"))
+            .and_then(Value::as_array)
+            .is_some_and(|moves| {
+                moves.iter().any(|m| {
+                    m.get("direction").and_then(Value::as_str) == Some("demote")
+                        && m.pointer("/from/foundation") == Some(&Value::Bool(true))
+                        && m.pointer("/to/platform").and_then(Value::as_str) == Some(platform)
+                })
+            })
+    } else {
+        lc.and_then(|l| l.get("deprecatedComment"))
+            .and_then(Value::as_str)
+            .is_some_and(|c| c.contains(&format!("`{platform}`")))
+    }
+}
+
 pub struct Rule008;
 
 impl ValidationRule for Rule008 {
@@ -132,6 +169,9 @@ impl ValidationRule for Rule008 {
                 continue;
             };
             if let Some(existing) = ctx.graph.token_by_uuid(uuid) {
+                if is_demotion_stub(&existing.raw, manifest, true) {
+                    continue;
+                }
                 out.push(diag(
                     self.id(),
                     Severity::Error,
@@ -156,12 +196,9 @@ impl ValidationRule for Rule008 {
             let Some(uuid) = rel.get("uuid").and_then(Value::as_str) else {
                 continue;
             };
-            if ctx
-                .graph
-                .relationships
-                .iter()
-                .any(|r| r.uuid.as_deref() == Some(uuid))
-            {
+            if ctx.graph.relationships.iter().any(|r| {
+                r.uuid.as_deref() == Some(uuid) && !is_demotion_stub(&r.raw, manifest, false)
+            }) {
                 out.push(diag(
                     self.id(),
                     Severity::Error,
@@ -885,6 +922,69 @@ impl ValidationRule for Rule009 {
                 }
             }
         }
+        out.extend(self.record_conflicts(manifest, ctx.graph.peer_manifests()));
+        out
+    }
+}
+
+impl Rule009 {
+    /// A token or relationship `uuid` that another manifest also owns: info when the records are
+    /// the same, an error when they differ (a move or promote cannot choose between them).
+    fn record_conflicts(&self, manifest: &Value, peers: &[Value]) -> Vec<Diagnostic> {
+        let note_free = |v: &Value| {
+            let mut v = v.clone();
+            if let Some(o) = v.as_object_mut() {
+                for k in ["reason", "basis"] {
+                    o.shift_remove(k);
+                }
+            }
+            v
+        };
+        let mut out = Vec::new();
+        for (peer_index, peer) in peers.iter().enumerate() {
+            let label = peer
+                .get("platform")
+                .and_then(Value::as_str)
+                .map_or_else(|| format!("peer manifest {peer_index}"), str::to_string);
+            for (kind, key) in [("token", "tokens"), ("relationship", "relationships")] {
+                let pointer = format!("/extensions/{key}");
+                for (i, rec) in entries(manifest, &pointer).iter().enumerate() {
+                    if rec.get("op").is_some() {
+                        continue;
+                    }
+                    let Some(uuid) = rec.get("uuid").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    let Some(theirs) = entries(peer, &pointer).iter().find(|t| {
+                        t.get("op").is_none() && t.get("uuid").and_then(Value::as_str) == Some(uuid)
+                    }) else {
+                        continue;
+                    };
+                    let path = format!("{pointer}/{i}");
+                    if note_free(theirs) == note_free(rec) {
+                        out.push(diag(
+                            self.id(),
+                            Severity::Info,
+                            path,
+                            Some(uuid),
+                            format!(
+                                "{kind} {uuid} is also owned, with the same content, by {label}: a candidate to promote"
+                            ),
+                        ));
+                    } else {
+                        out.push(diag(
+                            self.id(),
+                            Severity::Error,
+                            path,
+                            Some(uuid),
+                            format!(
+                                "{kind} {uuid} is also owned by {label} with different content; a move or promote cannot choose between them"
+                            ),
+                        ));
+                    }
+                }
+            }
+        }
         out
     }
 }
@@ -1069,6 +1169,74 @@ impl ValidationRule for Rule016 {
     }
 }
 
+pub struct Rule017;
+
+impl ValidationRule for Rule017 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-017"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-field-position-is-free"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let foundation = ctx.graph.registry().fields().entries_by_position();
+        let declared = entries(manifest, "/extensions/fields");
+        // A foundation field the manifest replaces gives up its position.
+        let replaced: Vec<&str> = declared
+            .iter()
+            .filter_map(|e| e.get("name").and_then(Value::as_str))
+            .collect();
+        let mut out = Vec::new();
+        // The manifest fields seen so far, by position.
+        let mut taken: Vec<(u64, &str)> = Vec::new();
+        for (i, entry) in declared.iter().enumerate() {
+            let (Some(name), Some(position)) = (
+                entry.get("name").and_then(Value::as_str),
+                entry
+                    .pointer("/serialization/position")
+                    .and_then(Value::as_u64),
+            ) else {
+                continue;
+            };
+            let path = format!("/extensions/fields/{i}");
+            if let Some(f) = foundation
+                .iter()
+                .find(|f| u64::from(f.position) == position && !replaced.contains(&f.name.as_str()))
+            {
+                out.push(diag(
+                    self.id(),
+                    Severity::Error,
+                    path,
+                    Some(name),
+                    format!(
+                        "field '{name}' takes serialization.position {position}, which the foundation field '{}' holds; pick a free position, or replace '{}' with \"op\": \"replace\"",
+                        f.name, f.name
+                    ),
+                ));
+            } else if let Some((_, other)) =
+                taken.iter().find(|(p, n)| *p == position && *n != name)
+            {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    path,
+                    Some(name),
+                    format!(
+                        "field '{name}' takes serialization.position {position}, which the manifest field '{other}' also holds; legacy keys order them by manifest order, so give each its own position"
+                    ),
+                ));
+            }
+            taken.push((position, name));
+        }
+        out
+    }
+}
+
 /// The canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
 /// `foundation` must be the graph with no manifest applied.
 pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
@@ -1094,6 +1262,7 @@ pub fn canonical_diagnostics_with(
     out.extend(Rule009.validate(&ctx));
     out.extend(Rule015.validate(&ctx));
     out.extend(Rule016.validate(&ctx));
+    out.extend(Rule017.validate(&ctx));
     out.extend(Rule010.check(foundation, manifest, &keys));
     out.extend(Rule011.check(foundation, manifest, &keys));
     out.extend(Rule012.check(foundation, manifest, &keys));
@@ -1253,6 +1422,7 @@ mod tests {
             "MANIFEST-014",
             "MANIFEST-015",
             "MANIFEST-016",
+            "MANIFEST-017",
         ] {
             assert!(
                 default_rules().iter().any(|r| r.id() == id),
@@ -1597,5 +1767,62 @@ mod tests {
         let d = canonical_diagnostics(&g, &m);
         assert_eq!(d.len(), 1, "{d:?}");
         assert_eq!(d[0].rule_id.as_deref(), Some("MANIFEST-014"));
+    }
+
+    #[test]
+    fn field_diagnostics_reach_a_library_caller_with_their_codes() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let (g, _) = load(&root().join("valid/canonical-override"));
+        let skipped = PinCheck::Skipped { reason: "t".into() };
+        let field = |name: &str, position: u64| {
+            json!({"name": name, "kind": "semantic", "registry": null, "validation": "none",
+                "serialization": {"position": position}})
+        };
+        let report = |fields: Vec<Value>| {
+            let m = json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "extensions": {"fields": fields}});
+            diagnose_manifest(&g, &m, &skipped)
+        };
+        let codes = |r: &crate::manifest::ManifestReport| -> Vec<(&'static str, Severity)> {
+            r.diagnostics
+                .iter()
+                .filter(|d| d.code != "shadows")
+                .map(|d| (d.code, d.severity))
+                .collect()
+        };
+
+        // A foundation position is an error, a manifest-only tie a warning, a free one is clean
+        // and needs no `impliesTokenTier`.
+        let r = report(vec![field("zzA", 9)]);
+        assert!(r.applied);
+        assert_eq!(codes(&r), vec![("MANIFEST-017", Severity::Error)]);
+        let r = report(vec![field("zzA", 50), field("zzB", 50)]);
+        assert_eq!(codes(&r), vec![("MANIFEST-017", Severity::Warning)]);
+        let r = report(vec![field("zzA", 50)]);
+        assert!(r.applied && codes(&r).is_empty());
+        // Replacing the foundation field that holds the position frees it.
+        let mut replace = field("property", 9);
+        replace["op"] = json!("replace");
+        assert!(codes(&report(vec![replace])).is_empty());
+        // So does moving the holder away and taking its position in the same manifest.
+        let mut moved = field("property", 60);
+        moved["op"] = json!("replace");
+        assert!(codes(&report(vec![moved, field("zzA", 9)])).is_empty());
+
+        // Not a field declaration: MANIFEST-018, and the manifest does not apply.
+        let mut nameless = field("x", 50);
+        nameless.as_object_mut().unwrap().remove("name");
+        let mut positionless = field("zzA", 50);
+        positionless
+            .as_object_mut()
+            .unwrap()
+            .remove("serialization");
+        let mut bogus_tier = field("zzA", 50);
+        bogus_tier["impliesTokenTier"] = json!("bogus");
+        for bad in [nameless, positionless, bogus_tier] {
+            let r = report(vec![bad]);
+            assert!(!r.applied);
+            assert_eq!(codes(&r), vec![("MANIFEST-018", Severity::Error)]);
+        }
     }
 }

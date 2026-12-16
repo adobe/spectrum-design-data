@@ -985,8 +985,9 @@ rules:
     spec_ref: spec/manifest.md
     introduced_in: "1.0.0-draft"
 
-  # SPEC-077 (artifact-single-owner) and SPEC-078 (promoted-mode-fallback) are reserved by
-  # spec/artifact-moves.md and are not in this catalog until they are implemented.
+  # SPEC-077 (artifact-single-owner) is reserved: MANIFEST-008 is the single-owner rule for
+  # tokens and relationships, with the demotion-stub exception. SPEC-078 (promoted-mode-fallback)
+  # is reserved by spec/artifact-moves.md and is not in this catalog until it is implemented.
 
   - id: SPEC-079
     name: platform-recipe-resolves
@@ -2085,10 +2086,16 @@ rules:
       silently ignored (tokens) or doubled (relationships). To change a foundation record, write a
       divergence entry (`overrides[]` for a token, `op: override` for a relationship). An entry
       with an `op` (a relationship op, a component `rename` or `replace`, a mode-set `rename`) names a foundation
-      record on purpose and is skipped here.
+      record on purpose and is skipped here. One exception: during a demotion to this platform the
+      foundation keeps a deprecated stub on purpose (`spec/artifact-moves.md#demotion`). A token stub
+      has `lifecycle.deprecatedIn` and a `lifecycle.moves` entry with `direction: demote`, `from` the
+      foundation and `to` this manifest's `platform`; a relationship has no `moves`, so its stub has
+      `lifecycle.deprecatedIn` and a `deprecatedComment` that names the platform in backticks. The
+      stub's notice window is not checked.
     assert: >
       The `uuid` of a token or relationship the manifest owns MUST NOT equal the `uuid` of a
-      foundation token or relationship.
+      foundation token or relationship, unless the foundation record is the deprecated stub a
+      demotion to this manifest's platform left.
     message: "manifest token uuid {uuid} already exists in the foundation"
     spec_ref: spec/manifest.md#ids-and-collisions
     introduced_in: "1.0.0-draft"
@@ -2203,9 +2210,12 @@ rules:
       reports nothing. A registry term whose `id` a peer also owns, in the same registry, is
       compared as a JSON value. Equal records are an info (a candidate to share); records that
       differ are an error and block a move or promote. Only the id is identity; aliases are not
-      compared.
+      compared. A token or plain-add relationship `uuid` in `extensions/tokens` or
+      `extensions/relationships` that a peer also holds is compared the same way (as JSON, with
+      `reason` and `basis` left out).
     assert: >
-      A registry term id MUST NOT be owned with different content by two manifests.
+      A registry term id, or a token or relationship uuid, MUST NOT be owned with different content
+      by two manifests.
     message: "registry term '{id}' in {registry} is also owned by {peer} with different content; a move or promote cannot choose between them"
     spec_ref: spec/manifest.md#extensionsregistry
     introduced_in: "1.0.0-draft"
@@ -2247,4 +2257,23 @@ rules:
       `op: "replace"`.
     message: '{category} entry ''{name}'' replaces the foundation record of that name without saying so; add "op": "replace"'
     spec_ref: spec/manifest.md#replacing-a-foundation-record
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-017
+    name: manifest-field-position-is-free
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      An `extensions/fields` entry takes a `serialization.position`. When a foundation field that
+      the manifest does not replace already holds that position, the entry is an error: the
+      foundation's order, and every legacy key built from it, would depend on a tie. When another
+      field of the same manifest holds it under a different name the finding is a warning, since
+      the tie is broken by manifest order. A field the manifest replaces gives up its own
+      position, so a replace may keep it.
+    assert: >
+      A manifest field MUST NOT take a `serialization.position` held by a foundation field it does
+      not replace.
+    message: 'field ''{name}'' takes serialization.position {position}, which the foundation field ''{other}'' holds; pick a free position, or replace ''{other}'' with "op": "replace"'
+    spec_ref: spec/manifest.md#extensionsfields
     introduced_in: "1.0.0-draft"

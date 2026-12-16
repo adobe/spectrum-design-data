@@ -1,0 +1,11 @@
+{
+  "name": "property",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": {
+    "position": 9
+  },
+  "required": false,
+  "op": "replace"
+}

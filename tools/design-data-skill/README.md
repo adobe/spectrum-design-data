@@ -89,7 +89,7 @@ This installs only the skill. Add the MCP server to `.cursor/mcp.json` yourself:
   "mcpServers": {
     "design-data": {
       "command": "npx",
-      "args": ["-y", "@adobe/design-data-mcp@1.20.12"]
+      "args": ["-y", "@adobe/design-data-mcp@1.20.13"]
     }
   }
 }
@@ -105,11 +105,11 @@ This offers only the `design-data` skill; the repo's other skills are marked `me
 and hidden. The skill folder carries a snapshot of the Spectrum data under `references/` and a
 lookup script, so it works right after install with no MCP setup.
 
-- **Offline (no server, no network):** `node scripts/lookup.mjs <command>` from the skill folder:
+* **Offline (no server, no network):** `node scripts/lookup.mjs <command>` from the skill folder:
   `primer`, `token`, `component`, `component search`, `bindings`, `guideline`. Active tokens
   with values per mode, component declarations, token bindings by state (light, desktop), and
   guideline links. The commands and what each mirrors are in the skill's `SKILL.md`.
-- **With the MCP server (the plugin, or the `.cursor/mcp.json` entry above):** everything
+* **With the MCP server (the plugin, or the `.cursor/mcp.json` entry above):** everything
   offline, plus render (SVG, PNG), token suggestions, refinements, token usage, contrast by
   token, full bindings with options, deprecated tokens, and guideline pages.
 
@@ -124,11 +124,11 @@ script runs on Node 20.12 or newer.
 Plugins do not update themselves. After a new release, update by hand and start a new session
 (Claude Code needs a restart):
 
-- **Copilot app:** Customize → Installed → the plugin's menu → Update, or **Update all**.
-- **Copilot CLI:** `copilot plugin marketplace update spectrum-design-data`, then
+* **Copilot app:** Customize → Installed → the plugin's menu → Update, or **Update all**.
+* **Copilot CLI:** `copilot plugin marketplace update spectrum-design-data`, then
   `copilot plugin update spectrum-design-data@spectrum-design-data`. A copy installed from the
   Design AI Marketplace uses `@design-marketplace` instead.
-- **Claude Code:** `claude plugin marketplace update spectrum-design-data`, then
+* **Claude Code:** `claude plugin marketplace update spectrum-design-data`, then
   `claude plugin update spectrum-design-data@spectrum-design-data`.
 
 The installed version shows next to the plugin's name. The current one is in
@@ -136,20 +136,20 @@ The installed version shows next to the plugin's name. The current one is in
 
 ## What the plugin includes
 
-- **Skill + MCP server.** The plugin registers the MCP server itself (`.mcp.json`);
+* **Skill + MCP server.** The plugin registers the MCP server itself (`.mcp.json`);
   no manual MCP configuration is needed. Because it is an MCP server, the client
   may load all eight tool definitions each session. This differs from a
   skill-only install, which costs only the skill description until used.
-- **Runtime:** Node.js `>=20.12.0`.
-- **npm install size:** `@adobe/design-data-skill` depends on `@adobe/design-data-mcp`
+* **Runtime:** Node.js `>=20.12.0`.
+* **npm install size:** `@adobe/design-data-skill` depends on `@adobe/design-data-mcp`
   (and its embedded dataset), so `npm i @adobe/design-data-skill` installs both. A
   plugin install from the marketplace does not use npm for the skill.
-- **Network:** the first run downloads `@adobe/design-data-mcp` with `npx`
+* **Network:** the first run downloads `@adobe/design-data-mcp` with `npx`
   (pinned to the exact version above). Lookups then use the Spectrum snapshot
   embedded in that package. The primer also makes a best-effort registry check for
   a newer data version and stays silent if offline; set
   `DESIGN_DATA_SKIP_VERSION_CHECK=1` to disable it.
-- **Tools:** `design-data-primer`, `design-data-query`, `design-data-suggest`,
+* **Tools:** `design-data-primer`, `design-data-query`, `design-data-suggest`,
   `design-data-refinements`, `design-data-component`, `design-data-component-search`, `design-data-resolve`,
   `design-data-guideline-list`, `design-data-guideline`,
   `design-data-visual-recipe`, `design-data-render` (SVG, or PNG using Adobe Clean Spectrum VF

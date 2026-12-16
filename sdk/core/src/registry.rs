@@ -121,11 +121,11 @@ impl FieldCatalogEntry {
             Some("none") | None => FieldValidation::None,
             Some(_) => return Err("has an unknown `validation`".to_string()),
         };
-        let implies = match v.get("impliesTokenTier").and_then(Value::as_str) {
-            Some("component") => Some("component".to_string()),
-            Some("semantic") => Some("semantic".to_string()),
-            Some("none") => None,
-            _ => return Err("has no valid `impliesTokenTier`".to_string()),
+        let implies = match v.get("impliesTokenTier") {
+            Some(Value::String(t)) if t == "component" || t == "semantic" => Some(t.clone()),
+            Some(Value::String(t)) if t == "none" => None,
+            None | Some(Value::Null) => None,
+            Some(_) => return Err("has an unknown `impliesTokenTier`".to_string()),
         };
         let allowed = match v.get("allowedTokenTiers") {
             None | Some(Value::Null) => None,
@@ -1143,13 +1143,13 @@ impl RegistryData {
     /// (no name, or no `serialization.position`) is an error.
     pub fn with_extra_fields(&self, fields: &[Value]) -> Result<Self, String> {
         let mut entries = self.fields.entries.clone();
-        for f in fields {
-            let mut f = f.clone();
-            if let Some(o) = f.as_object_mut() {
-                o.entry("impliesTokenTier").or_insert_with(|| "none".into());
-            }
-            let e = FieldCatalogEntry::from_field_json(&f)
-                .map_err(|why| format!("field {} {why}", f.get("name").unwrap_or(&Value::Null)))?;
+        for (i, f) in fields.iter().enumerate() {
+            let e = FieldCatalogEntry::from_field_json(f).map_err(|why| {
+                match f.get("name").and_then(Value::as_str) {
+                    Some(n) => format!("fields[{i}] ('{n}') {why}"),
+                    None => format!("fields[{i}] {why}"),
+                }
+            })?;
             match entries.iter_mut().find(|x| x.name == e.name) {
                 Some(slot) => *slot = e,
                 None => entries.push(e),
@@ -1489,6 +1489,32 @@ pub(crate) fn test_registry_with(stem: &str, extra: Value) -> std::sync::Arc<Reg
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_field_file_without_implies_token_tier_loads_and_implies_none() {
+        let dir = tempfile::tempdir().unwrap();
+        let f = |name: &str, extra: &str| {
+            std::fs::write(
+                dir.path().join(format!("{name}.json")),
+                format!(
+                    r#"{{"name":"{name}","kind":"semantic","validation":"none","serialization":{{"position":50}}{extra}}}"#
+                ),
+            )
+            .unwrap();
+        };
+        f("zzFeel", "");
+        let (catalog, warnings) = FieldCatalog::from_dataset_dir(dir.path());
+        let e = catalog.get("zzFeel").expect("loaded, not skipped");
+        assert_eq!(e.implies_tier(), None);
+        assert!(
+            !warnings.iter().any(|w| w.contains("zzFeel")),
+            "{warnings:?}"
+        );
+        // A value the schema does not allow is still refused.
+        f("zzFeel", r#","impliesTokenTier":"bogus""#);
+        let (catalog, _) = FieldCatalog::from_dataset_dir(dir.path());
+        assert!(catalog.get("zzFeel").is_none());
+    }
 
     #[test]
     fn for_behavior_agrees_with_embedded_on_what_the_runner_reads() {
