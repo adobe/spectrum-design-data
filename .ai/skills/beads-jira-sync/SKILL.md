@@ -17,9 +17,10 @@ metadata:
 
 ## Safety rules
 
-* **Never run `--help`.** Unknown flags are ignored and the script falls through to a LIVE sync.
-* Safe modes: `--lookup <ids>`, `--dry-run`, `--discover`. Check the argument parser before using any other flag.
+* With no mode flag the script runs a LIVE sync. The parser is strict (`parseCli`): an unknown or malformed flag exits with code 2 before anything runs, and `-h`/`--help` prints usage without network access. If `$BJI` is an older checkout, check `parseCli` first.
+* Read-only modes: `--lookup <ids>`, `--dry-run`, `--discover`.
 * Always `--dry-run` first, and back up `$BJI/scripts/beads-jira-map.json` before a live sync.
+* Load the importer's own token over the shell: `set -a; . $BJI/.env; set +a`. `dotenv` does not override existing variables, so a stale `JIRA_PERSONAL_ACCESS_TOKEN` in the shell wins and every Jira read fails with "Client must be authenticated". Compare `JIRA_PAT_EXPIRATION_DATE` if unsure.
 * Known issue: `--dry-run` can fail with ENOBUFS when the beads export exceeds 1 MiB (bead `cr71`).
 * Known issue: nested epics with both a parent and an initiative label overwrite the same Parent Link field (bead `vd61`).
 
@@ -30,6 +31,19 @@ metadata:
 3. Dry run: `node $BJI/dist/scripts/import-beads.js --dry-run`. Review the preview with the user.
 4. After approval, run live: `node $BJI/dist/scripts/import-beads.js`.
 5. Report created/updated issues and any diagnostics.
+
+A normal run skips beads whose links and Jira status are unchanged since the last confirmed sync (the map stores `lastSyncedLinksHash` and the status markers), so an unchanged sync takes seconds and a handful of requests. Without that, every run re-read about 3,700 issues and took over 5 minutes dry, about 20 live.
+
+## Flags
+
+* `--only <bead-id>` (repeatable): sync only those beads, with the full id, for example `spectrum-design-data-5m92.44`. An id not in the export exits with code 2. Use it to create or update one issue without a full run.
+* `--full`: ignore the skip checks and re-read every issue from Jira. Run it once after upgrading the importer (existing entries have no fingerprints yet, and older status markers predate confirmed-write gating), and now and then to catch links or statuses changed by hand in Jira. A normal run does not notice those.
+* `--limit <N>`: only the first N beads in export order. Not a way to pick one bead.
+
+## Known limits
+
+* Jira rejects a summary of 255 characters or more, so a bead with a long title fails to create (`FAILED to create ...: Summary must be less than 255 characters`) on every run. Shorten it with `bd update <id> --title "..."` (put the detail in the description), then `--only <id>`.
+* The skip logic is only as fresh as the map: restoring an old `beads-jira-map.json` means one `--full` run.
 
 ## Sprints
 
