@@ -134,6 +134,38 @@ mutations do not update a previously constructed dataset. Reuse an unchanged
 dataset across preview requests. Browser consumers must initialize WASM first
 and should perform rendering in a worker.
 
+### Reusable batch value resolution
+
+`ValueResolver` shares the native CLI's `resolve-values` implementation. It
+accepts source-keyed records and custom mode declarations, then reuses its
+prepared graph across query batches. It does not replace structural
+JSON-schema validation or provide file locations for embedded tokens.
+
+```js
+import { ValueResolver } from '@adobe/design-data-wasm';
+
+const resolver = new ValueResolver({
+  records: [
+    { id: 'tokens/example.json#example', source: 'tokens/example.json',
+      raw: { uuid: 'example', name: { property: 'size' }, value: 8 } },
+  ],
+  modeSets: [],
+});
+try {
+  const rows = resolver.resolveValues([
+    { id: 'tokens/example.json#example', context: {}, selectConcept: true },
+  ]);
+  console.log(rows[0].value, rows[0].chain, rows[0].issue);
+} finally {
+  resolver.free();
+}
+```
+
+Results retain the query ID, selected record ID, label, context, structured
+value, alias chain and diagnostic. Missing optional results are `null`.
+Ambiguous identities, cycles and missing references remain diagnostics, not
+silently selected values. Free replaced resolvers to release their Rust memory.
+
 ### Legacy compatibility output
 
 `ds.legacyOutput()` returns a plain object keyed by legacy output filename.
