@@ -1,5 +1,40 @@
 # @adobe/design-data-wasm
 
+## 0.51.0
+
+### Minor Changes
+
+- [#2634](https://github.com/adobe/spectrum-design-data/pull/2634) [`0e2c6d9`](https://github.com/adobe/spectrum-design-data/commit/0e2c6d9fe0d6029d006720eaed02b1c6fd415936) Thanks [@NateBaldwinDesign](https://github.com/NateBaldwinDesign)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Add batch value resolution for editors that resolve many tokens across mode contexts at once.
+  - **ValueResolver**: resolves a batch of tokens against caller-declared mode sets, keeping
+    identities, contexts, structured values and issues. Modes may be strings or `{ name, uuid }`
+    objects; a mode without a name is rejected.
+  - **Diagnostics**: tied siblings, undeclared mode axes or modes, duplicate ids and null values
+    return an issue and a null value, never an arbitrary selection.
+  - **design-data resolve-values**: CLI command with the same JSON contract, read from stdin.
+
+- [#2631](https://github.com/adobe/spectrum-design-data/pull/2631) [`9c0ac76`](https://github.com/adobe/spectrum-design-data/commit/9c0ac76332d962e845457606d520f15ef9dbf6eb) Thanks [@GarthDB](https://github.com/GarthDB)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Support live component rendering from caller-supplied design data.
+  - **Dataset.fromSource**: load tokens and rendering catalogs into an independent dataset
+    using the existing resolver, scene measurements, and SVG renderer.
+
+- [#2632](https://github.com/adobe/spectrum-design-data/pull/2632) [`6db2b3f`](https://github.com/adobe/spectrum-design-data/commit/6db2b3f8710563135407727c3cc38b70d3394f00) Thanks [@GarthDB](https://github.com/GarthDB)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Let `Dataset.fromSource` take a caller-owned field catalog and registries.
+  - **`fields`**: optional field declarations (the `fields/*.json` shape). When given they replace the
+    embedded catalog; `[]` means no fields; omitted keeps the embedded one.
+  - **`registries`**: optional registry documents keyed by registry file name. Each replaces the
+    embedded registry of that name; registries not named keep the embedded copy.
+  - Mode-set `uuid`s in the source are now recorded as identity, so `op: rename` by uuid works on a
+    `fromSource` dataset (the foundation `colorScheme`, `scale` and `contrast` stay refused).
+
+### Patch Changes
+
+- [#2630](https://github.com/adobe/spectrum-design-data/pull/2630) [`a5bb8f4`](https://github.com/adobe/spectrum-design-data/commit/a5bb8f4014340de17179d41a22d14b4ae01ed320) Thanks [@GarthDB](https://github.com/GarthDB)! - Update the `ManifestDiagnostic` and `diagnoseManifest` doc comments to list every manifest code
+  (MANIFEST-001 to 006 and 008 to 018).
+
 ## 0.50.1
 
 ### Patch Changes
