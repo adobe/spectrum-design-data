@@ -7,8 +7,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 . "$here/checks.sh"
 n=0; bad=0
-expect() { # name want-prefix got
+expect() { # name want-prefix got (an empty want matches only empty output)
   n=$((n+1))
+  if [ -z "$2" ]; then
+    [ -z "$3" ] || { bad=$((bad+1)); echo "FAIL $1: want empty got '$3'"; }
+    return
+  fi
   case "$3" in "$2"*) ;; *) bad=$((bad+1)); echo "FAIL $1: want '$2…' got '$3'" ;; esac
 }
 # cli_version_result CHANGED VERSION TAGGED REQ_B REQ_H VER_B LOCK BASE_TAGGED LAY_B LAY_H
@@ -83,11 +87,18 @@ expect prfor-e2e-fresh "FAIL: PR body table is for" "$(body_fresh_result "$(tail
 rm -rf "$fb"
 
 t=$(mktemp -d); mkdir -p "$t/debug" "$t/release"
-expect pick-none "" "$(pick_cli_dir "$t")"
-printf '#!/bin/sh\n' >"$t/debug/design-data"; chmod +x "$t/debug/design-data"
-expect pick-debug "$t/debug" "$(pick_cli_dir "$t")"
+expect pick-none "" "$(pick_cli_dir "$t" 0.63.21)"
+printf '#!/bin/sh\necho "design-data 0.63.21"\n' >"$t/debug/design-data"; chmod +x "$t/debug/design-data"
+expect pick-debug "$t/debug" "$(pick_cli_dir "$t" 0.63.21)"
 cp "$t/debug/design-data" "$t/release/design-data"; touch -t 203001010000 "$t/release/design-data"
-expect pick-newer "$t/release" "$(pick_cli_dir "$t")"
+expect pick-newer "$t/release" "$(pick_cli_dir "$t" 0.63.21)"
+expect pick-stale-built "" "$(pick_cli_dir "$t" 0.63.22)"
+printf '#!/bin/sh\necho "design-data 0.64.30"\n' >"$t/release/design-data"; touch -t 203001010000 "$t/release/design-data"
+expect pick-prefix-pair "" "$(pick_cli_dir "$t" 0.64.3)"
+printf '#!/bin/sh\necho "design-data 0.64.3"\n' >"$t/debug/design-data"; chmod +x "$t/debug/design-data"
+expect pick-prefix-exact "$t/debug" "$(pick_cli_dir "$t" 0.64.3)"
+expect pick-prefix-other "$t/release" "$(pick_cli_dir "$t" 0.64.30)"
+rm -f "$t/debug/design-data" "$t/release/design-data"
 
 expect miss-stops "FAIL: platform-capture:test needs the repo CLI 0.63.21" "$(cli_missing_result $'a:b\nplatform-capture:test' /x/design-data 'design-data 0.63.16' 0.63.21)"
 expect miss-none "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test "" "" 0.63.21)"
@@ -96,27 +107,84 @@ expect miss-unaffected "" "$(cli_missing_result a:b /x/design-data 'design-data 
 expect miss-prefix "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.26' 0.63.2)"
 expect miss-prerelease "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.26-beta.1' 0.63.26)"
 expect miss-longer "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.260' 0.63.26)"
+expect miss-prefix-pair "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.64.30' 0.64.3)"
+expect miss-built-target-path-ok "FAIL: design-data:validate needs the repo CLI 0.63.21 built" "$(cli_missing_result design-data:validate /x/design-data 'design-data 0.63.21' 0.63.21)"
+expect miss-built-target-none "FAIL: tokens:validateDesignData needs the repo CLI 0.63.21 built" "$(cli_missing_result $'a:b\ntokens:validateDesignData' '' '' 0.63.21)"
+# Every built-path target fails on a stale PATH CLI of the repo version and on a release-only build (debug_ok=0).
+for bt in design-data:validate design-data:legacy-output design-data:roundtrip-verify tokens:validateDesignData tokens:verifyDesignDataSnapshot tokens:verifyLegacyRoundtrip tokens:verifyLegacyOutput root:test-swc-manifest-tokens root:test-ios-manifest-tokens root:test-react-spectrum-manifest-tokens root:test-platform-recipes-e2e root:test-studio-guide-examples root:validate-platform-recipes figma-spec-plugin:test ios-override-importer:test platform-usage:include-names-check platform-usage:include-names-check-react-spectrum platform-usage:include-names-check-ios; do
+  expect "built-stale-path-$bt" "FAIL: $bt needs the repo CLI 0.63.21 built at sdk/target/debug" "$(cli_missing_result "$bt" /x/design-data 'design-data 0.63.21' 0.63.21 0)"
+  expect "built-debug-ok-$bt" "" "$(cli_missing_result "$bt" /x/design-data 'design-data 0.63.21' 0.63.21 1)"
+done
+expect built-stale-prefix-pair "FAIL: root:test-swc-manifest-tokens" "$(cli_missing_result root:test-swc-manifest-tokens /x/design-data 'design-data 0.64.30' 0.64.3 0)"
+# platform-capture:test is the only PATH-based target: a matching PATH binary is enough, a stale one is not.
+expect path-matching-ok "" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.21' 0.63.21 0)"
+expect path-stale-fails "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.16' 0.63.21 0)"
+# platform-usage:test runs with no CLI (verified: ava passes with no design-data on PATH): never a stop.
+expect platform-usage-unclassified "" "$(cli_missing_result platform-usage:test /x/design-data 'design-data 0.63.16' 0.63.21 0)"
+expect platform-usage-unclassified-none "" "$(cli_missing_result platform-usage:test "" "" 0.63.21 0)"
+expect debug-ok-matching 1 "$(mkdir -p "$t/dbg/debug" && printf '#!/bin/sh\necho "design-data 0.63.21"\n' >"$t/dbg/debug/design-data" && chmod +x "$t/dbg/debug/design-data" && cli_debug_ok "$t/dbg" 0.63.21)"
+expect debug-ok-release-only 0 "$(mkdir -p "$t/rel/release" && printf '#!/bin/sh\necho "design-data 0.63.21"\n' >"$t/rel/release/design-data" && chmod +x "$t/rel/release/design-data" && cli_debug_ok "$t/rel" 0.63.21)"
+expect debug-ok-stale 0 "$(mkdir -p "$t/stale/debug" && printf '#!/bin/sh\necho "design-data 0.64.30"\n' >"$t/stale/debug/design-data" && chmod +x "$t/stale/debug/design-data" && cli_debug_ok "$t/stale" 0.64.3)"
 # Built CLI wins over an older one earlier on PATH once its dir is prepended (as pr-gate does).
-mkdir -p "$t/old"; printf '#!/bin/sh\necho old\n' >"$t/old/design-data"; printf '#!/bin/sh\necho new\n' >"$t/release/design-data"; chmod +x "$t/old/design-data" "$t/release/design-data"; touch -t 203001010000 "$t/release/design-data"
-expect built-wins "new" "$(PATH="$(pick_cli_dir "$t"):$t/old:$PATH" design-data)"
+mkdir -p "$t/old"; printf '#!/bin/sh\necho "design-data 0.63.21"\necho old\n' >"$t/old/design-data"; printf '#!/bin/sh\necho "design-data 0.63.21"\necho new\n' >"$t/release/design-data"; chmod +x "$t/old/design-data" "$t/release/design-data"; touch -t 203001010000 "$t/release/design-data"
+expect built-wins "new" "$(PATH="$(pick_cli_dir "$t" 0.63.21):$t/old:$PATH" design-data | tail -1)"
 
 # pr-gate.sh itself: throwaway repo, fake moon reporting platform-capture:test affected, fake design-data.
 gate=$(mktemp -d); mkdir -p "$gate/repo/tools/pr-gate" "$gate/repo/.github" "$gate/repo/sdk/cli" "$gate/bin" "$gate/old" "$gate/repo/node_modules"
 cp "$here/pr-gate.sh" "$here/checks.sh" "$gate/repo/tools/pr-gate/"
-echo '{"node":["platform-capture:test"],"rust":[],"rustIntegration":[]}' >"$gate/repo/.github/ci-targets.json"
+echo '{"node":["platform-capture:test","design-data:validate"],"rust":[],"rustIntegration":[]}' >"$gate/repo/.github/ci-targets.json"
 printf '[package]\nversion = "0.63.26"\n' >"$gate/repo/sdk/cli/Cargo.toml"
-printf '#!/bin/sh\n[ "$1" = ci ] && exit 0\necho "{\\"options\\":{\\"affected\\":{\\"tasks\\":{\\"platform-capture:test\\":1}}}}"\n' >"$gate/bin/moon"
+printf '#!/bin/sh\nif [ "$1" = ci ]; then command -v design-data >"$GATE_DIR/which.txt"; exit 0; fi\ncat "$GATE_DIR/affected.json"\n' >"$gate/bin/moon"
 printf '#!/bin/sh\necho "design-data 0.63.16"\n' >"$gate/old/design-data"; chmod +x "$gate/bin/moon" "$gate/old/design-data"
 gg() { git -c user.email=t@t -c user.name=t -c commit.gpgsign=false "$@"; }
 ( cd "$gate/repo" && gg init -q -b main && gg add -A && gg commit -qm a && echo x >x && gg add x && gg commit -qm b ) >/dev/null
-gate_run() { ( cd "$gate/repo" && PATH="$gate/old:$gate/bin:$PATH" CARGO_TARGET_DIR="$gate/ctd" tools/pr-gate/pr-gate.sh --base HEAD~1 2>&1; echo "rc=$?" ); }
-out=$(gate_run)
+gate_run() { ( cd "$gate/repo" && GATE_DIR="$gate" PATH="$gate/old:$gate/bin:$PATH" CARGO_TARGET_DIR="$gate/ctd" tools/pr-gate/pr-gate.sh --base HEAD~1 2>&1; echo "rc=$?" ); }
+affected() { printf '{"options":{"affected":{"tasks":{"%s":1}}}}\n' "$1" >"$gate/affected.json"; rm -f "$gate/which.txt"; }
 has() { case "$2" in *$1*) echo ok ;; *) echo "missing: $1 in: $2" ;; esac; }
+ran_with() { [ "$(cat "$gate/which.txt" 2>/dev/null)" = "$1" ] && echo ok || echo "want $1 got $(cat "$gate/which.txt" 2>/dev/null)"; }
+lacks() { case "$2" in *"$1"*) echo "unexpected: $1" ;; *) echo ok ;; esac; }
+affected platform-capture:test
+out=$(gate_run)
 expect gate-cli-line ok "$(has "pr-gate: design-data CLI $gate/old/design-data (design-data 0.63.16)" "$out")"
 expect gate-table-header ok "$(has "| Check | Result |" "$out")"
 expect gate-missing-fail ok "$(has "FAIL: platform-capture:test needs the repo CLI 0.63.26" "$out")"
 expect gate-exit ok "$(has "rc=1" "$out")"
-case "$out" in *"changeset linter"*) expect gate-stops ok "continued past the FAIL row" ;; *) expect gate-stops ok ok ;; esac
+expect gate-stops-before-moon ok "$([ -e "$gate/which.txt" ] && echo ran || echo ok)"
+# A built CLI of the repo version is first on PATH for the targets that run it.
+mkdir -p "$gate/ctd/debug"; printf '#!/bin/sh\necho "design-data 0.63.26"\n' >"$gate/ctd/debug/design-data"; chmod +x "$gate/ctd/debug/design-data"
+affected platform-capture:test
+out=$(gate_run)
+expect gate-built-first ok "$(ran_with "$gate/ctd/debug/design-data")"
+expect gate-built-no-miss ok "$(lacks "needs the repo CLI" "$out")"
+# A stale build in the target dir is not used: the gate stops for a CLI target.
+printf '#!/bin/sh\necho "design-data 0.63.16"\n' >"$gate/ctd/debug/design-data"
+affected platform-capture:test
+out=$(gate_run)
+expect gate-stale-built-stops ok "$(has "FAIL: platform-capture:test needs the repo CLI 0.63.26" "$out")"
+rm -f "$gate/ctd/debug/design-data"
+# A target that runs the built binary by path stops even with a matching PATH binary.
+printf '#!/bin/sh\necho "design-data 0.63.26"\n' >"$gate/old/design-data"
+affected design-data:validate
+out=$(gate_run)
+expect gate-built-target-stops ok "$(has "FAIL: design-data:validate needs the repo CLI 0.63.26 built" "$out")"
+affected platform-capture:test
+out=$(gate_run)
+expect gate-path-ok-no-miss ok "$(lacks "needs the repo CLI" "$out")"
+expect gate-path-ok-runs ok "$(ran_with "$gate/old/design-data")"
+# Built-path targets need the debug binary: a release build does not satisfy them.
+rm -rf "$gate/ctd"; mkdir -p "$gate/ctd/release"; printf '#!/bin/sh\necho "design-data 0.63.26"\n' >"$gate/ctd/release/design-data"; chmod +x "$gate/ctd/release/design-data"
+affected design-data:validate
+out=$(gate_run)
+expect gate-release-only-built-target-stops ok "$(has "FAIL: design-data:validate needs the repo CLI 0.63.26 built at sdk/target/debug" "$out")"
+rm -rf "$gate/ctd"; mkdir -p "$gate/ctd/debug"; printf '#!/bin/sh\necho "design-data 0.63.26"\n' >"$gate/ctd/debug/design-data"; chmod +x "$gate/ctd/debug/design-data"
+affected design-data:validate
+out=$(gate_run)
+expect gate-debug-built-target-ok ok "$(lacks "needs the repo CLI" "$out")"
+# A release build of the repo version is first on PATH for a PATH-based target.
+rm -rf "$gate/ctd"; mkdir -p "$gate/ctd/release"; printf '#!/bin/sh\necho "design-data 0.63.26"\n' >"$gate/ctd/release/design-data"; chmod +x "$gate/ctd/release/design-data"
+affected platform-capture:test
+out=$(gate_run)
+expect gate-release-path-target-ok ok "$(ran_with "$gate/ctd/release/design-data")"
 rm -rf "$gate"
 
 # Glue: cli_gate_row and check-data-bump against a throwaway repo with a local origin.
