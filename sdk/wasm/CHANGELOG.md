@@ -1,5 +1,58 @@
 # @adobe/design-data-wasm
 
+## 0.50.1
+
+### Patch Changes
+
+- [#2620](https://github.com/adobe/spectrum-design-data/pull/2620) [`059f91a`](https://github.com/adobe/spectrum-design-data/commit/059f91aac56f6211c14cd67bb641ec10f51679ea) Thanks [@GarthDB](https://github.com/GarthDB)! - Report a component rename and a mode set rename once in the platform diff.
+
+  A component that keeps its `uuid` under a new name is one `renamed` change, not a removal plus an
+  addition. The relationships, tokens, recipes and other components that changed only because they
+  name the component are rolled up under it (`cascade`), so the manifest entry that renames the
+  component is the one cause. Mode sets are a new diff layer (`mode-set`, identified by `uuid`) with
+  their own attribution to `extensions/modeSets/` entries. `Dataset.diffPlatform` and
+  `design-data platform diff` carry the new layer and the `cascade` list; the table prints
+  `old -> new (+N rolled up)`.
+
+- [#2614](https://github.com/adobe/spectrum-design-data/pull/2614) [`7663a11`](https://github.com/adobe/spectrum-design-data/commit/7663a11b763198f0f70eda93cb59fede0a7b3326) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the foundation fields `renderingBehavior` and `modeBehavior`.
+
+  Two optional name-object fields for primitive and semantic color tokens, each with a one-term
+  advisory registry (`rendering-behaviors.json`: `transparent`; `mode-behaviors.json`: `static`). An
+  unknown term only warns, so terms can be added later. The CLI embeds both registries.
+
+- [#2625](https://github.com/adobe/spectrum-design-data/pull/2625) [`b802a8e`](https://github.com/adobe/spectrum-design-data/commit/b802a8efd777c5f3b55978f604495fcc998f9ae1) Thanks [@GarthDB](https://github.com/GarthDB)! - A manifest field's position and shape are now checked.
+
+  `MANIFEST-017` reports an `extensions/fields` entry whose `serialization.position` a foundation
+  field already holds (an error, unless the same manifest replaces that field), or that another
+  manifest field holds (a warning, as manifest order then decides the legacy key).
+
+  `MANIFEST-018` reports an entry with no `name`, no `serialization.position` or an unknown
+  `impliesTokenTier`. The CLI now reports it with that code instead of a bare schema error, and
+  `diagnoseManifest` reports it instead of `SPEC-082`.
+
+  A field without `impliesTokenTier` implies no tier everywhere, including a dataset `fields/` folder
+  written by `platform apply`. A field that reuses a foundation name without `op: replace` was and
+  stays `MANIFEST-016`.
+
+- [#2622](https://github.com/adobe/spectrum-design-data/pull/2622) [`3281ab4`](https://github.com/adobe/spectrum-design-data/commit/3281ab457e3a41f67c576c14357ebdc963f73317) Thanks [@GarthDB](https://github.com/GarthDB)! - A field a platform manifest declares in `extensions/fields/` is now added to the applied graph's
+  field catalog.
+
+  Its position, validation, scope, tiers, `valueType` and `excludeFromLegacyKey` reach naming and
+  specificity as a foundation field's do. A manifest `include`, `exclude` or override query may name a
+  field the same manifest declares. A field without `impliesTokenTier` implies no tier. `op: replace`
+  of a foundation field still works, and a replace without `op` is still reported as `MANIFEST-016`.
+
+- [#2624](https://github.com/adobe/spectrum-design-data/pull/2624) [`86f0620`](https://github.com/adobe/spectrum-design-data/commit/86f0620bce09a65cf5911ef1b5bf0a8af36ee135) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `design-data platform promote` and `platform demote` for tokens and relationships.
+  - **spec/artifact-moves.md**: new "The commands" section (proposal required, uuid copied, stub left
+    on demotion, basis entries for other platforms, refusals), registry term and field rows, and
+    `MANIFEST-008` as the single-owner rule.
+  - **rules/rules.yaml**: `MANIFEST-008` accepts the deprecated stub a demotion to this platform
+    leaves. `MANIFEST-009` also compares a token or relationship `uuid` held by a peer manifest (info
+    when equal, error when different). `SPEC-077` stays reserved.
+  - **spec/manifest.md**: the same-uuid case is specified, and promoting a rename is refused.
+  - **conformance**: manifest-canonical cases for the stub exception and the peer `uuid` check.
+  - **wasm**: the new `MANIFEST-008` and `MANIFEST-009` behavior reaches `diagnoseManifest`.
+
 ## 0.50.0
 
 ### Minor Changes
