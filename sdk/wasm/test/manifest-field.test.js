@@ -96,24 +96,49 @@ test("an integer-valued manifest field is accepted and shown as digits", (t) => 
   );
 });
 
-test("a wrong-typed value for an integer field is not reported by diagnoseManifest", (t) => {
+test("a wrong-typed value for an integer field is SPEC-137 in diagnoseManifest and applyPlatformChecked", (t) => {
   const m = manifest({
     extensions: {
       fields: [integerField],
       tokens: [ghost({ elevationLevel: "two" }, "u-bad")],
     },
   });
-  // SPEC-137 (name-field-value-type) is a validate rule, not a manifest diagnostic.
-  t.deepEqual(run(m, "diagnoseManifest"), []);
+  const d = run(m, "diagnoseManifest");
+  t.deepEqual(
+    d.map((x) => [x.code, x.severity, x.message]),
+    [
+      [
+        "SPEC-137",
+        "error",
+        'name.elevationLevel must be an integer, found "two"',
+      ],
+    ],
+  );
+  t.is(d[0].target, "u-bad");
+  t.is(d[0].entry, "/extensions/tokens/0/name/elevationLevel");
   const applied = run(m, "applyPlatformChecked");
   t.is(applied.error, undefined);
-  t.deepEqual(applied.diagnostics, []);
+  t.deepEqual(
+    applied.diagnostics.map((x) => x.code),
+    ["SPEC-137"],
+  );
   const r = run(m, "diffPlatform");
-  t.deepEqual(r.diagnostics, []);
   t.is(
     r.diff.changes[0].name,
     "background-color[component=button,elevationLevel=two]",
   );
+});
+
+test("a name key no catalog declares is the warning MANIFEST-019", (t) => {
+  const m = manifest({
+    extensions: { tokens: [ghost({ zzNoSuchField: "x" }, "u-unk")] },
+  });
+  const d = run(m, "diagnoseManifest");
+  t.deepEqual(
+    d.map((x) => [x.code, x.severity]),
+    [["MANIFEST-019", "warning"]],
+  );
+  t.true(d[0].message.includes("zzNoSuchField"));
 });
 
 test("a string-array field value is shown joined by commas", (t) => {
