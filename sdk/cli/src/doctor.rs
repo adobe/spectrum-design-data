@@ -280,6 +280,54 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
         ),
     });
 
+    // SPEC-137 and MANIFEST-019: the tokens the manifest adds, against the applied field catalog.
+    checks.push(match &report {
+        Some(r) => {
+            let findings: Vec<_> = r.with_code(&["SPEC-137", "MANIFEST-019"]).collect();
+            let lines = |severity: design_data_core::report::Severity| -> Vec<String> {
+                findings
+                    .iter()
+                    .filter(|d| d.severity == severity)
+                    .map(|d| d.message.clone())
+                    .collect()
+            };
+            let errors = lines(design_data_core::report::Severity::Error);
+            let warnings = lines(design_data_core::report::Severity::Warning);
+            if !errors.is_empty() {
+                check(
+                    "tokens",
+                    Status::Error,
+                    format!(
+                        "{} added token field value(s) of the wrong type (SPEC-137)",
+                        errors.len()
+                    ),
+                )
+                .with(errors.into_iter().chain(warnings).collect())
+            } else if !warnings.is_empty() {
+                check(
+                    "tokens",
+                    Status::Warn,
+                    format!(
+                        "{} added token field(s) the field catalog does not declare (MANIFEST-019)",
+                        warnings.len()
+                    ),
+                )
+                .with(warnings)
+            } else {
+                check(
+                    "tokens",
+                    Status::Ok,
+                    "every field of an added token is in the catalog with a value of its type",
+                )
+            }
+        }
+        None => check(
+            "tokens",
+            Status::Skipped,
+            "the foundation or the manifest could not be read",
+        ),
+    });
+
     // MANIFEST-002: the pin is written twice and the two must name the same release.
     checks.push(match &pin {
         manifest::PinCheck::Agree { version } => check(

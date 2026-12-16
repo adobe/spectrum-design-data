@@ -35,6 +35,26 @@ fn expected(value_type: &str, v: &Value) -> Option<&'static str> {
     }
 }
 
+/// The wrong-typed fields of a token name object against the field catalog, as
+/// `(field, message)` pairs in key order. The one check SPEC-137 and the manifest diagnostics share.
+pub fn name_field_problems(
+    obj: &serde_json::Map<String, Value>,
+    catalog: &crate::registry::FieldCatalog,
+) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for (k, v) in obj {
+        let vt = match catalog.get(k) {
+            Some(e) => e.value_type.as_str(),
+            None if k == "scaleIndex" => "integer",
+            None => continue,
+        };
+        if let Some(want) = expected(vt, v) {
+            out.push((k.clone(), format!("name.{k} must be {want}, found {v}")));
+        }
+    }
+    out
+}
+
 pub struct Rule;
 
 impl ValidationRule for Rule {
@@ -53,21 +73,13 @@ impl ValidationRule for Rule {
             let Some(obj) = t.raw.get("name").and_then(Value::as_object) else {
                 continue;
             };
-            for (k, v) in obj {
-                let vt = match catalog.get(k) {
-                    Some(e) => e.value_type.as_str(),
-                    None if k == "scaleIndex" => "integer",
-                    None => continue,
-                };
-                let Some(want) = expected(vt, v) else {
-                    continue;
-                };
+            for (k, message) in name_field_problems(obj, catalog) {
                 out.push(Diagnostic {
                     file: t.file.clone(),
                     token: Some(t.name.clone()),
                     rule_id: Some(self.id().to_string()),
                     severity: Severity::Error,
-                    message: format!("name.{k} must be {want}, found {v}"),
+                    message,
                     instance_path: Some(format!("/name/{k}")),
                     schema_path: None,
                 });

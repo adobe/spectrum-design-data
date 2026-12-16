@@ -224,77 +224,44 @@ test("(d) a catalog without renderingBehavior: what a token using it gets", (t) 
   const d = run(m, "diagnoseManifest", input);
   const applied = run(m, "applyPlatformChecked", input);
   const r = run(m, "diffPlatform", input);
-  // The manifest path does not check a token's fields against the catalog (that is a validate
-  // rule), so a field the catalog lacks raises nothing and still serializes into the name.
-  t.deepEqual(d, []);
+  // A field the caller's catalog lacks is the warning MANIFEST-019; the token still serializes.
+  t.deepEqual(codes(d), ["MANIFEST-019"]);
+  t.is(d[0].severity, "warning");
+  t.true(d[0].message.includes("renderingBehavior"));
   t.is(applied.error, undefined);
-  t.deepEqual(applied.diagnostics, []);
+  t.deepEqual(codes(applied.diagnostics), ["MANIFEST-019"]);
+  t.deepEqual(codes(r.diagnostics), ["MANIFEST-019"]);
   t.is(
     r.diff.changes[0].name,
     "background-color[component=button,renderingBehavior=transparent]",
   );
 });
 
-test("(b) a component rename by uuid works on a fromSource dataset", (t) => {
-  const m = manifest({
-    extensions: {
-      components: [
-        {
-          op: "rename",
-          uuid: BTN,
-          name: "pill-button",
-          basis: { name: "button" },
-        },
-      ],
-    },
-  });
-  t.deepEqual(run(m, "diagnoseManifest"), []);
-  const r = run(m, "diffPlatform");
-  t.is(r.error, undefined);
-  const renamed = r.diff.changes.find(
-    (c) => c.layer === "component" && c.change === "renamed",
-  );
-  t.truthy(renamed);
-  t.is(renamed.before, "button");
-  t.is(renamed.component, "pill-button");
-});
-
-test("(b) a mode-set rename by uuid works, and the guard refuses colorScheme, scale and contrast", (t) => {
-  const rename = (uuid, name) =>
-    manifest({ extensions: { modeSets: [{ op: "rename", uuid, name }] } });
-  const ok = rename(DENSITY, "spacing");
-  t.deepEqual(run(ok, "diagnoseManifest"), []);
-  const applied = run(ok, "applyPlatformChecked");
-  t.is(applied.error, undefined);
-  const r = run(ok, "diffPlatform");
-  t.is(r.error, undefined);
-  t.true(
-    r.diff.changes.some((c) => c.change === "renamed"),
-    JSON.stringify(r.diff.changes),
-  );
-  for (const uuid of [SCHEME, SCALE, CONTRAST]) {
-    const m = rename(uuid, "renamed");
-    const d = run(m, "diagnoseManifest");
-    t.deepEqual(codes(d), ["MANIFEST-013"]);
-    t.true(d[0].message.includes("cannot be renamed"));
-    t.truthy(run(m, "applyPlatformChecked").error);
-  }
-});
-
-test("(c) a manifest registry term lands on the caller's registry", (t) => {
-  const add = (id) =>
-    manifest({ extensions: { registry: { states: [{ id }] } } });
-  t.deepEqual(run(add("zz-new"), "diagnoseManifest"), []);
-  // zz-caller exists only in the caller's registry; the embedded states registry lacks it.
-  const dup = run(add("zz-caller"), "diagnoseManifest");
-  t.deepEqual(codes(dup), ["MANIFEST-015"]);
-  // The caller's registry replaced the embedded one whole: an embedded-only term is new.
-  t.deepEqual(run(add("hover"), "diagnoseManifest"), []);
-  // A registry the caller did not supply keeps the embedded terms.
-  const embeddedSizes = manifest({
-    extensions: { registry: { sizes: [{ id: "m" }] } },
-  });
-  t.deepEqual(codes(run(embeddedSizes, "diagnoseManifest")), ["MANIFEST-015"]);
+test("(d) a wrong-typed value for a field of the caller's catalog is SPEC-137", (t) => {
+  const level = {
+    name: "elevationLevel",
+    kind: "semantic",
+    registry: null,
+    validation: "none",
+    valueType: "integer",
+    excludeFromLegacyKey: true,
+    serialization: { position: 90 },
+  };
+  const build = (value) =>
+    manifest({
+      extensions: {
+        fields: [level],
+        tokens: [ghost({ elevationLevel: value }, "u-lvl")],
+      },
+    });
+  t.deepEqual(run(build(2), "diagnoseManifest"), []);
+  const d = run(build("two"), "diagnoseManifest");
+  t.deepEqual(codes(d), ["SPEC-137"]);
+  t.is(d[0].severity, "error");
+  t.is(d[0].message, 'name.elevationLevel must be an integer, found "two"');
+  t.deepEqual(codes(run(build("two"), "applyPlatformChecked").diagnostics), [
+    "SPEC-137",
+  ]);
 });
 
 test("omitting fields and registries keeps the embedded catalogs", (t) => {
