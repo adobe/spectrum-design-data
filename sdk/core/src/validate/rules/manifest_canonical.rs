@@ -1239,7 +1239,8 @@ impl ValidationRule for Rule017 {
 
 /// The name-object fields of the tokens a manifest adds (`extensions/tokens`) judged against
 /// `catalog`, which must already hold the manifest's own fields, and `mode_sets`, the names of the
-/// mode sets in scope (a token carries a mode as a name key). A field the catalog does not
+/// mode sets in scope (a token carries a mode as a name key). `legacyKey`, the pin of the legacy
+/// name, is not a field. A field the catalog does not
 /// declare is MANIFEST-019 (a warning); a wrong-typed value is SPEC-137 (an error), through the
 /// same check `validate` runs on an applied graph.
 pub fn manifest_token_diagnostics(
@@ -1254,10 +1255,11 @@ pub fn manifest_token_diagnostics(
             continue;
         };
         let label = token.get("uuid").and_then(Value::as_str);
-        for key in obj
-            .keys()
-            .filter(|k| catalog.get(k).is_none() && !mode_sets.contains(&k.as_str()))
-        {
+        for key in obj.keys().filter(|k| {
+            k.as_str() != "legacyKey"
+                && catalog.get(k).is_none()
+                && !mode_sets.contains(&k.as_str())
+        }) {
             out.push(diag(
                 "MANIFEST-019",
                 Severity::Warning,
