@@ -13,6 +13,7 @@
   },
   "files": [
     "src/",
+    "capabilities.json",
     "llms.txt",
     "README.md"
   ],
