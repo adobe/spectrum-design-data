@@ -7,7 +7,7 @@ import { primitiveReferencesAtom } from "../features/tokens/primitiveReferenceSt
 import { generatedIconsAtom } from "../features/icons/state";
 import { isFoundationPublished } from "../features/foundations/types";
 import { opacityResultAtom } from "../features/opacity/state";
-import { elementsSurfaceStyleAtom } from "../state/view/elementsSurface";
+import { cardSurfaceStyleAtom } from "../state/view/elementsSurface";
 import {
   FOUNDATION_PAGES,
   foundationSamples,
@@ -24,8 +24,8 @@ export function useFoundationCardPreviews(): Map<string, ReactNode> {
   const references = useAtomValue(primitiveReferencesAtom);
   const icons = useAtomValue(generatedIconsAtom);
   const opacity = useAtomValue(opacityResultAtom);
-  // Card pictures sit on the generated background of the previewed mode, so dark mode reads as dark.
-  const surface = useAtomValue(elementsSurfaceStyleAtom);
+  // Card pictures sit on the previewed mode's generated gray-50, so dark mode reads as dark.
+  const surface = useAtomValue(cardSurfaceStyleAtom);
   return useMemo(
     () =>
       new Map(

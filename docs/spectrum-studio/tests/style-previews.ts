@@ -337,16 +337,19 @@ for (const path of [
   visit(file);
   assert(samples > 0);
 }
+const valuePreviewCss = readFileSync(
+  new URL("../src/components/value-preview/ValuePreview.css", import.meta.url),
+  "utf8",
+);
 assert.match(
-  readFileSync(
-    new URL(
-      "../src/components/value-preview/ValuePreview.css",
-      import.meta.url,
-    ),
-    "utf8",
-  ),
+  valuePreviewCss,
   /\.valuePreviewSampleText \.valuePreviewText\s*\{[^}]*width: auto;[^}]*height: auto;/,
   "Custom text is not constrained to the fixed Ag glyph box.",
+);
+assert.match(
+  valuePreviewCss,
+  /\.valuePreviewLarge \.valuePreviewText\s*\{[^}]*width: auto;[^}]*height: auto;[^}]*line-height: normal;/,
+  "Large text previews are not constrained to the 24px table glyph box.",
 );
 const workflow = document.recipes.find(
   (recipe) =>

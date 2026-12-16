@@ -113,6 +113,12 @@
   flex-shrink: 0;
   text-align: center;
 }
+.valuePreviewLarge .valuePreviewText {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  line-height: normal;
+}
 .valuePreviewSampleText .valuePreviewText {
   width: auto;
   max-width: 100%;

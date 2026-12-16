@@ -7,7 +7,13 @@ import { luminance, type LinearRgb, type RgbGamut } from "./colorMath";
 import type { ColorSystemDocument } from "./model";
 import type { Mode, ModeSet } from "../modes/model";
 import { resolveColorDocument } from "./resolution";
-import { resolveScaleColorAtLightness } from "./scaleGeneration";
+import {
+  buildScaleData,
+  resolveScaleColorAtLightness,
+} from "./scaleGeneration";
+import { contrastStepIndex, scaleContrasts } from "./contrastSteps";
+import { generateColors } from "./dynamicGeneration";
+import type { Rule } from "../logic/model";
 
 export const PREVIEW_LIGHTNESS_THRESHOLD = 0.5;
 export const CHECKERBOARD_LIGHTNESS_DIFFERENCE = 0.1;
@@ -88,6 +94,48 @@ export function elementsSurfaceStyle(background: {
     "--elements-preview-foreground": foreground,
     "--elements-preview-divider": `rgb(${isLight ? "0 0 0" : "255 255 255"} / 20%)`,
   };
+}
+
+/** The step of the background scale that card previews sit on, such as gray-50. */
+export const CARD_SURFACE_STEP = 50;
+
+/**
+ * The opaque `50` step of the background scale, generated against the
+ * document's background so it follows the previewed mode. Falls back to the
+ * background itself when the scale has no such step.
+ */
+export function cardPreviewSurface(
+  document: ColorSystemDocument,
+  rules?: readonly Rule[],
+): ElementsSurfaceStyle {
+  const scale =
+    document.scales.find((item) => item.id === document.backgroundScaleId) ??
+    document.scales[0];
+  const output = document.settings.colorOutput;
+  const background = resolveScaleColorAtLightness(
+    scale,
+    document.backgroundLightness,
+    output,
+  );
+  const contrasts = scaleContrasts(document, scale);
+  const step = contrasts.find(
+    (_, index) =>
+      contrastStepIndex(index, scale, rules, document.contrasts) ===
+      CARD_SURFACE_STEP,
+  );
+  if (!step) return elementsSurfaceStyle(background);
+  const data = buildScaleData(scale, output);
+  const { opaque } = generateColors(
+    data,
+    background.linear,
+    step.value,
+    document.settings,
+  );
+  return elementsSurfaceStyle({
+    css: opaque.css,
+    linear: opaque.linear,
+    gamut: data.gamut,
+  });
 }
 
 export function modePreviewSurface(

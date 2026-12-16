@@ -1,10 +1,13 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
+import Color from "colorjs.io";
 import { createStore } from "jotai";
 import {
+  cardSurfaceStyleAtom,
   elementsSurfaceStyle,
   elementsSurfaceStyleAtom,
 } from "../src/state/view/elementsSurface";
+import { generatedColorTokensAtom } from "../src/features/tokens/state";
 import {
   colorSystemDocumentAtom,
   resolvedBackgroundAtom,
@@ -40,6 +43,40 @@ assert.equal(darkStyle["--elements-preview-divider"], "rgb(255 255 255 / 20%)");
 store.set(modeSelectionAtom, {});
 assert.deepEqual(store.get(elementsSurfaceStyleAtom), lightStyle);
 
+const backgroundLuminance = (css: string) => {
+  const [r, g, b] = new Color(css).to("srgb-linear").coords as number[];
+  return luminance([r, g, b], "srgb");
+};
+const lightCard = store.get(cardSurfaceStyleAtom);
+assert.notEqual(
+  lightCard.backgroundColor,
+  lightStyle.backgroundColor,
+  "Cards do not reuse the page background.",
+);
+assert(
+  backgroundLuminance(lightCard.backgroundColor!) <
+    backgroundLuminance(lightStyle.backgroundColor!),
+  "In light mode the card surface is a step darker than the page.",
+);
+const backgroundScaleId = store.get(colorSystemDocumentAtom).backgroundScaleId;
+const gray50 = store
+  .get(generatedColorTokensAtom)
+  .find(
+    (token) =>
+      token.source.scaleId === backgroundScaleId &&
+      token.name.contrastValue === "50",
+  );
+assert(gray50, "The background scale has a generated 50 step.");
+assert.equal(
+  backgroundLuminance(lightCard.backgroundColor!).toFixed(4),
+  backgroundLuminance(gray50.value).toFixed(4),
+  "The card surface is the generated gray-50.",
+);
+store.set(modeSelectionAtom, { colorScheme: "mode-dark" });
+const darkCard = store.get(cardSurfaceStyleAtom);
+assert.notEqual(darkCard.backgroundColor, lightCard.backgroundColor);
+assert.equal(darkCard.color, "#ffffff", "Dark mode cards read as dark.");
+store.set(modeSelectionAtom, {});
 for (const colorOutput of [
   { authoringGamut: "srgb", outputFormat: "hex", mapOutputsToSrgb: false },
   {
