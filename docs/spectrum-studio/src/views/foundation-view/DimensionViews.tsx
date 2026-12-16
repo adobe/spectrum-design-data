@@ -21,8 +21,8 @@ import { scaleTypesAtom } from "../../features/logic/scaleTypeLibrary";
 import { resolveScaleType } from "../../features/scales/scaleType";
 import { DimensionTable } from "./DimensionTable";
 import { FormulaSection } from "./FormulaSection";
-import { FoundationViewPage, ViewStage } from "./FoundationViewPage";
-import { TokenLink } from "./parts";
+import { ViewModePage, ViewStage } from "../view-mode/ViewModePage";
+import { TokenLink } from "../view-mode/parts";
 import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { publishedScales } from "./published";
 import { pairedScaleSections, type ScaleSectionPair } from "./sectionTitles";
@@ -122,7 +122,7 @@ export function SpacingView({
   const values = generated.flatMap((entry) => entry.values);
   const demo = values.filter((entry) => entry.index >= 0 && entry.value <= 48);
   return (
-    <FoundationViewPage
+    <ViewModePage
       id="spacing"
       header={header}
       title={title}
@@ -168,7 +168,7 @@ export function SizeView({ header, title, description }: FoundationViewProps) {
   );
   const values = generated.flatMap((entry) => entry.values);
   return (
-    <FoundationViewPage
+    <ViewModePage
       id="size"
       header={header}
       title={title}
@@ -192,7 +192,7 @@ export function RadiusView({
   );
   return (
     <>
-      <FoundationViewPage
+      <ViewModePage
         id="radius"
         header={header}
         title={title}

@@ -1,0 +1,128 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* The shared View mode page shell. See the `view-mode-pages` skill. */
+
+/* ---------- Page ---------- */
+.viewModePage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.viewModePageWrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 48px;
+  padding: 32px 48px 96px;
+  box-sizing: border-box;
+}
+/* Inside another page's padded body: that page already provides the inset. */
+.viewModePage[data-embedded] .viewModePageWrap {
+  padding: 0 0 96px;
+}
+.viewModePage[data-embedded] .viewModePageSection:first-child {
+  margin-top: 0;
+}
+@container (max-width: 1200px) {
+  .viewModePageWrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viewModePageToc {
+    display: none !important;
+  }
+}
+.viewModePageDoc {
+  min-width: 0;
+}
+.viewModePageHeader {
+  margin-bottom: 16px;
+}
+.viewModePageLede {
+  max-width: 64ch;
+  margin-top: 8px !important;
+}
+.viewModePageSubNav {
+  margin-top: 16px;
+}
+.viewModePageTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+.viewModePageSection {
+  margin-top: 40px;
+  scroll-margin-top: 16px;
+}
+.viewModePageSection > h2 {
+  margin-bottom: 12px;
+}
+.viewModePageSection h3:not(.viewModePageSubsectionTitle) {
+  font-size: 15px;
+  margin: 24px 0 8px;
+}
+.viewModePageSubsection {
+  margin-top: 32px;
+  scroll-margin-top: var(--view-mode-sticky-offset, 16px);
+}
+.viewModePageSubsectionTitle {
+  margin-bottom: 8px;
+}
+.viewModePageToc {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding-top: 32px;
+  width: 180px;
+}
+.viewModePage[data-embedded] .viewModePageToc {
+  padding-top: 0;
+}
+/* Aligns with the SideNav item text, which starts after a 12px indicator gutter. */
+.viewModePageTocTitle {
+  margin-bottom: 8px;
+  padding-inline-start: 12px;
+}
+.viewModePageStage {
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid var(--spectrum-gray-200);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.viewModePageStage + .viewModePageStage {
+  margin-top: 16px;
+}
+
+/* A token name or value that opens its details dialog. */
+.viewModeTokenLink {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 130ms ease;
+}
+.viewModeTokenLink[data-hovered] {
+  text-decoration-color: currentColor;
+}
+/* A token name is a pill (TokenNameTag); it darkens on hover instead of underlining. */
+.viewModeTokenLink:has(.tokenNameTag) {
+  text-decoration: none;
+}
+.viewModeTokenLink[data-hovered] .tokenNameTag {
+  background: var(--spectrum-gray-200);
+}
+
+/* System names shown as names: "illustrator orange" reads "Illustrator Orange". */
+.viewModeTerm {
+  text-transform: capitalize;
+}

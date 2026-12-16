@@ -1,0 +1,7 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.iconScaleSide .iconScaleLabel,
+.iconScaleSide .tokenNameTag {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -42,7 +42,7 @@ import {
   SECTIONS_SUBPANEL_TABS_STATE_KEY,
   subPanelTabSelectionAtom,
 } from "../src/state/view/subPanelTabs";
-import { currentSectionIndex } from "../src/views/foundation-view/currentSection";
+import { currentSectionIndex } from "../src/views/view-mode/currentSection";
 import {
   publishedScales,
   unpublishedFoundationIds,

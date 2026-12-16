@@ -1,0 +1,15 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.foundationTokenTableContainer {
+  width: 100%;
+  min-width: 0;
+}
+.foundationTokenTable {
+  width: 100%;
+}
+.foundationTokenTable .valuePreview {
+  width: max-content;
+  min-width: 24px;
+  height: auto;
+  min-height: 32px;
+  overflow: visible;
+}

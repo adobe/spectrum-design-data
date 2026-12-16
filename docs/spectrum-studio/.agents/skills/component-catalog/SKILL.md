@@ -18,6 +18,8 @@ component when two overlap.
 
 For View mode previews, also read the `view-mode-guides` skill: it adds
 decorative guide lines (baseline, keylines, …) that show how a preview is built.
+For any View mode page, follow the `view-mode-pages` checklist (shared page
+shell, reused controls, data-generated content).
 
 ## Need to use / not to use
 

@@ -5,11 +5,11 @@ import {
   nounPhraseWords,
   termWords,
 } from "../../features/taxonomy/termPresentation";
-import type { FoundationViewSection } from "./FoundationViewPage";
-import { Term } from "./parts";
+import type { ViewModeSection } from "../view-mode/ViewModePage";
+import { Term } from "../view-mode/parts";
 import { scaleSectionSlots } from "./scaleSectionOrder";
 
-type SectionTitle = Pick<FoundationViewSection, "title" | "label">;
+type SectionTitle = Pick<ViewModeSection, "title" | "label">;
 
 /**
  * "workflow" with noun "icons" becomes "Workflow icons", and so does "workflow-icon".
@@ -75,7 +75,7 @@ export function pairedScaleSections(
     verb: "work" | "works";
     single?: { id: string; title: string };
   },
-): FoundationViewSection[] {
+): ViewModeSection[] {
   const slots = scaleSectionSlots(
     items.map((item) => ({ ...item, hasHow: item.how !== undefined })),
     single?.id,

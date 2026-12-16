@@ -20,8 +20,8 @@ import { formatTypographyLength } from "../../features/typography/units";
 import { previewFontStack } from "../../features/typography/fontPreview";
 import { GuideScope, TypeGuides } from "../../components/ViewGuideOverlays";
 import { FormulaSection, type FormulaValue } from "./FormulaSection";
-import { FoundationViewPage, ViewStage } from "./FoundationViewPage";
-import { TokenLink } from "./parts";
+import { ViewModePage, ViewStage } from "../view-mode/ViewModePage";
+import { TokenLink } from "../view-mode/parts";
 import { useFoundationTokenDetails } from "./useFoundationTokenDetails";
 import type { FoundationViewProps } from "./types";
 
@@ -74,7 +74,7 @@ export function TypographyView({
 
   return (
     <>
-      <FoundationViewPage
+      <ViewModePage
         id="typography"
         header={header}
         title={title}

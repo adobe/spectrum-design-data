@@ -44,20 +44,19 @@ import { overCheckerboard } from "../../components/transparencyBackground";
 import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { formatOpacityPercent } from "../opacity/opacityPresentation";
 import {
-  FoundationViewPage,
+  ViewModePage,
   ViewStage,
-  type FoundationViewSection,
-} from "./FoundationViewPage";
+  type ViewModeSection,
+} from "../view-mode/ViewModePage";
 import {
-  CopyNameButton,
   DetailReveal,
   FamilyChip,
   RampHead,
   RampStrip,
   RampSwatch,
   RelatedPages,
-  ViewDetailsButton,
 } from "./parts";
+import { CopyNameButton, ViewDetailsButton } from "../view-mode/parts";
 import { useFoundationTokenDetails } from "./useFoundationTokenDetails";
 import { rampAnchor } from "./anchors";
 import type { FoundationViewProps } from "./types";
@@ -276,7 +275,7 @@ export function OpacityView({
     );
   };
 
-  const sections: FoundationViewSection[] = [
+  const sections: ViewModeSection[] = [
     ...(ramps.length
       ? [
           {
@@ -342,7 +341,7 @@ export function OpacityView({
 
   return (
     <>
-      <FoundationViewPage
+      <ViewModePage
         id="opacity"
         header={header}
         title={title}

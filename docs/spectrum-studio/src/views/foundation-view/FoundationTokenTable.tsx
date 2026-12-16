@@ -1,5 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-import type { ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { ActionButton, Tooltip, TooltipTrigger } from "@react-spectrum/s2";
 import {
   Cell,
@@ -11,11 +11,21 @@ import {
 } from "@react-spectrum/s2/TableView";
 import OpenIn from "@react-spectrum/s2/icons/OpenIn";
 import { tokenValueText } from "../../features/tokens/browserModel";
-import { sourceValuePreview } from "../../features/tokens/valuePreview";
+import {
+  sourceValuePreview,
+  valuePreviewPresentation,
+} from "../../features/tokens/valuePreview";
 import { ValuePreview } from "../../components/value-preview/ValuePreview";
 import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { TokenStatusBadge } from "../tokens/TokenBrowserView";
 import { useFoundationTokenDetails } from "./useFoundationTokenDetails";
+import {
+  foundationTokenTableColumns,
+  type FoundationTokenColumn,
+} from "./foundationTokenTableColumns";
+import "./FoundationTokenTable.css";
+
+export type { FoundationTokenColumn } from "./foundationTokenTableColumns";
 
 export interface FoundationTokenRow {
   name: string;
@@ -25,12 +35,6 @@ export interface FoundationTokenRow {
   value?: string;
   /** Cells for the table's extra columns, in order. */
   extra?: readonly ReactNode[];
-}
-
-export interface FoundationTokenColumn {
-  id: string;
-  label: string;
-  width?: number;
 }
 
 /**
@@ -47,20 +51,51 @@ export function FoundationTokenTable({
   extraColumns?: readonly FoundationTokenColumn[];
 }) {
   const details = useFoundationTokenDetails();
-  const columns = [
-    { id: "name", label: "Name", width: 220 },
-    { id: "preview", label: "Preview", width: 160 },
-    { id: "value", label: "Value", width: 120 },
-    ...extraColumns.map((column) => ({ ...column, id: `extra:${column.id}` })),
-    { id: "status", label: "Release status", width: 280 },
-    { id: "description", label: "Description" },
-    { id: "actions", label: "Actions", width: 80 },
-  ];
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const [availableWidth, setAvailableWidth] = useState(0);
+  const [nameWidth, setNameWidth] = useState(120);
+  useLayoutEffect(() => {
+    if (!container) return;
+    const measure = () => {
+      setAvailableWidth(container.getBoundingClientRect().width);
+      setNameWidth(
+        Math.max(
+          80,
+          ...Array.from(
+            container.querySelectorAll<HTMLElement>(".tokenNameTag"),
+            (tag) => tag.scrollWidth + 32,
+          ),
+        ),
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [container, rows]);
   const items = rows.map((row) => ({
     ...row,
     id: row.name,
     token: details.find(row.name),
   }));
+  const previewWidth = items.reduce((width, row) => {
+    if (!row.token) return width;
+    const presentation = valuePreviewPresentation(
+      sourceValuePreview(row.token),
+    );
+    const contentWidth =
+      presentation.status === "ready" ? presentation.styles.width : undefined;
+    return typeof contentWidth === "number"
+      ? Math.max(width, contentWidth + 32)
+      : width;
+  }, 80);
+  const columns = foundationTokenTableColumns({
+    availableWidth,
+    nameWidth,
+    previewWidth,
+    hasDescriptions: items.some((row) => !!row.token?.description),
+    extraColumns,
+  });
   const extraIndex = new Map(
     extraColumns.map((column, at) => [`extra:${column.id}`, at]),
   );
@@ -111,9 +146,10 @@ export function FoundationTokenTable({
     }
   };
   return (
-    <>
+    <div ref={setContainer} className="foundationTokenTableContainer">
       <TableView
         aria-label={label}
+        UNSAFE_className="foundationTokenTable"
         isQuiet
         overflowMode="wrap"
         selectionMode="none"
@@ -125,7 +161,8 @@ export function FoundationTokenTable({
               id={column.id}
               isRowHeader={column.id === "name"}
               width={column.width}
-              minWidth={column.width ? undefined : 200}
+              minWidth={column.minWidth}
+              maxWidth={column.maxWidth}
             >
               {column.label}
             </Column>
@@ -140,6 +177,6 @@ export function FoundationTokenTable({
         </TableBody>
       </TableView>
       {details.dialog}
-    </>
+    </div>
   );
 }

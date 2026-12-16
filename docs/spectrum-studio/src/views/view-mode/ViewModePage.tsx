@@ -1,4 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
+// The shared View mode page shell. Follow the `view-mode-pages` skill
+// (docs/spectrum-studio/.agents/skills/view-mode-pages/SKILL.md) for every page built on it.
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import {
   SideNav,
@@ -19,19 +21,28 @@ import { centeredPageStyles } from "../../components/pageLayout";
 import { elementsSurfaceStyleAtom } from "../../state/view/elementsSurface";
 import { currentSectionIndex } from "./currentSection";
 import { jumpTo, sectionAnchor } from "./anchors";
-import "./FoundationViewPage.css";
+import "./ViewModePage.css";
 
-export interface FoundationViewSection {
+export interface ViewModeSection {
   id: string;
   title: ReactNode;
   /** Plain text of the title; required when the title is not a string. */
   label?: string;
   content: ReactNode;
+  /** Smaller sections after the content, listed under this one in "On this page". */
+  subsections?: ViewModeSection[];
 }
 
-const sectionLabel = (section: FoundationViewSection) =>
+const sectionLabel = (section: ViewModeSection) =>
   section.label ??
   (typeof section.title === "string" ? section.title : section.id);
+
+/** Every section and subsection, in reading order. */
+const flatten = (sections: ViewModeSection[]): ViewModeSection[] =>
+  sections.flatMap((section) => [
+    section,
+    ...flatten(section.subsections ?? []),
+  ]);
 
 const titleStyles = style({ font: "heading-2xl", margin: 0 });
 const ledeStyles = style({
@@ -40,14 +51,15 @@ const ledeStyles = style({
   margin: 0,
 });
 const sectionTitleStyles = style({ font: "heading-lg", margin: 0 });
+const subsectionTitleStyles = style({ font: "heading", margin: 0 });
 const tocTitleStyles = style({ font: "title" });
 const tocNavStyles = style({ height: "auto" });
 
 /**
- * The documentation layout of a foundation in View mode: title, description,
+ * The documentation layout of a page in View mode: title, description,
  * optional sub-navigation and tools, then sections with an "On this page" list.
  */
-export function FoundationViewPage({
+export function ViewModePage({
   id,
   header,
   title,
@@ -56,20 +68,29 @@ export function FoundationViewPage({
   tools,
   sections,
   empty,
+  embedded,
+  onCurrentChange,
 }: {
   id: string;
   header?: ReactNode;
-  title: string;
+  /** Left out when the surrounding page already shows the title. */
+  title?: string;
   description?: string;
   subNav?: ReactNode;
   tools?: ReactNode;
-  sections: FoundationViewSection[];
+  sections: ViewModeSection[];
   /** Shown instead of the sections when the page has nothing published. */
   empty?: string;
+  /** The page sits inside another page's padded body, so it adds no padding of its own. */
+  embedded?: boolean;
+  /** Called with the id of the section or subsection the reader is on. */
+  onCurrentChange?: (id: string | undefined) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
-  const sectionKey = sections.map((section) => section.id).join(" ");
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const entries = flatten(sections);
+  const sectionKey = entries.map((section) => section.id).join(" ");
   useEffect(() => {
     const element = scroller.current;
     if (!element) return;
@@ -99,26 +120,51 @@ export function FoundationViewPage({
       if (frame) cancelAnimationFrame(frame);
     };
   }, [sectionKey]);
+  const currentId = entries[current]?.id;
+  useEffect(() => {
+    onCurrentChange?.(currentId);
+  }, [currentId, onCurrentChange]);
+  const parents = entries
+    .filter((section) => section.subsections?.length)
+    .map((section) => section.id);
+  const renderTocItem = (section: ViewModeSection): ReactNode => (
+    <SideNavItem
+      key={section.id}
+      id={section.id}
+      href={`#${sectionAnchor(section.id)}`}
+      textValue={sectionLabel(section)}
+      hasChildItems={Boolean(section.subsections?.length)}
+    >
+      <SideNavItemContent>
+        {/* One span, so a title made of several parts stays one grid cell. */}
+        <SideNavItemLink>
+          <span>{section.title}</span>
+        </SideNavItemLink>
+      </SideNavItemContent>
+      {section.subsections?.map(renderTocItem)}
+    </SideNavItem>
+  );
   return (
     <div
       ref={scroller}
-      className="foundationView"
-      data-component="FoundationViewPage"
-      data-foundation={id}
+      className="viewModePage"
+      data-component="ViewModePage"
+      data-page={id}
+      data-embedded={embedded || undefined}
     >
-      <div className={`foundationViewWrap ${centeredPageStyles}`}>
-        <article className="foundationViewDoc">
-          {header && <div className="foundationViewHeader">{header}</div>}
-          <h1 className={titleStyles}>{title}</h1>
+      <div className={`viewModePageWrap ${centeredPageStyles}`}>
+        <article className="viewModePageDoc">
+          {header && <div className="viewModePageHeader">{header}</div>}
+          {title && <h1 className={titleStyles}>{title}</h1>}
           {description && (
-            <p className={`${ledeStyles} foundationViewLede`}>{description}</p>
+            <p className={`${ledeStyles} viewModePageLede`}>{description}</p>
           )}
-          {subNav && <div className="foundationViewSubNav">{subNav}</div>}
-          {tools && <div className="foundationViewTools">{tools}</div>}
+          {subNav && <div className="viewModePageSubNav">{subNav}</div>}
+          {tools && <div className="viewModePageTools">{tools}</div>}
           {empty && (
             <p
-              className={`${ledeStyles} foundationViewSection`}
-              data-component="FoundationViewEmpty"
+              className={`${ledeStyles} viewModePageSection`}
+              data-component="ViewModePageEmpty"
             >
               {empty}
             </p>
@@ -128,7 +174,7 @@ export function FoundationViewPage({
               key={section.id}
               id={sectionAnchor(section.id)}
               aria-labelledby={`${sectionAnchor(section.id)}-title`}
-              className="foundationViewSection"
+              className="viewModePageSection"
             >
               <h2
                 id={`${sectionAnchor(section.id)}-title`}
@@ -137,36 +183,42 @@ export function FoundationViewPage({
                 {section.title}
               </h2>
               {section.content}
+              {section.subsections?.map((subsection) => (
+                <section
+                  key={subsection.id}
+                  id={sectionAnchor(subsection.id)}
+                  aria-labelledby={`${sectionAnchor(subsection.id)}-title`}
+                  className="viewModePageSubsection"
+                >
+                  <h3
+                    id={`${sectionAnchor(subsection.id)}-title`}
+                    className={`${subsectionTitleStyles} viewModePageSubsectionTitle`}
+                  >
+                    {subsection.title}
+                  </h3>
+                  {subsection.content}
+                </section>
+              ))}
             </section>
           ))}
         </article>
-        {sections.length > 1 && (
-          <nav className="foundationViewToc" aria-label="On this page">
-            <div className={`${tocTitleStyles} foundationViewTocTitle`}>
+        {entries.length > 1 && (
+          <nav className="viewModePageToc" aria-label="On this page">
+            <div className={`${tocTitleStyles} viewModePageTocTitle`}>
               On this page
             </div>
             {/* Links scroll within the page instead of changing the app's hash route. */}
             <RouterProvider navigate={(href) => jumpTo(href.slice(1))}>
               <SideNav
                 aria-label="Sections"
-                selectedRoute={`#${sectionAnchor(sections[current]?.id ?? "")}`}
+                selectedRoute={`#${sectionAnchor(currentId ?? "")}`}
+                expandedKeys={parents.filter((id) => !collapsed.has(id))}
+                onExpandedChange={(keys) =>
+                  setCollapsed(new Set(parents.filter((id) => !keys.has(id))))
+                }
                 styles={tocNavStyles}
               >
-                {sections.map((section) => (
-                  <SideNavItem
-                    key={section.id}
-                    id={section.id}
-                    href={`#${sectionAnchor(section.id)}`}
-                    textValue={sectionLabel(section)}
-                  >
-                    <SideNavItemContent>
-                      {/* One span, so a title made of several parts stays one grid cell. */}
-                      <SideNavItemLink>
-                        <span>{section.title}</span>
-                      </SideNavItemLink>
-                    </SideNavItemContent>
-                  </SideNavItem>
-                ))}
+                {sections.map(renderTocItem)}
               </SideNav>
             </RouterProvider>
           </nav>
@@ -189,7 +241,7 @@ export function ViewStage({
   const surface = useAtomValue(elementsSurfaceStyleAtom);
   return (
     <div
-      className={`foundationViewStage ${className ?? ""}`}
+      className={`viewModePageStage ${className ?? ""}`}
       style={{ ...surface, ...extra }}
       data-elements-surface
     >

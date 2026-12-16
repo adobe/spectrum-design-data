@@ -36,6 +36,7 @@ import { previewLabelStyles } from "./previewLabelStyles";
 import { useNumericRuntime } from "../features/edit-session/numericContext";
 import { useEditorPreview } from "../features/edit-session/useEditorPreview";
 import { DerivedContentBoundary } from "../components/DerivedContentBoundary";
+import "./IconsElements.css";
 
 const containerStyle = style({
   display: "flex",
@@ -63,9 +64,10 @@ const sectionHeaderStyle = style({
 });
 const headingStyle = style({ font: "title-sm", margin: 0, color: "inherit" });
 // Each scale has a left column (its sample icon picker above its size ramp) and an icon browser on the right.
-// The left column sets the height; the browser fills that height without adding to it and scrolls inside.
+// Side by side, the ramp sets the height; the browser scrolls inside or wraps below.
 const bodyStyle = style({
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "stretch",
   gap: 24,
   minWidth: 0,
@@ -74,8 +76,10 @@ const sideStyle = style({
   display: "flex",
   flexDirection: "column",
   gap: 16,
-  flexShrink: 0,
-  width: 224,
+  flexShrink: 1,
+  width: "fit",
+  maxWidth: "full",
+  minWidth: 0,
 });
 const rampStyle = style({
   display: "flex",
@@ -85,6 +89,7 @@ const rampStyle = style({
 });
 const rampItemStyle = style({
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "center",
   gap: 12,
 });
@@ -104,6 +109,7 @@ const captionStyle = style({
 const browserSlotStyle = style({
   position: "relative",
   flexGrow: 1,
+  flexBasis: 320,
   minWidth: 0,
   minHeight: 240,
 });
@@ -214,7 +220,7 @@ export function IconScalePreview({
       )}
       {gridValue && (
         <div className={bodyStyle}>
-          <div className={sideStyle}>
+          <div className={`${sideStyle} iconScaleSide`}>
             <IconSamplePicker
               selectedIcon={sampleIcon}
               onChange={(icon) =>
@@ -256,7 +262,7 @@ export function IconScalePreview({
                         icon
                       )}
                     </div>
-                    <p className={previewLabelStyles}>
+                    <p className={`${previewLabelStyles} iconScaleLabel`}>
                       {stepName?.(value.step) ?? value.step}
                       {value.index === 0 ? " (base)" : ""}
                       <br />

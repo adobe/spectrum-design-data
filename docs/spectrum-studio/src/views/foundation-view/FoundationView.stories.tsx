@@ -229,6 +229,62 @@ export const Icons: Story = {
     );
     await waitFor(() => expect(textRows().length).not.toBe(workflowRows));
     await expect(textRows().length).toBeGreaterThan(0);
+    const body = within(canvasElement.ownerDocument.body);
+    const textSection = canvas
+      .getByRole("heading", { name: "Icons with text" })
+      .closest<HTMLElement>("section")!;
+    const chooseSample = async (container: HTMLElement, name: string) => {
+      const picker = within(container).getByRole("combobox", {
+        name: "Sample icon",
+      });
+      await userEvent.click(picker);
+      await userEvent.clear(picker);
+      await userEvent.type(picker, name, { skipClick: true });
+      await expect(picker).toHaveValue(name);
+      await userEvent.click(await body.findByRole("option", { name }));
+    };
+    const expectSample = async (container: Element, name: string) => {
+      await waitFor(() => {
+        const samples = container.querySelectorAll("[data-icon-name]");
+        expect(samples.length).toBeGreaterThan(0);
+        for (const sample of samples)
+          expect(sample).toHaveAttribute("data-icon-name", name);
+      });
+    };
+    const workflowRamp = canvas.getByRole("list", {
+      name: /^workflow icons sizes$/i,
+    });
+    const uiRamp = canvas.getByRole("list", { name: /^ui icons sizes$/i });
+    const workflowChart = canvas.getByRole("img", {
+      name: /^Workflow icons values from /i,
+    });
+    const uiChart = canvas.getByRole("img", {
+      name: /^Ui icons values from /i,
+    });
+    await chooseSample(textSection, "Chevron Down");
+    await expectSample(textSection, "ChevronDown");
+    await expectSample(uiRamp, "ChevronDown");
+    await expectSample(uiChart, "ChevronDown");
+    await expectSample(workflowRamp, "Home");
+    await expectSample(workflowChart, "Home");
+
+    await chooseSample(workflowRamp.closest<HTMLElement>("section")!, "Star");
+    await expectSample(workflowRamp, "Star");
+    await expectSample(workflowChart, "Star");
+    await expectSample(uiRamp, "ChevronDown");
+    await expectSample(uiChart, "ChevronDown");
+    await expectSample(textSection, "ChevronDown");
+
+    await userEvent.click(scalePicker);
+    await userEvent.click(
+      await body.findByRole("option", { name: "Workflow icons" }),
+    );
+    await expectSample(textSection, "Star");
+    await userEvent.click(scalePicker);
+    await userEvent.click(
+      await body.findByRole("option", { name: "Ui icons" }),
+    );
+    await expectSample(textSection, "ChevronDown");
     canvasElement.dataset.playComplete = "true";
   },
 };
@@ -285,7 +341,8 @@ export const Radius: Story = {
   play: async ({ canvasElement }) => {
     await headings(canvasElement, ["Radius scale", "On controls"]);
     // Each scale tile opens its token's details.
-    const tile = canvasElement.querySelector<HTMLElement>(".fvTokenLink")!;
+    const tile =
+      canvasElement.querySelector<HTMLElement>(".viewModeTokenLink")!;
     const name = tile.querySelector(".tokenNameTag")!.textContent!;
     await openToken(canvasElement, tile, name);
     canvasElement.dataset.playComplete = "true";

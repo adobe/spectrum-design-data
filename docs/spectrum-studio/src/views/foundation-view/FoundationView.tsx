@@ -3,7 +3,7 @@ import type { ComponentType } from "react";
 import { ColorView } from "./ColorView";
 import { RadiusView, SizeView, SpacingView } from "./DimensionViews";
 import { ElevationView } from "./ElevationView";
-import { FoundationViewPage } from "./FoundationViewPage";
+import { ViewModePage } from "../view-mode/ViewModePage";
 import { IconsView } from "./IconsView";
 import { OpacityView } from "./OpacityView";
 import { TypographyView } from "./TypographyView";
@@ -30,7 +30,7 @@ export function FoundationView({
   return View ? (
     <View {...props} />
   ) : (
-    <FoundationViewPage
+    <ViewModePage
       id={id}
       header={props.header}
       title={props.title}

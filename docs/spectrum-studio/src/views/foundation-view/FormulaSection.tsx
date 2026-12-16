@@ -20,7 +20,7 @@ import {
   type FormulaChart,
   type FormulaExplanation,
 } from "../../features/scales/formulaExplain";
-import { Term } from "./parts";
+import { Term } from "../view-mode/parts";
 
 /** One generated value; `index` is the generator's index before `startStep`. */
 export interface FormulaValue {

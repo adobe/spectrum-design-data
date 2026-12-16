@@ -1,114 +1,12 @@
 /* Copyright 2026 Adobe. All rights reserved. */
+/* Foundation-only View mode styles. The page shell is ../view-mode/ViewModePage.css. */
 
-/* ---------- Page ---------- */
-.foundationView {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  overflow: auto;
-}
-.foundationViewWrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: 48px;
-  padding: 32px 48px 96px;
-  box-sizing: border-box;
-}
-@container (max-width: 1200px) {
-  .foundationViewWrap {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .foundationViewToc {
-    display: none !important;
-  }
-}
-.foundationViewDoc {
-  min-width: 0;
-}
-.foundationViewHeader {
-  margin-bottom: 16px;
-}
-.foundationViewLede {
-  max-width: 64ch;
-  margin-top: 8px !important;
-}
-.foundationViewSubNav {
-  margin-top: 16px;
-}
-.foundationViewTools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-top: 16px;
-}
-.foundationViewSection {
-  margin-top: 40px;
-  scroll-margin-top: 16px;
-}
-.foundationViewSection > h2 {
-  margin-bottom: 12px;
-}
-.foundationViewSection h3 {
-  font-size: 15px;
-  margin: 24px 0 8px;
-}
-.foundationViewToc {
-  position: sticky;
-  top: 0;
-  align-self: start;
-  padding-top: 32px;
-  width: 180px;
-}
-/* Aligns with the SideNav item text, which starts after a 12px indicator gutter. */
-.foundationViewTocTitle {
-  margin-bottom: 8px;
-  padding-inline-start: 12px;
-}
-.foundationViewStage {
-  border-radius: 12px;
-  padding: 20px;
-  border: 1px solid var(--spectrum-gray-200);
-  overflow: hidden;
-  box-sizing: border-box;
-}
-.foundationViewStage + .foundationViewStage {
-  margin-top: 16px;
-}
 .fvMuted {
   opacity: 0.7;
 }
 .fvCode {
   font-family: "Source Code Pro", ui-monospace, Menlo, monospace;
   font-size: 12px;
-}
-
-/* A token name or value that opens its details dialog. */
-.fvTokenLink {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  text-align: inherit;
-  cursor: pointer;
-  border-radius: 2px;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 3px;
-  transition: text-decoration-color 130ms ease;
-}
-.fvTokenLink[data-hovered] {
-  text-decoration-color: currentColor;
-}
-/* A token name is a pill (TokenNameTag); it darkens on hover instead of underlining. */
-.fvTokenLink:has(.tokenNameTag) {
-  text-decoration: none;
-}
-.fvTokenLink[data-hovered] .tokenNameTag {
-  background: var(--spectrum-gray-200);
 }
 
 /* ---------- Family chips ---------- */
@@ -144,11 +42,6 @@
 .fvChipName {
   font-size: 13px;
   margin-top: 6px;
-}
-
-/* System names shown as names: "illustrator orange" reads "Illustrator Orange". */
-.fvTerm {
-  text-transform: capitalize;
 }
 
 /* ---------- Ramps ---------- */
@@ -539,7 +432,7 @@
   gap: 6px;
   font-size: 14px;
 }
-.foundationViewSection h3.fvFormulaSub {
+.viewModePageSection h3.fvFormulaSub {
   font-size: 14px;
   margin: 0;
 }

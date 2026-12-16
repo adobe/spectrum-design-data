@@ -23,20 +23,19 @@ import { categoricalExample } from "../../features/color-system/data-vis/example
 import type { DataVisDisplay } from "../../features/color-system/data-vis/preview";
 import { colorPanelTabAtom } from "../../state/view/dataVisView";
 import {
-  FoundationViewPage,
+  ViewModePage,
   ViewStage,
-  type FoundationViewSection,
-} from "./FoundationViewPage";
+  type ViewModeSection,
+} from "../view-mode/ViewModePage";
 import {
-  CopyNameButton,
   DetailReveal,
   FamilyChip,
   RampHead,
   RampStrip,
   RampSwatch,
   RelatedPages,
-  ViewDetailsButton,
 } from "./parts";
+import { CopyNameButton, ViewDetailsButton } from "../view-mode/parts";
 import { useFoundationTokenDetails } from "./useFoundationTokenDetails";
 import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { rampAnchor } from "./anchors";
@@ -160,7 +159,7 @@ function PaletteView({
     );
   };
 
-  const sections: FoundationViewSection[] = [
+  const sections: ViewModeSection[] = [
     ...(families.length
       ? [
           {
@@ -220,7 +219,7 @@ function PaletteView({
 
   return (
     <>
-      <FoundationViewPage
+      <ViewModePage
         id="colors"
         header={header}
         title={title}
@@ -252,7 +251,7 @@ function DataVisView({
 }: FoundationViewProps & { subNav: ReactNode }) {
   const preview = useAtomValue(dataVisPreviewAtom);
   const background = useAtomValue(resolvedBackgroundAtom);
-  const sections: FoundationViewSection[] = (
+  const sections: ViewModeSection[] = (
     ["categorical", "sequential", "diverging"] as const
   ).flatMap((kind) => {
     const displays = preview.displays.filter(
@@ -282,7 +281,7 @@ function DataVisView({
       : [];
   });
   return (
-    <FoundationViewPage
+    <ViewModePage
       id="colors"
       header={header}
       title={title}

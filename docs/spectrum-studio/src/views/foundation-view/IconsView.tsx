@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { Picker, PickerItem, TextField } from "@react-spectrum/s2";
-import { useAtomValue } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import { useMemo, useState } from "react";
 import {
   IconSamplePicker,
@@ -13,6 +13,7 @@ import {
   explainedIconsAtom,
   explainedLineHeightIconsAtom,
   generatedIconsAtom,
+  iconScaleSampleIconsAtom,
   iconTokenScalesAtom,
 } from "../../features/icons/state";
 import { scaleTypesAtom } from "../../features/logic/scaleTypeLibrary";
@@ -46,8 +47,8 @@ import {
   LineHeightFormulaSection,
   type FormulaValue,
 } from "./FormulaSection";
-import { FoundationViewPage, ViewStage } from "./FoundationViewPage";
-import { TokenLink } from "./parts";
+import { ViewModePage, ViewStage } from "../view-mode/ViewModePage";
+import { TokenLink } from "../view-mode/parts";
 import { publishedScales } from "./published";
 import { pairedScaleSections, type ScaleSectionPair } from "./sectionTitles";
 import { nounPhraseWords } from "../../features/taxonomy/termPresentation";
@@ -81,7 +82,7 @@ export function IconsView({ header, title, description }: FoundationViewProps) {
     [iconTokenScales],
   );
   const details = useFoundationTokenDetails();
-  const [textIcon, setTextIcon] = useState<SpectrumIconName>(DEFAULT_TEXT_ICON);
+  const [sampleIcons, setSampleIcons] = useAtom(iconScaleSampleIconsAtom);
   const [textScaleId, setTextScaleId] = useState<string>();
   const [label, setLabel] = useState("");
   const lineHeightLabel = (id: string | undefined) => {
@@ -122,7 +123,10 @@ export function IconsView({ header, title, description }: FoundationViewProps) {
       raw: value.raw,
       value: value.value,
     }));
-    const glyph = { kind: "icon", name: textIcon } as const;
+    const glyph = {
+      kind: "icon",
+      name: sampleIcons[scale.id] ?? DEFAULT_TEXT_ICON,
+    } as const;
     if (scale.source === "line-height") {
       const lineHeightExplanation = explainedLineHeight.get(scale.id);
       if (!lineHeightExplanation) return pair;
@@ -173,6 +177,9 @@ export function IconsView({ header, title, description }: FoundationViewProps) {
     textScales.find(({ scale }) => scale.id === textScaleId) ??
     textScales.find(({ scale }) => iconScaleFollowsTypeSteps(scale)) ??
     textScales[0];
+  const textIcon = textScale
+    ? (sampleIcons[textScale.scale.id] ?? DEFAULT_TEXT_ICON)
+    : DEFAULT_TEXT_ICON;
   const textRows = textScale
     ? textScale.values.flatMap((value) => {
         const type = typeSteps.find((token) => token.position === value.index);
@@ -190,7 +197,7 @@ export function IconsView({ header, title, description }: FoundationViewProps) {
 
   return (
     <>
-      <FoundationViewPage
+      <ViewModePage
         id="icons"
         header={header}
         title={title}
@@ -233,7 +240,13 @@ export function IconsView({ header, title, description }: FoundationViewProps) {
                         )}
                         <IconSamplePicker
                           selectedIcon={textIcon}
-                          onChange={setTextIcon}
+                          onChange={(icon) => {
+                            if (textScale)
+                              setSampleIcons((current) => ({
+                                ...current,
+                                [textScale.scale.id]: icon,
+                              }));
+                          }}
                         />
                         <TextField
                           label="Label"

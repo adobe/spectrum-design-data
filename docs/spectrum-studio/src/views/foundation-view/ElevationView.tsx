@@ -21,12 +21,12 @@ import { elementsSurfaceStyleAtom } from "../../state/view/elementsSurface";
 import { FormulaSection } from "./FormulaSection";
 import { FoundationTokenTable } from "./FoundationTokenTable";
 import {
-  FoundationViewPage,
+  ViewModePage,
   ViewStage,
-  type FoundationViewSection,
-} from "./FoundationViewPage";
+  type ViewModeSection,
+} from "../view-mode/ViewModePage";
 import type { FoundationViewProps } from "./types";
-import { Term } from "./parts";
+import { Term } from "../view-mode/parts";
 import { howItWorksTitle } from "./sectionTitles";
 
 const px = (value: number) => `${formatNumber(value)}px`;
@@ -47,7 +47,7 @@ export function ElevationView({
   );
   const several = document.layers.length > 1;
 
-  const formulaSections: FoundationViewSection[] = document.layers.flatMap(
+  const formulaSections: ViewModeSection[] = document.layers.flatMap(
     (layer, position) => {
       const explanation = explainElevationLayer(document, layer);
       const formula = ELEVATION_FORMULAS.find(
@@ -80,7 +80,7 @@ export function ElevationView({
   );
 
   const dark = surface.color !== "#000000";
-  const sections: FoundationViewSection[] = levels.length
+  const sections: ViewModeSection[] = levels.length
     ? [
         ...formulaSections,
         {
@@ -166,7 +166,7 @@ export function ElevationView({
       ];
 
   return (
-    <FoundationViewPage
+    <ViewModePage
       id="elevation"
       header={header}
       title={title}
