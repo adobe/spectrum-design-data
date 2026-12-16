@@ -130,28 +130,37 @@ pick_cli_dir() {
   return 0
 }
 
-# Targets that run ../../sdk/target/debug/design-data (moon.yml): they need a built CLI in the target dir.
-CLI_BUILT_TARGETS="design-data:validate design-data:legacy-output design-data:roundtrip-verify tokens:validateDesignData tokens:verifyDesignDataSnapshot tokens:verifyLegacyRoundtrip tokens:verifyLegacyOutput"
-# Targets that call a bare `design-data` on PATH: a PATH binary of the repo version is enough.
-CLI_PATH_TARGETS="platform-capture:test platform-usage:test root:test-swc-manifest-tokens root:test-ios-manifest-tokens root:test-react-spectrum-manifest-tokens"
+# Targets whose script runs sdk/target/debug/design-data (or CARGO_TARGET_DIR/debug, or DESIGN_DATA_CLI
+# when set): they need a DEBUG build of the repo version. A release build does not satisfy them.
+# Verified per script: moon.yml command, then the .github/scripts or tools file it runs.
+CLI_BUILT_TARGETS="design-data:validate design-data:legacy-output design-data:roundtrip-verify tokens:validateDesignData tokens:verifyDesignDataSnapshot tokens:verifyLegacyRoundtrip tokens:verifyLegacyOutput root:test-swc-manifest-tokens root:test-ios-manifest-tokens root:test-react-spectrum-manifest-tokens root:test-platform-recipes-e2e root:test-studio-guide-examples root:validate-platform-recipes figma-spec-plugin:test ios-override-importer:test platform-usage:include-names-check platform-usage:include-names-check-react-spectrum platform-usage:include-names-check-ios"
+# Targets that run a bare `design-data` from PATH (tools/platform-capture/adapters/storybook/storybook.test.mjs):
+# a PATH binary of the repo version is enough. platform-usage:test runs with no CLI at all (neither list).
+CLI_PATH_TARGETS="platform-capture:test"
 
-# cli_missing_result TARGETS PATH_CLI PATH_VER REPO_VER: called when no built CLI matches REPO_VER.
-# Prints one FAIL line naming the affected CLI target, the version it needs and the build command; else nothing.
+# cli_debug_ok TARGET_DIR REPO_VER: print 1 when TARGET_DIR/debug/design-data reports exactly REPO_VER, else 0.
+cli_debug_ok() {
+  local b="$1/debug/design-data" ver=""
+  [ -x "$b" ] && ver=$("$b" --version 2>&1 | head -1)
+  if [ -n "$ver" ] && [ "${ver##* }" = "$2" ]; then echo 1; else echo 0; fi
+}
+
+# cli_missing_result TARGETS PATH_CLI PATH_VER REPO_VER [DEBUG_OK]: print one FAIL line when an affected
+# CLI target has no CLI it can use, else nothing. DEBUG_OK=1 when the debug build matches REPO_VER.
 cli_missing_result() {
-  local t hit path_ok=0
+  local t bhit="" phit=""
   for t in $CLI_BUILT_TARGETS; do
-    grep -qx "$t" <<<"$1" && { hit=$t; break; }
+    grep -qx "$t" <<<"$1" && { bhit=$t; break; }
   done
-  if [ -n "${hit:-}" ]; then
-    echo "FAIL: $hit needs the repo CLI $4 built in the target dir (none found; PATH has ${2:-none} ${3:-}): (cd sdk && cargo build -p design-data-cli)"; return
+  if [ -n "$bhit" ] && [ "${5:-0}" != 1 ]; then
+    echo "FAIL: $bhit needs the repo CLI $4 built at sdk/target/debug (release builds do not count; PATH has ${2:-none} ${3:-}): (cd sdk && cargo build -p design-data-cli)"; return
   fi
-  [ -n "$2" ] && [ "${3##* }" = "$4" ] && path_ok=1
-  [ "$path_ok" = 1 ] && return 0
+  [ -n "$2" ] && [ "${3##* }" = "$4" ] && return 0
   for t in $CLI_PATH_TARGETS; do
-    grep -qx "$t" <<<"$1" && { hit=$t; break; }
+    grep -qx "$t" <<<"$1" && { phit=$t; break; }
   done
-  [ -n "${hit:-}" ] || return 0
-  echo "FAIL: $hit needs the repo CLI $4 and no built CLI is in the target dir; PATH has ${2:-none} ${3:-}: (cd sdk && cargo build -p design-data-cli)"
+  [ -n "$phit" ] || return 0
+  echo "FAIL: $phit needs the repo CLI $4 and no built CLI is in the target dir; PATH has ${2:-none} ${3:-}: (cd sdk && cargo build -p design-data-cli)"
 }
 
 # sdk-wasm-visual:test latency flake. The test is "a scene solves within its latency budget"
