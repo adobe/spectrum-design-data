@@ -139,6 +139,12 @@ const version = "@adobe/spectrum-design-data@4.23.0";
       value: "rgb(255, 0, 0)",
       reason: "Studio's warmer accent.",
       basis: { value: "rgb(0, 0, 255)" },
+      $extensions: {
+        "com.adobe.spectrum-studio": {
+          source: "formula",
+          recipe: "accent-100",
+        },
+      },
     },
   ]);
   assert.deepEqual(result.unusedIntentional, []);
@@ -150,7 +156,7 @@ const version = "@adobe/spectrum-design-data@4.23.0";
     [
       concept([
         row("fail", "rgb(255, 0, 0)", "rgb(0, 0, 255)", {
-          app: { overrides: { generatedValue: "rgb(0, 0, 250)" } },
+          app: { overrides: { generatedValue: "#0000fa" } },
         }),
       ]),
     ],
@@ -160,6 +166,33 @@ const version = "@adobe/spectrum-design-data@4.23.0";
   assert.equal(result.manifest.overrides.length, 1);
   assert.match(result.manifest.overrides[0].reason, /Edited by hand/);
   assert.equal(result.exported.manual, 1);
+  // Its label keeps the formula's value, written the way design-data writes colors.
+  assert.deepEqual(
+    result.manifest.overrides[0].$extensions?.["com.adobe.spectrum-studio"],
+    {
+      source: "manual-override",
+      recipe: "accent-100",
+      generatedValue: "rgb(0, 0, 250)",
+    },
+  );
+}
+
+// A formula value's label names its formula family and has no generated value.
+{
+  const result = buildStudioManifest(
+    [
+      {
+        ...concept([row("fail", 0.4, "0.5")], "opacity"),
+        family: "opacity-scale",
+      },
+    ],
+    none,
+    version,
+  );
+  assert.deepEqual(
+    result.manifest.overrides[0].$extensions?.["com.adobe.spectrum-studio"],
+    { source: "formula", recipe: "opacity-scale" },
+  );
 }
 
 // Unlinked rows and design-data aliases are withheld, not guessed.

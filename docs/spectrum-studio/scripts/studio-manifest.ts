@@ -81,6 +81,21 @@ for (const input of [reference, resolvedApp])
   }
 const concepts =
   compareDesignData(resolvedApp, reference).colorOpacity?.concepts ?? [];
+// An empty comparison means an input failed to load, not that Studio matches
+// design-data; never overwrite the manifest with nothing.
+if (!concepts.some((concept) => concept.rows.some((row) => row.app))) {
+  const tokens = (input: typeof reference) =>
+    input.records.filter((record) => record.category === "tokens").length;
+  console.error(
+    `No color or opacity rows to compare (Studio tokens ${tokens(resolvedApp)}, design-data tokens ${tokens(reference)}, resolved rows ${resolvedApp.resolvedValues?.length ?? 0}/${reference.resolvedValues?.length ?? 0}).`,
+  );
+  for (const message of [...reference.errors, ...resolvedApp.errors].slice(
+    0,
+    10,
+  ))
+    console.error(`  ${message}`);
+  process.exit(1);
+}
 const report = buildStudioManifest(concepts, intentional, foundationVersion);
 const text = manifestText(report.manifest);
 

@@ -20,6 +20,11 @@ entry's `reason` names where the value came from:
 * A written reason: the concept is listed in
   `docs/spectrum-studio/data/intentional-divergence.json`.
 
+Each entry also carries a label under `$extensions["com.adobe.spectrum-studio"]`
+that only Studio reads: `source` (`formula` or `manual-override`), `recipe` (the
+color family or scale that made it) and, for hand edits, `generatedValue` (what
+the formula would have produced).
+
 `basis.value` holds design-data's value at the time of export. Rows that are not
 linked to a design-data token, or that are aliases in design-data, are withheld
 and counted in the exporter's report.
@@ -46,8 +51,6 @@ design-data validate-manifest --manifest platforms/studio/manifest.json
   exported, and the import reads back only color and opacity.
 * Removing an entry by hand is not detected: it looks the same as a value that
   was never edited, so the next export writes it again.
-* Structured provenance is not yet stored on entries. The format supports
-  `$extensions`, but this exporter still records its explanation in `reason`.
 * Migration now reads the stored manifest and shows schema errors, SDK
   `diffPlatform` diagnostics and token changes. Its token-only comparison does
   not load external extensions or non-token catalogs. This does not replace
