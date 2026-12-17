@@ -1,0 +1,83 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* The Modes page in View mode. See the `view-mode-pages` skill. */
+
+.modesViewSet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.modesViewSet p {
+  max-width: 64ch;
+}
+.modesViewFoundations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.modesViewFoundations ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.modesViewFoundations li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A mode: its preview beside its details, stacking when narrow. */
+.modesViewMode {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@container (max-width: 640px) {
+  .modesViewMode {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.modesViewPreview {
+  display: flex;
+  min-height: 140px;
+  border: 1px solid var(--spectrum-gray-200);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.modesViewDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.modesViewDetails p {
+  max-width: 64ch;
+}
+.modesViewChanges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 64ch;
+}
+.modesViewChanges > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+/* Lines a swatch up with the first line of its sentence. */
+.modesViewChanges > li > :first-child:not(span) {
+  flex: none;
+  margin-top: 3px;
+}
+.modesViewChanges ul {
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+}

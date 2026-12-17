@@ -38,7 +38,7 @@ import {
 import { colorOutputSettingsAtom } from "../features/color-system/state";
 import type { FoundationId } from "../features/modes/parameters";
 
-const previewStyles = style<{ isFluid: boolean }>({
+const previewStyles = style<{ isFluid: boolean; isFramed: boolean }>({
   display: "flex",
   flexDirection: "column",
   width: { default: 194, isFluid: "full" },
@@ -48,12 +48,14 @@ const previewStyles = style<{ isFluid: boolean }>({
   paddingTop: 8,
   paddingBottom: 8,
   paddingStart: 8,
+  paddingEnd: { isFramed: 8 },
 });
-const previewContentStyles = style({
+const previewContentStyles = style<{ isFramed: boolean }>({
   display: "flex",
   flexDirection: "column",
   flexGrow: 1,
   borderStartRadius: "[8px]",
+  borderEndRadius: { isFramed: "[8px]" },
   overflow: "hidden",
 });
 const rowStyles = style<{ isColor: boolean }>({
@@ -277,20 +279,23 @@ export function ModeSetPreview({
   modeSet,
   foundations = [],
   fillWidth = false,
+  framed = false,
   showMultipleColorScales = false,
 }: {
   modeSet: ModeSet;
   foundations?: readonly FoundationId[];
   fillWidth?: boolean;
+  /** Pads and rounds every side, instead of running off a card's end edge. */
+  framed?: boolean;
   showMultipleColorScales?: boolean;
 }) {
   const foundation = modeSetPreviewFoundation(modeSet, foundations);
   return (
     <div
-      className={previewStyles({ isFluid: fillWidth })}
+      className={previewStyles({ isFluid: fillWidth, isFramed: framed })}
       aria-label={`${modeSet.name} previews`}
     >
-      <div className={previewContentStyles}>
+      <div className={previewContentStyles({ isFramed: framed })}>
         {modeSet.modes.map((mode) => (
           <PreviewRow
             key={mode.id}

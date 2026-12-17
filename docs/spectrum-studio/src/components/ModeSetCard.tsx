@@ -7,12 +7,6 @@ import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { useNotify } from "./notifications/notificationContext";
 import { MODE_ICONS } from "../features/modes/icons";
 import type { ModeSet } from "../features/modes/model";
-import {
-  effectiveParameterValue,
-  formatParameterValue,
-  FOUNDATION_PARAMETERS,
-} from "../features/modes/parameters";
-import type { FoundationDocuments } from "../features/modes/parameters";
 import { removeModeSetAtom, restoreModeSetAtom } from "../features/modes/state";
 import { effectiveParameterOwnersAtom } from "../features/modes/adaptiveSelectors";
 import { foundationDocumentsAtom } from "../features/modes/foundationDocuments";
@@ -27,7 +21,7 @@ import {
 } from "../state/view/foundationModeAttachments";
 import { editingModeSetIdAtom } from "../state/view/modesView";
 import { ModeSetPreview } from "./ModeSetPreview";
-import { modeAdjustmentRows } from "../features/modes/presentation";
+import { modeChangeRows } from "../features/modes/presentation";
 
 const cardStyles = style({
   display: "flex",
@@ -106,24 +100,6 @@ const parameterListStyles = style({
 const parameterValueStyles = style({ color: "neutral" });
 const modeMetaStyles = style({ color: "neutral-subdued" });
 
-function differingParameterIds(
-  modeSet: ModeSet,
-  documents: FoundationDocuments,
-  owners: Record<string, string | undefined>,
-) {
-  return FOUNDATION_PARAMETERS.filter((parameter) => {
-    if (owners[parameter.id] !== modeSet.id) return false;
-    const values = modeSet.modes.map((mode) =>
-      formatParameterValue(
-        parameter,
-        effectiveParameterValue(mode, parameter.id, documents),
-        documents,
-      ),
-    );
-    return new Set(values).size > 1;
-  }).map((parameter) => parameter.id);
-}
-
 export function ModeSetCard({
   modeSet,
   index,
@@ -142,11 +118,6 @@ export function ModeSetCard({
     modeSet.iconId && modeSet.iconId !== "none"
       ? MODE_ICONS[modeSet.iconId]
       : null;
-  const differingIds = differingParameterIds(
-    modeSet,
-    foundationDocuments,
-    parameterOwners,
-  );
 
   function deleteModeSet() {
     const claims = claimsForModeSet(adaptiveClaims, modeSet.id);
@@ -223,27 +194,11 @@ export function ModeSetCard({
             </span>
           </div>
           {modeSet.modes.map((mode) => {
-            const rows = FOUNDATION_PARAMETERS.filter((parameter) =>
-              differingIds.includes(parameter.id),
-            )
-              .map((parameter) => ({
-                id: parameter.id,
-                label: parameter.label,
-                value: formatParameterValue(
-                  parameter,
-                  effectiveParameterValue(
-                    mode,
-                    parameter.id,
-                    foundationDocuments,
-                  ),
-                  foundationDocuments,
-                ),
-              }))
-              .filter((row) => row.value !== "");
-            const adjustments = modeAdjustmentRows(
-              mode,
+            const rows = modeChangeRows(
               modeSet,
-              foundationDocuments.color?.settings.colorOutput,
+              mode,
+              foundationDocuments,
+              parameterOwners,
             );
             return (
               <div key={mode.id} className={rowStyles} role="row">
@@ -259,8 +214,8 @@ export function ModeSetCard({
                   </span>
                 </span>
                 <span className={parameterListStyles} role="cell">
-                  {[...rows, ...adjustments].length > 0 ? (
-                    [...rows, ...adjustments].map((row) => (
+                  {rows.length > 0 ? (
+                    rows.map((row) => (
                       <span key={row.id}>
                         {row.label}:{" "}
                         <span className={parameterValueStyles}>

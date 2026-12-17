@@ -51,7 +51,8 @@ const ledeStyles = style({
   margin: 0,
 });
 const sectionTitleStyles = style({ font: "heading-lg", margin: 0 });
-const subsectionTitleStyles = style({ font: "heading", margin: 0 });
+// A clear step below section titles, so a subsection never reads as a new section.
+const subsectionTitleStyles = style({ font: "title-lg", margin: 0 });
 const tocTitleStyles = style({ font: "title" });
 const tocNavStyles = style({ height: "auto" });
 

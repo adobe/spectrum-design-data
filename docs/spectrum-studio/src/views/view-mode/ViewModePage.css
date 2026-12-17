@@ -54,6 +54,10 @@
   margin-top: 40px;
   scroll-margin-top: 16px;
 }
+/* Sections sit further apart than subsections, so each group reads as one. */
+.viewModePageSection + .viewModePageSection {
+  margin-top: 120px;
+}
 .viewModePageSection > h2 {
   margin-bottom: 12px;
 }
