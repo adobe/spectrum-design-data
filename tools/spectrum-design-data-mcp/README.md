@@ -305,16 +305,16 @@ This project is part of the Spectrum Design System. Please see the main [contrib
 
 ## Which surface to use
 
-Use the native `design-data` CLI for local work: authoring, anything that writes files, and platform moves. Use `@adobe/design-data-wasm` when the code runs in a web experience, or when a Node process only reads (query, resolve, validate, diff, render) in process. The CLI ships as GitHub release binaries and a Homebrew formula, not on npm. The npm packages (`@adobe/design-data-wasm`, `@adobe/design-data`, `@adobe/design-data-mcp`, `@adobe/spectrum-design-data-mcp`) run wasm in process; `@adobe/design-data-agent-mcp` also spawns the native CLI for authoring and writes.
+Use the native `design-data` CLI for local work: authoring, anything that writes files, and platform moves. Use `@adobe/design-data-wasm` when the code runs in a web experience, or when a Node process only reads (query, resolve, validate, diff, render) in process. The CLI ships as GitHub release binaries and a Homebrew formula, not on npm. The npm packages (`@adobe/design-data-wasm`, `@adobe/design-data`, `@adobe/design-data-mcp`, `@adobe/spectrum-design-data-mcp`) run wasm in process; `@adobe/design-data-agent-mcp` also spawns the native CLI for authoring and writes. Install the CLI with `brew tap adobe/spectrum-design-data https://github.com/adobe/spectrum-design-data && brew install adobe/spectrum-design-data/design-data`. A project that commits generated output should pin it with a top-level `cli_version` range in its config, and an entry marked "since X" needs CLI or wasm X or newer.
 
-| Capability          | Native CLI                                                   | wasm                                                                    |
-| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| validate            | `design-data validate` (since 0.12.0)                        | `Dataset.validate` (since 0.4.2)                                        |
-| diff                | `design-data diff, design-data platform diff` (since 0.12.0) | `Dataset.diff, Dataset.diffPlatform` (since 0.4.2)                      |
-| apply               | `design-data platform apply` (since 0.64.1)                  | `Dataset.applyPlatform, Dataset.applyPlatformChecked` (since 0.12.0)    |
-| promote-demote-move | `design-data platform promote, demote, move` (since 0.64.2)  | No. Writes files; use the CLI.                                          |
-| resolve-values      | `design-data resolve-values` (since 0.64.3)                  | `ValueResolver.resolveValues` (since 0.51.0)                            |
-| render              | `design-data render` (since 0.14.0)                          | `Dataset.renderComponentSvg, Dataset.renderComponentPng` (since 0.20.0) |
-| doctor              | `design-data platform doctor` (since 0.49.0)                 | No. Reads the local filesystem and git state; use the CLI.              |
+| Capability          | Native CLI                                                                                                                              | wasm                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| validate            | `design-data validate` (since 0.12.0)                                                                                                   | `Dataset.validate` (since 0.4.2)                                                         |
+| diff                | `design-data diff` (since 0.12.0); `design-data platform diff` (since 0.64.1)                                                           | `Dataset.diff` (since 0.4.2); `Dataset.diffPlatform` (since 0.50.0)                      |
+| apply               | `design-data platform apply` (since 0.64.1)                                                                                             | `Dataset.applyPlatform` (since 0.12.0); `Dataset.applyPlatformChecked` (since 0.49.0)    |
+| promote-demote-move | `design-data platform promote` (since 0.64.2); `design-data platform demote` (since 0.64.2); `design-data platform move` (since 0.64.3) | No. Writes files; use the CLI.                                                           |
+| resolve-values      | `design-data resolve-values` (since 0.64.3)                                                                                             | `ValueResolver.resolveValues` (since 0.51.0)                                             |
+| render              | `design-data render` (since 0.14.0)                                                                                                     | `Dataset.renderComponentSvg` (since 0.20.0); `Dataset.renderComponentPng` (since 0.21.0) |
+| doctor              | `design-data platform doctor` (since 0.49.0)                                                                                            | No. Reads the local filesystem and git state; use the CLI.                               |
 
 <!-- capabilities:end -->

@@ -86,11 +86,14 @@ test("every supported entry names a verified or explicitly unverified version", 
   for (const c of Object.values(capabilities.capabilities)) {
     for (const s of [c.cli, c.wasm]) {
       if (s.support !== "yes") continue;
-      t.true(
-        s.verified === "git-tag"
-          ? /^\d+\.\d+\.\d+$/.test(s.since)
-          : s.verified === "unverified",
-      );
+      t.true(s.entries.length > 0);
+      for (const x of s.entries) {
+        t.true(
+          x.verified === "git-tag"
+            ? /^\d+\.\d+\.\d+$/.test(x.since)
+            : x.verified === "unverified",
+        );
+      }
     }
   }
 });

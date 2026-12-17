@@ -1,7 +1,7 @@
 {
   "$comment": "Source of truth for which surface does what. Rendered into docs by scripts/capabilities.js; checked by test/capabilities.test.js. Versions marked git-tag come from the first release tag containing the change (git log -S, then git tag --contains). Never hand-edit the generated blocks.",
   "guidance": {
-    "summary": "Use the native `design-data` CLI for local work: authoring, anything that writes files, and platform moves. Use `@adobe/design-data-wasm` when the code runs in a web experience, or when a Node process only reads (query, resolve, validate, diff, render) in process. The CLI ships as GitHub release binaries and a Homebrew formula, not on npm. The npm packages (`@adobe/design-data-wasm`, `@adobe/design-data`, `@adobe/design-data-mcp`, `@adobe/spectrum-design-data-mcp`) run wasm in process; `@adobe/design-data-agent-mcp` also spawns the native CLI for authoring and writes.",
+    "summary": "Use the native `design-data` CLI for local work: authoring, anything that writes files, and platform moves. Use `@adobe/design-data-wasm` when the code runs in a web experience, or when a Node process only reads (query, resolve, validate, diff, render) in process. The CLI ships as GitHub release binaries and a Homebrew formula, not on npm. The npm packages (`@adobe/design-data-wasm`, `@adobe/design-data`, `@adobe/design-data-mcp`, `@adobe/spectrum-design-data-mcp`) run wasm in process; `@adobe/design-data-agent-mcp` also spawns the native CLI for authoring and writes. Install the CLI with `brew tap adobe/spectrum-design-data https://github.com/adobe/spectrum-design-data && brew install adobe/spectrum-design-data/design-data`. A project that commits generated output should pin it with a top-level `cli_version` range in its config, and an entry marked \"since X\" needs CLI or wasm X or newer.",
     "rule": "Reads run via wasm, authoring and writes shell out to the CLI."
   },
   "surfaces": {
@@ -53,59 +53,109 @@
       "description": "Check design data against schemas and catalog rules.",
       "cli": {
         "support": "yes",
-        "entry": "design-data validate",
-        "since": "0.12.0",
-        "verified": "git-tag"
+        "entries": [
+          {
+            "entry": "design-data validate",
+            "since": "0.12.0",
+            "verified": "git-tag"
+          }
+        ]
       },
       "wasm": {
         "support": "yes",
-        "entry": "Dataset.validate",
-        "since": "0.4.2",
-        "verified": "git-tag"
+        "entries": [
+          {
+            "entry": "Dataset.validate",
+            "since": "0.4.2",
+            "verified": "git-tag"
+          }
+        ]
       }
     },
     "diff": {
       "description": "Compare two datasets, or a platform against the foundation.",
       "cli": {
         "support": "yes",
-        "entry": "design-data diff, design-data platform diff",
-        "since": "0.12.0",
-        "verified": "git-tag",
-        "note": "`diff` verified; `platform diff` first tag not checked."
+        "entries": [
+          {
+            "entry": "design-data diff",
+            "since": "0.12.0",
+            "verified": "git-tag"
+          },
+          {
+            "entry": "design-data platform diff",
+            "since": "0.64.1",
+            "verified": "git-tag"
+          }
+        ]
       },
       "wasm": {
         "support": "yes",
-        "entry": "Dataset.diff, Dataset.diffPlatform",
-        "since": "0.4.2",
-        "verified": "git-tag",
-        "note": "`diff` verified at 0.4.2; `diffPlatform` at 0.50.0."
+        "entries": [
+          {
+            "entry": "Dataset.diff",
+            "since": "0.4.2",
+            "verified": "git-tag"
+          },
+          {
+            "entry": "Dataset.diffPlatform",
+            "since": "0.50.0",
+            "verified": "git-tag"
+          }
+        ]
       }
     },
     "apply": {
       "description": "Apply a platform manifest to the foundation.",
       "cli": {
         "support": "yes",
-        "entry": "design-data platform apply",
-        "since": "0.64.1",
-        "verified": "git-tag",
+        "entries": [
+          {
+            "entry": "design-data platform apply",
+            "since": "0.64.1",
+            "verified": "git-tag"
+          }
+        ],
         "note": "Writes the result to disk."
       },
       "wasm": {
         "support": "yes",
-        "entry": "Dataset.applyPlatform, Dataset.applyPlatformChecked",
-        "since": "0.12.0",
-        "verified": "git-tag",
-        "note": "In memory only, writes no files. `applyPlatformChecked` is 0.49.0."
+        "entries": [
+          {
+            "entry": "Dataset.applyPlatform",
+            "since": "0.12.0",
+            "verified": "git-tag"
+          },
+          {
+            "entry": "Dataset.applyPlatformChecked",
+            "since": "0.49.0",
+            "verified": "git-tag"
+          }
+        ],
+        "note": "In memory only, writes no files."
       }
     },
     "promote-demote-move": {
       "description": "Move a token or relationship between a platform manifest and the foundation, or between platforms.",
       "cli": {
         "support": "yes",
-        "entry": "design-data platform promote, demote, move",
-        "since": "0.64.2",
-        "verified": "git-tag",
-        "note": "`promote` verified at 0.64.2, `move` at 0.64.3; `demote` shares the `promote` change set but its own first tag was not checked."
+        "entries": [
+          {
+            "entry": "design-data platform promote",
+            "since": "0.64.2",
+            "verified": "git-tag"
+          },
+          {
+            "entry": "design-data platform demote",
+            "since": "0.64.2",
+            "verified": "git-tag"
+          },
+          {
+            "entry": "design-data platform move",
+            "since": "0.64.3",
+            "verified": "git-tag"
+          }
+        ]
       },
       "wasm": {
         "support": "no",
@@ -116,41 +166,65 @@
       "description": "Resolve exact token identities in contexts from a batch.",
       "cli": {
         "support": "yes",
-        "entry": "design-data resolve-values",
-        "since": "0.64.3",
-        "verified": "git-tag",
+        "entries": [
+          {
+            "entry": "design-data resolve-values",
+            "since": "0.64.3",
+            "verified": "git-tag"
+          }
+        ],
         "note": "Reads a JSON batch on stdin."
       },
       "wasm": {
         "support": "yes",
-        "entry": "ValueResolver.resolveValues",
-        "since": "0.51.0",
-        "verified": "git-tag"
+        "entries": [
+          {
+            "entry": "ValueResolver.resolveValues",
+            "since": "0.51.0",
+            "verified": "git-tag"
+          }
+        ]
       }
     },
     "render": {
       "description": "Render component SVG or PNG from design data.",
       "cli": {
         "support": "yes",
-        "entry": "design-data render",
-        "since": "0.14.0",
-        "verified": "git-tag"
+        "entries": [
+          {
+            "entry": "design-data render",
+            "since": "0.14.0",
+            "verified": "git-tag"
+          }
+        ]
       },
       "wasm": {
         "support": "yes",
-        "entry": "Dataset.renderComponentSvg, Dataset.renderComponentPng",
-        "since": "0.20.0",
-        "verified": "git-tag",
-        "note": "`renderComponentSvg` verified; `renderComponentPng` first tag not checked."
+        "entries": [
+          {
+            "entry": "Dataset.renderComponentSvg",
+            "since": "0.20.0",
+            "verified": "git-tag"
+          },
+          {
+            "entry": "Dataset.renderComponentPng",
+            "since": "0.21.0",
+            "verified": "git-tag"
+          }
+        ]
       }
     },
     "doctor": {
       "description": "Health check for an external platform repository.",
       "cli": {
         "support": "yes",
-        "entry": "design-data platform doctor",
-        "since": "0.49.0",
-        "verified": "git-tag"
+        "entries": [
+          {
+            "entry": "design-data platform doctor",
+            "since": "0.49.0",
+            "verified": "git-tag"
+          }
+        ]
       },
       "wasm": {
         "support": "no",

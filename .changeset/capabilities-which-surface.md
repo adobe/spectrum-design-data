@@ -1,6 +1,7 @@
 ---
 "@adobe/design-data": patch
 "@adobe/design-data-wasm": patch
+"@adobe/design-data-mcp": patch
 "@adobe/design-data-agent-mcp": patch
 "@adobe/spectrum-design-data-mcp": patch
 "@adobe/design-data-skill": patch
