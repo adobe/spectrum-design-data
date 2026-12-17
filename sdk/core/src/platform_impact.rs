@@ -815,6 +815,28 @@ mod tests {
         .unwrap();
         assert_eq!(r.deprecations, b.deprecations);
         assert!(r.findings.is_empty());
+        // a list of replacements keeps the string entries and names each; an empty
+        // `deprecatedIn` is no deprecation
+        let m = manifest(json!([
+            { "target": "u-old", "deprecatedIn": "3.2.0", "deprecatedComment": "split",
+              "replacedBy": ["u-new", 7, "u-gone"] },
+            { "target": "u-new", "deprecatedIn": "" }
+        ]));
+        let b = collect_bindings(&graph, &m);
+        assert_eq!(b.deprecations.len(), 1, "{:?}", b.deprecations);
+        assert_eq!(
+            b.deprecations[0].replaced_by,
+            [
+                Replacement {
+                    uuid: "u-new".into(),
+                    token: "new".into()
+                },
+                Replacement {
+                    uuid: "u-gone".into(),
+                    token: "u-gone".into()
+                },
+            ]
+        );
         // a platform that does not deprecate it reports nothing
         let other = collect_bindings(&graph, &manifest(json!([])));
         assert!(other.deprecations.is_empty());
