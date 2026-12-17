@@ -2,7 +2,7 @@
 title: Help text
 description: "Help text provides either an informative description or an error message that gives more context about what a user needs to input. It’s commonly used in forms."
 category: inputs
-documentationUrl: https://spectrum.adobe.com/page/help-text/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/help-text
 source_url: https://opensource.adobe.com/spectrum-design-data/components/help-text/
 tags:
   - component
@@ -18,4 +18,4 @@ Help text provides either an informative description or an error message that gi
 | variant | string | neutral, negative | neutral | No | - |
 | hideIcon | boolean | - | false | No | Only applicable if variant is negative. |
 | size | string | s, m, l, xl | m | No | - |
-| isDisabled | boolean | - | false | No | Help text cannot be both disabled and negative variant. |
+| isDisabled | boolean | - | false | No | - |

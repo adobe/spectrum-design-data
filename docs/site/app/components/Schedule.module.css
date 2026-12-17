@@ -1,0 +1,251 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Schedules: grounded tables with a soft Layer 1 header band, crisp row hairlines, and subtle
+   row hover feedback. */
+
+.wrap {
+  display: grid;
+  gap: var(--swc-spacing-200);
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--swc-font-size-100);
+  line-height: var(--swc-line-height-200);
+}
+
+.caption {
+  padding-block-end: var(--swc-spacing-200);
+  font-size: var(--swc-font-size-75);
+  font-family: var(--swc-code-font-family-stack);
+  color: var(--swc-neutral-subdued-content-color-default);
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: var(--swc-spacing-200);
+  border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table thead th {
+  padding-block: var(--swc-spacing-100);
+  background: var(--swc-background-layer-1-color);
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.table thead th:first-child {
+  border-start-start-radius: var(--swc-corner-radius-medium-default);
+}
+
+.table thead th:last-child {
+  border-start-end-radius: var(--swc-corner-radius-medium-default);
+}
+
+.headInner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-50);
+  min-block-size: var(--swc-component-height-75);
+}
+
+.table tbody th {
+  font-weight: var(--swc-medium-font-weight);
+  color: var(--swc-neutral-content-color-default);
+}
+
+@media (hover: hover) {
+  .table tbody tr {
+    transition: background-color var(--swc-animation-duration-100)
+      var(--swc-animation-ease-out);
+  }
+
+  .table tbody tr:hover {
+    background: color-mix(
+      in srgb,
+      var(--swc-background-layer-1-color) 70%,
+      transparent
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table tbody tr {
+    transition: none;
+  }
+}
+
+.cellBody {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-75) var(--swc-spacing-100);
+}
+
+.selectAll {
+  user-select: all;
+}
+
+.mono {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.table code {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.prose {
+  max-inline-size: 60ch;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.table .num {
+  text-align: end;
+}
+
+.selected > * {
+  box-shadow: inset 0 calc(-1 * var(--swc-border-width-200)) 0
+    var(--swc-accent-content-color-default);
+}
+
+.copy {
+  --swc-action-button-content-color-default: var(
+    --swc-neutral-subdued-content-color-default
+  );
+}
+
+/* Where a pointer can hover, Copy shows on the row being pointed at or focused, so a long schedule
+   doesn't repeat the word on every line. Touch screens always show it. */
+@media (hover: hover) {
+  .table tr .copy {
+    opacity: 0;
+  }
+
+  .table tr:hover .copy,
+  .table tr:focus-within .copy {
+    opacity: 1;
+  }
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: var(--swc-component-height-75);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--swc-accent-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-100);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .more:hover {
+    color: var(--swc-accent-content-color-hover);
+    text-decoration: underline;
+  }
+}
+
+.more:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+  border-radius: var(--swc-corner-radius-small-default);
+}
+
+.empty {
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Below 40rem a row becomes a block of label and value pairs. */
+@container qb (max-width: 40rem) {
+  .colgroup {
+    display: none;
+  }
+
+  .table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+
+  .table tr {
+    padding-block: var(--swc-spacing-200);
+    border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+  }
+
+  .table tbody th,
+  .table td {
+    display: grid;
+    grid-template-columns: minmax(6rem, 30%) minmax(0, 1fr);
+    gap: var(--swc-spacing-200);
+    padding: var(--swc-spacing-50) 0;
+    border: 0;
+    text-align: start;
+  }
+
+  .table td[data-empty],
+  .table td:has(> .cellBody:empty) {
+    display: none;
+  }
+
+  .table tbody th::before,
+  .table td::before {
+    content: attr(data-label);
+    font-family: var(--swc-font-family);
+    font-size: var(--swc-font-size-75);
+    font-weight: var(--swc-bold-font-weight);
+    color: var(--swc-neutral-subdued-content-color-default);
+  }
+
+  .table .num {
+    text-align: start;
+  }
+}
+
+@media (forced-colors: active) {
+  .selected > * {
+    box-shadow: none;
+    outline: var(--swc-border-width-200) solid Highlight;
+  }
+}

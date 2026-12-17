@@ -1,0 +1,382 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Filter-aware visual galleries for Colors, Sizes & space, and Typography. */
+
+.gallery {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-400);
+  min-inline-size: 0;
+}
+
+.band {
+  display: grid;
+  gap: var(--swc-spacing-200);
+  min-inline-size: 0;
+}
+
+.bandHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--swc-spacing-200);
+}
+
+.bandTitle {
+  margin: 0;
+  font-size: var(--swc-title-size-s);
+  font-weight: var(--swc-title-sans-serif-font-weight);
+}
+
+/* Colors gallery */
+
+.layerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--swc-spacing-200);
+}
+
+.layerCard {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: var(--swc-spacing-200);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-base-color);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.layerCard[aria-pressed="true"] {
+  outline: var(--swc-border-width-200) solid
+    var(--swc-accent-content-color-default);
+  outline-offset: var(--swc-border-width-100);
+}
+
+.layerSwatch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  block-size: 2.5rem;
+  border-radius: var(--swc-corner-radius-small-default);
+  overflow: hidden;
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+}
+
+.ramps {
+  display: grid;
+  gap: var(--swc-spacing-200);
+}
+
+.ramp {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--swc-spacing-200);
+}
+
+.rampName {
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-medium-font-weight);
+  overflow-wrap: anywhere;
+}
+
+.rampSteps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--swc-spacing-300), 1fr);
+  gap: var(--swc-border-width-100);
+}
+
+.chip {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  block-size: var(--swc-component-height-200);
+  padding: 0;
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  background: none;
+  cursor: pointer;
+}
+
+.chipSingle {
+  grid-template-rows: 1fr;
+  background-image:
+    linear-gradient(45deg, rgba(128, 128, 128, 0.22) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(128, 128, 128, 0.22) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.22) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.22) 75%);
+  background-size: 10px 10px;
+  background-position:
+    0 0,
+    0 5px,
+    5px -5px,
+    -5px 0;
+}
+
+.chip span {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.chip[aria-pressed="true"],
+.tile[aria-pressed="true"],
+.sizeRow[aria-pressed="true"],
+.typeRow[aria-pressed="true"] {
+  outline: var(--swc-border-width-200) solid
+    var(--swc-accent-content-color-default);
+  outline-offset: var(--swc-border-width-100);
+}
+
+.chip:focus-visible,
+.layerCard:focus-visible,
+.tile:focus-visible,
+.sizeRow:focus-visible,
+.typeRow:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.singles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-100);
+}
+
+/* Sizes & space gallery */
+
+.tileGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--swc-spacing-200);
+}
+
+.tile {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  justify-items: start;
+  align-content: space-between;
+  padding: var(--swc-spacing-200);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-base-color);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.radiusVisual {
+  inline-size: 3.5rem;
+  block-size: 2.5rem;
+  border: var(--swc-border-width-200) solid
+    var(--swc-accent-content-color-default);
+  background: color-mix(
+    in srgb,
+    var(--swc-accent-content-color-default) 12%,
+    transparent
+  );
+}
+
+.strokeVisual {
+  inline-size: 100%;
+  background: var(--swc-neutral-content-color-default);
+}
+
+.iconVisual {
+  border: var(--swc-border-width-200) solid
+    var(--swc-accent-content-color-default);
+  border-radius: var(--swc-corner-radius-small-default);
+  background: color-mix(
+    in srgb,
+    var(--swc-accent-content-color-default) 14%,
+    transparent
+  );
+}
+
+.sizeList {
+  display: grid;
+  gap: var(--swc-spacing-75);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sizeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--swc-spacing-200);
+  inline-size: 100%;
+  min-block-size: var(--swc-component-height-100);
+  padding: var(--swc-spacing-75) var(--swc-spacing-100);
+  border: 0;
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sizeRow[aria-pressed="true"] {
+  background: var(--swc-gray-100);
+  outline: none;
+}
+
+.rulerHead {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+  gap: var(--swc-spacing-200);
+  padding-inline: var(--swc-spacing-100);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-50);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.rulerTicks {
+  display: flex;
+  justify-content: space-between;
+  border-block-end: var(--swc-border-width-100) solid var(--swc-gray-300);
+  padding-block-end: var(--swc-spacing-50);
+}
+
+.barTrack {
+  display: grid;
+  gap: var(--swc-border-width-200);
+  min-inline-size: 0;
+}
+
+.bar {
+  display: block;
+  block-size: var(--swc-spacing-100);
+  border-inline: var(--swc-border-width-100) solid
+    var(--swc-accent-content-color-default);
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--swc-accent-content-color-default) 45%, transparent)
+      0 var(--swc-border-width-100),
+    transparent var(--swc-border-width-100) var(--swc-spacing-75)
+  );
+}
+
+.barMobile {
+  border-inline-color: var(--swc-gray-500);
+  background: var(--swc-gray-300);
+}
+
+/* Typography gallery */
+
+.typeControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-300);
+}
+
+.typeList {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typeRow {
+  display: grid;
+  gap: var(--swc-spacing-75);
+  inline-size: 100%;
+  padding: var(--swc-spacing-200);
+  border: 0;
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.typeRowHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100);
+}
+
+.typeSample {
+  margin: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .sizeRow:not([aria-pressed="true"]):hover,
+  .typeRow:not([aria-pressed="true"]):hover,
+  .tile:not([aria-pressed="true"]):hover,
+  .layerCard:not([aria-pressed="true"]):hover {
+    background: var(--swc-gray-100);
+  }
+}
+
+@container qb (max-width: 47.99rem) {
+  .ramp {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--swc-spacing-100);
+  }
+
+  .rampSteps {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr));
+  }
+}
+
+@container qb (max-width: 40rem) {
+  .sizeRow,
+  .rulerHead {
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) auto;
+    gap: var(--swc-spacing-100);
+  }
+}
+
+@media (forced-colors: active) {
+  .chip,
+  .layerSwatch {
+    forced-color-adjust: none;
+  }
+
+  .layerCard,
+  .tile,
+  .typeRow,
+  .sizeRow {
+    border: var(--swc-border-width-100) solid ButtonBorder;
+  }
+
+  .chip[aria-pressed="true"],
+  .layerCard[aria-pressed="true"],
+  .tile[aria-pressed="true"],
+  .sizeRow[aria-pressed="true"],
+  .typeRow[aria-pressed="true"] {
+    outline: var(--swc-border-width-200) solid Highlight;
+    outline-offset: var(--swc-border-width-100);
+    border-color: Highlight;
+  }
+
+  .sizeRow[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .chip:focus-visible,
+  .layerCard:focus-visible,
+  .tile:focus-visible,
+  .sizeRow:focus-visible,
+  .typeRow:focus-visible {
+    outline-color: Highlight;
+  }
+}

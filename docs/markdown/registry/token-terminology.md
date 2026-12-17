@@ -23,7 +23,7 @@ tags:
 | container | Container | A visible or invisible structure that houses custom content and components with consistent styling | - |
 | group | Group | A collection of similar or related UI elements, inputs, or actions grouped together | - |
 | drop-target | Drop Target | Visual indication of a UI region that can accept drop operations | - |
-| focus-ring | Focus Ring | Visual indication of interactive keyboard focus on any UI element | - |
+| focus-ring | Focus Ring | Shared style class for the ring-shaped focus indicator, built from the focus-indicator tokens (color, gap, thickness). Not a token anatomy; tokens use focus-indicator. | - |
 | accessory | Accessory | Component-like structures used within basic components as secondary content or actions | - |
 | banner | Banner | Horizontally-oriented, contained structure for drawing attention to non-permanent information or actions | - |
 | text | Text | Text content within a component or structure | - |

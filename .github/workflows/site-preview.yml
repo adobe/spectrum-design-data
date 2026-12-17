@@ -1,0 +1,56 @@
+# Copyright 2026 Adobe. All rights reserved.
+name: Site preview
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/site-preview.yml"
+      - ".ai/inventory.json"
+      - "docs/markdown/**"
+      - "docs/site/**"
+      - "packages/design-data/**"
+      - "packages/design-data-spec/**"
+      - "platforms/metrics/history.jsonl"
+      - "pnpm-lock.yaml"
+      - "sdk/wasm-visual/**"
+      - "tools/markdown-generator/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build site preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install lld
+        run: sudo apt-get update && sudo apt-get install -y lld
+      - name: Cache Cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: sdk
+          shared-key: rust-ci-${{ hashFiles('sdk/Cargo.toml') }}
+          save-if: false
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - name: Cache pnpm store
+        uses: ./.github/actions/cache-pnpm-store
+      - run: moon setup
+      - run: rm -rf site && mkdir -p site
+      - run: moon run markdown-generator:generate
+      - run: moon run site:build
+      - run: moon run site:verify-output
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-preview-${{ github.event.pull_request.number }}
+          path: site
+          if-no-files-found: error
+          retention-days: 7

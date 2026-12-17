@@ -1,6 +1,6 @@
 # Markdown Generator
 
-A tool for generating markdown documentation files from Spectrum design tokens, component schemas, and design system registry data. The generated markdown is used by the 11ty documentation site and published to an orphan branch for chatbot indexing.
+A tool for generating Markdown documentation files from Spectrum design tokens, component schemas, and registry data. The generated files are committed under `docs/markdown/`, served by the Spectrum Design Data site under `/md/`, and published to an orphan branch for chatbot indexing.
 
 ## Overview
 
@@ -90,10 +90,10 @@ tags:
 
 A button component for user interactions
 
-| Property | Type | Values | Default | Required | Description |
-| --- | --- | --- | --- | --- | --- |
-| variant | enum | primary, secondary, negative | primary | Yes | The visual style of the button |
-| size | enum | s, m, l, xl | m | No | The size of the button |
+| Property | Type | Values                       | Default | Required | Description                    |
+| -------- | ---- | ---------------------------- | ------- | -------- | ------------------------------ |
+| variant  | enum | primary, secondary, negative | primary | Yes      | The visual style of the button |
+| size     | enum | s, m, l, xl                  | m       | No       | The size of the button         |
 ```
 
 ### Token Markdown
@@ -115,10 +115,10 @@ tags:
   - color-aliases
 ---
 
-| Token | Value | Resolved | Deprecated | Deprecated comment | Replaced by |
-| --- | --- | --- | --- | --- | --- |
-| <a id="color-background-default"></a> color-background-default | {color-gray-50} | #ffffff | No | - | - |
-| <a id="color-background-disabled"></a> color-background-disabled | {color-gray-200} | #e6e6e6 | Yes | Use color-background-disabled-new | Replaced by [color-background-disabled-new](/tokens/color-aliases/#color-background-disabled-new) |
+| Token                                                            | Value            | Resolved | Deprecated | Deprecated comment                | Replaced by                                                                                       |
+| ---------------------------------------------------------------- | ---------------- | -------- | ---------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
+| <a id="color-background-default"></a> color-background-default   | {color-gray-50}  | #ffffff  | No         | -                                 | -                                                                                                 |
+| <a id="color-background-disabled"></a> color-background-disabled | {color-gray-200} | #e6e6e6  | Yes        | Use color-background-disabled-new | Replaced by [color-background-disabled-new](/tokens/color-aliases/#color-background-disabled-new) |
 ```
 
 **Token Value Resolution**:
@@ -145,11 +145,11 @@ tags:
   - sizes
 ---
 
-| ID | Label | Description | Aliases |
-| --- | --- | --- | --- |
-| s | Small | Small size variant | xs, tiny |
-| m | Medium | Medium size variant | default, base |
-| l | Large | Large size variant | xl, extra-large |
+| ID  | Label  | Description         | Aliases         |
+| --- | ------ | ------------------- | --------------- |
+| s   | Small  | Small size variant  | xs, tiny        |
+| m   | Medium | Medium size variant | default, base   |
+| l   | Large  | Large size variant  | xl, extra-large |
 ```
 
 ## Link Resolution
@@ -193,16 +193,15 @@ const tokenCount = await generateTokenMarkdown("./output");
 const registryCount = await generateRegistryMarkdown("./output");
 ```
 
-## Build Pipeline Integration
+## Site Integration
 
 The markdown generator is integrated into the documentation build pipeline:
 
-1. **Generate**: `moon run markdown-generator:generate` - Creates markdown files in `output/`
-2. **Copy Content**: `moon run site:copyContent` - Copies generated markdown to `docs/site/src/`
-3. **Build Site**: `moon run site:build` - Builds the 11ty site
-4. **Export**: `moon run site:export` - Exports static site for deployment
+1. **Generate**: `moon run markdown-generator:generate` - Updates the committed Markdown files in `docs/markdown/`.
+2. **Build**: `moon run site:build` - Builds the React site and copies the Markdown files to `/md/` in the static output.
+3. **Export**: `moon run site:export` - Runs the site build used by the deployment workflow.
 
-The generated markdown is also published to the `docs-markdown` orphan branch via `.github/workflows/publish-markdown.yml` for chatbot indexing.
+The generated Markdown is also published to the `docs-markdown` orphan branch via `.github/workflows/publish-markdown.yml` for chatbot indexing.
 
 ## Development
 
@@ -238,6 +237,6 @@ The generator includes validation and error handling:
 
 ## Related Tools
 
-* **11ty Site** (`docs/site/`) - Documentation site that consumes generated markdown
+* **Spectrum Design Data site** (`docs/site/`) - React and Vite site that serves generated Markdown under `/md/`
 * **Token Validation** (`packages/tokens/test/`) - Tests that validate token structure and references
 * **Publish Markdown Workflow** (`.github/workflows/publish-markdown.yml`) - Publishes markdown to orphan branch

@@ -618,7 +618,13 @@ export function buildDocsSearch(files) {
       title: g.title,
       detail: `Guide · ${g.description}`.slice(0, 200),
       keys: `guide article ${g.kind} ${g.headings.map((h) => h.text).join(" ")}`,
-      to: { scene: "guides", guide: g.slug },
+      to: {
+        scene: "guides",
+        ...(g.source.startsWith("docs/site/src/articles/")
+          ? { collection: "articles" }
+          : {}),
+        guide: g.slug,
+      },
     });
   }
   const spec = files["spec.json"];

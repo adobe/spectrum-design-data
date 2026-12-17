@@ -1,0 +1,138 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.dialog {
+  inline-size: var(
+    --qb-dialog-width,
+    min(44rem, calc(100vw - var(--swc-spacing-400)))
+  );
+  max-block-size: min(48rem, calc(100dvh - var(--swc-spacing-600)));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--swc-corner-radius-large-default);
+  background: var(--swc-background-elevated-color);
+  color: var(--swc-neutral-content-color-default);
+  font-family: var(--swc-font-family);
+  font-size: var(--swc-body-size-s);
+  line-height: var(--swc-line-height-200);
+  box-shadow: var(--swc-drop-shadow-elevated);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: dialogOpen var(--swc-animation-duration-200)
+    var(--swc-animation-ease-out) both;
+}
+
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--swc-gray-900) 40%, transparent);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@keyframes dialogOpen {
+  from {
+    opacity: 0;
+    transform: translateY(var(--swc-spacing-75));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}
+
+.header {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--swc-spacing-200);
+  padding: var(--swc-spacing-300) var(--swc-spacing-400);
+  border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+  background: var(--swc-background-elevated-color);
+}
+
+.headerLeading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--swc-spacing-200);
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.headerText {
+  display: grid;
+  gap: var(--swc-spacing-50);
+  min-inline-size: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-100);
+  min-inline-size: 0;
+  min-block-size: var(--swc-component-height-75);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--swc-title-size-m);
+  font-weight: var(--swc-title-sans-serif-font-weight);
+  line-height: var(--swc-title-line-height);
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+/* The close button's hit area is larger than its glyph. Negative margins center the glyph on the
+   title row and pull it toward the edge, so the header's space reads even on all four sides
+   without shrinking the target. */
+.close {
+  flex: none;
+  margin-block: calc(
+    (var(--swc-component-height-75) - var(--swc-component-height-100)) / 2
+  );
+  margin-inline-end: calc(var(--swc-spacing-100) * -1);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--swc-spacing-400);
+}
+
+.footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--swc-spacing-200);
+  padding: var(--swc-spacing-300) var(--swc-spacing-400);
+  border-block-start: var(--swc-border-width-100) solid var(--swc-gray-200);
+  background: var(--swc-background-elevated-color);
+}
+
+@media (forced-colors: active) {
+  .dialog {
+    border: var(--swc-border-width-200) solid CanvasText;
+  }
+
+  .header,
+  .footer {
+    border-color: CanvasText;
+  }
+}

@@ -13,9 +13,36 @@ layer: application
 fileGroups:
   sources:
     - "src/**/*"
-    - "config/**/*"
-    - "eleventy.config.js"
+    - "app/**/*"
+    - "eslint.config.mjs"
+    - "index.html"
+    - "tsconfig*.json"
+    - "vite.config.ts"
     - "package.json"
+  app:
+    - "app/**/*"
+    - "eslint.config.mjs"
+    - "index.html"
+    - "tsconfig*.json"
+    - "vite.config.ts"
+    - "scripts/check-explainers.mjs"
+    - "scripts/copy-static-contracts.mjs"
+    - "scripts/emit-route-shells.mjs"
+    - "scripts/route-shell-path.mjs"
+    - "scripts/hub-search-feed.d.mts"
+    - "scripts/visual-variants-plugin.mjs"
+    - "scripts/visual-variants-plugin.d.mts"
+    - "scripts/verify-site-output.mjs"
+    - "scripts/drive-site.mjs"
+    - "scripts/drive-site/**/*.mjs"
+    - "public/.nojekyll"
+    - "public/404.html"
+    - "public/adobe_logo.svg"
+    - "public/favicon.svg"
+    - "public/llms.txt"
+    - "public/schemas/**/*.json"
+    - "/docs/markdown/**/*.md"
+    - "test/*.test.mjs"
   siteData:
     - "scripts/**/*.mjs"
     - "test/**/*.mjs"
@@ -47,8 +74,10 @@ tasks:
     command:
       - node
       - scripts/build-site-data.mjs
+      - --require-visuals
     deps:
       - "sdk:build"
+      - "sdk-wasm-visual:build-package"
     inputs:
       - "@globs(siteData)"
     outputs:
@@ -80,48 +109,84 @@ tasks:
     toolchain: "system"
     options:
       runInCI: true
-  generateToolsPage:
-    command:
-      - pnpm
-      - run
-      - generate:tools
-    outputs:
-      - "src/tools.md"
-  copyContent:
-    command:
-      - node
-      - scripts/copy-content.js
-    toolchain: "system"
-    deps:
-      - "markdown-generator:generate"
-      - "~:generateToolsPage"
-  copySpec:
-    command:
-      - node
-      - scripts/copy-spec.js
-    toolchain: "system"
-  test:
-    command:
-      - node
-      - --test
-      - "config/platform-alignment.test.js"
-      - "config/spectrum-tables.test.js"
-    toolchain: "system"
-    inputs:
-      - "config/**/*"
-      - "/platforms/metrics/history.jsonl"
-      - "/platforms/metrics/history.schema.json"
-      - "/tools/platform-usage/lib/history.mjs"
-      - "/tools/platform-usage/lib/validate-history.mjs"
-      - "eleventy.config.js"
   build:
     command:
       - pnpm
       - run
       - build
     deps:
-      - "~:copyContent"
-      - "~:copySpec"
+      - "~:build-data"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+      - "/sdk/wasm-visual/catalog.json"
+      - "/sdk/wasm-visual/variants/**/*.json"
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: false
+  verify-output:
+    command:
+      - node
+      - scripts/verify-site-output.mjs
+      - --dir
+      - ../../site
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: false
+  dev-app:
+    command:
+      - pnpm
+      - run
+      - dev:app
+    deps:
+      - "~:build-data"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+      - "/sdk/wasm-visual/catalog.json"
+      - "/sdk/wasm-visual/variants/**/*.json"
+    toolchain: "system"
+    options:
+      runInCI: false
+  lint-app:
+    command:
+      - pnpm
+      - run
+      - lint:app
+    deps:
+      - "~:build-data"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+      - "/sdk/wasm-visual/pkg/web/**/*"
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: true
+  test:
+    command:
+      - pnpm
+      - run
+      - test
+    deps:
+      - "~:build-data"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+      - "/sdk/wasm-visual/pkg/node/**/*"
+      - "/sdk/wasm-visual/variants/**/*.json"
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: true
   clean:
     command:
       - pnpm
@@ -132,3 +197,5 @@ tasks:
   export:
     deps:
       - "~:build"
+    options:
+      runInCI: false

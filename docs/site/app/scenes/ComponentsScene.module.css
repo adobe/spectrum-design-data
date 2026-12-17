@@ -1,0 +1,429 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Components sheet: collapsible index rail beside the Title Block, persistent Blueprint Stage,
+   and tabbed Inspector Deck. Hairlines come from the parent gray layer showing through 1px gaps. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: var(--swc-border-width-100);
+  min-inline-size: 0;
+}
+
+.indexCell {
+  min-inline-size: 0;
+}
+
+.indexSticky {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-300);
+}
+
+.indexBody {
+  display: grid;
+  gap: var(--swc-spacing-300);
+}
+
+.listbox {
+  max-block-size: 60dvh;
+  overflow-y: auto;
+  padding: var(--swc-spacing-50);
+}
+
+.indexToggle {
+  display: none;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--swc-spacing-200);
+}
+
+@container qb (min-width: 64rem) {
+  .layout {
+    grid-template-columns: var(--qb-rail-width) minmax(0, 1fr);
+  }
+
+  .layout[data-rail-collapsed] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout[data-rail-collapsed] .indexCell {
+    display: none;
+  }
+
+  .indexSticky {
+    position: sticky;
+    inset-block-start: var(--swc-spacing-400);
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(100dvh - var(--swc-spacing-400) * 2);
+  }
+
+  .indexBody {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
+  .listbox {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    max-block-size: none;
+  }
+}
+
+/* Narrow sheets: the index folds into a button that names the current component. */
+@container qb (max-width: 63.99rem) {
+  .indexToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--swc-spacing-200);
+    inline-size: 100%;
+    min-block-size: var(--swc-component-height-300);
+    padding: var(--swc-spacing-100) var(--swc-spacing-200);
+    border: var(--swc-border-width-200) solid var(--swc-gray-300);
+    border-radius: var(--swc-corner-radius-medium-default);
+    background: var(--swc-background-base-color);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .indexToggle:focus-visible {
+    outline: var(--swc-focus-indicator-thickness) solid
+      var(--swc-focus-indicator-color);
+    outline-offset: var(--swc-focus-ring-gap);
+  }
+
+  .layout:not([data-index-open]) .indexBody {
+    display: none;
+  }
+}
+
+.indexToggleName {
+  font-weight: var(--swc-bold-font-weight);
+}
+
+/* Split workspace: sticky Blueprint Stage beside the tabbed Inspector Deck at >= 80rem. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.stageCol,
+.deckCol {
+  background: var(--swc-background-base-color);
+  min-inline-size: 0;
+}
+
+.stageSticky {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.expandToggle {
+  display: none;
+}
+
+@container qb (min-width: 80rem) {
+  .workspace:not([data-stage-expanded]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  }
+
+  .workspace:not([data-stage-expanded]) .stageSticky {
+    position: sticky;
+    inset-block-start: var(--swc-spacing-200);
+    max-block-size: calc(100dvh - var(--swc-spacing-400));
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .expandToggle {
+    display: inline-flex;
+  }
+}
+
+/* Compact Stage Toolbar */
+.stageToolbar {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  padding: var(--swc-spacing-200) var(--swc-spacing-300);
+  border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+}
+
+.toolbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--swc-spacing-100) var(--swc-spacing-300);
+}
+
+.configBtn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--swc-component-height-75);
+  margin-inline-start: auto;
+  padding: 0 var(--swc-spacing-100);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-base-color);
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-75);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .configBtn:hover {
+    border-color: var(--swc-gray-500);
+    background: var(--swc-gray-100);
+  }
+}
+
+.configBtn:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.overrideRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-75);
+}
+
+.overrideChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  min-block-size: var(--swc-component-height-75);
+  padding: 0 var(--swc-spacing-100);
+  border: var(--swc-border-width-100) solid
+    var(--swc-accent-content-color-default);
+  border-radius: var(--swc-corner-radius-extra-large-default);
+  background: var(--swc-accent-subtle-background-color-default);
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-75);
+  cursor: pointer;
+}
+
+.overrideChip:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+/* Blueprint drawing frame & minimal caption */
+.figure {
+  margin: 0;
+  min-block-size: calc(var(--swc-spacing-1000) * 2.2);
+}
+
+.frame {
+  display: grid;
+  place-items: center;
+  overflow-x: auto;
+  transition: opacity var(--swc-animation-duration-100)
+    var(--swc-animation-ease-out);
+}
+
+.frame[data-updating] {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}
+
+.captionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100);
+  padding: var(--swc-spacing-100) var(--swc-spacing-300);
+  border-block-start: var(--swc-border-width-100) solid var(--swc-gray-200);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.captionMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-50);
+  font-family: var(--swc-code-font-family-stack);
+}
+
+/* Compact interactive Parts strip */
+.partsLegend {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  padding: var(--swc-spacing-200) var(--swc-spacing-300) var(--swc-spacing-300);
+  border-block-start: var(--swc-border-width-100) solid var(--swc-gray-200);
+  min-inline-size: 0;
+}
+
+.partsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100);
+}
+
+.legendTitle {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.partsStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-75);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  min-block-size: var(--swc-component-height-75);
+  padding: 0 var(--swc-spacing-100) 0 var(--swc-spacing-50);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-extra-large-default);
+  background: var(--swc-background-base-color);
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-75);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .partChip:hover {
+    border-color: var(--swc-gray-500);
+    background: var(--swc-gray-100);
+  }
+}
+
+.partChip[aria-pressed="true"] {
+  border-color: var(--swc-neutral-background-color-selected-default);
+  background: var(--swc-neutral-background-color-selected-default);
+  color: var(--swc-gray-25);
+}
+
+.partChip:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.partChipAbsent {
+  border-style: dashed;
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.partNum {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  border: var(--swc-border-width-100) solid currentColor;
+  border-radius: var(--swc-corner-radius-full);
+  font-size: var(--swc-font-size-50);
+  line-height: 1;
+}
+
+.partChipAbsent .partNum {
+  border-style: dashed;
+}
+
+.partCaption {
+  margin: 0;
+  min-block-size: 1.4em;
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.partCaption strong {
+  color: var(--swc-neutral-content-color-default);
+  margin-inline-end: var(--swc-spacing-50);
+}
+
+/* Configure popover */
+.configPopover {
+  display: grid;
+  gap: var(--swc-spacing-200);
+  padding: var(--swc-spacing-200) var(--swc-spacing-300);
+  min-inline-size: 16rem;
+  max-inline-size: 26rem;
+}
+
+.configPopoverHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-200);
+}
+
+.configPopoverTitle {
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.configGrid {
+  display: grid;
+  gap: var(--swc-spacing-200);
+}
+
+/* Undrawn component layout */
+.undrawnWrap {
+  display: grid;
+  gap: var(--swc-border-width-100);
+  min-inline-size: 0;
+}
+
+.undrawnBanner {
+  display: grid;
+  gap: var(--swc-spacing-200);
+  padding: var(--swc-spacing-300) var(--swc-spacing-400) 0;
+  background: var(--swc-background-base-color);
+}
+
+.undrawnBanner .partsLegend {
+  padding-inline: 0;
+  border-block-start: 0;
+}
+
+@media (forced-colors: active) {
+  .partChip[aria-pressed="true"],
+  .overrideChip {
+    border-color: Highlight;
+  }
+}

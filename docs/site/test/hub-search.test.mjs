@@ -1,6 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import vm from "node:vm";
 import {
   buildHubSearchFeeds,
   CANONICAL_BASE_PATH,
@@ -176,15 +178,141 @@ test("search feeds follow the Hub record contract and exclude archived data", ()
 test("canonical rule routes accept SPEC and MANIFEST identifiers", () => {
   assert.deepEqual(
     resolveCanonicalPath("/spectrum-design-data/spec/rules/manifest-008/"),
-    { scene: "home", detail: "s/rules/MANIFEST-008" },
+    { scene: "spec", view: "rules", rule: "MANIFEST-008" },
   );
   assert.deepEqual(
     resolveCanonicalPath("/spectrum-design-data/spec/rules/SPEC-014/"),
-    { scene: "home", detail: "s/rules/SPEC-014" },
+    { scene: "spec", view: "rules", rule: "SPEC-014" },
   );
   assert.equal(
     resolveCanonicalPath("/spectrum-design-data/not-a-route/"),
     null,
+  );
+});
+
+const notFoundHtml = readFileSync(
+  new URL("../public/404.html", import.meta.url),
+  "utf8",
+);
+const redirectMatch = /<script>([\s\S]*?)<\/script>/.exec(notFoundHtml);
+assert.ok(redirectMatch, "404.html contains its fallback script");
+const redirectScript = new vm.Script(redirectMatch[1], {
+  filename: "docs/site/public/404.html",
+});
+
+function runNotFoundRedirect(pathname, search = "", hash = "") {
+  let destination = null;
+  const context = vm.createContext({
+    URL,
+    URLSearchParams,
+    encodeURIComponent,
+    window: {
+      location: {
+        pathname,
+        search,
+        hash,
+        origin: "https://example.test",
+        replace(value) {
+          destination = value;
+        },
+      },
+    },
+  });
+  redirectScript.runInContext(context);
+  return destination;
+}
+
+test("404 restores unlisted token and registry routes through the URL", () => {
+  const tokenUrl = runNotFoundRedirect(
+    "/spectrum-design-data/tokens/blue-1000/",
+    "?q=blue",
+  );
+  assert.ok(tokenUrl);
+  const restoredToken = new URL(tokenUrl, "https://example.test");
+  assert.equal(restoredToken.pathname, "/spectrum-design-data/");
+  assert.equal(
+    restoredToken.searchParams.get("__p"),
+    "/spectrum-design-data/tokens/blue-1000/?q=blue",
+  );
+
+  const registryUrl = runNotFoundRedirect(
+    "/spectrum-design-data/registry/sizes/xl/",
+  );
+  assert.ok(registryUrl);
+  assert.equal(
+    new URL(registryUrl, "https://example.test").searchParams.get("__p"),
+    "/spectrum-design-data/registry/sizes/xl/",
+  );
+});
+
+test("404 resolves legacy token-file hashes before the file name", () => {
+  const redirect = runNotFoundRedirect(
+    "/spectrum-design-data/tokens/color-aliases/",
+    "",
+    "#accent-color-900",
+  );
+  assert.ok(redirect);
+  assert.equal(
+    new URL(redirect, "https://example.test").searchParams.get("__p"),
+    "/spectrum-design-data/tokens/accent-color-900/",
+  );
+  assert.equal(
+    notFoundHtml.includes('href="/spectrum-design-data/favicon.svg"'),
+    true,
+  );
+  assert.equal(
+    notFoundHtml.includes(
+      'href="/spectrum-design-data/">Go to Spectrum Design Data',
+    ),
+    true,
+  );
+});
+
+test("404 leaves unrelated routes on the not-found page", () => {
+  assert.equal(runNotFoundRedirect("/spectrum-design-data/not-a-route/"), null);
+  assert.equal(runNotFoundRedirect("/spectrum-design-data/tokens/"), null);
+});
+
+test("canonical route resolution preserves query state and article identity", () => {
+  assert.deepEqual(
+    resolveCanonicalPath(
+      "/spectrum-design-data/components/button/",
+      "",
+      "?q=outline&size=l&o.variant=secondary&scheme=dark",
+    ),
+    {
+      scene: "component",
+      component: "button",
+      query: "outline",
+      draw: { size: "l", options: { variant: "secondary" } },
+      colorScheme: "dark",
+    },
+  );
+  assert.deepEqual(
+    resolveCanonicalPath("/spectrum-design-data/articles/using-design-data/"),
+    {
+      scene: "guides",
+      collection: "articles",
+      guide: "using-design-data",
+    },
+  );
+  assert.deepEqual(
+    resolveCanonicalPath("/spectrum-design-data/guides/scenario-a/"),
+    { scene: "guides", guide: "scenario-a" },
+  );
+});
+
+test("legacy token file URLs resolve the hash token before the file slug", () => {
+  assert.deepEqual(
+    resolveCanonicalPath(
+      "/spectrum-design-data/tokens/color-aliases/",
+      "#accent-color-900",
+    ),
+    { scene: "tokens", token: "accent-color-900" },
+  );
+  assert.deepEqual(
+    resolveCanonicalPath("/spectrum-design-data/tokens/ramps/"),
+    { scene: "tokens", view: "ramps" },
   );
 });
 

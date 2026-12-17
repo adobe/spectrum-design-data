@@ -54,6 +54,8 @@ test("generateTokenMarkdown creates valid frontmatter", async (t) => {
           ),
           "source_url should match published URL pattern for token file",
         );
+        t.true(content.endsWith("\n"), "Should end with a newline");
+        t.false(content.endsWith("\n\n"), "Should not end with a blank line");
       }
     }
   } finally {

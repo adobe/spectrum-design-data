@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.1",
   "type": "module",
-  "description": "Spectrum Design Data docs site (11ty)",
+  "description": "Standalone Spectrum Design Data docs site",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/adobe/spectrum-design-data.git"
@@ -15,38 +15,34 @@
   "homepage": "https://github.com/adobe/spectrum-design-data/tree/main/docs/site#readme",
   "author": "Garth Braithwaite <garthdb@gmail.com> (https://garthdb.com/)",
   "engines": {
-    "node": ">=20.x"
+    "node": ">=22.22.0"
   },
   "scripts": {
-    "build": "node scripts/copy-spec.js && eleventy",
-    "start": "node scripts/copy-spec.js && eleventy --serve",
-    "clean": "rimraf ../../site .cache",
-    "generate:tools": "node scripts/generate-tools-page.js"
+    "build": "tsc -b && vite build && node scripts/emit-route-shells.mjs --dir ../../site && node scripts/copy-static-contracts.mjs --dir ../../site",
+    "dev:app": "vite",
+    "lint:app": "tsc -b && eslint app scripts/check-explainers.mjs scripts/copy-static-contracts.mjs scripts/emit-route-shells.mjs scripts/route-shell-path.mjs scripts/verify-site-output.mjs scripts/visual-variants-plugin.mjs && node --disable-warning=ExperimentalWarning scripts/check-explainers.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.mjs && node --disable-warning=ExperimentalWarning scripts/check-explainers.mjs",
+    "clean": "rimraf ../../site dist-app .cache"
   },
   "dependencies": {
-    "@11ty/eleventy": "^3.0.0",
-    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.2",
-    "@adobe/platform-usage": "workspace:*",
-    "@spectrum-css/actionbutton": "^7.2.0",
-    "@spectrum-css/badge": "^6.2.0",
-    "@spectrum-css/icon": "^9.2.0",
-    "@spectrum-css/link": "^7.1.0",
-    "@spectrum-css/page": "^9.1.0",
-    "@spectrum-css/table": "^6.1.0",
-    "@spectrum-css/tokens": "^16.0.2",
-    "@spectrum-css/typography": "^8.1.0",
-    "github-slugger": "^2.0.0",
-    "markdown-it": "^14.0.0",
-    "markdown-it-anchor": "^9.2.0"
+    "@adobe/design-data-visual": "workspace:*",
+    "@adobe/spectrum-wc": "2.0.0-beta.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "autoprefixer": "^10.4.21",
-    "cssnano": "^7.0.1",
+    "@eslint/js": "10.0.1",
+    "@types/node": "^22.15.33",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^10.16.0",
     "marked": "^15.0.12",
-    "postcss": "^8.4.49",
-    "postcss-import": "^16.1.0",
-    "postcss-import-ext-glob": "^2.0.1",
+    "playwright": "^1.65.1",
     "rimraf": "^6.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.3.8",
     "yaml": "^2.9.1"
   }
 }

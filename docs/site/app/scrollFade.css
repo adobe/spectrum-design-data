@@ -1,0 +1,173 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Scrollability affordance fades for all scrollable containers.
+   Opt in declaratively with `data-scroll-fade="y" | "x" | "both"` on the element that scrolls.
+   Uses CSS mask subtraction with `no-clip` (so focus outlines outside the border box stay intact)
+   driven by scroll-driven animations on the scroller's own scroll position (`scroll(self ...)`).
+   When content fits without overflowing, the scroll timeline is inactive and all fade lengths stay 0px.
+   Intentionally not disabled under `prefers-reduced-motion`: the fade tracks static scroll position
+   with no autonomous motion. */
+
+@property --sdd-fade-block-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sdd-fade-block-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sdd-fade-inline-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sdd-fade-inline-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+[data-scroll-fade] {
+  --sdd-scroll-fade-size: var(--swc-spacing-500);
+}
+
+[data-scroll-fade="y"],
+[data-scroll-fade="both"] {
+  scroll-padding-block: var(--sdd-scroll-fade-size);
+}
+
+[data-scroll-fade="x"],
+[data-scroll-fade="both"] {
+  --sdd-fade-dir: right;
+  --sdd-fade-start-pos: 0;
+  --sdd-fade-end-pos: 100%;
+  scroll-padding-inline: var(--sdd-scroll-fade-size);
+}
+
+[dir="ltr"] :is([data-scroll-fade="x"], [data-scroll-fade="both"]) {
+  --sdd-fade-dir: right;
+  --sdd-fade-start-pos: 0;
+  --sdd-fade-end-pos: 100%;
+}
+
+[dir="rtl"] :is([data-scroll-fade="x"], [data-scroll-fade="both"]),
+:is([data-scroll-fade="x"], [data-scroll-fade="both"]):dir(rtl),
+:is([data-scroll-fade="x"], [data-scroll-fade="both"])[dir="rtl"] {
+  --sdd-fade-dir: left;
+  --sdd-fade-start-pos: 100%;
+  --sdd-fade-end-pos: 0;
+}
+
+:is([data-scroll-fade="x"], [data-scroll-fade="both"])[dir="ltr"] {
+  --sdd-fade-dir: right;
+  --sdd-fade-start-pos: 0;
+  --sdd-fade-end-pos: 100%;
+}
+
+@supports (animation-timeline: scroll()) {
+  [data-scroll-fade="y"] {
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to bottom, black, transparent) 0 0 / 100%
+        var(--sdd-fade-block-start) no-repeat no-clip,
+      linear-gradient(to bottom, transparent, black) 0 100% / 100%
+        var(--sdd-fade-block-end) no-repeat no-clip;
+    animation:
+      sdd-reveal-fade-block-start linear both,
+      sdd-hide-fade-block-end linear both;
+    animation-timeline: scroll(self block), scroll(self block);
+    animation-range:
+      0 var(--sdd-scroll-fade-size),
+      calc(100% - var(--sdd-scroll-fade-size)) 100%;
+  }
+
+  [data-scroll-fade="x"] {
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--sdd-fade-dir), black, transparent)
+        var(--sdd-fade-start-pos) 0 / var(--sdd-fade-inline-start) 100%
+        no-repeat no-clip,
+      linear-gradient(to var(--sdd-fade-dir), transparent, black)
+        var(--sdd-fade-end-pos) 0 / var(--sdd-fade-inline-end) 100% no-repeat
+        no-clip;
+    animation:
+      sdd-reveal-fade-inline-start linear both,
+      sdd-hide-fade-inline-end linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0 var(--sdd-scroll-fade-size),
+      calc(100% - var(--sdd-scroll-fade-size)) 100%;
+  }
+
+  [data-scroll-fade="both"] {
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to bottom, black, transparent) 0 0 / 100%
+        var(--sdd-fade-block-start) no-repeat no-clip,
+      linear-gradient(to bottom, transparent, black) 0 100% / 100%
+        var(--sdd-fade-block-end) no-repeat no-clip,
+      linear-gradient(to var(--sdd-fade-dir), black, transparent)
+        var(--sdd-fade-start-pos) 0 / var(--sdd-fade-inline-start) 100%
+        no-repeat no-clip,
+      linear-gradient(to var(--sdd-fade-dir), transparent, black)
+        var(--sdd-fade-end-pos) 0 / var(--sdd-fade-inline-end) 100% no-repeat
+        no-clip;
+    animation:
+      sdd-reveal-fade-block-start linear both,
+      sdd-hide-fade-block-end linear both,
+      sdd-reveal-fade-inline-start linear both,
+      sdd-hide-fade-inline-end linear both;
+    animation-timeline:
+      scroll(self block), scroll(self block), scroll(self inline),
+      scroll(self inline);
+    animation-range:
+      0 var(--sdd-scroll-fade-size),
+      calc(100% - var(--sdd-scroll-fade-size)) 100%,
+      0 var(--sdd-scroll-fade-size),
+      calc(100% - var(--sdd-scroll-fade-size)) 100%;
+  }
+
+  @keyframes sdd-reveal-fade-block-start {
+    from {
+      --sdd-fade-block-start: 0px;
+    }
+
+    to {
+      --sdd-fade-block-start: var(--sdd-scroll-fade-size);
+    }
+  }
+
+  @keyframes sdd-hide-fade-block-end {
+    from {
+      --sdd-fade-block-end: var(--sdd-scroll-fade-size);
+    }
+
+    to {
+      --sdd-fade-block-end: 0px;
+    }
+  }
+
+  @keyframes sdd-reveal-fade-inline-start {
+    from {
+      --sdd-fade-inline-start: 0px;
+    }
+
+    to {
+      --sdd-fade-inline-start: var(--sdd-scroll-fade-size);
+    }
+  }
+
+  @keyframes sdd-hide-fade-inline-end {
+    from {
+      --sdd-fade-inline-end: var(--sdd-scroll-fade-size);
+    }
+
+    to {
+      --sdd-fade-inline-end: 0px;
+    }
+  }
+}

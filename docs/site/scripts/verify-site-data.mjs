@@ -128,7 +128,7 @@ function assertFeedContract(feed, label, provenance, tokensVersion, seen) {
     assert.equal(
       record.content.includes("#studio"),
       false,
-      `${label}: studio route`,
+      `${label}: legacy route`,
     );
     assert.equal(
       /<\/?(?:p|div|h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|pre|code|a|strong|em|blockquote|hr|section)\b[^>]*>/i.test(

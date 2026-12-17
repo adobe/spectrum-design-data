@@ -9,6 +9,12 @@ export const CANONICAL_BASE_PATH = "/spectrum-design-data";
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const RULE = /^(?:SPEC|MANIFEST)-\d{3}$/;
 const TOKEN_VIEWS = new Set(["ramps", "scale", "type", "graph"]);
+const COMPONENT_SECTIONS = new Set([
+  "drawing",
+  "options",
+  "accessibility",
+  "guidelines",
+]);
 const MAX_TITLE_LENGTH = 80;
 const MAX_CONTENT_LENGTH = 8000;
 
@@ -28,66 +34,181 @@ const HTML_ENTITIES = {
   "&ldquo;": "“",
 };
 
-function resolveRegistryPath([file, term]) {
-  if (!file || !SLUG.test(file)) return { scene: "home", detail: "v" };
-  return {
-    scene: "home",
-    detail: term && SLUG.test(term) ? `v/${file}/${term}` : `v/${file}`,
-  };
+function compact(value) {
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([, item]) =>
+        item !== undefined &&
+        item !== "" &&
+        !(
+          typeof item === "object" &&
+          item !== null &&
+          Object.keys(item).length === 0
+        ),
+    ),
+  );
 }
 
-function resolveGuidePath([slug]) {
-  return { scene: "home", detail: slug && SLUG.test(slug) ? `g/${slug}` : "g" };
+function optionValue(value) {
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return /^-?\d+(?:\.\d+)?$/.test(value) ? Number(value) : value;
 }
 
-// Maps canonical and legacy path segments to the scene and detail values consumed by the site router.
-const SECTION_ROUTES = {
-  components: ([slug]) => ({
-    scene: "component",
-    detail: slug && SLUG.test(slug) ? `c/${slug}` : "",
-  }),
-  tokens: ([slug], hash) => {
-    if (slug && TOKEN_VIEWS.has(slug))
-      return { scene: "tokens", detail: `t?view=${slug}` };
-    if (slug && SLUG.test(slug))
-      return { scene: "tokens", detail: `t/${slug}` };
-    if (hash && SLUG.test(hash))
-      return { scene: "tokens", detail: `t/${hash}` };
-    return { scene: "tokens", detail: "" };
-  },
-  "s2-tokens-viewer": (_rest, hash) => ({
-    scene: "tokens",
-    detail: hash && SLUG.test(hash) ? `t/${hash}` : "",
-  }),
-  "s2-visualizer": () => ({ scene: "tokens", detail: "t?view=graph" }),
-  registry: resolveRegistryPath,
-  vocabulary: resolveRegistryPath,
-  articles: resolveGuidePath,
-  guides: resolveGuidePath,
-  tools: () => ({ scene: "home", detail: "g" }),
-  "platform-alignment": () => ({ scene: "home", detail: "p" }),
-  "release-timeline": () => ({ scene: "home", detail: "p?view=releases" }),
-  ai: ([slug]) => {
-    if (slug === "skill") return { scene: "ai", detail: "ai/?install=skill" };
-    if (slug && SLUG.test(slug)) return { scene: "ai", detail: `ai/${slug}` };
-    return { scene: "ai", detail: "" };
-  },
-  spec: ([first, second]) => {
-    if (first === "rules") {
-      const rule = second ? second.toUpperCase() : "";
-      return {
-        scene: "home",
-        detail: RULE.test(rule) ? `s/rules/${rule}` : "s/rules",
-      };
+function locationForPath(parts, hash, params) {
+  const [section, first, second] = parts;
+
+  if (section === "components") {
+    if (first && !SLUG.test(first)) return null;
+    const options = Object.fromEntries(
+      [...params]
+        .filter(([key]) => key.startsWith("o."))
+        .map(([key, value]) => [key.slice(2), optionValue(value)]),
+    );
+    const guideline = Number(params.get("g"));
+    const sectionValue = params.get("sec");
+    const draw = compact({
+      size: params.get("size") ?? undefined,
+      scale:
+        params.get("scale") === "desktop" || params.get("scale") === "mobile"
+          ? params.get("scale")
+          : undefined,
+      state: params.get("state") ?? undefined,
+      options: Object.keys(options).length ? options : undefined,
+    });
+    return compact({
+      scene: "component",
+      component: first,
+      part: params.get("part") ?? second,
+      query: params.get("q") ?? undefined,
+      guideline:
+        params.has("g") && Number.isInteger(guideline) ? guideline : undefined,
+      archived: params.get("arch") === "1" ? true : undefined,
+      section:
+        sectionValue && COMPONENT_SECTIONS.has(sectionValue)
+          ? sectionValue
+          : undefined,
+      draw: Object.keys(draw).length ? draw : undefined,
+    });
+  }
+
+  if (section === "tokens") {
+    const decodedHash = String(hash ?? "").replace(/^#/, "");
+    let hashToken = decodedHash;
+    try {
+      hashToken = decodeURIComponent(decodedHash);
+    } catch {
+      hashToken = "";
     }
-    if (first === "schemas") return { scene: "home", detail: "s/schemas" };
-    if (first && SLUG.test(first))
-      return { scene: "home", detail: `s/${first}` };
-    return { scene: "home", detail: "s" };
-  },
-};
+    const hashNamesToken = Boolean(hashToken && SLUG.test(hashToken));
+    const pathView =
+      !hashNamesToken && first && TOKEN_VIEWS.has(first) ? first : undefined;
+    const token = hashNamesToken ? hashToken : pathView ? undefined : first;
+    if (token && !SLUG.test(token)) return null;
+    const viewParam = params.get("view");
+    const view = TOKEN_VIEWS.has(viewParam) ? viewParam : pathView;
+    const filter = compact({
+      query: params.get("q") ?? undefined,
+      job: params.get("job") ?? undefined,
+      kind: params.get("kind") ?? undefined,
+      tier: params.get("tier") ?? undefined,
+      component: params.get("comp") ?? undefined,
+      includePrivate: params.get("priv") === "1" ? true : undefined,
+      deprecated: params.get("dep") === "1" ? true : undefined,
+    });
+    return compact({
+      scene: "tokens",
+      token,
+      view: view ?? pathView,
+      filter: Object.keys(filter).length ? filter : undefined,
+    });
+  }
 
-export function resolveCanonicalPath(pathname, hash = "") {
+  if (section === "registry" || section === "vocabulary") {
+    if (first && !SLUG.test(first)) return null;
+    if (second && !SLUG.test(second)) return null;
+    return compact({ scene: "vocab", file: first, term: second });
+  }
+
+  if (section === "platform-alignment") return { scene: "platforms" };
+  if (section === "release-timeline") {
+    return compact({
+      scene: "platforms",
+      view: "releases",
+      release: params.get("r") ?? undefined,
+    });
+  }
+
+  if (section === "guides" || section === "articles") {
+    if (first && !SLUG.test(first)) return null;
+    return compact({
+      scene: "guides",
+      collection: section === "articles" ? "articles" : undefined,
+      guide: first,
+    });
+  }
+
+  if (section === "tools") return { scene: "guides" };
+  if (section === "s2-tokens-viewer") {
+    const token = String(hash ?? "").replace(/^#/, "");
+    return token && SLUG.test(token)
+      ? { scene: "tokens", token }
+      : { scene: "tokens" };
+  }
+  if (section === "s2-visualizer") {
+    return { scene: "tokens", view: "graph" };
+  }
+
+  if (section === "ai") {
+    if (first && !SLUG.test(first)) return null;
+    if (first === "skill") {
+      return { scene: "ai", install: "skill" };
+    }
+    const installParam = params.get("install");
+    return compact({
+      scene: "ai",
+      client: first,
+      install:
+        installParam === "plugin" || installParam === "skill"
+          ? installParam
+          : undefined,
+    });
+  }
+
+  if (section === "spec") {
+    if (!first) return { scene: "spec" };
+    if (first === "rules") {
+      const rule = second?.toUpperCase();
+      const severity = params.get("sev");
+      const chapter = params.get("ch");
+      return compact({
+        scene: "spec",
+        view: "rules",
+        rule: rule && RULE.test(rule) ? rule : undefined,
+        query: params.get("q") ?? undefined,
+        severity:
+          severity === "error" || severity === "warning" || severity === "info"
+            ? severity
+            : undefined,
+        chapter: chapter && SLUG.test(chapter) ? chapter : undefined,
+      });
+    }
+    if (first === "schemas") {
+      return compact({
+        scene: "spec",
+        view: "schemas",
+        query: params.get("q") ?? undefined,
+      });
+    }
+    if (!SLUG.test(first)) return null;
+    return { scene: "spec", chapter: first };
+  }
+
+  return null;
+}
+
+/** @returns {import("../app/location.ts").QbLocation | null} */
+export function resolveCanonicalPath(pathname, hash = "", search = "") {
   const normalized = String(pathname ?? "").replace(/\/index\.html$/, "/");
   let rel = normalized;
   if (
@@ -96,12 +217,22 @@ export function resolveCanonicalPath(pathname, hash = "") {
   ) {
     rel = rel.slice(CANONICAL_BASE_PATH.length);
   }
-  const parts = rel.split("/").filter(Boolean);
-  if (parts.length === 0) return { scene: "home", detail: "" };
-  const resolver = SECTION_ROUTES[parts[0]];
-  if (!resolver) return null;
-  const cleanHash = String(hash ?? "").replace(/^#/, "");
-  return resolver(parts.slice(1), cleanHash);
+  let parts;
+  try {
+    parts = rel.split("/").filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return null;
+  }
+  const params = new URLSearchParams(String(search ?? "").replace(/^\?/, ""));
+  const location =
+    parts.length === 0
+      ? { scene: "home" }
+      : locationForPath(parts, String(hash ?? "").replace(/^#/, ""), params);
+  if (!location) return null;
+  const scheme = params.get("scheme");
+  return scheme === "light" || scheme === "dark"
+    ? { ...location, colorScheme: scheme }
+    : location;
 }
 
 function decodeEntities(text) {

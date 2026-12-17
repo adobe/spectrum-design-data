@@ -1,0 +1,28 @@
+<!-- Copyright 2026 Adobe. All rights reserved. -->
+
+# Spectrum Design Data
+
+> Spectrum's machine-readable design tokens, component blueprints, shared registry, and Design Data Specification.
+
+The site is built from the current `adobe/spectrum-design-data` repository. Its provenance page shows the commit used for each build.
+
+## Reference
+
+- [Overview](https://opensource.adobe.com/spectrum-design-data/)
+- [Components](https://opensource.adobe.com/spectrum-design-data/components/)
+- [Tokens](https://opensource.adobe.com/spectrum-design-data/tokens/)
+- [Registry](https://opensource.adobe.com/spectrum-design-data/registry/)
+- [Platform alignment](https://opensource.adobe.com/spectrum-design-data/platform-alignment/)
+- [Release timeline](https://opensource.adobe.com/spectrum-design-data/release-timeline/)
+- [Guides and articles](https://opensource.adobe.com/spectrum-design-data/guides/)
+- [AI setup](https://opensource.adobe.com/spectrum-design-data/ai/)
+- [Design Data Specification](https://opensource.adobe.com/spectrum-design-data/spec/)
+
+## Machine-readable resources
+
+- [Search index](https://opensource.adobe.com/spectrum-design-data/search-hub.json)
+- [Token search index](https://opensource.adobe.com/spectrum-design-data/search-hub-tokens.json)
+- [Sitemap](https://opensource.adobe.com/spectrum-design-data/sitemap.xml)
+- [JSON Schemas](https://opensource.adobe.com/spectrum-design-data/schemas/)
+- [Version 0 JSON Schemas](https://opensource.adobe.com/spectrum-design-data/schemas/v0/)
+- [Markdown copies](https://opensource.adobe.com/spectrum-design-data/md/README.md)

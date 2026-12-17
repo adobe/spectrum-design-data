@@ -1,0 +1,67 @@
+<!-- Copyright 2026 Adobe. All rights reserved. -->
+<!doctype html>
+<html lang="en" class="swc-theme swc-theme--light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="API documentation, design tokens, and registry for Spectrum, Adobe's design system."
+    />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link
+      rel="canonical"
+      href="https://opensource.adobe.com/spectrum-design-data/"
+    />
+    <title>Spectrum Design Data</title>
+    <script>
+      (() => {
+        const basePath = "/spectrum-design-data/";
+        const params = new URLSearchParams(window.location.search);
+        const originalPath = params.get("__p");
+        if (!originalPath) return;
+
+        const target = new URL(originalPath, window.location.origin);
+        if (
+          target.origin !== window.location.origin ||
+          !target.pathname.startsWith(basePath)
+        ) {
+          window.history.replaceState(window.history.state, "", basePath);
+          return;
+        }
+
+        target.searchParams.delete("__p");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${target.pathname}${target.search}${target.hash}`,
+        );
+      })();
+      (() => {
+        const params = new URLSearchParams(window.location.search);
+        let scheme = params.get("scheme");
+        if (scheme !== "light" && scheme !== "dark") {
+          try {
+            scheme = window.localStorage.getItem("sdd:quiet-blueprint:scheme");
+          } catch {
+            scheme = null;
+          }
+        }
+        const resolvedScheme = scheme === "dark" ? "dark" : "light";
+        document.documentElement.classList.add("swc-theme");
+        document.documentElement.classList.toggle(
+          "swc-theme--light",
+          resolvedScheme === "light",
+        );
+        document.documentElement.classList.toggle(
+          "swc-theme--dark",
+          resolvedScheme === "dark",
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/app/main.tsx"></script>
+  </body>
+</html>

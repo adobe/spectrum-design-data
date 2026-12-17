@@ -1,0 +1,36 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+}
+
+.backButton {
+  flex: none;
+}
+
+.footerBar {
+  inline-size: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-200);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-100);
+}
+
+.position {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.commit {
+  margin-inline-start: auto;
+}

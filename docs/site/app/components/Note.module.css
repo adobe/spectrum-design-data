@@ -1,0 +1,39 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* A rule on the inline-start edge marks the note. There is no tinted fill. */
+
+.note {
+  display: grid;
+  gap: var(--swc-spacing-75);
+  padding-block: var(--swc-spacing-75);
+  padding-inline-start: var(--swc-spacing-300);
+  border-inline-start: var(--swc-border-width-200) solid;
+  font-size: var(--swc-font-size-100);
+  line-height: var(--swc-line-height-200);
+}
+
+.notice {
+  border-inline-start-color: var(--swc-notice-visual-color);
+}
+
+.info {
+  border-inline-start-color: var(--swc-informative-visual-color);
+}
+
+.lead {
+  margin: 0;
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.body {
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.body > p {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  .note {
+    border-inline-start-color: CanvasText;
+  }
+}

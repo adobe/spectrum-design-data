@@ -1,0 +1,291 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Long-form reading: one column at 68ch, body M, the sheet's hairlines for tables, and mono for
+   code. Element selectors stay under .longform so nothing leaks into other variations. */
+
+.longform {
+  max-inline-size: 68ch;
+  min-inline-size: 0;
+  color: var(--swc-neutral-content-color-default);
+  font-size: var(--swc-body-size-m);
+  line-height: var(--swc-body-line-height);
+}
+
+.longform > :first-child {
+  margin-block-start: 0;
+}
+
+.longform h2,
+.longform h3,
+.longform h4 {
+  margin: var(--swc-spacing-600) 0 var(--swc-spacing-200);
+  font-weight: var(--swc-heading-sans-serif-font-weight);
+  line-height: var(--swc-heading-line-height);
+  scroll-margin-block-start: var(--swc-spacing-400);
+  text-wrap: balance;
+}
+
+.longform h2 {
+  font-size: var(--swc-heading-size-xs);
+}
+
+.longform h3 {
+  margin-block-start: var(--swc-spacing-500);
+  font-size: var(--swc-title-size-m);
+}
+
+.longform h4 {
+  font-size: var(--swc-title-size-s);
+}
+
+.longform h2:focus,
+.longform h3:focus {
+  outline: none;
+}
+
+.longform p,
+.longform ul,
+.longform ol,
+.longform blockquote {
+  margin: 0 0 var(--swc-spacing-300);
+}
+
+.longform ul,
+.longform ol {
+  padding-inline-start: var(--swc-spacing-500);
+}
+
+.longform li + li {
+  margin-block-start: var(--swc-spacing-75);
+}
+
+.longform a {
+  color: var(--swc-accent-content-color-default);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+  border-radius: var(--swc-corner-radius-small-default);
+}
+
+@media (hover: hover) {
+  .longform a:hover {
+    color: var(--swc-accent-content-color-hover);
+    text-decoration: underline;
+  }
+}
+
+.longform a:focus-visible,
+.longform :global(.qb-rule):focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.longform a[target="_blank"]::after {
+  content: " ↗";
+  font-size: 0.8em;
+}
+
+.longform code {
+  padding: 0 var(--swc-spacing-50);
+  border-radius: var(--swc-corner-radius-small-default);
+  background: var(--swc-background-layer-1-color);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: 0.875em;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.longform pre {
+  margin: 0;
+  padding: var(--swc-spacing-300);
+  overflow-x: auto;
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+  font-size: var(--swc-font-size-75);
+  line-height: var(--swc-line-height-200);
+}
+
+.longform pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+/* Copy sits in its own column beside the code, so short snippets stay one line tall and long
+   lines scroll without running under the button. */
+.codeFrame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  margin: 0 0 var(--swc-spacing-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+}
+
+.codeCopy {
+  padding: var(--swc-spacing-100);
+}
+
+.longform blockquote {
+  padding-inline-start: var(--swc-spacing-300);
+  border-inline-start: var(--swc-border-width-200) solid var(--swc-gray-300);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+/* Upstream section breaks become space, not a rule: the next heading already marks the change. */
+.longform hr {
+  margin: var(--swc-spacing-300) 0 0;
+  border: 0;
+}
+
+.longform :global(.qb-table-wrap) {
+  max-inline-size: 100%;
+  margin: 0 0 var(--swc-spacing-300);
+  overflow-x: auto;
+  border-radius: var(--swc-corner-radius-small-default);
+}
+
+.longform :global(.qb-table-wrap):focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.longform table {
+  min-inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--swc-font-size-100);
+  line-height: var(--swc-line-height-200);
+}
+
+.longform th,
+.longform td {
+  padding: var(--swc-spacing-100) var(--swc-spacing-200);
+  border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+  text-align: start;
+  vertical-align: top;
+}
+
+.longform th:first-child,
+.longform td:first-child {
+  padding-inline-start: 0;
+}
+
+.longform thead th {
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+  white-space: nowrap;
+}
+
+.longform table code {
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* Upstream diagrams are light-gray Figma exports, so they sit on a white plate in both themes. */
+.plate {
+  margin: var(--swc-spacing-400) 0;
+  padding: var(--swc-spacing-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-transparent-white-1000);
+}
+
+.plate img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+.longform figcaption {
+  margin-block-start: var(--swc-spacing-200);
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-size: var(--swc-font-size-75);
+}
+
+.longform :global(.qb-rule) {
+  padding: 0 var(--swc-spacing-50);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-small-default);
+  background: none;
+  color: var(--swc-accent-content-color-default);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: 0.8em;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .longform :global(.qb-rule):hover {
+    border-color: var(--swc-accent-content-color-default);
+  }
+}
+
+/* On this page */
+
+.contents {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  font-size: var(--swc-font-size-100);
+}
+
+.contentsTitle {
+  margin: 0;
+  font-size: var(--swc-detail-size-xs);
+  font-weight: var(--swc-detail-sans-serif-strong-font-weight);
+  line-height: var(--swc-detail-line-height);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--swc-detail-color);
+}
+
+.contents ol {
+  display: grid;
+  gap: var(--swc-spacing-75);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--swc-component-height-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+  text-decoration: none;
+  border-radius: var(--swc-corner-radius-small-default);
+}
+
+@media (hover: hover) {
+  .contents a:hover {
+    color: var(--swc-neutral-content-color-default);
+    text-decoration: underline;
+  }
+}
+
+.contents a:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.contentsSub {
+  padding-inline-start: var(--swc-spacing-300);
+}
+
+@media (forced-colors: active) {
+  .longform a,
+  .longform :global(.qb-rule) {
+    color: LinkText;
+  }
+
+  .plate {
+    forced-color-adjust: none;
+  }
+}
+
+/* The plate is white in both themes, so its caption keeps dark ink. */
+.longform .plate figcaption {
+  color: var(--swc-transparent-black-800);
+}

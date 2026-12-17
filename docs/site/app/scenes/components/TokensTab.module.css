@@ -1,0 +1,207 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.wrap {
+  display: grid;
+  gap: var(--swc-spacing-200);
+  min-inline-size: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100) var(--swc-spacing-200);
+}
+
+.toolbarLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--swc-spacing-100);
+}
+
+.toolbarRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-100);
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  min-block-size: var(--swc-component-height-75);
+  padding: 0 var(--swc-spacing-100);
+  border: var(--swc-border-width-100) solid
+    var(--swc-accent-content-color-default);
+  border-radius: var(--swc-corner-radius-extra-large-default);
+  background: var(--swc-accent-subtle-background-color-default);
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-75);
+  cursor: pointer;
+}
+
+.filterChip:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.diffBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-100);
+}
+
+.openGroups {
+  display: grid;
+  gap: var(--swc-spacing-300);
+  min-inline-size: 0;
+}
+
+.openGroup {
+  display: grid;
+  gap: var(--swc-spacing-75);
+  min-inline-size: 0;
+}
+
+.partSubhead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--swc-spacing-75);
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.partCount {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-50);
+  font-weight: var(--swc-regular-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.partAccordion {
+  margin-inline: calc(var(--swc-spacing-200) * -1);
+}
+
+.partGroupLabel {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--swc-spacing-100);
+}
+
+.partGroupBody {
+  padding-block-end: var(--swc-spacing-200);
+}
+
+/* Fixed shares, so the part tables stacked on one page keep the same column edges instead of
+   each sizing to its own longest value. */
+.specTable {
+  table-layout: fixed;
+}
+
+.propName {
+  overflow-wrap: break-word;
+}
+
+.tokenCol,
+.tokenCell {
+  inline-size: 42%;
+}
+
+.tokenBtn {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.valueCol,
+.valueCell {
+  inline-size: 26%;
+  overflow-wrap: break-word;
+}
+
+.specTable .valueCell {
+  white-space: normal;
+}
+
+/* Below 48rem the shared table stacks its cells (qb.module.css), so the value cell drops its fixed
+   share and the table sizes to its content as before. */
+@container qb (max-width: 47.99rem) {
+  .specTable {
+    table-layout: auto;
+  }
+
+  .specTable .valueCell {
+    inline-size: auto;
+    white-space: nowrap;
+  }
+}
+
+.valueMain {
+  display: inline-flex;
+  align-items: center;
+}
+
+.rowChanged {
+  background: color-mix(
+    in srgb,
+    var(--swc-accent-background-color-default) 8%,
+    transparent
+  );
+}
+
+.rowRemoved {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.diffTag {
+  display: inline-block;
+  margin-inline-start: var(--swc-spacing-75);
+  padding: 0 var(--swc-spacing-75);
+  border-radius: var(--swc-corner-radius-small-default);
+  background: color-mix(
+    in srgb,
+    var(--swc-accent-background-color-default) 14%,
+    transparent
+  );
+  color: var(--swc-accent-content-color-default);
+  font-size: var(--swc-font-size-50);
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.diffPrev {
+  display: block;
+  margin-block-start: var(--swc-spacing-25);
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-50);
+}
+
+.removedWrap {
+  display: grid;
+  gap: var(--swc-spacing-100);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (forced-colors: active) {
+  .filterChip {
+    border-color: Highlight;
+  }
+}

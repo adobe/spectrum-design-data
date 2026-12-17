@@ -1,11 +1,11 @@
 # Generated Markdown Documentation
 
-This directory contains auto-generated markdown files created from:
+This directory contains generated Markdown files created from:
 
-- Design tokens (`@adobe/spectrum-tokens`)
-- Component schemas (`@adobe/spectrum-component-api-schemas`)
-- Design system registry (`@adobe/design-system-registry`)
-- Site pages (copied from `docs/site/src/pages/`, e.g. the AI page)
+- Canonical design tokens and components in `packages/design-data/`
+- Component API schemas in `packages/component-schemas/`
+- Registry data in `packages/design-data/registry/`
+- Site pages in `docs/site/src/pages/`, including the AI setup guide
 
 **DO NOT EDIT THESE FILES MANUALLY**
 
@@ -18,5 +18,5 @@ Run: `moon run markdown-generator:generate`
 
 These files are used by:
 
-- The 11ty documentation site (`docs/site`)
-- Internal Adobe chatbot for design system queries
+- The Spectrum Design Data site (`docs/site`), served under `/md/`
+- The internal Adobe chatbot and the `docs-markdown` branch

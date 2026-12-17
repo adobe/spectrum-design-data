@@ -1,0 +1,164 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Keyboard shortcut keycap component adapted from Adobe-Prototype/spectrum-sdk shortcut.css
+   onto Spectrum Web Components (--swc-*) tokens. */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  flex-shrink: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: inherit;
+  user-select: none;
+}
+
+.sep {
+  font-size: 0.6875rem;
+  color: var(--swc-neutral-subdued-content-color-default);
+  padding-inline: 0.0625rem;
+}
+
+/* Plain variant */
+
+.root[data-variant="plain"] {
+  gap: var(--swc-spacing-50);
+  color: var(--swc-gray-600);
+  font-weight: var(--swc-regular-font-weight);
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.root[data-variant="plain"][data-size="S"] {
+  font-size: 0.6875rem;
+}
+
+.root[data-variant="plain"][data-size="M"] {
+  font-size: var(--swc-font-size-75);
+}
+
+.root[data-variant="plain"][data-size="L"] {
+  font-size: var(--swc-font-size-100);
+}
+
+.root[data-variant="plain"] .cap {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Subtle variant (palette triggers, command rows, filter chips, footers) */
+
+.root[data-variant="subtle"] .cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--swc-corner-radius-100);
+  background-color: light-dark(
+    var(--swc-transparent-black-75),
+    var(--swc-transparent-white-75)
+  );
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-family: inherit;
+  font-weight: var(--swc-medium-font-weight);
+  line-height: 1;
+}
+
+.root[data-variant="subtle"][data-size="S"] .cap {
+  block-size: 1.125rem;
+  min-inline-size: 1.125rem;
+  padding-inline: var(--swc-spacing-75);
+  font-size: 0.6875rem;
+}
+
+.root[data-variant="subtle"][data-size="M"] .cap {
+  block-size: 1.25rem;
+  min-inline-size: 1.25rem;
+  padding-inline: 0.3125rem;
+  font-size: 0.6875rem;
+}
+
+.root[data-variant="subtle"][data-size="L"] .cap {
+  block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+  padding-inline: 0.375rem;
+  font-size: var(--swc-font-size-75);
+}
+
+/* Keycap variant (3D recessed well + cap) */
+
+.root[data-variant="keycap"][data-size="S"] {
+  --qb-kbd-cap-h: 1.125rem;
+  --qb-kbd-cap-font: 0.6875rem;
+}
+
+.root[data-variant="keycap"][data-size="M"] {
+  --qb-kbd-cap-h: 1.375rem;
+  --qb-kbd-cap-font: var(--swc-font-size-75);
+}
+
+.root[data-variant="keycap"][data-size="L"] {
+  --qb-kbd-cap-h: 1.75rem;
+  --qb-kbd-cap-font: var(--swc-font-size-100);
+}
+
+.well {
+  position: relative;
+  display: inline-flex;
+  padding-block-end: var(--swc-border-width-200);
+  border-radius: var(--swc-corner-radius-100);
+  background-color: var(--swc-gray-300);
+  box-shadow: inset 0 0 0 1px
+    light-dark(
+      var(--swc-transparent-black-100),
+      var(--swc-transparent-white-100)
+    );
+}
+
+.root[data-variant="keycap"] .cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--qb-kbd-cap-h, 1.375rem);
+  block-size: var(--qb-kbd-cap-h, 1.375rem);
+  padding-inline: 0.375rem;
+  box-sizing: border-box;
+  border-radius: inherit;
+  font-family: inherit;
+  font-size: var(--qb-kbd-cap-font, var(--swc-font-size-75));
+  font-weight: var(--swc-medium-font-weight);
+  line-height: 1;
+  background-color: var(--swc-background-layer-2-color);
+  color: var(--swc-neutral-content-color-default);
+  box-shadow: inset 0 0 0 1px
+    light-dark(
+      var(--swc-transparent-black-200),
+      var(--swc-transparent-white-200)
+    );
+}
+
+@media (forced-colors: active) {
+  .root[data-variant="subtle"] .cap {
+    background-color: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonBorder;
+  }
+
+  .well {
+    background-color: ButtonBorder;
+    box-shadow: none;
+  }
+
+  .root[data-variant="keycap"] .cap {
+    background-color: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonBorder;
+    box-shadow: none;
+  }
+}

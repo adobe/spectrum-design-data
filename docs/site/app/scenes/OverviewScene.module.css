@@ -1,0 +1,30 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Start here: four role cells in one row from 64rem; they stack below. */
+
+.start {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-200);
+}
+
+.startRole {
+  margin: 0;
+  font-size: var(--swc-title-size-m);
+  font-weight: var(--swc-bold-font-weight);
+  line-height: var(--swc-title-line-height);
+}
+
+.startBody {
+  margin: 0;
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.start button {
+  justify-self: start;
+}
+
+@container qb (min-width: 64rem) {
+  .start.start {
+    grid-column: span 3;
+  }
+}

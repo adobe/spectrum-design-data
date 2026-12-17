@@ -1,0 +1,247 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Guides and tools: index schedules for guides, packages, and web tools, plus a 68ch reader view
+   with a sticky On this page aside on the end side at 64rem and up. */
+
+.sectionContent {
+  display: grid;
+  gap: var(--swc-spacing-300);
+}
+
+.guideCell {
+  display: grid;
+  gap: var(--swc-spacing-50);
+  min-inline-size: 0;
+}
+
+.guideLink,
+.toolLink,
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--swc-component-height-75);
+}
+
+.guideLink {
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.guideDesc,
+.subdued {
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.kindTag {
+  color: var(--swc-neutral-subdued-content-color-default);
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.installStack {
+  display: grid;
+  gap: var(--swc-spacing-50);
+  min-inline-size: 0;
+}
+
+.channelRow {
+  display: inline-flex;
+  align-items: center;
+}
+
+.channelLabel {
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.installCell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-75) var(--swc-spacing-100);
+  min-inline-size: 0;
+}
+
+.installCode {
+  max-inline-size: 38ch;
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-50);
+  white-space: nowrap;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--swc-component-height-75);
+}
+
+.statusCell {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* Reader layout */
+
+.readerLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "contents"
+    "body"
+    "pager";
+  gap: var(--swc-border-width-100);
+}
+
+.readerLayoutSolo {
+  grid-template-areas:
+    "head"
+    "body"
+    "pager";
+}
+
+.readerHead {
+  grid-area: head;
+}
+
+.readerContents {
+  grid-area: contents;
+}
+
+.readerBody {
+  grid-area: body;
+}
+
+.readerPager {
+  grid-area: pager;
+}
+
+.readerInner {
+  max-inline-size: 68ch;
+  margin-inline: auto;
+  min-inline-size: 0;
+}
+
+.headStack {
+  display: grid;
+  gap: var(--swc-spacing-200);
+}
+
+.headMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-100) var(--swc-spacing-300);
+}
+
+.backButton {
+  gap: var(--swc-spacing-75);
+}
+
+.readerTitle {
+  margin: 0;
+  font-size: var(--swc-heading-size-m);
+  font-weight: var(--swc-heading-sans-serif-font-weight);
+  line-height: var(--swc-heading-line-height);
+  text-wrap: balance;
+}
+
+.readerDesc {
+  margin: 0;
+  font-size: var(--swc-body-size-m);
+  line-height: var(--swc-body-line-height);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.readerCaption {
+  margin: 0;
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+  overflow-wrap: anywhere;
+}
+
+.contentsSticky {
+  display: grid;
+  align-content: start;
+}
+
+.pagerNav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-spacing-300);
+}
+
+.pagerSlot {
+  display: grid;
+  justify-items: start;
+  gap: var(--swc-spacing-50);
+  min-inline-size: 0;
+}
+
+.pagerLabel {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.pagerButton {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--swc-component-height-75);
+  font-weight: var(--swc-bold-font-weight);
+}
+
+@container qb (min-width: 40rem) {
+  .pagerNav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pagerNext {
+    justify-items: end;
+    text-align: end;
+  }
+
+  .pagerNext .pagerButton {
+    text-align: end;
+  }
+}
+
+@container qb (min-width: 64rem) {
+  /* On this page sits on the end side at the Specification aside's width, so both readers match. */
+  .readerLayout:not(.readerLayoutSolo) {
+    grid-template-columns: minmax(0, 1fr) var(--qb-aside-width);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "head contents"
+      "body contents"
+      "pager contents";
+  }
+
+  .contentsSticky {
+    position: sticky;
+    inset-block-start: var(--swc-spacing-400);
+    max-block-size: calc(100dvh - var(--swc-spacing-400) * 2);
+    overflow-y: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .guideLink:focus-visible,
+  .toolLink:focus-visible,
+  .backButton:focus-visible,
+  .pagerButton:focus-visible {
+    outline: var(--swc-focus-indicator-thickness) solid Highlight;
+    outline-offset: var(--swc-focus-ring-gap);
+  }
+}

@@ -1,0 +1,748 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Platforms sheet: platform alignment and release history on the Quiet blueprint hairline grid. */
+
+.headAside {
+  display: flex;
+  align-items: center;
+}
+
+.intro {
+  margin: 0;
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-size: var(--swc-body-size-s);
+  line-height: var(--swc-line-height-200);
+}
+
+.introStrong {
+  color: var(--swc-neutral-content-color-default);
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.subSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100) var(--swc-spacing-300);
+  margin: 0 0 var(--swc-spacing-300);
+}
+
+.subHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  margin: 0;
+  font-size: var(--swc-heading-size-xs);
+  font-weight: var(--swc-heading-sans-serif-font-weight);
+  line-height: var(--swc-heading-line-height);
+}
+
+.subHeadingSmall {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  margin: var(--swc-spacing-300) 0 var(--swc-spacing-200);
+  font-size: var(--swc-title-size-s);
+  font-weight: var(--swc-bold-font-weight);
+  line-height: var(--swc-line-height-200);
+}
+
+.metaMono {
+  margin: 0;
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.subdued {
+  margin: 0;
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-size: var(--swc-body-size-s);
+  line-height: var(--swc-line-height-200);
+}
+
+.noteAfter {
+  margin: var(--swc-spacing-200) 0 0;
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-size: var(--swc-font-size-75);
+  line-height: var(--swc-line-height-200);
+}
+
+.notMeasured {
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-style: italic;
+}
+
+.cellValueStrong {
+  font-weight: var(--swc-bold-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.cellValueSub {
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-size: var(--swc-font-size-75);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Metric and stat card grids (transparent gap exposes .sheet's hairline layer) */
+
+.metricBand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+}
+
+.statBand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+}
+
+.pairBand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+}
+
+@container qb (min-width: 40rem) {
+  .metricBand {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .statBand {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container qb (min-width: 64rem) {
+  .statBand {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pairBand {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.metricCell {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-100);
+}
+
+.metricLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-100);
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.metricValue {
+  margin: 0;
+  font-size: var(--swc-heading-size-xs);
+  font-weight: var(--swc-heading-sans-serif-font-weight);
+  line-height: var(--swc-heading-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.metricTrack {
+  inline-size: 100%;
+  block-size: var(--swc-spacing-50);
+  border-radius: var(--swc-corner-radius-small-default);
+  background: var(--swc-gray-200);
+  overflow: hidden;
+}
+
+.metricFill {
+  block-size: 100%;
+  background: var(--swc-neutral-visual-color);
+}
+
+.metricSub {
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rich metric-bar tables (middle-aligned rows) */
+
+.richTable table tbody th,
+.richTable table tbody td {
+  vertical-align: middle;
+}
+
+.rowName {
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.shareCell {
+  display: grid;
+  gap: var(--swc-spacing-75);
+  inline-size: min(100%, 10.5rem);
+  min-inline-size: 8.5rem;
+}
+
+.shareTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--swc-spacing-50) var(--swc-spacing-100);
+}
+
+.shareTrack,
+.legacyTrack {
+  inline-size: 100%;
+  block-size: var(--swc-spacing-50);
+  border-radius: var(--swc-corner-radius-small-default);
+  background: var(--swc-gray-200);
+  overflow: hidden;
+}
+
+.shareFill {
+  block-size: 100%;
+  border-radius: var(--swc-corner-radius-small-default);
+  background: var(--swc-neutral-visual-color);
+}
+
+.legacyCell {
+  display: grid;
+  gap: var(--swc-spacing-75);
+  inline-size: min(100%, 7.5rem);
+  min-inline-size: 5.5rem;
+}
+
+.legacyFill {
+  block-size: 100%;
+  border-radius: var(--swc-corner-radius-small-default);
+  background: var(--swc-gray-500);
+}
+
+.notMeasuredCell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--swc-spacing-75);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.emptyDash {
+  color: var(--swc-gray-400);
+}
+
+.memberBadges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+}
+
+.noteCell {
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+/* Cautions inside Platform summary schedule */
+
+.cautionList {
+  display: grid;
+  gap: var(--swc-spacing-75);
+}
+
+.cautionItem {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+}
+
+.cautionShort {
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+/* Stacked bar chart */
+
+.figureCell {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.figureBody {
+  display: grid;
+  gap: var(--swc-spacing-300);
+  padding: var(--swc-spacing-400);
+}
+
+.figureHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100) var(--swc-spacing-300);
+}
+
+.chartWrap {
+  min-inline-size: 0;
+}
+
+.chartSvg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+  color: var(--swc-neutral-content-color-default);
+}
+
+.chartLabel {
+  fill: var(--swc-neutral-content-color-default);
+  font-family: var(--swc-font-family);
+  font-size: var(--swc-font-size-75);
+}
+
+.chartMono {
+  fill: var(--swc-neutral-subdued-content-color-default);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-50);
+  font-variant-numeric: tabular-nums;
+}
+
+.chartRefLine {
+  stroke: var(--swc-gray-400);
+  stroke-width: var(--swc-border-width-100);
+  stroke-dasharray: var(--swc-spacing-50) var(--swc-spacing-50);
+}
+
+.segUnchanged {
+  fill: var(--swc-blue-visual-color);
+}
+
+.segOverriddenBg {
+  fill: var(--swc-seafoam-visual-color);
+}
+
+.segOverriddenLine {
+  stroke: var(--swc-background-base-color);
+  stroke-width: var(--swc-border-width-200);
+}
+
+.segOverriddenBorder {
+  stroke: var(--swc-seafoam-visual-color);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.segNotShipped {
+  fill: var(--swc-background-base-color);
+  stroke: var(--swc-gray-400);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.segPlatformOnlyBg {
+  fill: var(--swc-background-base-color);
+}
+
+.segPlatformOnlyLine {
+  stroke: var(--swc-orange-visual-color);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.segPlatformOnlyBorder {
+  stroke: var(--swc-orange-visual-color);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-100) var(--swc-spacing-300);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--swc-font-size-75);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+}
+
+.legendSwatch {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--swc-spacing-300);
+  block-size: var(--swc-spacing-200);
+}
+
+.disclosure {
+  margin-block-start: var(--swc-spacing-100);
+}
+
+/* Overlap matrix */
+
+.matrixWrap {
+  overflow-x: auto;
+  min-inline-size: 0;
+}
+
+.matrix {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-block-start: var(--swc-border-width-100) solid var(--swc-gray-200);
+  border-inline-start: var(--swc-border-width-100) solid var(--swc-gray-200);
+  font-size: var(--swc-font-size-75);
+}
+
+.matrix th,
+.matrix td {
+  padding: var(--swc-spacing-100);
+  border: 0;
+  border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+  border-inline-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+  background: var(--swc-background-base-color);
+  text-align: center;
+  vertical-align: middle;
+}
+
+@container qb (min-width: 40rem) {
+  .matrix th,
+  .matrix td {
+    padding: var(--swc-spacing-200);
+  }
+}
+
+.matrix thead th {
+  background: var(--swc-background-layer-1-color);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.matrix tbody th {
+  text-align: start;
+  font-weight: var(--swc-medium-font-weight);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.matrix td.heat0 {
+  background: var(--swc-gray-100);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.matrix td.heat1 {
+  background: var(--swc-blue-100);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.matrix td.heat2 {
+  background: var(--swc-blue-200);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.matrix td.heat3 {
+  background: var(--swc-blue-300);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.matrix td.heat4 {
+  background: var(--swc-blue-400);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.heatScore {
+  display: block;
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-200);
+  font-weight: var(--swc-bold-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.heatSub {
+  display: block;
+  margin-block-start: var(--swc-spacing-50);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-50);
+  font-variant-numeric: tabular-nums;
+}
+
+.diagRule {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: var(--swc-border-width-100);
+  background: var(--swc-gray-400);
+  vertical-align: middle;
+}
+
+.overlapSummary {
+  margin: var(--swc-spacing-300) 0 0;
+  font-size: var(--swc-body-size-s);
+  color: var(--swc-neutral-content-color-default);
+}
+
+/* Source cell in freshness table */
+
+.sourceCell {
+  display: grid;
+  gap: var(--swc-spacing-50);
+}
+
+.sourceCommit {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+/* Notes list */
+
+.notesList {
+  display: grid;
+  gap: var(--swc-spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notesItem {
+  padding-inline-start: var(--swc-spacing-300);
+  border-inline-start: var(--swc-border-width-200) solid var(--swc-gray-300);
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-size: var(--swc-body-size-s);
+  line-height: var(--swc-line-height-200);
+}
+
+/* Release history timeline and monthly activity */
+
+.kindSwatch {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--swc-spacing-200);
+  block-size: var(--swc-spacing-200);
+}
+
+.timelineAxis {
+  stroke: var(--swc-gray-500);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.timelineWitness {
+  stroke: var(--swc-gray-200);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.timelineLaneRule {
+  stroke: var(--swc-gray-100);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.timelineCrosshair {
+  stroke: var(--swc-accent-content-color-default);
+  stroke-width: var(--swc-border-width-100);
+  stroke-dasharray: var(--swc-spacing-50) var(--swc-spacing-50);
+}
+
+.markStable {
+  fill: var(--swc-blue-visual-color);
+  stroke: var(--swc-blue-visual-color);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.markBeta {
+  fill: var(--swc-background-base-color);
+  stroke: var(--swc-blue-visual-color);
+  stroke-width: var(--swc-border-width-200);
+}
+
+.markSnapshot {
+  fill: var(--swc-background-base-color);
+  stroke: var(--swc-purple-visual-color);
+  stroke-width: var(--swc-border-width-200);
+}
+
+.markLegacy {
+  fill: var(--swc-gray-500);
+  stroke: var(--swc-gray-500);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.releaseHit {
+  fill: transparent;
+  stroke: none;
+}
+
+.releaseMark {
+  cursor: pointer;
+}
+
+.releaseMark:focus {
+  outline: none;
+}
+
+.releaseMark:focus-visible .releaseRing {
+  stroke: var(--swc-focus-indicator-color);
+  stroke-width: var(--swc-focus-indicator-thickness);
+  fill: none;
+}
+
+.releaseRing {
+  fill: none;
+  stroke: none;
+}
+
+.releaseSelected .releaseRing {
+  stroke: var(--swc-accent-content-color-default);
+  stroke-width: var(--swc-border-width-200);
+}
+
+.monthBar {
+  fill: var(--swc-neutral-visual-color);
+}
+
+.monthBarPeak {
+  fill: var(--swc-blue-visual-color);
+}
+
+.releaseDetail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-100) var(--swc-spacing-300);
+  padding: var(--swc-spacing-200) var(--swc-spacing-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+  font-size: var(--swc-font-size-75);
+}
+
+.releaseDetailMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  font-family: var(--swc-code-font-family-stack);
+}
+
+.selectAll {
+  user-select: all;
+}
+
+.releaseDetailClear {
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--swc-accent-content-color-default);
+  font: inherit;
+  cursor: pointer;
+}
+
+.releaseDetailClear:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+  border-radius: var(--swc-corner-radius-small-default);
+}
+
+@media (hover: hover) {
+  .releaseDetailClear:hover {
+    color: var(--swc-accent-content-color-hover);
+    text-decoration: underline;
+  }
+}
+
+.tagButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--swc-accent-content-color-default);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tagButton:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+  border-radius: var(--swc-corner-radius-small-default);
+}
+
+@media (hover: hover) {
+  .tagButton:hover {
+    color: var(--swc-accent-content-color-hover);
+    text-decoration: underline;
+  }
+}
+
+@media (forced-colors: active) {
+  .metricFill,
+  .shareFill,
+  .legacyFill,
+  .monthBar,
+  .monthBarPeak,
+  .segUnchanged,
+  .markStable,
+  .markLegacy {
+    background: CanvasText;
+    fill: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .metricTrack,
+  .shareTrack,
+  .legacyTrack {
+    border: var(--swc-border-width-100) solid CanvasText;
+    background: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .segOverriddenBg {
+    fill: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .segOverriddenLine {
+    stroke: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .segOverriddenBorder,
+  .segNotShipped,
+  .segPlatformOnlyLine,
+  .segPlatformOnlyBorder,
+  .markBeta,
+  .markSnapshot {
+    stroke: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .segNotShipped,
+  .segPlatformOnlyBg,
+  .markBeta,
+  .markSnapshot {
+    fill: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .matrix td.heat0,
+  .matrix td.heat1,
+  .matrix td.heat2,
+  .matrix td.heat3,
+  .matrix td.heat4 {
+    background: Canvas;
+    color: CanvasText;
+    outline: var(--swc-border-width-100) solid CanvasText;
+  }
+
+  .diagRule {
+    background: CanvasText;
+  }
+
+  .releaseSelected .releaseRing,
+  .releaseMark:focus-visible .releaseRing {
+    stroke: Highlight;
+  }
+}

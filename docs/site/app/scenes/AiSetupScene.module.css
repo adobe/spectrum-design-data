@@ -1,0 +1,252 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* AI setup: the install comparison, prompts, and the two closing notes. */
+
+.cellTitle {
+  margin: 0 0 var(--swc-spacing-300);
+  font-size: var(--swc-heading-size-xs);
+  font-weight: var(--swc-heading-sans-serif-font-weight);
+  line-height: var(--swc-heading-line-height);
+}
+
+.compare {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-300);
+}
+
+.compareTable {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--swc-font-size-100);
+  line-height: var(--swc-line-height-200);
+}
+
+.compareTable th,
+.compareTable td {
+  padding: var(--swc-spacing-200) var(--swc-spacing-300);
+  border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+  text-align: start;
+  vertical-align: top;
+}
+
+.labelCol {
+  inline-size: 9rem;
+}
+
+.compareTable tbody th {
+  padding-inline-start: 0;
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.compareTable thead th {
+  font-weight: var(--swc-bold-font-weight);
+  vertical-align: bottom;
+}
+
+.colHead {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The chosen path reads as one outlined column. */
+.selectedCol {
+  background: var(--swc-background-layer-1-color);
+  box-shadow:
+    inset var(--swc-border-width-200) 0 0
+      var(--swc-neutral-content-color-default),
+    inset calc(-1 * var(--swc-border-width-200)) 0 0
+      var(--swc-neutral-content-color-default);
+}
+
+.unavailable {
+  display: block;
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-regular-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.compareNarrow,
+.compareNarrow dl {
+  display: grid;
+  gap: var(--swc-spacing-200);
+  margin: 0;
+}
+
+.narrowPath {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.compareNarrow dl div {
+  display: grid;
+  gap: var(--swc-spacing-50);
+}
+
+.compareNarrow dt {
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.compareNarrow dd {
+  margin: 0;
+}
+
+.compareWide {
+  display: none;
+}
+
+@container qb (min-width: 40rem) {
+  .compareWide {
+    display: block;
+  }
+
+  .compareNarrow {
+    display: none;
+  }
+}
+
+.subdued {
+  margin: 0;
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.disclosures {
+  display: grid;
+}
+
+.disclosure {
+  margin: 0;
+}
+
+.disclosureBody {
+  display: grid;
+  gap: var(--swc-spacing-200);
+}
+
+.disclosureBody p {
+  margin: 0;
+}
+
+.list {
+  display: grid;
+  gap: var(--swc-spacing-200);
+  margin: 0;
+  padding-inline-start: var(--swc-spacing-400);
+}
+
+.list code,
+.prompts code,
+.disclosureBody code {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: 0.9em;
+}
+
+.tryCell {
+  display: grid;
+  gap: var(--swc-spacing-300);
+}
+
+.prompts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container qb (min-width: 40rem) {
+  .prompts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container qb (min-width: 64rem) {
+  .prompts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.promptCard {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-200);
+  padding: var(--swc-spacing-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+  min-inline-size: 0;
+}
+
+.promptCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100);
+  min-block-size: var(--swc-component-height-75);
+}
+
+.promptLabel {
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.promptText {
+  margin: 0;
+  font-size: var(--swc-body-size-m);
+  line-height: var(--swc-line-height-200);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.promptDesc {
+  margin: 0;
+  font-size: var(--swc-font-size-100);
+  line-height: var(--swc-line-height-200);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.half {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-300);
+}
+
+.half .cellTitle {
+  margin: 0;
+}
+
+@container qb (min-width: 64rem) {
+  .half.half {
+    grid-column: span 6;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (forced-colors: active) {
+  .promptCard {
+    border: var(--swc-border-width-100) solid ButtonBorder;
+  }
+
+  .selectedCol {
+    box-shadow: none;
+    outline: var(--swc-border-width-200) solid Highlight;
+    outline-offset: calc(-1 * var(--swc-border-width-200));
+  }
+}

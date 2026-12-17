@@ -1,0 +1,464 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Two-column drafting-sheet Title Block: standalone heading + description on the left,
+   navigation and structured Spec Passport on the right. */
+
+.titleBlock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+  background: var(--swc-gray-200);
+  min-inline-size: 0;
+}
+
+.identity,
+.passportCell {
+  background: var(--swc-background-base-color);
+  min-inline-size: 0;
+}
+
+.identity {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-100);
+  padding: var(--swc-spacing-300) var(--swc-spacing-400);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-100) var(--swc-spacing-200);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--swc-heading-size-m);
+  font-weight: var(--swc-heading-sans-serif-font-weight);
+  line-height: var(--swc-heading-line-height);
+}
+
+.railToggle {
+  display: none;
+  margin-inline-start: calc(var(--swc-spacing-100) * -1);
+}
+
+.railIcon {
+  inline-size: var(--swc-spacing-300);
+  block-size: var(--swc-spacing-300);
+}
+
+.mobileActions {
+  display: flex;
+  align-items: center;
+  gap: var(--swc-spacing-50);
+  margin-inline-start: auto;
+}
+
+.desktopActions {
+  display: none;
+}
+
+.detailsTrigger {
+  font-size: var(--swc-font-size-75);
+}
+
+.stepGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-50);
+}
+
+.descWrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--swc-spacing-50) var(--swc-spacing-100);
+  max-inline-size: 62ch;
+}
+
+.desc {
+  margin: 0;
+}
+
+.descClamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.descToggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--swc-accent-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-75);
+  cursor: pointer;
+}
+
+.descToggle:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+  border-radius: var(--swc-corner-radius-small-default);
+}
+
+.passportCell {
+  display: grid;
+  align-content: start;
+  gap: 0;
+}
+
+.passport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--swc-spacing-75) var(--swc-spacing-300);
+  margin: 0;
+  padding: var(--swc-spacing-200) var(--swc-spacing-400);
+  font-size: var(--swc-font-size-75);
+}
+
+.passportRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--swc-spacing-75);
+  min-inline-size: 0;
+}
+
+.passportRow dt {
+  color: var(--swc-neutral-subdued-content-color-default);
+  font-weight: var(--swc-bold-font-weight);
+  white-space: nowrap;
+}
+
+.passportRow dd {
+  margin: 0;
+  color: var(--swc-neutral-content-color-default);
+  min-inline-size: 0;
+}
+
+.dot {
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.passportLink {
+  padding: var(--swc-spacing-25) 0;
+  border: 0;
+  background: none;
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--swc-gray-400);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .passportLink:hover {
+    color: var(--swc-accent-content-color-default);
+    text-decoration-color: currentColor;
+  }
+}
+
+.passportLink:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+  border-radius: var(--swc-corner-radius-small-default);
+}
+
+.usedInValues {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--swc-spacing-50) var(--swc-spacing-75);
+}
+
+.usedInEntry {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.overflowChip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--swc-component-height-75);
+  padding: 0 var(--swc-spacing-100);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-extra-large-default);
+  background: var(--swc-background-layer-1-color);
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-50);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .overflowChip:hover {
+    border-color: var(--swc-gray-500);
+    background: var(--swc-gray-100);
+  }
+}
+
+.overflowChip:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.archiveNotice {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  margin-block-start: var(--swc-spacing-100);
+  padding: var(--swc-spacing-200) var(--swc-spacing-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+}
+
+.archiveLabel {
+  color: var(--swc-neutral-content-color-default);
+  font-weight: var(--swc-bold-font-weight);
+}
+
+/* Popover contents */
+.popoverBody {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  padding: var(--swc-spacing-200) var(--swc-spacing-300);
+  min-inline-size: 14rem;
+  max-inline-size: 22rem;
+}
+
+.popoverTitle {
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.popoverMeta {
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.popoverLinks {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--swc-font-size-100);
+}
+
+.copyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-200);
+  padding: var(--swc-spacing-75) var(--swc-spacing-100);
+  border-radius: var(--swc-corner-radius-small-default);
+  background: var(--swc-background-layer-1-color);
+}
+
+.codePath {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.usedInList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--swc-spacing-75) var(--swc-spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--swc-font-size-75);
+}
+
+.factChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-75);
+}
+
+.factChip,
+.factChipBtn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--swc-component-height-75);
+  padding: 0 var(--swc-spacing-100);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-small-default);
+  background: var(--swc-background-base-color);
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-75);
+}
+
+.factChipBtn {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .factChipBtn:hover {
+    border-color: var(--swc-gray-500);
+    background: var(--swc-gray-100);
+  }
+}
+
+.factChipBtn[aria-pressed="true"] {
+  border-color: var(--swc-neutral-background-color-selected-default);
+  background: var(--swc-neutral-background-color-selected-default);
+  color: var(--swc-gray-25);
+}
+
+.factChipBtn:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.partsList {
+  display: grid;
+  gap: var(--swc-spacing-50);
+  max-block-size: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partRowBtn,
+.partRowStatic {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--swc-spacing-100);
+  inline-size: 100%;
+  padding: var(--swc-spacing-75) var(--swc-spacing-100);
+  border: 0;
+  border-radius: var(--swc-corner-radius-small-default);
+  background: transparent;
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-75);
+  text-align: start;
+}
+
+.partRowBtn {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .partRowBtn:hover {
+    background: var(--swc-gray-100);
+  }
+}
+
+.partRowBtn[aria-pressed="true"] {
+  background: var(--swc-neutral-background-color-selected-default);
+  color: var(--swc-gray-25);
+}
+
+.partRowBtn[aria-pressed="true"] .partDesc {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.partRowBtn:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: calc(-1 * var(--swc-focus-indicator-thickness));
+}
+
+.partIndex {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin-block-start: 1px;
+  border: var(--swc-border-width-100) solid currentColor;
+  border-radius: var(--swc-corner-radius-full);
+  font-size: var(--swc-font-size-50);
+  line-height: 1;
+}
+
+.partCopy {
+  display: grid;
+  gap: var(--swc-spacing-50);
+  min-inline-size: 0;
+}
+
+.partName {
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.partDesc {
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.popoverFooter {
+  display: flex;
+  justify-content: flex-start;
+  padding-block-start: var(--swc-spacing-50);
+  border-block-start: var(--swc-border-width-100) solid var(--swc-gray-200);
+}
+
+@container qb (min-width: 64rem) {
+  .titleBlock {
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+  }
+
+  .railToggle {
+    display: inline-flex;
+  }
+
+  .mobileActions {
+    display: none;
+  }
+
+  .desktopActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--swc-spacing-100);
+    padding: var(--swc-spacing-100) var(--swc-spacing-300);
+    border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+  }
+
+  .passport {
+    display: grid;
+    gap: var(--swc-spacing-50);
+    padding: var(--swc-spacing-200) var(--swc-spacing-300);
+  }
+
+  .passportRow {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--swc-spacing-100);
+  }
+}
+
+@media (forced-colors: active) {
+  .overflowChip,
+  .factChip,
+  .factChipBtn {
+    border-color: ButtonBorder;
+  }
+
+  .factChipBtn[aria-pressed="true"],
+  .partRowBtn[aria-pressed="true"] {
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

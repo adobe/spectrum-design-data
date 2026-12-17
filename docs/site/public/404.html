@@ -1,0 +1,53 @@
+<!-- Copyright 2026 Adobe. All rights reserved. -->
+<!doctype html>
+<html lang="en" class="swc-theme swc-theme--light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/spectrum-design-data/favicon.svg"
+    />
+    <title>Page not found | Spectrum Design Data</title>
+  </head>
+  <body>
+    <main>
+      <h1>Page not found</h1>
+      <p>The page may have moved.</p>
+      <a href="/spectrum-design-data/">Go to Spectrum Design Data</a>
+    </main>
+    <script>
+      (() => {
+        const basePath = "/spectrum-design-data/";
+        const relativePath = window.location.pathname.startsWith(basePath)
+          ? window.location.pathname.slice(basePath.length)
+          : "";
+        if (!relativePath) return;
+
+        const segments = relativePath.split("/").filter(Boolean);
+        const hashToken = window.location.hash.replace(/^#/, "");
+        const validTokenHash = /^[a-z0-9][a-z0-9-]*$/.test(hashToken);
+        const unlistedToken =
+          segments[0] === "tokens" &&
+          segments.length >= 2 &&
+          segments.every((segment) => /^[a-z0-9][a-z0-9-]*$/.test(segment));
+        const unlistedRegistryTerm =
+          segments[0] === "registry" &&
+          segments.length >= 2 &&
+          segments.every((segment) => /^[a-z0-9][a-z0-9-]*$/.test(segment));
+        if (!unlistedToken && !unlistedRegistryTerm) return;
+
+        let originalPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        if (segments[0] === "tokens" && validTokenHash) {
+          const query = window.location.search;
+          originalPath = `${basePath}tokens/${encodeURIComponent(hashToken)}/${query}`;
+        }
+
+        const destination = new URL(basePath, window.location.origin);
+        destination.searchParams.set("__p", originalPath);
+        window.location.replace(`${destination.pathname}${destination.search}`);
+      })();
+    </script>
+  </body>
+</html>

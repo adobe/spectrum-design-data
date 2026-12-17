@@ -1,0 +1,20 @@
+---
+title: Meter
+description: "Design tokens from meter.json"
+source_url: https://opensource.adobe.com/spectrum-design-data/tokens/meter/
+tags:
+  - tokens
+  - meter
+---
+
+
+| Token | Type | Value | Resolved | Deprecated | Deprecated comment | Replaced by |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="meter-default-width"></a> meter-default-width | <a href="/schemas/token-types/alias.json" target="_blank">alias</a> | [{bar-width-large}](/tokens/layout-component/#bar-width-large) | <code class="spectrum-Code spectrum-Code--sizeS">desktop</code>: <code class="spectrum-Code spectrum-Code--sizeS">192px</code><br><code class="spectrum-Code spectrum-Code--sizeS">mobile</code>: <code class="spectrum-Code spectrum-Code--sizeS">240px</code> | Yes | Token renamed, use `meter-width` | Replaced by [meter-width](/tokens/meter/#meter-width) |
+| <a id="meter-maximum-width"></a> meter-maximum-width | <a href="/schemas/token-types/dimension.json" target="_blank">dimension</a> | 768px | <code class="spectrum-Code spectrum-Code--sizeS">768px</code> | No | - | - |
+| <a id="meter-minimum-width"></a> meter-minimum-width | <a href="/schemas/token-types/dimension.json" target="_blank">dimension</a> | 48px | <code class="spectrum-Code spectrum-Code--sizeS">48px</code> | Yes | Consolidated into the shared bar-minimum-width-* scale. | Replaced by [bar-minimum-width-extra-large](/tokens/layout-component/#bar-minimum-width-extra-large) |
+| <a id="meter-thickness-extra-large"></a> meter-thickness-extra-large | <a href="/schemas/token-types/scale-set.json" target="_blank">scale-set</a> | - | <code class="spectrum-Code spectrum-Code--sizeS">desktop</code>: <code class="spectrum-Code spectrum-Code--sizeS">10px</code><br><code class="spectrum-Code spectrum-Code--sizeS">mobile</code>: <code class="spectrum-Code spectrum-Code--sizeS">13px</code> | Yes | Consolidated into the shared thickness-* scale. | Replaced by [bar-thickness-extra-large](/tokens/layout-component/#bar-thickness-extra-large) |
+| <a id="meter-thickness-large"></a> meter-thickness-large | <a href="/schemas/token-types/scale-set.json" target="_blank">scale-set</a> | - | <code class="spectrum-Code spectrum-Code--sizeS">desktop</code>: <code class="spectrum-Code spectrum-Code--sizeS">8px</code><br><code class="spectrum-Code spectrum-Code--sizeS">mobile</code>: <code class="spectrum-Code spectrum-Code--sizeS">10px</code> | Yes | Consolidated into the shared thickness-* scale. | Replaced by [bar-thickness-large](/tokens/layout-component/#bar-thickness-large) |
+| <a id="meter-thickness-medium"></a> meter-thickness-medium | <a href="/schemas/token-types/scale-set.json" target="_blank">scale-set</a> | - | <code class="spectrum-Code spectrum-Code--sizeS">desktop</code>: <code class="spectrum-Code spectrum-Code--sizeS">6px</code><br><code class="spectrum-Code spectrum-Code--sizeS">mobile</code>: <code class="spectrum-Code spectrum-Code--sizeS">8px</code> | Yes | Consolidated into the shared thickness-* scale. | Replaced by [bar-thickness-medium](/tokens/layout-component/#bar-thickness-medium) |
+| <a id="meter-thickness-small"></a> meter-thickness-small | <a href="/schemas/token-types/scale-set.json" target="_blank">scale-set</a> | - | <code class="spectrum-Code spectrum-Code--sizeS">desktop</code>: <code class="spectrum-Code spectrum-Code--sizeS">4px</code><br><code class="spectrum-Code spectrum-Code--sizeS">mobile</code>: <code class="spectrum-Code spectrum-Code--sizeS">5px</code> | Yes | Consolidated into the shared thickness-* scale. | Replaced by [bar-thickness-small](/tokens/layout-component/#bar-thickness-small) |
+| <a id="meter-width"></a> meter-width | <a href="/schemas/token-types/scale-set.json" target="_blank">scale-set</a> | - | <code class="spectrum-Code spectrum-Code--sizeS">desktop</code>: <code class="spectrum-Code spectrum-Code--sizeS">192px</code><br><code class="spectrum-Code spectrum-Code--sizeS">mobile</code>: <code class="spectrum-Code spectrum-Code--sizeS">240px</code> | Yes | Consolidated into the shared bar-width-* scale. | Replaced by [bar-width-large](/tokens/layout-component/#bar-width-large) |
