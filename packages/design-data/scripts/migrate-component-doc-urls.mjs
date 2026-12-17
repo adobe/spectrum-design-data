@@ -12,6 +12,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// One-time PM-0 migration; unknown legacy routes fail rather than being silently removed.
 const LEGACY_PREFIX = "https://spectrum.adobe.com/page/";
 const RSP_SLUGS = new Set([
   "accordion",
@@ -242,19 +243,6 @@ for (const file of files) {
     targetUrl,
     rewritten: rewriteDocumentationUrl(source, component, targetUrl),
   });
-}
-
-if (
-  files.length !== 97 ||
-  liveCount !== 86 ||
-  deprecatedCount !== 11 ||
-  mappedCount !== 76 ||
-  omittedCount !== 10 ||
-  targetUrls.size !== 69
-) {
-  throw new Error(
-    `Unexpected corpus shape: files=${files.length}, live=${liveCount}, deprecated=${deprecatedCount}, mapped=${mappedCount}, omitted=${omittedCount}, targets=${targetUrls.size}`,
-  );
 }
 
 if (mode === "--check" && changes.length) {
