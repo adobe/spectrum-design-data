@@ -130,6 +130,8 @@ const appliedFoundationNames = (dir) => {
     "./tokens",
     "--filter",
     "property=*",
+    "--detail",
+    "full",
     "--format",
     "json"
   );
@@ -159,6 +161,8 @@ test("react-spectrum manifest declares the names S2 references", () => {
       "react-spectrum",
       "--filter",
       "property=*",
+      "--detail",
+      "full",
       "--format",
       "json"
     )
@@ -206,6 +210,8 @@ test("colorScheme=wireframe records stay applied", () => {
       "react-spectrum",
       "--filter",
       "colorScheme=wireframe",
+      "--detail",
+      "full",
       "--format",
       "json"
     )
@@ -299,6 +305,8 @@ test("a token added to the foundation is not shipped", () => {
           "./tokens",
           "--filter",
           "property=zz-fake",
+          "--detail",
+          "full",
           "--format",
           "json",
         ],

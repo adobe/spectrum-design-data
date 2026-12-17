@@ -122,7 +122,15 @@ test("materializes resolved tokens into cascadeDataPath on success, without touc
     },
   });
 
-  t.deepEqual(seenArgs, ["query", "--filter", "", "--format", "json"]);
+  t.deepEqual(seenArgs, [
+    "query",
+    "--filter",
+    "",
+    "--format",
+    "json",
+    "--detail",
+    "full",
+  ]);
   t.is(seenCwd, dir);
   t.true(config.cascadeActive);
   // dataPath/dataRoot are the fallback anchors for unrelated write/authoring/data
@@ -319,6 +327,8 @@ test("passes --platform to the CLI query shell-out when platformId is set", asyn
     "json",
     "--platform",
     "web-components",
+    "--detail",
+    "full",
   ]);
 });
 
@@ -391,6 +401,8 @@ test("resolves default_platform from the CLI when platformId is unset, keeping t
       "json",
       "--platform",
       "web-components",
+      "--detail",
+      "full",
     ],
   );
   t.deepEqual(
@@ -398,4 +410,67 @@ test("resolves default_platform from the CLI when platformId is unset, keeping t
     ["--platform", "web-components"],
     "catalogs must come from the same platform the token query resolved",
   );
+});
+
+const oneToken = [
+  {
+    name: { property: "test-cascade" },
+    value: "#ff00ff",
+    uuid: "11111111-1111-1111-1111-111111111111",
+  },
+];
+
+test("asks the CLI for --detail full and uses its output", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "cascade-test-"));
+  t.teardown(() => rmSync(dir, { recursive: true, force: true }));
+  const config = freshConfig({ designDataConfig: dir });
+  const queries = [];
+  // Fake CLI that knows --detail: compact without it, full with it.
+  await bootstrapCascade(config, {
+    run: async (args) => {
+      if (args[0] !== "query") return { exitCode: 0, stdout: "", stderr: "" };
+      queries.push(args);
+      const full = args.includes("--detail");
+      return {
+        exitCode: 0,
+        stdout: JSON.stringify(full ? oneToken : []),
+        stderr: "",
+      };
+    },
+  });
+  t.is(queries.length, 1);
+  t.true(config.cascadeActive);
+  t.deepEqual(
+    JSON.parse(
+      readFileSync(
+        join(config.cascadeDataPath, "resolved.tokens.json"),
+        "utf-8",
+      ),
+    ),
+    oneToken,
+  );
+});
+
+test("retries without --detail when an older CLI rejects the flag", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "cascade-test-"));
+  t.teardown(() => rmSync(dir, { recursive: true, force: true }));
+  const config = freshConfig({ designDataConfig: dir });
+  const queries = [];
+  await bootstrapCascade(config, {
+    run: async (args) => {
+      if (args[0] !== "query") return { exitCode: 0, stdout: "", stderr: "" };
+      queries.push(args);
+      if (args.includes("--detail")) {
+        return {
+          exitCode: 2,
+          stdout: "",
+          stderr: "error: unexpected argument '--detail' found",
+        };
+      }
+      return { exitCode: 0, stdout: JSON.stringify(oneToken), stderr: "" };
+    },
+  });
+  t.is(queries.length, 2);
+  t.false(queries[1].includes("--detail"));
+  t.true(config.cascadeActive);
 });
