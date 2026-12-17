@@ -15,7 +15,7 @@ import type {
   Selection,
 } from "./editorModel";
 import { importComponent } from "./importer";
-import type { ComponentRecord, JsonObject } from "./model";
+import type { ComponentRecord, JsonObject, JsonValue } from "./model";
 import {
   partNames,
   projectComponentRecipe,
@@ -138,13 +138,17 @@ export type StructureResolver = (
   | { status: "ready"; value: ResolvedComposition }
   | { status: "error"; error: string };
 
-/**
- * The recipe with each Structure layer's resolved values for one selection.
- * Like Style values, they are the lowest-priority entries, so authored
- * entries win. Elements the Structure hides for this selection are dropped.
- */
-function withStructures(
-  recipe: JsonObject,
+/** Resolved Structure values for one selection, by part name. */
+export interface StructureValues {
+  /** Recipe prop values per part, in the order they are applied. */
+  values: Map<string, Record<string, JsonValue>>;
+  /** Parts a Structure hides for this selection. */
+  hidden: Set<string>;
+  issues: string[];
+}
+
+/** Each Structure layer's resolved values and hidden elements for one selection. */
+export function structureValues(
   editor: ComponentEditorData,
   layerParts: ReadonlyMap<string, string>,
   names: ReadonlyMap<string, string>,
@@ -152,16 +156,21 @@ function withStructures(
   catalog: StructureCatalog,
   selection: Selection,
   size: string,
-): { recipe: JsonObject; issues: string[] } {
+): StructureValues {
+  const out: StructureValues = {
+    values: new Map(),
+    hidden: new Set(),
+    issues: [],
+  };
+  const { issues } = out;
+  // An earlier layer's value wins, as it did when each was prepended in turn.
+  const add = (part: string, props: Record<string, JsonValue>) =>
+    out.values.set(part, { ...props, ...out.values.get(part) });
   const layers = layerEntries(editor.layers).flatMap(({ path, layer }) =>
     layer.kind === "structureReference" && layerParts.has(path)
       ? [{ path, layer }]
       : [],
   );
-  if (!layers.length) return { recipe, issues: [] };
-  const next = structuredClone(recipe);
-  const parts = next.parts as Record<string, JsonObject>;
-  const issues: string[] = [];
   for (const { path, layer } of layers) {
     const name = layerParts.get(path)!;
     const result = structures.resolve(
@@ -187,27 +196,70 @@ function withStructures(
           authoredStructureParts(authored, layer, names, structures.lookup),
         )
       : [];
-    const hidden = new Set(
-      skeleton.map((node) => node.name).filter((part) => !visible.has(part)),
-    );
-    for (const part of Object.values(parts))
-      if (Array.isArray(part?.children))
-        part.children = part.children.filter(
-          (child) => typeof child !== "string" || !hidden.has(child),
-        );
-    if (parts[name])
-      prependEntries(
-        parts[name],
-        valueEntries(structureRecipeProps(resolved.resolved.styles, "box")),
-      );
+    const hidden = skeleton
+      .map((node) => node.name)
+      .filter((part) => !visible.has(part));
+    for (const part of hidden) out.hidden.add(part);
+    add(name, structureRecipeProps(resolved.resolved.styles, "box"));
     for (const node of allNodes(nodes))
-      if (parts[node.name] && node.styles)
-        prependEntries(
-          parts[node.name],
-          valueEntries(structureRecipeProps(node.styles, node.kind)),
-        );
+      if (node.styles)
+        add(node.name, structureRecipeProps(node.styles, node.kind));
   }
-  return { recipe: next, issues };
+  return out;
+}
+
+/**
+ * The recipe with each Structure layer's resolved values for one selection.
+ * Like Style values, they are the lowest-priority entries, so authored
+ * entries win. Elements the Structure hides for this selection are dropped.
+ */
+function withStructures(
+  recipe: JsonObject,
+  resolved: StructureValues,
+): { recipe: JsonObject; issues: string[] } {
+  if (!resolved.values.size && !resolved.hidden.size)
+    return { recipe, issues: resolved.issues };
+  const next = structuredClone(recipe);
+  const parts = next.parts as Record<string, JsonObject>;
+  for (const part of Object.values(parts))
+    if (Array.isArray(part?.children))
+      part.children = part.children.filter(
+        (child) => typeof child !== "string" || !resolved.hidden.has(child),
+      );
+  for (const [name, props] of resolved.values)
+    if (parts[name]) prependEntries(parts[name], valueEntries(props));
+  return { recipe: next, issues: resolved.issues };
+}
+
+/** Size keys of the recipe's size scale. */
+export const recipeSizes = (recipe: JsonObject) =>
+  recipe.sizeScale &&
+  typeof recipe.sizeScale === "object" &&
+  !Array.isArray(recipe.sizeScale)
+    ? Object.keys(recipe.sizeScale)
+    : [];
+
+/** Renderer options for a selection: option names, then legacy state options. */
+export function sampleOptions(
+  properties: readonly OptionProperty[],
+  selection: Selection,
+) {
+  const options: Record<string, string | boolean> = {};
+  for (const property of properties)
+    if (property.id in selection)
+      options[property.name] = valueName(property, selection[property.id]);
+  Object.assign(options, selectionToLegacyOptions(selection));
+  return options;
+}
+
+/** The size a sample draws: its size option when the recipe has it, else medium. */
+export function sampleSize(
+  sizes: readonly string[],
+  options: Record<string, string | boolean>,
+) {
+  const requested = typeof options.size === "string" ? options.size : "m";
+  const size = !sizes.length || sizes.includes(requested) ? requested : "m";
+  return { size, requested };
 }
 
 export const valueLabel = (property: OptionProperty, value: OptionValue) =>
@@ -260,25 +312,15 @@ export function componentEditorSamples(
     (property) => !isStateAxisProperty(property),
   );
   const shown = { ...defaultSelection(properties), ...request.selection };
-  const sizes =
-    recipe.sizeScale &&
-    typeof recipe.sizeScale === "object" &&
-    !Array.isArray(recipe.sizeScale)
-      ? Object.keys(recipe.sizeScale)
-      : [];
+  const sizes = recipeSizes(recipe);
   const sample = (
     key: string,
     column: string,
     label: string,
     selection: Selection,
   ): EditorSample => {
-    const options: Record<string, string | boolean> = {};
-    for (const property of componentProperties)
-      if (property.id in selection)
-        options[property.name] = valueName(property, selection[property.id]);
-    Object.assign(options, selectionToLegacyOptions(selection));
-    const requested = typeof options.size === "string" ? options.size : "m";
-    const size = !sizes.length || sizes.includes(requested) ? requested : "m";
+    const options = sampleOptions(componentProperties, selection);
+    const { size, requested } = sampleSize(sizes, options);
     const allowed = isAllowed(editor.notAllowed, selection);
     const style = styled
       ? styleBase(editor, selection, request.styles!)
@@ -286,13 +328,15 @@ export function componentEditorSamples(
     const structured = request.structures
       ? withStructures(
           recipe,
-          editor,
-          layerParts,
-          names,
-          request.structures,
-          request.catalog ?? (() => []),
-          selection,
-          size,
+          structureValues(
+            editor,
+            layerParts,
+            names,
+            request.structures,
+            request.catalog ?? (() => []),
+            selection,
+            size,
+          ),
         )
       : { recipe, issues: [] };
     const drawn = style

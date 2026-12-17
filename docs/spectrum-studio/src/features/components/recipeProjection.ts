@@ -108,7 +108,7 @@ function conditionsFor(
   return exceptionsById(editor).get(target.exceptionId)?.when;
 }
 
-function optionsJson(
+export function optionsJson(
   conditions: Record<string, OptionValue>,
   properties: readonly OptionProperty[],
 ): { options?: JsonObject; states?: string[] } | undefined {

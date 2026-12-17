@@ -42,6 +42,10 @@ import {
   styleBase,
 } from "../src/features/components/styleLinks";
 import type { ComposedStyle } from "../src/features/styles/model";
+import {
+  compressCells,
+  exportComponentRecipe,
+} from "../src/features/components/recipeExport";
 
 const data = fileURLToPath(
   new URL("../../../packages/design-data/", import.meta.url),
@@ -568,6 +572,260 @@ assert.ok(
     ...storedLayer({ mode: "include" }),
     parts: { "": "x" },
   }),
+);
+
+// Saved recipe export: the same Structure and Style values the preview draws,
+// written once as a default plus entries limited to the options they depend on.
+type Drawn = {
+  recipe: JsonObject;
+  options: Record<string, string | boolean>;
+  states?: string[];
+};
+const entryMatches = (when: unknown, sample: Drawn) => {
+  if (when === undefined) return true;
+  const condition = when as JsonObject;
+  if (
+    Object.keys(condition).some((key) => key !== "options" && key !== "states")
+  )
+    return false;
+  const options = (condition.options ?? {}) as JsonObject;
+  const states = (condition.states ?? []) as string[];
+  return (
+    Object.entries(options).every(([name, value]) =>
+      Array.isArray(value)
+        ? value.includes(sample.options[name])
+        : sample.options[name] === value,
+    ) && states.every((state) => (sample.states ?? []).includes(state))
+  );
+};
+const conditionCount = (when: unknown) =>
+  Object.keys(((when as JsonObject)?.options ?? {}) as JsonObject).length +
+  (((when as JsonObject)?.states as string[] | undefined)?.length ?? 0);
+// Spec order: higher priority, then more conditions, then the later entry.
+const winner = (value: unknown, sample: Drawn) =>
+  (Array.isArray(value) ? value : value === undefined ? [] : [value])
+    .filter((entry) => entryMatches((entry as JsonObject).when, sample))
+    .reduce<JsonObject | undefined>((best, entry) => {
+      const next = entry as JsonObject;
+      if (!best) return next;
+      const rank = (item: JsonObject) => [
+        Number(item.priority ?? 0),
+        conditionCount(item.when),
+      ];
+      const [a, b] = [rank(best), rank(next)];
+      return b[0] > a[0] || (b[0] === a[0] && b[1] >= a[1]) ? next : best;
+    }, undefined);
+const resolvedValue = (entry: JsonObject | undefined) => {
+  if (!entry) return undefined;
+  const { when: _when, priority: _priority, ...rest } = entry;
+  void _when;
+  void _priority;
+  return rest;
+};
+const agrees = (
+  exported: JsonObject,
+  samples: readonly Drawn[],
+  checked: readonly string[],
+) => {
+  for (const sample of samples)
+    for (const name of checked) {
+      // A part the Structure hides for this sample is not drawn.
+      const sampleParts = sample.recipe.parts as Record<string, JsonObject>;
+      const drawnParts = new Set(
+        Object.values(sampleParts).flatMap((part) =>
+          Array.isArray(part?.children) ? part.children : [],
+        ),
+      );
+      if (name !== sample.recipe.root && !drawnParts.has(name)) continue;
+      const own = (sampleParts[name]?.props ?? {}) as JsonObject;
+      const out = ((exported.parts as Record<string, JsonObject>)[name]
+        ?.props ?? {}) as JsonObject;
+      for (const propName of new Set([
+        ...Object.keys(own),
+        ...Object.keys(out),
+      ]))
+        assert.deepEqual(
+          resolvedValue(winner(out[propName], sample)),
+          resolvedValue(winner(own[propName], sample)),
+          `${name}.${propName} for ${JSON.stringify(sample.options)}`,
+        );
+    }
+};
+// Structures: the gap depends on size only, so one default plus a size entry.
+const structureExport = exportComponentRecipe(record, structured, recipe, {
+  structures: { lookup, resolve },
+});
+const structureGrid = componentEditorSamples(record, structured, recipe, {
+  view: "grid",
+  structures: { lookup, resolve },
+}).samples;
+assert.equal(structureExport.combinations, structureGrid.length);
+const exportedGap = (
+  (structureExport.recipe.parts as Record<string, JsonObject>)[rootPart]
+    .props as JsonObject
+).gap as JsonObject[];
+assert.deepEqual(exportedGap[0], { value: 8, priority: -1 });
+assert.deepEqual(exportedGap.slice(1), [
+  { when: { options: { size: "s" } }, value: 4, priority: -1 },
+]);
+agrees(structureExport.recipe, structureGrid, [rootPart, "icon", "label"]);
+assert.ok(
+  structureExport.issues.some((issue) =>
+    issue.startsWith("icon: its Structure hides it in some variations"),
+  ),
+);
+// An authored edit still wins over the exported Structure value.
+const editedExport = exportComponentRecipe(record, editedStructure, recipe, {
+  structures: { lookup, resolve },
+});
+assert.deepEqual(
+  (
+    (editedExport.recipe.parts as Record<string, JsonObject>).label
+      .props as JsonObject
+  ).fontSize,
+  [{ value: 14, priority: -1 }, { value: 20 }],
+);
+// Styles: a followed option gives one entry per variation and a row per token.
+const styleExport = exportComponentRecipe(record, following, recipe, {
+  styles: styleContext,
+});
+const styleGrid = componentEditorSamples(record, following, recipe, {
+  view: "grid",
+  styles: styleContext,
+}).samples;
+agrees(styleExport.recipe, styleGrid, [rootPart]);
+assert.deepEqual(
+  styleExport.styleRows.map((row) => [row.part, row.prop, row.tokenId]).sort(),
+  [
+    [rootPart, "fill", "strong-token"],
+    [rootPart, "fill", "subtle-token"],
+  ],
+);
+assert.equal(
+  styleExport.styleRows.filter((row) => row.when === undefined).length,
+  1,
+);
+assert.ok(
+  styleExport.styleRows.every(
+    (row) =>
+      row.when === undefined ||
+      Object.keys((row.when.options ?? {}) as JsonObject).join() === "isQuiet",
+  ),
+);
+// A token change reaches the exported fill and leaves other parts alone.
+const repainted = exportComponentRecipe(record, following, recipe, {
+  styles: {
+    ...styleContext,
+    tokens: [
+      token("subtle-token", "#dddddd"),
+      token("strong-token", "#0000ff"),
+    ],
+  },
+});
+assert.notDeepEqual(repainted.recipe, styleExport.recipe);
+for (const [name, part] of Object.entries(
+  styleExport.recipe.parts as Record<string, JsonObject>,
+))
+  if (name !== rootPart)
+    assert.deepEqual(
+      (repainted.recipe.parts as Record<string, JsonObject>)[name],
+      part,
+    );
+assert.ok(JSON.stringify(repainted.recipe).includes("#dddddd"));
+// Without Structures or Styles the export is the plain projection.
+assert.deepEqual(
+  exportComponentRecipe(record, unstyled, recipe, {}).recipe,
+  projectComponentRecipe(record, unstyled, recipe).recipe,
+);
+// A rule edit reaches the export: once small is not allowed, the small-only gap
+// and hidden icon no longer force entries or issues, and other parts are unchanged.
+if (size.kind !== "variant") throw new Error("size is a variant property");
+const noSmall = {
+  id: "no-small",
+  when: {},
+  require: {
+    [size.id]: size.options
+      .filter((option) => option.name !== "s")
+      .map((option) => option.id),
+  },
+  severity: "error" as const,
+  description: "Small is not offered.",
+};
+const ruled = exportComponentRecipe(
+  record,
+  { ...structured, notAllowed: [noSmall] },
+  recipe,
+  { structures: { lookup, resolve } },
+);
+const ruledParts = ruled.recipe.parts as Record<string, JsonObject>;
+assert.ok(ruled.combinations < structureExport.combinations);
+assert.deepEqual((ruledParts[rootPart].props as JsonObject).gap, [
+  { value: 8, priority: -1 },
+]);
+assert.ok(!ruled.issues.some((issue) => issue.startsWith("icon:")));
+for (const [name, part] of Object.entries(
+  structureExport.recipe.parts as Record<string, JsonObject>,
+))
+  if (![rootPart, "icon", "label"].includes(name))
+    assert.deepEqual(ruledParts[name], part);
+// A Structure result change (a foundation or Base edit upstream) reaches the
+// preview and the export together.
+const wider: StructureResolver = (id, sampleSize, selection) => {
+  const result = resolve(id, sampleSize, selection);
+  if (result.status !== "ready" || sampleSize === "s") return result;
+  return {
+    ...result,
+    value: {
+      ...result.value,
+      resolved: { styles: { ...result.value.resolved.styles, gap: 12 } },
+    },
+  } as ReturnType<StructureResolver>;
+};
+const widerExport = exportComponentRecipe(record, structured, recipe, {
+  structures: { lookup, resolve: wider },
+});
+assert.deepEqual(
+  (
+    (widerExport.recipe.parts as Record<string, JsonObject>)[rootPart]
+      .props as JsonObject
+  ).gap,
+  [
+    { value: 12, priority: -1 },
+    { when: { options: { size: "s" } }, value: 4, priority: -1 },
+  ],
+);
+agrees(
+  widerExport.recipe,
+  componentEditorSamples(record, structured, recipe, {
+    view: "grid",
+    structures: { lookup, resolve: wider },
+  }).samples,
+  [rootPart, "icon", "label"],
+);
+for (const name of ["icon", "label"])
+  assert.deepEqual(
+    (widerExport.recipe.parts as Record<string, JsonObject>)[name],
+    (structureExport.recipe.parts as Record<string, JsonObject>)[name],
+  );
+// compressCells: a value with no entry in some variation is a reported gap.
+assert.deepEqual(
+  compressCells(
+    [
+      { selection: { a: 1, b: true }, value: "x" },
+      { selection: { a: 1, b: false }, value: "x" },
+      { selection: { a: 2, b: true }, value: "y" },
+      { selection: { a: 2, b: false }, value: undefined },
+    ],
+    ["a", "b"],
+    { a: 1, b: true },
+  ),
+  {
+    entries: [
+      { conditions: {}, value: "x" },
+      { conditions: { a: 2, b: true }, value: "y" },
+    ],
+    gap: true,
+  },
 );
 
 console.log("component-editor-samples passed");
