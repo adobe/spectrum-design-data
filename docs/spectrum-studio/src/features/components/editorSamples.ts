@@ -25,9 +25,12 @@ import { styleBase, type StyleLinkContext } from "./styleLinks";
 import {
   allProperties,
   settingIssues,
+  splitStructureSize,
+  STRUCTURE_SIZE_PROPERTY_ID,
   structureSelection,
   type StructureCatalog,
 } from "./settings";
+import { visibility } from "./resolve";
 import { layerEntries } from "./composition";
 import type { ResolvedComposition } from "../structures/composition";
 import {
@@ -171,12 +174,25 @@ export function structureValues(
       ? [{ path, layer }]
       : [],
   );
+  const shown = visibility(editor, selection);
+  issues.push(...shown.issues);
+  for (const path of shown.hiddenLayers) {
+    const part = layerParts.get(path);
+    if (part) out.hidden.add(part);
+  }
   for (const { path, layer } of layers) {
     const name = layerParts.get(path)!;
+    const picked = splitStructureSize(
+      structureSelection(layer, catalog, selection),
+    );
+    // A layer that leaves Size alone draws the sample's size.
+    const ownSize = layer.settings[STRUCTURE_SIZE_PROPERTY_ID]
+      ? picked.size
+      : undefined;
     const result = structures.resolve(
       layer.structureId,
-      size,
-      structureSelection(layer, catalog, selection),
+      ownSize ?? size,
+      picked.options,
     );
     if (result.status === "error") {
       issues.push(`${name}: ${result.error}`);

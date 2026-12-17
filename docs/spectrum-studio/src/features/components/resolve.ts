@@ -58,3 +58,25 @@ export function resolveDifferences(
   }
   return { fields, issues };
 }
+
+/** Difference field that shows (`true`) or hides (`false`) its layer. */
+export const VISIBLE_FIELD = "visible";
+
+/**
+ * Layer paths, including Structure element paths, a selection hides. A layer
+ * is shown unless its most specific `visible` change says `false`.
+ */
+export function visibility(editor: ComponentEditorData, selection: Selection) {
+  const visible = editor.differences.filter(
+    (difference) => difference.field === VISIBLE_FIELD,
+  );
+  const hiddenLayers = new Set<string>();
+  if (!visible.length) return { hiddenLayers, issues: [] as string[] };
+  const { fields, issues } = resolveDifferences(
+    { ...editor, differences: visible },
+    selection,
+  );
+  for (const [key, field] of fields)
+    if (field.value === false) hiddenLayers.add(key.split("|")[0]);
+  return { hiddenLayers, issues };
+}

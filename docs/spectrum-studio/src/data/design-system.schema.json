@@ -2244,8 +2244,11 @@
           "type": "string"
         },
         "settings": {
-          "$ref": "#/definitions/Record%3Cstring%2CStructureSetting%3E",
-          "description": "Keyed by structure property id. A missing key uses the structure default."
+          "description": "Keyed by structure property id. A missing key uses the structure default.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/StructureSetting"
+          }
         },
         "parts": {
           "description": "Component part id for each Structure element the component names, keyed\nby child ids from the Structure root joined by \"/\". Unnamed elements are\nnot drawn; an unnamed nested Structure passes its named parts up.",
@@ -2263,9 +2266,82 @@
         "structureId"
       ]
     },
-    "Record<string,StructureSetting>": {
-      "type": "object",
-      "additionalProperties": false
+    "StructureSetting": {
+      "description": "How a component handles one option of a structure it uses.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "include"
+            },
+            "optionIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "name": {
+              "description": "Local display name; the structure's term identity is unchanged.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "fix"
+            },
+            "value": {
+              "$ref": "#/definitions/OptionValue"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "follow"
+            },
+            "propertyId": {
+              "type": "string"
+            },
+            "map": {
+              "description": "Component value (as text) to structure value.",
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/OptionValue"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "map",
+            "mode",
+            "propertyId"
+          ]
+        }
+      ]
+    },
+    "OptionValue": {
+      "description": "A boolean property stores `true` or `false`; a variant stores an option id.",
+      "type": [
+        "string",
+        "boolean"
+      ]
     },
     "LayoutLayer": {
       "description": "A wrapper that lays out its children, such as the number field's field.",
@@ -2315,11 +2391,11 @@
           "$ref": "#/definitions/DifferenceTarget"
         },
         "layer": {
-          "description": "Layer ids from the root, joined like `/a/b`.",
+          "description": "Layer ids from the root, joined like `/a/b`; a Structure element adds its key.",
           "type": "string"
         },
         "field": {
-          "description": "`slot:<slot>`, `size:<slot>`, `visible:<childId>`, `order`, or\n`prop:<name>` for a design-data recipe prop (value is the entry without\n`when` and `priority`).",
+          "description": "`visible` (value `true` or `false`) to show or hide the layer or\nStructure element, `slot:<slot>`, `size:<slot>`, `order`, or\n`prop:<name>` for a design-data recipe prop (value is the entry without\n`when` and `priority`).",
           "type": "string"
         },
         "value": {
@@ -2393,13 +2469,6 @@
         }
       ]
     },
-    "OptionValue": {
-      "description": "A boolean property stores `true` or `false`; a variant stores an option id.",
-      "type": [
-        "string",
-        "boolean"
-      ]
-    },
     "JsonValue": {
       "anyOf": [
         {
@@ -2465,7 +2534,13 @@
           "$ref": "#/definitions/Selection"
         },
         "require": {
-          "$ref": "#/definitions/Record%3Cstring%2COptionValue%5B%5D%3E"
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/OptionValue"
+            }
+          }
         },
         "severity": {
           "enum": [
@@ -2486,10 +2561,6 @@
         "when"
       ]
     },
-    "Record<string,OptionValue[]>": {
-      "type": "object",
-      "additionalProperties": false
-    },
     "ComponentStyleLink": {
       "description": "A whole combined Style the component uses (style-model proposal, section 8).\nIts parts paint layers by kind; authored differences still win.",
       "type": "object",
@@ -2502,12 +2573,21 @@
           "type": "string"
         },
         "settings": {
-          "$ref": "#/definitions/Record%3Cstring%2CStyleSetting%3E",
-          "description": "Keyed by Style option group id. A missing key uses the group default."
+          "description": "Keyed by Style option group id. A missing key uses the group default.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/StyleSetting"
+          }
         },
         "paints": {
           "description": "Layer paths a Style part paints, when its kind matches several layers.",
-          "$ref": "#/definitions/Record%3Cstring%2Cstring%5B%5D%3E"
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "additionalProperties": false,
@@ -2517,13 +2597,52 @@
         "styleId"
       ]
     },
-    "Record<string,StyleSetting>": {
-      "type": "object",
-      "additionalProperties": false
-    },
-    "Record<string,string[]>": {
-      "type": "object",
-      "additionalProperties": false
+    "StyleSetting": {
+      "description": "How a component picks one option group of a combined Style.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "fix"
+            },
+            "value": {
+              "$ref": "#/definitions/OptionValue"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "follow"
+            },
+            "propertyId": {
+              "type": "string"
+            },
+            "map": {
+              "description": "Component value (as text) to structure value.",
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/OptionValue"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "map",
+            "mode",
+            "propertyId"
+          ]
+        }
+      ]
     },
     "ComponentDeclaration": {
       "type": "object",

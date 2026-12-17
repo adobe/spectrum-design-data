@@ -15,6 +15,7 @@ import type {
   OptionValue,
 } from "./editorModel";
 import { exceptionsById } from "./differences";
+import { VISIBLE_FIELD } from "./resolve";
 import type { ComponentRecord, JsonObject, JsonValue } from "./model";
 import {
   INTERACTION_PROPERTY_ID,
@@ -315,6 +316,8 @@ export function projectComponentRecipe(
   for (const difference of editor.differences) {
     const name = layerPart.get(difference.layer);
     if (!name) continue;
+    // Visibility is applied per sample (editorSamples, recipeExport).
+    if (difference.field === VISIBLE_FIELD) continue;
     if (!difference.field.startsWith(RECIPE_FIELD_PREFIX)) {
       issues.push(
         `${name}: the ${difference.field} change is not written to the recipe yet.`,

@@ -368,8 +368,9 @@ assert.ok(
   "A text size change reaches the Base Structure values the editor exports.",
 );
 // Full chain: the text size foundation -> Base -> the Action button's exported
-// block padding. The preview resolves through the same request.
-const containerProps = (snapshot: typeof shipped) => {
+// values. The Action button sets none of these itself, so they all come from
+// Base. The preview resolves through the same request.
+const exportedParts = (snapshot: typeof shipped) => {
   const store = createNumericValidationStore(snapshot);
   const { recipe } = exportComponentRecipe(
     action,
@@ -377,24 +378,44 @@ const containerProps = (snapshot: typeof shipped) => {
     undefined,
     componentEditorRequest(store, action.editor!),
   );
-  return (recipe.parts as Record<string, { props: JsonObject }>).container
-    .props;
+  return recipe.parts as Record<string, { props: JsonObject }>;
 };
-const before = containerProps(shipped);
-const after = containerProps(larger);
-const moved = Object.keys(after).filter(
-  (prop) => JSON.stringify(after[prop]) !== JSON.stringify(before[prop]),
-);
-assert.deepEqual(
-  moved,
-  ["paddingBlockStart", "paddingBlockEnd"],
-  "A text size change moves the block padding Base derives from it, and nothing else on the container.",
-);
-assert.deepEqual(
-  after.cornerRadius,
-  before.cornerRadius,
-  "Values the Action button authors itself stay put.",
-);
+const beforeParts = exportedParts(shipped);
+const afterParts = exportedParts(larger);
+const movedProps = (part: string) => {
+  const was = beforeParts[part].props;
+  const now = afterParts[part].props;
+  return Object.keys(now).filter(
+    (prop) => JSON.stringify(now[prop]) !== JSON.stringify(was[prop]),
+  );
+};
+const containerMoved = movedProps("container");
+const labelMoved = movedProps("label");
+const movedReport = JSON.stringify({ containerMoved, labelMoved });
+// Text size moves the label only. Base's block padding is a per-size spacing
+// value, not derived from the text, so the container stays put.
+for (const prop of ["fontSize", "lineHeight"])
+  assert.ok(labelMoved.includes(prop), movedReport);
+for (const prop of [
+  "paddingBlockStart",
+  "paddingBlockEnd",
+  "minHeight",
+  "cornerRadius",
+])
+  assert.ok(
+    !containerMoved.includes(prop),
+    `${prop} does not follow text size. ${movedReport}`,
+  );
+for (const prop of [
+  "cornerRadius",
+  "direction",
+  "paddingBlockStart",
+  "minHeight",
+])
+  assert.ok(
+    prop in afterParts.container.props,
+    `Base supplies the container's ${prop}.`,
+  );
 
 console.log(
   "component impact: weighting, denominator, edits, unavailable data, editor values and comparison wiring passed",

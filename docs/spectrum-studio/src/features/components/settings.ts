@@ -4,6 +4,11 @@
 // Included options become component properties; they are derived here and
 // never stored, so a structure change reaches every component that uses it.
 import type { OptionProperty } from "../option-groups/model";
+import { generatorSizeKey } from "../logic/generator";
+import {
+  SIZE_TERM_IDS,
+  VARIANT_CATEGORY_IDS,
+} from "../taxonomy/variantVocabulary";
 import { findLayer, layerEntries } from "./composition";
 import type {
   ComponentEditorData,
@@ -18,20 +23,73 @@ export type StructureCatalog = (
   structureId: string,
 ) => readonly OptionProperty[] | undefined;
 
-/** A catalog over saved structures; a structure with no options offers none. */
+/**
+ * The structure option that picks one of the sizes the structure generates.
+ * Its option ids are the size terms, so a component includes, fixes or
+ * follows the structure's own sizes instead of declaring its own.
+ */
+export const STRUCTURE_SIZE_PROPERTY_ID = "size";
+
+interface CatalogStructure {
+  conceptId: string;
+  editor?: { properties: readonly OptionProperty[] };
+  generation?: { sizeTermIds: readonly string[] };
+}
+
+/** Every option a structure offers: its own, then Size when it lists sizes. */
+export function structureOptions(
+  structure: Omit<CatalogStructure, "conceptId">,
+): OptionProperty[] {
+  const own = [...(structure.editor?.properties ?? [])];
+  const sizes = structure.generation?.sizeTermIds ?? [];
+  if (!sizes.length) return own;
+  const options = sizes.map((termId) => ({
+    id: termId,
+    name: generatorSizeKey(termId),
+    classification: { [VARIANT_CATEGORY_IDS.size]: termId },
+  }));
+  return [
+    ...own,
+    {
+      id: STRUCTURE_SIZE_PROPERTY_ID,
+      kind: "variant",
+      name: "size",
+      categoryId: VARIANT_CATEGORY_IDS.size,
+      classification: {},
+      defaultOptionId: sizes.includes(SIZE_TERM_IDS.m)
+        ? SIZE_TERM_IDS.m
+        : sizes[0],
+      options,
+    },
+  ];
+}
+
+/** A catalog over saved structures. */
 export function structureCatalog(
-  structures: readonly {
-    conceptId: string;
-    editor?: { properties: readonly OptionProperty[] };
-  }[],
+  structures: readonly CatalogStructure[],
 ): StructureCatalog {
   const byId = new Map(
     structures.map((structure) => [
       structure.conceptId,
-      structure.editor?.properties ?? [],
+      structureOptions(structure),
     ]),
   );
   return (structureId) => byId.get(structureId);
+}
+
+/**
+ * Splits a structure selection into its size key (when it has Size) and the
+ * structure's own options, which is what the structure resolver takes.
+ */
+export function splitStructureSize(selection: Selection): {
+  size?: string;
+  options: Selection;
+} {
+  const { [STRUCTURE_SIZE_PROPERTY_ID]: size, ...options } = selection;
+  return {
+    ...(typeof size === "string" && { size: generatorSizeKey(size) }),
+    options,
+  };
 }
 
 export const includedPropertyId = (layerId: string, propertyId: string) =>

@@ -28,10 +28,15 @@ import {
   allProperties,
   followSetting,
   includedPropertyId,
+  STRUCTURE_SIZE_PROPERTY_ID,
   structureCatalog,
   structureSelection,
 } from "../src/features/components/settings";
-import { layerEntries } from "../src/features/components/composition";
+import {
+  layerEntries,
+  layerIssues,
+} from "../src/features/components/composition";
+import { SIZE_TERM_IDS } from "../src/features/taxonomy/variantVocabulary";
 import { partNames } from "../src/features/components/recipeProjection";
 import { fieldReader } from "../src/features/components/editorFields";
 import { removeProperty } from "../src/features/components/propertyOperations";
@@ -183,10 +188,11 @@ const density = {
   id: "density",
   kind: "variant" as const,
   name: "Density",
+  classification: {},
   defaultOptionId: "regular",
   options: [
-    { id: "compact", name: "Compact" },
-    { id: "regular", name: "Regular" },
+    { id: "compact", name: "Compact", classification: {} },
+    { id: "regular", name: "Regular", classification: {} },
   ],
 };
 const catalog = structureCatalog([
@@ -257,10 +263,11 @@ const spacing = {
   id: "spacing",
   kind: "variant" as const,
   name: "spacing",
+  classification: {},
   defaultOptionId: "loose",
   options: [
-    { id: "tight", name: "compact" },
-    { id: "loose", name: "regular" },
+    { id: "tight", name: "compact", classification: {} },
+    { id: "loose", name: "regular", classification: {} },
   ],
 };
 const follow = followSetting(spacing, density);
@@ -282,7 +289,10 @@ if (followLayer.kind === "structureReference") {
 }
 // A value with no match uses the structure default.
 assert.deepEqual(
-  followSetting({ ...spacing, options: [{ id: "x", name: "other" }] }, density),
+  followSetting(
+    { ...spacing, options: [{ id: "x", name: "other", classification: {} }] },
+    density,
+  ),
   { mode: "follow", propertyId: "spacing", map: { x: "regular" } },
 );
 
@@ -308,8 +318,8 @@ const roleBackground = {
       classification: {},
       defaultOptionId: "subtle",
       options: [
-        { id: "subtle", name: "Subtle" },
-        { id: "strong", name: "Strong" },
+        { id: "subtle", name: "Subtle", classification: {} },
+        { id: "strong", name: "Strong", classification: {} },
       ],
     },
   ],
@@ -558,6 +568,121 @@ assert.deepEqual(
 );
 assert.deepEqual(smallParts[rootPart].children, ["label"]);
 assert.ok(smallSample.issues.some((issue) => issue.includes("no part name")));
+// Show and hide: a `visible` difference hides a Structure element in the
+// variations it targets. It is not a recipe value, so projection skips it.
+const hideText = {
+  id: "hide-text",
+  kind: "boolean" as const,
+  name: "hideText",
+  defaultValue: false,
+};
+const hiding = {
+  ...structured,
+  properties: [...structured.properties, hideText],
+  differences: [
+    {
+      id: "hide-label",
+      target: { kind: "option" as const, propertyId: hideText.id, value: true },
+      layer: labelPath,
+      field: "visible",
+      value: false,
+    },
+  ],
+} as typeof editor;
+const hidingSample = (value: boolean) =>
+  componentEditorSamples(record, hiding, recipe, {
+    view: "design",
+    selection: { [hideText.id]: value },
+    structures: { lookup, resolve },
+  }).samples[0];
+assert.deepEqual(parts(hidingSample(true))[rootPart].children, ["icon"]);
+assert.deepEqual(parts(hidingSample(false))[rootPart].children, [
+  "icon",
+  "label",
+]);
+assert.deepEqual(hidingSample(true).issues, []);
+assert.deepEqual(
+  projectComponentRecipe(record, hiding, recipe, lookup).issues,
+  [],
+);
+// A difference on a Structure element's path is not a missing layer.
+assert.deepEqual(
+  layerIssues(hiding, [{ conceptId: "base", name: "Base" }]),
+  [],
+);
+assert.ok(
+  layerIssues(
+    { ...hiding, differences: [{ ...hiding.differences[0], layer: "/gone" }] },
+    [{ conceptId: "base", name: "Base" }],
+  ).length,
+);
+
+// Size comes from the Structure: its generated sizes are an option the
+// component includes, optionally keeping only some of them.
+const sizedCatalog = structureCatalog([
+  {
+    conceptId: "base",
+    generation: {
+      sizeTermIds: [SIZE_TERM_IDS.s, SIZE_TERM_IDS.m, SIZE_TERM_IDS.l],
+    },
+  },
+]);
+const structureSize = sizedCatalog("base")!.find(
+  (property) => property.id === STRUCTURE_SIZE_PROPERTY_ID,
+)!;
+assert.equal(structureSize.kind, "variant");
+if (structureSize.kind === "variant") {
+  assert.deepEqual(
+    structureSize.options.map((option) => option.name),
+    ["s", "m", "l"],
+  );
+  assert.equal(structureSize.defaultOptionId, SIZE_TERM_IDS.m);
+}
+const sizedEditor = (setting: Record<string, unknown>) =>
+  ({
+    ...structured,
+    layers: [
+      {
+        ...structured.layers[0],
+        settings: { [STRUCTURE_SIZE_PROPERTY_ID]: setting },
+      },
+    ],
+  }) as unknown as typeof editor;
+const sizeId = includedPropertyId(rootId, STRUCTURE_SIZE_PROPERTY_ID);
+const offered = allProperties(
+  sizedEditor({
+    mode: "include",
+    optionIds: [SIZE_TERM_IDS.s, SIZE_TERM_IDS.m],
+  }),
+  sizedCatalog,
+).find((property) => property.id === sizeId);
+assert.ok(offered?.kind === "variant");
+if (offered?.kind === "variant")
+  assert.deepEqual(
+    offered.options.map((option) => option.name),
+    ["s", "m"],
+  );
+// The picked size is the size the Structure resolves at.
+const atSize = (termId: string) =>
+  (
+    (
+      parts(
+        componentEditorSamples(
+          record,
+          sizedEditor({ mode: "include" }),
+          recipe,
+          {
+            view: "design",
+            catalog: sizedCatalog,
+            selection: { [sizeId]: termId },
+            structures: { lookup, resolve },
+          },
+        ).samples[0],
+      )[rootPart].props as JsonObject
+    ).gap as JsonObject[]
+  )[0];
+assert.deepEqual(atSize(SIZE_TERM_IDS.s), { value: 4, priority: -1 });
+assert.deepEqual(atSize(SIZE_TERM_IDS.l), { value: 8, priority: -1 });
 assert.ok(
   isComponentLayer({
     ...storedLayer({ mode: "include" }),
@@ -811,18 +936,18 @@ for (const name of ["icon", "label"])
 assert.deepEqual(
   compressCells(
     [
-      { selection: { a: 1, b: true }, value: "x" },
-      { selection: { a: 1, b: false }, value: "x" },
-      { selection: { a: 2, b: true }, value: "y" },
-      { selection: { a: 2, b: false }, value: undefined },
+      { selection: { a: "1", b: true }, value: "x" },
+      { selection: { a: "1", b: false }, value: "x" },
+      { selection: { a: "2", b: true }, value: "y" },
+      { selection: { a: "2", b: false }, value: undefined },
     ],
     ["a", "b"],
-    { a: 1, b: true },
+    { a: "1", b: true },
   ),
   {
     entries: [
       { conditions: {}, value: "x" },
-      { conditions: { a: 2, b: true }, value: "y" },
+      { conditions: { a: "2", b: true }, value: "y" },
     ],
     gap: true,
   },

@@ -197,7 +197,19 @@ export function structureRecipeProps(
   }
   if (kind === "text") {
     set("fontSize", number(styles.fontSize));
-    set("fontWeight", number(styles.fontWeight));
+    set(
+      "fontWeight",
+      number(
+        typeof styles.fontWeight === "string"
+          ? Number(styles.fontWeight)
+          : styles.fontWeight,
+      ),
+    );
+    // A multiplier or a "<n>px" line box, as the recipe's lineHeight takes.
+    const lineHeight = styles.lineHeight;
+    if (typeof lineHeight === "string" && /^\d+(\.\d+)?px$/.test(lineHeight))
+      set("lineHeight", lineHeight);
+    else set("lineHeight", number(lineHeight));
   }
   set("width", number(styles.width));
   set("height", number(styles.height));

@@ -13,6 +13,8 @@ import {
   ActionMenu,
   Badge,
   Button,
+  Checkbox,
+  CheckboxGroup,
   DialogTrigger,
   IconContext,
   type IconContextValue,
@@ -87,6 +89,7 @@ import {
   setStructureSetting,
   settingValues,
   structureCatalog,
+  structureOptions,
 } from "../../features/components/settings";
 import {
   addStyleLink,
@@ -1599,7 +1602,10 @@ function StructureOptions({
   const structure = useAtomValue(structuresDocumentAtom).structures.find(
     (item) => item.conceptId === layer.structureId,
   );
-  const properties = structure?.editor?.properties ?? [];
+  const properties = useMemo(
+    () => (structure ? structureOptions(structure) : []),
+    [structure],
+  );
   const sources = editor.properties.filter(
     (property) => !isStateAxisProperty(property),
   );
@@ -1713,6 +1719,37 @@ function StructureOptions({
                         }}
                       />
                     )}
+                    {setting?.mode === "include" &&
+                      property.kind === "variant" && (
+                        <CheckboxGroup
+                          label="Options this component offers"
+                          isDisabled={readOnly}
+                          value={
+                            setting.optionIds ??
+                            property.options.map((option) => option.id)
+                          }
+                          onChange={(ids) => {
+                            const { optionIds: _old, ...rest } = setting;
+                            void _old;
+                            const kept = property.options
+                              .map((option) => option.id)
+                              .filter((id) => ids.includes(id));
+                            if (!kept.length) return;
+                            store(
+                              property.id,
+                              kept.length === property.options.length
+                                ? rest
+                                : { ...rest, optionIds: kept },
+                            );
+                          }}
+                        >
+                          {property.options.map((option) => (
+                            <Checkbox key={option.id} value={option.id}>
+                              {option.name}
+                            </Checkbox>
+                          ))}
+                        </CheckboxGroup>
+                      )}
                     {setting?.mode === "follow" &&
                       source &&
                       settingValues(source).map((from) => (

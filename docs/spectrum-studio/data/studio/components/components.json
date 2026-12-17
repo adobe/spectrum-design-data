@@ -253,7 +253,12 @@
           "id": "240e9c96-5648-4c12-bfd2-861f89fe06f7",
           "kind": "structureReference",
           "structureId": "308a6950-fb02-4e75-bf54-046a7c5f2fa6",
-          "settings": {},
+          "settings": {
+            "size": {
+              "mode": "include",
+              "name": "size"
+            }
+          },
           "parts": {
             "3698b347-b9ce-4169-971f-65be14613b8d": "c7de84aa-d468-4802-a009-5c66858bec8a",
             "c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e": "9b897a04-5081-4029-99ef-2de6b88344f5",
@@ -279,40 +284,6 @@
           "kind": "boolean",
           "name": "hideLabel",
           "defaultValue": false
-        },
-        {
-          "id": "42c6ea95-1cb4-44df-9920-1d28e3ea3746",
-          "kind": "variant",
-          "name": "size",
-          "classification": {},
-          "defaultOptionId": "m",
-          "options": [
-            {
-              "id": "xs",
-              "name": "xs",
-              "classification": {}
-            },
-            {
-              "id": "s",
-              "name": "s",
-              "classification": {}
-            },
-            {
-              "id": "m",
-              "name": "m",
-              "classification": {}
-            },
-            {
-              "id": "l",
-              "name": "l",
-              "classification": {}
-            },
-            {
-              "id": "xl",
-              "name": "xl",
-              "classification": {}
-            }
-          ]
         },
         {
           "id": "93468e1b-251c-4394-9566-7cb3a59eb14e",
@@ -416,67 +387,6 @@
       ],
       "differences": [
         {
-          "id": "e4417d54-518e-42af-aea9-864fe487f37d",
-          "target": {
-            "kind": "all"
-          },
-          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
-          "field": "prop:direction",
-          "value": {
-            "value": "row"
-          }
-        },
-        {
-          "id": "95c0425f-580e-491c-9276-ed935c2d3e5d",
-          "target": {
-            "kind": "all"
-          },
-          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
-          "field": "prop:align",
-          "value": {
-            "value": "center"
-          }
-        },
-        {
-          "id": "4a0c59fa-4edb-4c04-a682-368880a0dbe5",
-          "target": {
-            "kind": "all"
-          },
-          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
-          "field": "prop:justify",
-          "value": {
-            "value": "center"
-          }
-        },
-        {
-          "id": "82942575-7d1e-4691-a288-32d463e0a2fa",
-          "target": {
-            "kind": "all"
-          },
-          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
-          "field": "prop:height",
-          "value": {
-            "relationship": {
-              "property": "height",
-              "part": "container"
-            }
-          }
-        },
-        {
-          "id": "4c912173-500f-4614-94ae-d55faed59cd3",
-          "target": {
-            "kind": "all"
-          },
-          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
-          "field": "prop:cornerRadius",
-          "value": {
-            "relationship": {
-              "property": "corner-radius",
-              "part": "container"
-            }
-          }
-        },
-        {
           "id": "df111af3-79f3-42db-94af-5109159a0111",
           "target": {
             "kind": "option",
@@ -503,48 +413,6 @@
               "property": "color",
               "attribute": "background",
               "part": "container"
-            }
-          }
-        },
-        {
-          "id": "ec257c8e-299e-4219-b419-5c5101f856a8",
-          "target": {
-            "kind": "all"
-          },
-          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e",
-          "field": "prop:fontSize",
-          "value": {
-            "relationship": {
-              "property": "font-size",
-              "part": "label"
-            }
-          }
-        },
-        {
-          "id": "398c151d-7908-4f41-8dbf-49ff30c56b3b",
-          "target": {
-            "kind": "all"
-          },
-          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e",
-          "field": "prop:lineHeight",
-          "value": {
-            "relationship": {
-              "property": "line-height",
-              "part": "label"
-            }
-          }
-        },
-        {
-          "id": "605a6b95-c04e-4b31-a537-e370075fc254",
-          "target": {
-            "kind": "all"
-          },
-          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e",
-          "field": "prop:fontWeight",
-          "value": {
-            "relationship": {
-              "property": "font-weight",
-              "part": "label"
             }
           }
         },
@@ -647,6 +515,81 @@
               "part": "progress"
             }
           }
+        },
+        {
+          "id": "83015c5a-ffb7-498f-9fed-b5715e00de86",
+          "target": {
+            "kind": "option",
+            "propertyId": "e41314fe-6b74-468a-a35b-583cd5e6ba03",
+            "value": true
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e",
+          "field": "visible",
+          "value": false
+        },
+        {
+          "id": "111ab7b7-5eba-40eb-857f-1be8c3d91700",
+          "target": {
+            "kind": "option",
+            "propertyId": "29413fb5-c2e7-465c-8ec7-1a707e7a84ae",
+            "value": false
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/79fadbc7-c74e-4852-ac7c-dae958ed8419",
+          "field": "visible",
+          "value": false
+        },
+        {
+          "id": "30b55b53-ff8c-4040-a373-56f4c8ba1cb2",
+          "target": {
+            "kind": "option",
+            "propertyId": "studio.interactive-context",
+            "value": "f35609ce-cce8-422a-a504-fd4e7a92e792"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/3698b347-b9ce-4169-971f-65be14613b8d",
+          "field": "visible",
+          "value": false
+        },
+        {
+          "id": "8e1fd5e7-ad12-476c-a9be-55158fa2f314",
+          "target": {
+            "kind": "option",
+            "propertyId": "studio.interactive-context",
+            "value": "f35609ce-cce8-422a-a504-fd4e7a92e792"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e",
+          "field": "visible",
+          "value": false
+        },
+        {
+          "id": "e54224a2-0d57-49a1-84a5-92b6d16f4455",
+          "target": {
+            "kind": "option",
+            "propertyId": "studio.interactive-context",
+            "value": "f35609ce-cce8-422a-a504-fd4e7a92e792"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/79fadbc7-c74e-4852-ac7c-dae958ed8419",
+          "field": "visible",
+          "value": false
+        },
+        {
+          "id": "f432f634-c485-428c-96a2-3f8db70aa5ca",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/bb145318-2a84-4ac3-9db3-47df667a174e",
+          "field": "visible",
+          "value": false
+        },
+        {
+          "id": "8185e26e-331f-4d96-8551-a4b262908f5f",
+          "target": {
+            "kind": "option",
+            "propertyId": "studio.interactive-context",
+            "value": "f35609ce-cce8-422a-a504-fd4e7a92e792"
+          },
+          "layer": "/bb145318-2a84-4ac3-9db3-47df667a174e",
+          "field": "visible",
+          "value": true
         }
       ],
       "exceptions": [],
@@ -1002,7 +945,7 @@
           "termId": "b07988e3-0510-4bf5-a531-86ea718b1103"
         },
         "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "$ref": "dde350e7-84b4-4914-85f1-e72c9f299876"
+        "$ref": "eeb099cb-707f-4e5e-97b9-1fdba35b2314"
       },
       {
         "id": "7de723d6-de5a-447c-8941-fa082e76fcb2",
@@ -1011,7 +954,7 @@
           "termId": "e809f072-65ad-4189-927c-5348330fc56c"
         },
         "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "$ref": "7c473df4-b44a-410e-9b33-1d13196e7794"
+        "$ref": "8fc023ca-8aec-40fe-9130-087aa035bac7"
       },
       {
         "id": "b37894ca-b006-4963-a0fe-c3bbd8020b42",

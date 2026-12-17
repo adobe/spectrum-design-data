@@ -32,7 +32,7 @@ export type StructureSetting =
       mode: "follow";
       propertyId: string;
       /** Component value (as text) to structure value. */
-      map: Record<string, OptionValue>;
+      map: { [componentValue: string]: OptionValue };
     };
 
 export interface StructureLayer {
@@ -41,7 +41,7 @@ export interface StructureLayer {
   structureId: string;
   name?: string;
   /** Keyed by structure property id. A missing key uses the structure default. */
-  settings: Record<string, StructureSetting>;
+  settings: { [propertyId: string]: StructureSetting };
   /**
    * Component part id for each Structure element the component names, keyed
    * by child ids from the Structure root joined by "/". Unnamed elements are
@@ -69,10 +69,11 @@ export type DifferenceTarget =
 export interface Difference {
   id: string;
   target: DifferenceTarget;
-  /** Layer ids from the root, joined like `/a/b`. */
+  /** Layer ids from the root, joined like `/a/b`; a Structure element adds its key. */
   layer: string;
   /**
-   * `slot:<slot>`, `size:<slot>`, `visible:<childId>`, `order`, or
+   * `visible` (value `true` or `false`) to show or hide the layer or
+   * Structure element, `slot:<slot>`, `size:<slot>`, `order`, or
    * `prop:<name>` for a design-data recipe prop (value is the entry without
    * `when` and `priority`).
    */
@@ -93,7 +94,7 @@ export interface ComponentException {
 export interface NotAllowedRule {
   id: string;
   when: Selection;
-  require: Record<string, OptionValue[]>;
+  require: { [propertyId: string]: OptionValue[] };
   severity: "error" | "advisory";
   description?: string;
 }
@@ -110,9 +111,9 @@ export interface ComponentStyleLink {
   /** A combined Style id. */
   styleId: string;
   /** Keyed by Style option group id. A missing key uses the group default. */
-  settings: Record<string, StyleSetting>;
+  settings: { [groupId: string]: StyleSetting };
   /** Layer paths a Style part paints, when its kind matches several layers. */
-  paints?: Record<string, string[]>;
+  paints?: { [partId: string]: string[] };
 }
 
 export interface ComponentEditorData {

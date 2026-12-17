@@ -224,8 +224,15 @@ export function layerIssues(
       );
   }
   const paths = new Set(entries.map((entry) => entry.path));
+  const structurePaths = entries
+    .filter((entry) => entry.layer.kind === "structureReference")
+    .map((entry) => `${entry.path}/`);
+  // A Structure element's path is its layer's path plus the element's key.
   for (const difference of editor.differences)
-    if (!paths.has(difference.layer))
+    if (
+      !paths.has(difference.layer) &&
+      !structurePaths.some((path) => difference.layer.startsWith(path))
+    )
       issues.push(`A difference changes a layer that no longer exists.`);
   return issues;
 }
