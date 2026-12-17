@@ -1435,9 +1435,8 @@ impl Rule020 {
                             .is_some_and(|s| !s.is_empty());
                         if dep || deprecated_by_manifest.contains(id) {
                             warns.push(format!(
-                                "overrides[{i}] replacedBy {id} names a deprecated token '{}'; \
-                                 point at its replacement",
-                                t.name
+                                "overrides[{i}] replacedBy {id} names a deprecated token; \
+                                 point at its replacement"
                             ));
                         }
                     }
