@@ -93,15 +93,16 @@ assert.deepEqual(toDesignDataName({ axis: "x", orientation: "y" }), {
   orientation: "y",
 });
 
-// Studio-only fields stay in output names but are ignored when comparing.
-const rendered = { colorFamily: "blue", renderingBehavior: "opaque" };
+// Rendering behavior is a design-data field now, so comparison keeps it.
+const rendered = { colorFamily: "black", renderingBehavior: "transparent" };
 assert.equal(
   toDesignDataName(rendered, { tokenType: "colors" }).renderingBehavior,
-  "opaque",
+  "transparent",
 );
 assert.deepEqual(toComparisonName(rendered, { tokenType: "colors" }), {
   property: "color",
-  colorFamily: "blue",
+  colorFamily: "black",
+  renderingBehavior: "transparent",
 });
 
 // Style states pair with design-data's spelling, in comparison only.

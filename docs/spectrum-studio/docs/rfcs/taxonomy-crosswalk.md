@@ -54,14 +54,14 @@ line in this RFC; it never adds a translation elsewhere in the code.
 
 These are ready for an agent to apply on a separate design-data branch.
 
-**XW-015 and XW-016: Rendering behavior and Mode behavior fields.** Studio's
-Registry has `renderingBehavior` and `modeBehavior` categories for Colors on
-Primitive and Semantic tokens. design-data has no matching fields.
-
-Proposed: add two optional fields, each with a small advisory registry.
-Studio ships one term for each: `transparent` (rendering behavior) and
-`static` (mode behavior). The term lists are not final, so validation stays
-advisory.
+**XW-015 and XW-016: Rendering behavior and Mode behavior fields.**
+Implemented upstream by #2614, which added the optional advisory
+`renderingBehavior` and `modeBehavior` fields with one term each
+(`transparent`, `static`). Studio retired both rules at design-data revision
+`4938f26d4`. design-data's transparent palette rows still use a compound
+`colorFamily` (`transparent-static-black`), so they stay unpaired with Studio's
+separate terms until those rows adopt the new fields; that is a diagnostic,
+not a crosswalk rule.
 
 **XW-018: Scale index on Semantic tokens.** See the token-tiers RFC. Proposed:
 once the field schema accepts `allowedTokenTiers`, set it to
@@ -113,15 +113,7 @@ of this repository. Work only from rules marked `design-data` in
 [design-data-handoff.md](design-data-handoff.md).
 
 1. Branch from `main`; do not include Studio changes.
-2. For XW-015 and XW-016, add `packages/design-data/fields/renderingBehavior.json`
-   and `packages/design-data/fields/modeBehavior.json`, modelled on
-   `fields/shape.json`: `kind` `semantic`, `validation` `advisory`,
-   `required` `false`, with `registry` pointing at new
-   `registry/rendering-behaviors.json` (one term, `transparent`) and
-   `registry/mode-behaviors.json` (one term, `static`), using Studio's term
-   descriptions. Use unused serialization
-   positions 30 and 31 unless reviewers choose others, and say so in the
-   pull request.
+2. XW-015 and XW-016 are done (#2614); skip them.
 3. For XW-018, follow the token-tiers RFC: add optional `allowedTokenTiers` to
    `packages/design-data-spec/schemas/field.schema.json`, then set it on
    `fields/scaleIndex.json`.

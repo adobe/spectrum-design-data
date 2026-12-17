@@ -50,7 +50,7 @@
       "owner": "joint",
       "scope": "One versioned crosswalk (src/data/taxonomy-crosswalk.json) translates Studio Registry keys, terms and value types into design-data name fields for comparison, canonical names and identity upgrades. Rules record the RFC and the condition for retiring them. Emitted Studio names keep Studio vocabulary until design-data adopts the matching fields and terms; canonical data and upstream schemas are unchanged.",
       "profile": "reference-checkout",
-      "revision": "2e6bc5767d35ad32418b800f98b2162733eda879",
+      "revision": "4938f26d458c5579b1d12e0083a081ef667a973f",
       "implementation": "implemented",
       "disposition": "not assessed",
       "rfc": {
@@ -91,6 +91,15 @@
             "src/data/taxonomy-crosswalk.json",
             "src/features/opacity/transparentScales.ts",
             "tests/transparent-scales.ts"
+          ]
+        },
+        {
+          "date": "2026-12-17",
+          "event": "design-data #2614 added the renderingBehavior and modeBehavior fields, so Studio retired crosswalk rules XW-015 and XW-016 and pinned design-data revision 4938f26d4. Comparison now keeps both fields. design-data transparent palette rows still use a compound colorFamily without these fields, so they remain unpaired with Studio's swatches as a diagnostic. Direction, owner, RFC state and the other blockers are unchanged.",
+          "evidence": [
+            "src/data/taxonomy-crosswalk.json",
+            "docs/rfcs/taxonomy-crosswalk.md",
+            "tests/taxonomy-crosswalk.ts"
           ]
         }
       ]

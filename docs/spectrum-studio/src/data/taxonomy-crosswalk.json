@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "designDataRevision": "2e6bc5767d35ad32418b800f98b2162733eda879",
+  "designDataRevision": "4938f26d458c5579b1d12e0083a081ef667a973f",
   "rules": [
     {
       "id": "XW-001",
@@ -189,30 +189,6 @@
       "rfc": "docs/rfcs/taxonomy-crosswalk.md",
       "retireWhen": "No Studio name stores scaleIndex as text.",
       "notes": "Whole-number text such as \"100\" becomes the number 100."
-    },
-    {
-      "id": "XW-015",
-      "retireBy": "design-data",
-      "kind": "drop-field",
-      "studio": { "key": "renderingBehavior" },
-      "designData": {},
-      "appliesTo": {},
-      "gapId": "LTAX-023",
-      "rfc": "docs/rfcs/taxonomy-crosswalk.md",
-      "retireWhen": "design-data adopts a rendering-behavior field, or Studio stops naming tokens with it.",
-      "notes": "Comparison only. Output names keep the field so emitted names stay unique."
-    },
-    {
-      "id": "XW-016",
-      "retireBy": "design-data",
-      "kind": "drop-field",
-      "studio": { "key": "modeBehavior" },
-      "designData": {},
-      "appliesTo": {},
-      "gapId": "LTAX-023",
-      "rfc": "docs/rfcs/taxonomy-crosswalk.md",
-      "retireWhen": "design-data adopts a mode-behavior field, or Studio stops naming tokens with it.",
-      "notes": "Comparison only. Output names keep the field so emitted names stay unique."
     },
     {
       "id": "XW-017",

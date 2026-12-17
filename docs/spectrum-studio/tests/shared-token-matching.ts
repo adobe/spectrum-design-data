@@ -70,7 +70,6 @@ assert.deepEqual(
       structuredName: {
         colorFamily: "Blue",
         scaleIndex: "100",
-        renderingBehavior: "opaque",
         colorScheme: "dark",
         legacyKey: "blue-100",
       },
@@ -122,7 +121,6 @@ const accent = row("studio-accent-100-light", {
   structuredName: {
     colorRole: "accent",
     scaleIndex: "100",
-    renderingBehavior: "opaque",
   },
   value: "#e0f2ff",
 });
@@ -394,7 +392,6 @@ const rampPairs = reviewedColorMappings(
         property: "color",
         colorFamily: "Seafoam",
         scaleIndex: "100",
-        renderingBehavior: "opaque",
       },
       { tokenType: "colors" },
     ),

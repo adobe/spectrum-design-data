@@ -8,25 +8,11 @@ rules in `src/data/taxonomy-crosswalk.json`. Each rule below says which
 project's change retires it. When every rule is retired, Studio no longer
 needs a crosswalk.
 
-Pinned design-data revision: `2e6bc5767d35ad32418b800f98b2162733eda879`.
+Pinned design-data revision: `4938f26d458c5579b1d12e0083a081ef667a973f`.
 
 ## design-data changes
 
 An agent may apply these on a separate design-data branch by following the RFC's agent brief.
-
-### XW-015: drop-field
-
-- Studio: `renderingBehavior` field.
-- design-data: has no matching field.
-- Retire when: design-data adopts a rendering-behavior field, or Studio stops naming tokens with it.
-- RFC: [taxonomy-crosswalk.md](taxonomy-crosswalk.md), gap LTAX-023.
-
-### XW-016: drop-field
-
-- Studio: `modeBehavior` field.
-- design-data: has no matching field.
-- Retire when: design-data adopts a mode-behavior field, or Studio stops naming tokens with it.
-- RFC: [taxonomy-crosswalk.md](taxonomy-crosswalk.md), gap LTAX-023.
 
 ### XW-018: tier
 
