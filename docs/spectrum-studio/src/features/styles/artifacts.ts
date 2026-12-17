@@ -159,23 +159,26 @@ export function previewStyleApplication(
     ...source,
     styles: {
       ...styles,
-      recipes: styles.recipes.map((recipe) =>
-        recipe.id === recipeId
-          ? {
-              ...recipe,
-              applications: [
-                ...recipe.applications.filter(
-                  (entry) => entry.ruleId !== application.ruleId,
-                ),
-                {
-                  id: "preview",
-                  ruleId: application.ruleId,
-                  outputIds: [...application.outputIds],
-                },
-              ],
-            }
-          : recipe,
-      ),
+      recipes: styles.recipes.map((recipe) => {
+        if (recipe.id !== recipeId) return recipe;
+        const familyIds = recipe.applications.find(
+          (entry) => entry.ruleId === application.ruleId,
+        )?.familyIds;
+        return {
+          ...recipe,
+          applications: [
+            ...recipe.applications.filter(
+              (entry) => entry.ruleId !== application.ruleId,
+            ),
+            {
+              id: "preview",
+              ruleId: application.ruleId,
+              outputIds: [...application.outputIds],
+              ...(familyIds ? { familyIds } : {}),
+            },
+          ],
+        };
+      }),
     },
   };
   const built = buildStylesForSource(

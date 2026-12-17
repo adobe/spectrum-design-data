@@ -2,7 +2,10 @@
 import assert from "node:assert/strict";
 import { createDefaultSnapshot } from "../src/features/edit-session/state";
 import { styleContexts } from "../src/features/styles/artifacts";
-import { buildStyleArtifacts } from "../src/features/styles/generation";
+import {
+  buildStyleArtifacts,
+  synchronizeStylePublications,
+} from "../src/features/styles/generation";
 
 const FAMILIES = [
   "blue",
@@ -148,7 +151,6 @@ const RECIPE_IDS = new Set([
   "ac64f7c9-3cc1-470e-81f7-aad4b61164df",
   "3746a466-2363-4c0e-8938-52b14e1a882a",
   "996f1594-f567-42cb-8445-c180cf2b9f8c",
-  "82ffb763-d749-477d-8cac-6580119a98a5",
   "18d65e3f-3f22-4f51-892d-b2905ef57c24",
   "a039613d-1ea9-4f55-8a2a-917a69c1b9ac",
   "3c316c9d-6510-447d-b32f-fd8cb34c4ab3",
@@ -291,6 +293,45 @@ verify();
       `${recipe.id}: scoped build emits only its own rows.`,
     );
   }
+}
+
+// The Background Style holds role and family colors; its interaction rules
+// are limited to the role colors, so families get no state tokens.
+{
+  const snapshot = createDefaultSnapshot();
+  const contexts = styleContexts(snapshot);
+  const recipe = snapshot.styles!.recipes.find(
+    (entry) => entry.id === "b49aa3a8-4fef-477b-8032-1b425063dddb",
+  )!;
+  // Publications decide which state tokens exist, so check them after a sync.
+  const stateFamilies = (applications: typeof recipe.applications) => {
+    const document = {
+      ...snapshot.styles!,
+      recipes: [{ ...recipe, applications }],
+      publications: snapshot.styles!.publications.filter(
+        (publication) => publication.recipeId !== recipe.id,
+      ),
+    };
+    return synchronizeStylePublications(document, contexts, snapshot.rules!)
+      .publications.filter((publication) => publication.recipeId === recipe.id)
+      .map((publication) => JSON.parse(publication.key) as unknown[])
+      .filter((key) => key[3] !== null)
+      .map((key) => key[2] as string | null);
+  };
+  const roles = new Set(recipe.applications[0].familyIds);
+  const limited = stateFamilies(recipe.applications);
+  assert(limited.length > 0, "Role colors keep their state tokens.");
+  assert(
+    limited.every((familyId) => !familyId || roles.has(familyId)),
+    "Limited rules give family colors no state tokens.",
+  );
+  const unlimited = stateFamilies(
+    recipe.applications.map(({ familyIds: _limit, ...entry }) => entry),
+  );
+  assert(
+    unlimited.some((familyId) => !!familyId && !roles.has(familyId)),
+    "Without the limit the rules reach family colors.",
+  );
 }
 console.log(
   `Spreadsheet Style parity passed for ${Object.keys(EXPECTED).length} tokens in Light and Dark.`,

@@ -376,6 +376,7 @@ export function buildStyleArtifacts(
             id?: string;
             classification: Classification;
             rule?: Extract<Rule, { type: "conditional" }>;
+            familyIds?: readonly string[];
           }[] = [{ classification: {} }];
           for (const application of recipe.applications) {
             const rule = rules.find((rule) => rule.id === application.ruleId);
@@ -403,6 +404,7 @@ export function buildStyleArtifacts(
                   id: output.id,
                   classification: output.classification,
                   rule,
+                  familyIds: application.familyIds,
                 });
             }
           }
@@ -528,6 +530,11 @@ export function buildStyleArtifacts(
                     output.rule &&
                     ((property !== "color" && property !== "shadow") ||
                       !ruleAppliesTo(output.rule, styleRuleValueType(property)))
+                  )
+                    continue;
+                  if (
+                    output.familyIds &&
+                    (!familyId || !output.familyIds.includes(familyId))
                   )
                     continue;
                   let reference = candidate;
@@ -1150,6 +1157,7 @@ export function synchronizeStylePublications(
         {
           id: undefined as string | undefined,
           rule: undefined as Rule | undefined,
+          familyIds: undefined as readonly string[] | undefined,
         },
         ...recipe.applications.flatMap((application) =>
           rules.flatMap((rule) =>
@@ -1159,6 +1167,7 @@ export function synchronizeStylePublications(
                   .map((output) => ({
                     id: output.id as string | undefined,
                     rule,
+                    familyIds: application.familyIds,
                   }))
               : [],
           ),
@@ -1180,6 +1189,11 @@ export function synchronizeStylePublications(
         for (const family of families)
           for (const output of outputs)
             for (const index of indices) {
+              if (
+                output.familyIds &&
+                (!family || !output.familyIds.includes(family))
+              )
+                continue;
               const fixed = property === "color" && replacesColor(output.rule);
               const keys = [
                 ...(fixed && replacesColor(output.rule, true)

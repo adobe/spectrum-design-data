@@ -42,6 +42,7 @@ import {
   resetStyleOptionAppearanceAtom,
   addStyleApplicationAtom,
   setStyleApplicationOutputsAtom,
+  setStyleApplicationFamiliesAtom,
   removeStyleApplicationAtom,
   restoreStyleApplicationAtom,
 } from "../../features/styles/state";
@@ -222,6 +223,10 @@ const StyleDesignContent = memo(function StyleDesignContent({
     taxonomy,
     source.opacity?.transparentScales,
   );
+  const chosenColors =
+    recipe.appearance.color?.kind === "families"
+      ? recipe.appearance.color.familyIds
+      : [];
   const rows = artifacts.rows.filter(
     (row) => row.recipeId === recipe.id && row.modeKey === mode.key,
   );
@@ -449,6 +454,50 @@ const StyleDesignContent = memo(function StyleDesignContent({
                       </Checkbox>
                     ))}
                   </CheckboxGroup>
+                  {chosenColors.length > 1 && (
+                    <>
+                      <Checkbox
+                        isSelected={!!application.familyIds}
+                        isReadOnly={!editing}
+                        onChange={(limited) =>
+                          report(() =>
+                            store.set(setStyleApplicationFamiliesAtom, {
+                              recipeId: recipe.id,
+                              applicationId: application.id,
+                              familyIds: limited
+                                ? [...chosenColors]
+                                : undefined,
+                            }),
+                          )
+                        }
+                      >
+                        Apply to some colors only
+                      </Checkbox>
+                      {application.familyIds && (
+                        <CheckboxGroup
+                          label="Colors"
+                          value={application.familyIds}
+                          isReadOnly={!editing}
+                          onChange={(familyIds) =>
+                            report(() =>
+                              store.set(setStyleApplicationFamiliesAtom, {
+                                recipeId: recipe.id,
+                                applicationId: application.id,
+                                familyIds,
+                              }),
+                            )
+                          }
+                        >
+                          {chosenColors.map((id) => (
+                            <Checkbox key={id} value={id}>
+                              {colorSources.find((entry) => entry.id === id)
+                                ?.name ?? "Unavailable color"}
+                            </Checkbox>
+                          ))}
+                        </CheckboxGroup>
+                      )}
+                    </>
+                  )}
                   {editing && (
                     <ActionButton
                       size="S"

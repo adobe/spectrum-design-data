@@ -505,7 +505,7 @@
       "categoryId": "ca732a26-decb-4746-9afc-3567ec0d445e",
       "termId": "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62"
     },
-    "description": "Filled backgrounds for accent, informative, positive and negative roles.",
+    "description": "Filled backgrounds for every color role and color family. Interaction and selection rules apply to the role colors only.",
     "classification": {},
     "appearance": {
       "color": {
@@ -514,7 +514,25 @@
           "fbcbd86f-9444-4779-9aa2-e794ff058a9c",
           "cecc0b42-fb70-4cbd-85ec-bec7d92fb2b0",
           "cadb023e-0bfd-4a95-a8cf-aeacdf449c26",
-          "89b495b2-68b1-4591-8af6-32e794d305cb"
+          "89b495b2-68b1-4591-8af6-32e794d305cb",
+          "scale-gray",
+          "scale-1",
+          "scale-3",
+          "scale-6",
+          "scale-10",
+          "scale-18",
+          "scale-22",
+          "scale-25",
+          "scale-29",
+          "scale-32",
+          "scale-36",
+          "scale-40",
+          "scale-44",
+          "scale-48",
+          "scale-53",
+          "scale-57",
+          "scale-60",
+          "scale-64"
         ],
         "scaleIndex": 900,
         "indexModes": {
@@ -557,7 +575,25 @@
             "fbcbd86f-9444-4779-9aa2-e794ff058a9c",
             "cecc0b42-fb70-4cbd-85ec-bec7d92fb2b0",
             "cadb023e-0bfd-4a95-a8cf-aeacdf449c26",
-            "89b495b2-68b1-4591-8af6-32e794d305cb"
+            "89b495b2-68b1-4591-8af6-32e794d305cb",
+            "scale-gray",
+            "scale-1",
+            "scale-3",
+            "scale-6",
+            "scale-10",
+            "scale-18",
+            "scale-22",
+            "scale-25",
+            "scale-29",
+            "scale-32",
+            "scale-36",
+            "scale-40",
+            "scale-44",
+            "scale-48",
+            "scale-53",
+            "scale-57",
+            "scale-60",
+            "scale-64"
           ],
           "scaleIndex": 200,
           "indexModes": {
@@ -577,6 +613,12 @@
           "a53c08b4-b8e7-40cc-8314-4417cf5136d2",
           "df002d64-e1b9-46de-a790-8f93a702a5ae",
           "e0fd381d-3b96-404a-b1d7-47304ff4cbe9"
+        ],
+        "familyIds": [
+          "fbcbd86f-9444-4779-9aa2-e794ff058a9c",
+          "cecc0b42-fb70-4cbd-85ec-bec7d92fb2b0",
+          "cadb023e-0bfd-4a95-a8cf-aeacdf449c26",
+          "89b495b2-68b1-4591-8af6-32e794d305cb"
         ]
       },
       {
@@ -584,6 +626,12 @@
         "ruleId": "8c4f2a19-6e7b-4d35-a0c8-3f9b1e5d7a62",
         "outputIds": [
           "a4a0417d-268a-448f-a757-a7b0977af2b3"
+        ],
+        "familyIds": [
+          "fbcbd86f-9444-4779-9aa2-e794ff058a9c",
+          "cecc0b42-fb70-4cbd-85ec-bec7d92fb2b0",
+          "cadb023e-0bfd-4a95-a8cf-aeacdf449c26",
+          "89b495b2-68b1-4591-8af6-32e794d305cb"
         ]
       }
     ]
@@ -1010,107 +1058,6 @@
         ]
       }
     ]
-  },
-  {
-    "id": "82ffb763-d749-477d-8cac-6580119a98a5",
-    "kind": "background",
-    "name": {
-      "categoryId": "ca732a26-decb-4746-9afc-3567ec0d445e",
-      "termId": "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62"
-    },
-    "description": "Backgrounds in each color family.",
-    "classification": {},
-    "appearance": {
-      "color": {
-        "kind": "families",
-        "familyIds": [
-          "scale-gray",
-          "scale-1",
-          "scale-3",
-          "scale-6",
-          "scale-10",
-          "scale-18",
-          "scale-22",
-          "scale-25",
-          "scale-29",
-          "scale-32",
-          "scale-36",
-          "scale-40",
-          "scale-44",
-          "scale-48",
-          "scale-53",
-          "scale-57",
-          "scale-60",
-          "scale-64"
-        ],
-        "scaleIndex": 900,
-        "indexModes": {
-          "modeSetId": "mode-set-color-scheme",
-          "values": {
-            "mode-dark": 800
-          }
-        }
-      }
-    },
-    "options": [
-      {
-        "id": "640eb7c6-bdb6-4ade-8372-8815e91edb1d",
-        "kind": "variant",
-        "name": "Emphasis",
-        "categoryId": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
-        "classification": {},
-        "defaultOptionId": "8d23e48c-897b-4171-824f-a1287ce57614",
-        "options": [
-          {
-            "id": "8d23e48c-897b-4171-824f-a1287ce57614",
-            "name": "Default",
-            "classification": {}
-          },
-          {
-            "id": "4523d46d-a22d-496c-874f-ceee3ee2b449",
-            "name": "Subtle",
-            "classification": {
-              "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53": "66bee4d1-0ec4-49c7-bb9d-652a18c28554"
-            }
-          }
-        ]
-      }
-    ],
-    "differences": {
-      "4523d46d-a22d-496c-874f-ceee3ee2b449": {
-        "color": {
-          "kind": "families",
-          "familyIds": [
-            "scale-gray",
-            "scale-1",
-            "scale-3",
-            "scale-6",
-            "scale-10",
-            "scale-18",
-            "scale-22",
-            "scale-25",
-            "scale-29",
-            "scale-32",
-            "scale-36",
-            "scale-40",
-            "scale-44",
-            "scale-48",
-            "scale-53",
-            "scale-57",
-            "scale-60",
-            "scale-64"
-          ],
-          "scaleIndex": 200,
-          "indexModes": {
-            "modeSetId": "mode-set-color-scheme",
-            "values": {
-              "mode-dark": 300
-            }
-          }
-        }
-      }
-    },
-    "applications": []
   },
   {
     "id": "18d65e3f-3f22-4f51-892d-b2905ef57c24",

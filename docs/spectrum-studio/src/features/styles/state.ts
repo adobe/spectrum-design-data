@@ -584,6 +584,43 @@ export const setStyleApplicationOutputsAtom = atom(
     );
   },
 );
+/** Limits a rule application to some chosen colors; `undefined` means all. */
+export const setStyleApplicationFamiliesAtom = atom(
+  null,
+  (
+    get,
+    set,
+    input: {
+      recipeId: string;
+      applicationId: string;
+      familyIds: string[] | undefined;
+    },
+  ) => {
+    const recipe = styleRecipe(get, input.recipeId);
+    if (!recipe.applications.some((entry) => entry.id === input.applicationId))
+      throw new Error("This rule application is no longer available.");
+    if (input.familyIds && !input.familyIds.length)
+      throw new Error("Choose at least one color for this rule.");
+    writeStyleRecipe(
+      get,
+      set,
+      {
+        ...recipe,
+        applications: recipe.applications.map((entry) => {
+          if (entry.id !== input.applicationId) return entry;
+          const next: StyleRuleApplication = {
+            id: entry.id,
+            ruleId: entry.ruleId,
+            outputIds: entry.outputIds,
+          };
+          if (input.familyIds) next.familyIds = input.familyIds;
+          return next;
+        }),
+      },
+      get(taxonomyDocumentAtom),
+    );
+  },
+);
 export interface RemovedStyleApplication {
   recipeId: string;
   application: StyleRuleApplication;

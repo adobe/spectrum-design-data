@@ -21,6 +21,7 @@ export function DesignMetadataPanel({
   usedIn,
   generation,
   layers,
+  rules,
   isReadOnly,
   report,
 }: {
@@ -31,6 +32,7 @@ export function DesignMetadataPanel({
   usedIn: ReactNode;
   generation?: ReactNode;
   layers?: ReactNode;
+  rules?: ReactNode;
   isReadOnly: boolean;
   report: (error: unknown) => void;
 }) {
@@ -109,6 +111,12 @@ export function DesignMetadataPanel({
           <AccordionItem id="layers">
             <AccordionItemTitle>Layers</AccordionItemTitle>
             <AccordionItemPanel>{layers}</AccordionItemPanel>
+          </AccordionItem>
+        )}
+        {rules && (
+          <AccordionItem id="rules">
+            <AccordionItemTitle>Rules</AccordionItemTitle>
+            <AccordionItemPanel>{rules}</AccordionItemPanel>
           </AccordionItem>
         )}
       </Accordion>

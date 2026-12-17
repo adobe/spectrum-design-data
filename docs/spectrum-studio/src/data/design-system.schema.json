@@ -1791,6 +1791,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "familyIds": {
+          "description": "Limits the rule to these chosen colors; absent means every color.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false,

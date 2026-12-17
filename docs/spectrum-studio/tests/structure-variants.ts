@@ -12,14 +12,18 @@ import {
   upgradeStructuresDocument,
   STRUCTURES_SCHEMA_VERSION,
   assignStructure,
+  assertStructures,
   structureBindingId,
 } from "../src/features/structures/model";
 import {
   createElement,
   elementBindingId,
+  elementLabel,
 } from "../src/features/structures/elements";
 import {
   booleanOverrideKey,
+  describeStructureRule,
+  structureRuleFacts,
   emptyStructureEditor,
   migrateEditorVisibilityBindings,
   resolveStructureOptions,
@@ -842,8 +846,14 @@ assert.equal(
   // Local rules (step 2c): visibility settles first, then a rule picks layout.
   const label = createElement("text");
   const glyph = createElement("workflowIcon");
-  const hideLabel = createBooleanProperty("Hide label");
-  const hideIcon = createBooleanProperty("Hide icon");
+  const hideLabel = {
+    ...createBooleanProperty("Hide label"),
+    defaultValue: false,
+  };
+  const hideIcon = {
+    ...createBooleanProperty("Hide icon"),
+    defaultValue: false,
+  };
   const padding = createVariantProperty(
     "Padding",
     { [crypto.randomUUID()]: crypto.randomUUID() },
@@ -938,6 +948,42 @@ assert.equal(
     normalizeStructureEditorAfterReset({ rules: ruled.editor.rules })?.rules,
     ruled.editor.rules,
     "Reset keeps a rules-only editor.",
+  );
+  const labelName = elementLabel(label);
+  assert.throws(
+    () =>
+      assertStructures({
+        schemaVersion: STRUCTURES_SCHEMA_VERSION,
+        structures: [
+          {
+            ...ruled,
+            editor: {
+              ...ruled.editor,
+              rules: [{ ...ruled.editor.rules[0], kind: "sometimes" }],
+            },
+          } as never,
+        ],
+      }),
+    /Invalid Structures/,
+    "Saved rules must have a known kind.",
+  );
+  assert.equal(
+    describeStructureRule(ruled, ruled.editor.rules[0]),
+    `When ${labelName} is hidden, use Padding: Uniform`,
+  );
+  assert.equal(
+    describeStructureRule(ruled, ruled.editor.rules[1]),
+    `Not allowed: ${labelName} is hidden and ${elementLabel(glyph)} is hidden`,
+  );
+  assert.ok(
+    describeStructureRule(broken, broken.editor.rules[0]).endsWith(
+      "a removed option",
+    ),
+    "A rule pointing at a removed option says so.",
+  );
+  assert.ok(
+    structureRuleFacts(ruled).some((fact) => fact.label === "Hide label is on"),
+    "Boolean properties are offered as conditions.",
   );
 }
 console.log(

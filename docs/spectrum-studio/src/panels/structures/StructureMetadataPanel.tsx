@@ -22,6 +22,7 @@ import { variantEditScope } from "../../features/edit-session/editScope";
 import { structureUsedIn } from "../../features/structures/children";
 import { StructureGenerationControls } from "./StructureGenerationControls";
 import { StructureLayers } from "./StructureLayers";
+import { StructureRules } from "./StructureRules";
 
 export function StructureMetadataPanel({
   structure,
@@ -78,6 +79,14 @@ export function StructureMetadataPanel({
         <StructureGenerationControls
           structure={structure}
           isReadOnly={isReadOnly}
+          report={report}
+        />
+      }
+      rules={
+        <StructureRules
+          structure={structure}
+          isReadOnly={isReadOnly}
+          onChange={save}
           report={report}
         />
       }

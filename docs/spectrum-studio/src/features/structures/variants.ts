@@ -15,7 +15,7 @@ import {
 } from "./model";
 import { isLeaf } from "./children";
 import { isGeneratingBinding } from "./generation";
-import type { StructureElement } from "./elements";
+import { elementLabel, type StructureElement } from "./elements";
 import type { VariantSemanticIdentities } from "./semanticIdentity";
 import { pickWinner, type Contender } from "../option-groups/precedence";
 
@@ -283,6 +283,66 @@ export function structureVariantIssues(structure: Structure): string[] {
   }
   issues.push(...structureRuleIssues(structure));
   return issues;
+}
+
+/** Every fact a rule on this Structure can check, with a plain label. */
+export function structureRuleFacts(structure: Structure) {
+  const editor = structureEditor(structure);
+  const facts: { condition: StructureRuleCondition; label: string }[] = [];
+  for (const property of editor.properties)
+    if (property.kind === "boolean")
+      for (const value of [true, false])
+        facts.push({
+          condition: { kind: "boolean", propertyId: property.id, value },
+          label: `${property.name} is ${value ? "on" : "off"}`,
+        });
+    else
+      for (const option of property.options)
+        facts.push({
+          condition: {
+            kind: "option",
+            propertyId: property.id,
+            optionId: option.id,
+          },
+          label: `${property.name} is ${option.name}`,
+        });
+  for (const child of structure.elements ?? [])
+    if (isLeaf(child))
+      for (const visible of [true, false])
+        facts.push({
+          condition: { kind: "element", childId: child.id, visible },
+          label: `${elementLabel(child)} is ${visible ? "shown" : "hidden"}`,
+        });
+  return facts;
+}
+
+const sameCondition = (
+  left: StructureRuleCondition,
+  right: StructureRuleCondition,
+) => JSON.stringify(left) === JSON.stringify(right);
+
+/** One plain sentence for a rule, e.g. "When Label is hidden, use Padding: Uniform". */
+export function describeStructureRule(
+  structure: Structure,
+  rule: StructureLocalRule,
+) {
+  const facts = structureRuleFacts(structure);
+  const when = rule.when
+    .map(
+      (condition) =>
+        facts.find((fact) => sameCondition(fact.condition, condition))?.label ??
+        "something removed",
+    )
+    .join(" and ");
+  if (rule.kind === "not-allowed") return `Not allowed: ${when}`;
+  const property = structureEditor(structure).properties.find(
+    (item) => item.id === rule.use?.propertyId,
+  );
+  const option =
+    property?.kind === "variant"
+      ? property.options.find((item) => item.id === rule.use?.optionId)
+      : undefined;
+  return `When ${when}, use ${property?.name ?? "a removed property"}: ${option?.name ?? "a removed option"}`;
 }
 
 /** Reports rules whose references no longer exist. */

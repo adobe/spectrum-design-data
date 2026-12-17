@@ -359,6 +359,7 @@ function isStructureEditorData(value: unknown): value is StructureEditorData {
       "semanticIdentities",
       "layouts",
       "sizes",
+      "rules",
     ]) ||
     !Array.isArray(value.properties) ||
     !record(value.visibility) ||
@@ -377,6 +378,41 @@ function isStructureEditorData(value: unknown): value is StructureEditorData {
           STRUCTURE_SLOT_KEYS.includes(slot as StructureSlot) && identity(term),
       ));
   if (!sizes(value.sizes)) return false;
+  const text = (input: unknown) => typeof input === "string" && input !== "";
+  const condition = (input: unknown) =>
+    record(input) &&
+    (input.kind === "option"
+      ? fields(input, ["kind", "propertyId", "optionId"]) &&
+        text(input.propertyId) &&
+        text(input.optionId)
+      : input.kind === "boolean"
+        ? fields(input, ["kind", "propertyId", "value"]) &&
+          text(input.propertyId) &&
+          typeof input.value === "boolean"
+        : input.kind === "element" &&
+          fields(input, ["kind", "childId", "visible"]) &&
+          text(input.childId) &&
+          typeof input.visible === "boolean");
+  if (
+    value.rules !== undefined &&
+    (!Array.isArray(value.rules) ||
+      !value.rules.every(
+        (rule) =>
+          record(rule) &&
+          fields(rule, ["id", "kind", "when", "use", "reason"]) &&
+          text(rule.id) &&
+          (rule.kind === "use-option" || rule.kind === "not-allowed") &&
+          Array.isArray(rule.when) &&
+          rule.when.every(condition) &&
+          typeof rule.reason === "string" &&
+          (rule.use === undefined ||
+            (record(rule.use) &&
+              fields(rule.use, ["propertyId", "optionId"]) &&
+              text(rule.use.propertyId) &&
+              text(rule.use.optionId))),
+      ))
+  )
+    return false;
   if (
     value.layouts !== undefined &&
     (!record(value.layouts) ||

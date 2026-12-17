@@ -67,6 +67,8 @@ export interface StyleRuleApplication {
   id: string;
   ruleId: string;
   outputIds: string[];
+  /** Limits the rule to these chosen colors; absent means every color. */
+  familyIds?: string[];
 }
 export interface StyleRecipe {
   id: string;
@@ -322,7 +324,12 @@ export function isStylesDocument(value: unknown): value is StylesDocument {
             typeof entry.ruleId === "string" &&
             Array.isArray(entry.outputIds) &&
             new Set(entry.outputIds).size === entry.outputIds.length &&
-            entry.outputIds.every((id) => typeof id === "string"),
+            entry.outputIds.every((id) => typeof id === "string") &&
+            (entry.familyIds === undefined ||
+              (Array.isArray(entry.familyIds) &&
+                entry.familyIds.length > 0 &&
+                new Set(entry.familyIds).size === entry.familyIds.length &&
+                entry.familyIds.every((id) => typeof id === "string"))),
         )
       );
     }) &&
