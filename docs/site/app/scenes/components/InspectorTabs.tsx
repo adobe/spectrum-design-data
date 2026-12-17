@@ -113,7 +113,6 @@ export function InspectorTabs({
             ref={tabsRef}
             accessibleLabel="Component reference"
             selected={active}
-            density="compact"
           >
             {sections.map((sec) => (
               <swc-tab key={sec.id} id={tabId(sec.id)} tab-id={sec.id}>

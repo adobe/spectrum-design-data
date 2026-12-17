@@ -13,6 +13,7 @@ export interface ChoiceOption<T extends string> {
 interface ChoiceProps<T extends string> {
   legend: string;
   hideLegend?: boolean;
+  labelPosition?: "top" | "side";
   value: T;
   options: readonly ChoiceOption<T>[];
   onChange: (value: T) => void;
@@ -26,6 +27,7 @@ interface ChoiceProps<T extends string> {
 export function Choice<T extends string>({
   legend,
   hideLegend = false,
+  labelPosition = "top",
   value,
   options,
   onChange,
@@ -35,36 +37,52 @@ export function Choice<T extends string>({
 }: ChoiceProps<T>) {
   const name = useId();
   const noteId = `${name}-note`;
+  const side = labelPosition === "side" && !hideLegend;
+  const optionsEl = (
+    <div className={s.choiceOptions}>
+      {options.map((option) => (
+        <label
+          key={option.value}
+          className={
+            size === "xs"
+              ? `${s.choiceOption} ${s.choiceOptionXs}`
+              : size === "s"
+                ? `${s.choiceOption} ${s.choiceOptionS}`
+                : s.choiceOption
+          }
+        >
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={option.value === value}
+            disabled={option.disabled}
+            onChange={() => onChange(option.value)}
+          />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </div>
+  );
   return (
     <fieldset className={s.choice} aria-describedby={note ? noteId : undefined}>
-      <legend className={hideLegend ? s.srOnly : s.choiceLegend}>
+      <legend className={hideLegend || side ? s.srOnly : s.choiceLegend}>
         <span>{legend}</span>
-        {help && !hideLegend ? <InfoTip id={help} label={legend} /> : null}
+        {help && !hideLegend && !side ? (
+          <InfoTip id={help} label={legend} />
+        ) : null}
       </legend>
-      <div className={s.choiceOptions}>
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={
-              size === "xs"
-                ? `${s.choiceOption} ${s.choiceOptionXs}`
-                : size === "s"
-                  ? `${s.choiceOption} ${s.choiceOptionS}`
-                  : s.choiceOption
-            }
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={option.value === value}
-              disabled={option.disabled}
-              onChange={() => onChange(option.value)}
-            />
-            <span>{option.label}</span>
-          </label>
-        ))}
-      </div>
+      {side ? (
+        <div className={s.choiceRow}>
+          <span className={s.choiceSideLabel}>
+            <span aria-hidden="true">{legend}</span>
+            {help ? <InfoTip id={help} label={legend} /> : null}
+          </span>
+          {optionsEl}
+        </div>
+      ) : (
+        optionsEl
+      )}
       {note ? (
         <p id={noteId} className={s.choiceNote}>
           {note}

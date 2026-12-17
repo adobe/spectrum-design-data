@@ -21,13 +21,16 @@
 .tabScroll {
   overflow-x: auto;
   scrollbar-width: none;
+  /* Extend the scrollport 4px vertically so swc-tab's focus ring (2px offset + 2px outline)
+     is never clipped while keeping the active underline flush on .tabBar's bottom divider. */
+  padding-block: var(--swc-spacing-75);
+  margin-block: calc(-1 * var(--swc-spacing-75));
 }
 
 .tabScroll swc-tabs {
   inline-size: max-content;
   min-inline-size: 100%;
-  /* Room for swc-tab's focus ring (2px offset + 2px outline) inside the horizontal scroller. */
-  padding: var(--swc-spacing-75) var(--swc-spacing-400);
+  padding: 0 var(--swc-spacing-400);
 }
 
 .tabScroll swc-tab {

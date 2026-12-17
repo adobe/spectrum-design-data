@@ -637,9 +637,8 @@ export function ComponentHeader({
                     </span>
                   ))}
                   {overflowUsedIn.length > 0 ? (
-                    <button
-                      type="button"
-                      className={h.overflowChip}
+                    <swc-action-button
+                      size="xs"
                       aria-haspopup="dialog"
                       aria-expanded={popover?.kind === "usedIn"}
                       data-site-used-in-more=""
@@ -658,7 +657,7 @@ export function ComponentHeader({
                       }}
                     >
                       +{overflowUsedIn.length} more
-                    </button>
+                    </swc-action-button>
                   ) : null}
                 </dd>
               </div>

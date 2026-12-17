@@ -82,6 +82,7 @@ export function BindingGridsView({
         <div className={g.toolbar}>
           <Choice<GridView>
             legend="View"
+            labelPosition="side"
             size="s"
             value={activeView}
             options={availableViews}

@@ -182,34 +182,6 @@
   align-items: baseline;
 }
 
-.overflowChip {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--swc-component-height-75);
-  padding: 0 var(--swc-spacing-100);
-  border: var(--swc-border-width-100) solid var(--swc-gray-300);
-  border-radius: var(--swc-corner-radius-extra-large-default);
-  background: var(--swc-background-layer-1-color);
-  color: var(--swc-neutral-content-color-default);
-  font: inherit;
-  font-size: var(--swc-font-size-50);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-@media (hover: hover) {
-  .overflowChip:hover {
-    border-color: var(--swc-gray-500);
-    background: var(--swc-gray-100);
-  }
-}
-
-.overflowChip:focus-visible {
-  outline: var(--swc-focus-indicator-thickness) solid
-    var(--swc-focus-indicator-color);
-  outline-offset: var(--swc-focus-ring-gap);
-}
-
 .archiveNotice {
   display: grid;
   gap: var(--swc-spacing-100);
@@ -448,7 +420,6 @@
 }
 
 @media (forced-colors: active) {
-  .overflowChip,
   .factChip,
   .factChipBtn {
     border-color: ButtonBorder;

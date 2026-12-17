@@ -125,14 +125,16 @@
 .tbNav {
   grid-column: 1 / -1;
   grid-row: 2;
+  align-items: flex-end;
   padding-block: 0;
 }
 
 .tbNav swc-tabs {
   max-inline-size: 100%;
-  /* Room for swc-tab's focus ring (2px offset + 2px outline) inside the horizontal scroller. */
+  /* Extend the scrollport 4px around the tabs so swc-tab's focus ring (2px offset + 2px outline)
+     is never clipped while keeping the active underline flush on .tbNav's bottom divider. */
   padding: var(--swc-spacing-75);
-  margin-inline: calc(-1 * var(--swc-spacing-75));
+  margin: calc(-1 * var(--swc-spacing-75));
   overflow-x: auto;
 }
 
@@ -226,6 +228,9 @@
 
   .tbNav {
     padding-inline-start: var(--swc-spacing-500);
+    --swc-tab-height: calc(
+      var(--swc-component-height-100) + 2 * var(--swc-spacing-200)
+    );
   }
 }
 
@@ -892,6 +897,22 @@
   margin-block-end: var(--swc-spacing-100);
   font-size: var(--swc-font-size-75);
   color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.choiceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-75) var(--swc-spacing-100);
+}
+
+.choiceSideLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-50);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+  white-space: nowrap;
 }
 
 .choiceOptions {

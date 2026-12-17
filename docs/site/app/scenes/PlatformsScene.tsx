@@ -47,6 +47,7 @@ export default function PlatformsScene({
           <div className={p.headAside}>
             <Choice<PlatformsView>
               legend="View"
+              labelPosition="side"
               value={view}
               options={VIEW_OPTIONS}
               onChange={onViewChange}
