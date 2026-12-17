@@ -94,18 +94,18 @@
 /* Keycap variant (3D recessed well + cap) */
 
 .root[data-variant="keycap"][data-size="S"] {
-  --qb-kbd-cap-h: 1.125rem;
-  --qb-kbd-cap-font: 0.6875rem;
+  --site-kbd-cap-h: 1.125rem;
+  --site-kbd-cap-font: 0.6875rem;
 }
 
 .root[data-variant="keycap"][data-size="M"] {
-  --qb-kbd-cap-h: 1.375rem;
-  --qb-kbd-cap-font: var(--swc-font-size-75);
+  --site-kbd-cap-h: 1.375rem;
+  --site-kbd-cap-font: var(--swc-font-size-75);
 }
 
 .root[data-variant="keycap"][data-size="L"] {
-  --qb-kbd-cap-h: 1.75rem;
-  --qb-kbd-cap-font: var(--swc-font-size-100);
+  --site-kbd-cap-h: 1.75rem;
+  --site-kbd-cap-font: var(--swc-font-size-100);
 }
 
 .well {
@@ -125,13 +125,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: var(--qb-kbd-cap-h, 1.375rem);
-  block-size: var(--qb-kbd-cap-h, 1.375rem);
+  min-inline-size: var(--site-kbd-cap-h, 1.375rem);
+  block-size: var(--site-kbd-cap-h, 1.375rem);
   padding-inline: 0.375rem;
   box-sizing: border-box;
   border-radius: inherit;
   font-family: inherit;
-  font-size: var(--qb-kbd-cap-font, var(--swc-font-size-75));
+  font-size: var(--site-kbd-cap-font, var(--swc-font-size-75));
   font-weight: var(--swc-medium-font-weight);
   line-height: 1;
   background-color: var(--swc-background-layer-2-color);

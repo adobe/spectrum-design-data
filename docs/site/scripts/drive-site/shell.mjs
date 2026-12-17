@@ -13,17 +13,17 @@ export const scenarios = [
         for (const scheme of ["light", "dark"]) {
           for (const scene of ["home", "ai"]) {
             await open(route(scene, scheme));
-            await page.waitForSelector("[data-qb-root] main");
+            await page.waitForSelector("[data-site-root] main");
             await page.waitForTimeout(600);
             const tabs = await page
-              .locator("[data-qb-root] swc-tab")
+              .locator("[data-site-root] swc-tab")
               .allInnerTexts();
             expect(
               tabs.map((tab) => tab.trim()).join("|") ===
                 "Overview|Components|Tokens|Vocabulary|Platforms|Guides and tools|AI setup|Specification",
               `tab labels at ${width} ${scheme}: ${tabs.join("|")}`,
             );
-            const text = await page.locator("[data-qb-root] main").innerText();
+            const text = await page.locator("[data-site-root] main").innerText();
             for (const noise of [/\b0\d\b/, /\b[A-Z]{3}-\d/, /Sheet \d+ of/]) {
               expect(
                 !noise.test(text),
@@ -36,15 +36,15 @@ export const scenarios = [
 
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(route("home"));
-      await page.waitForSelector('[data-qb-root] [role="button"]');
+      await page.waitForSelector('[data-site-root] [role="button"]');
       await page
-        .locator('[data-qb-root] [role="button"]', {
+        .locator('[data-site-root] [role="button"]', {
           hasText: "Tokens and modes",
         })
         .click();
       await page.waitForTimeout(300);
       const explanation = await page
-        .locator('[data-qb-root] section[aria-label="Layer explanation"]')
+        .locator('[data-site-root] section[aria-label="Layer explanation"]')
         .innerText();
       expect(
         explanation.includes("Tokens and modes"),
@@ -52,7 +52,7 @@ export const scenarios = [
       );
       await page
         .locator(
-          '[data-qb-root] section[aria-label="Layer explanation"] swc-button',
+          '[data-site-root] section[aria-label="Layer explanation"] swc-button',
         )
         .click();
       await page.waitForTimeout(800);
@@ -62,12 +62,12 @@ export const scenarios = [
       );
 
       await open("tokens/blue-1000/");
-      await page.waitForSelector("[data-qb-token-list]");
+      await page.waitForSelector("[data-site-token-list]");
       expect(
         new URL(page.url()).pathname ===
           new URL("tokens/blue-1000/", base).pathname &&
           (await page
-            .locator('[data-qb-root] section[aria-label^="Token "] h2')
+            .locator('[data-site-root] section[aria-label^="Token "] h2')
             .innerText()) === "blue-1000",
         "an unlisted token URL restores the blue-1000 detail",
       );
@@ -75,14 +75,14 @@ export const scenarios = [
       await open("spec/schemas/");
       await page.waitForFunction(() =>
         document
-          .querySelector("[data-qb-root] main")
+          .querySelector("[data-site-root] main")
           ?.textContent?.includes(
             "51 JSON Schemas (27 document schemas, 20 token types, 4 value types).",
           ),
       );
       const schemaLink = page
         .locator(
-          '[data-qb-root] main a[href^="https://opensource.adobe.com/spectrum-design-data/schemas/"]',
+          '[data-site-root] main a[href^="https://opensource.adobe.com/spectrum-design-data/schemas/"]',
         )
         .first();
       await schemaLink.waitFor();
@@ -106,9 +106,9 @@ export const scenarios = [
       );
 
       await open(route("ai"));
-      await page.waitForSelector("[data-qb-root] swc-button");
+      await page.waitForSelector("[data-site-root] swc-button");
       await page
-        .locator("[data-qb-root] swc-button", { hasText: "Copy config" })
+        .locator("[data-site-root] swc-button", { hasText: "Copy config" })
         .first()
         .click();
       await page.waitForTimeout(300);

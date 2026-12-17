@@ -1,8 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
-// Checks every i-button text in Quiet blueprint's content/explainers.ts:
+// Checks every i-button text in content/explainers.ts:
 //   - the body has at most 45 words (an i explains a label; longer text belongs on the sheet),
 //   - the title is sentence case (only the first word, acronyms, and product names capitalized),
-//   - every entry is used somewhere in the variation (TypeScript already rejects unknown ids).
+//   - every entry is used somewhere in the app (TypeScript already rejects unknown ids).
 //
 //   node scripts/check-explainers.mjs
 import { readdirSync, readFileSync, statSync } from "node:fs";

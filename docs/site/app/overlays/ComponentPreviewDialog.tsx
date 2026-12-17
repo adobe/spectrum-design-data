@@ -1,13 +1,13 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import { U } from "../components/marks";
 import { useWidth } from "../components/useWidth";
 import { loadComponents, loadTokens, loadUsage, useLoaded } from "../data";
 import { ComponentPlan } from "../drawings/ComponentPlan";
 import { solve } from "../engine/loadEngine";
 import type { Navigate } from "../location";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { ComponentInfo } from "../types";
 import { sceneRequest, sizeLabel, stateLabel } from "../utils/componentOptions";
 import { sceneToPlan, type Scene } from "../utils/plan";
@@ -263,7 +263,7 @@ export function ComponentPreviewDialog({
       headerStart={headerStart}
       headerMeta={headerMeta}
       width="min(48rem, calc(100vw - var(--swc-spacing-400)))"
-      dataAttrs={{ "data-qb-component-dialog": request.componentName }}
+      dataAttrs={{ "data-site-component-dialog": request.componentName }}
       onClose={onClose}
       footer={
         component ? (

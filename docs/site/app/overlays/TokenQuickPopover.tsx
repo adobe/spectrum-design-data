@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import { Choice } from "../components/Choice";
 import {
   SURFACE_LAYER_NAMES,
@@ -16,7 +16,7 @@ import {
   useLoaded,
 } from "../data";
 import type { Navigate } from "../location";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { TokenEntry } from "../types";
 import {
   blendOver,
@@ -514,7 +514,7 @@ export function TokenQuickPopover({
       modalTitleClassName={s.mono}
       modalHeaderMeta={badges}
       modalWidth="min(32rem, calc(100vw - var(--swc-spacing-400)))"
-      modalDataAttrs={{ "data-qb-token-popover": request.tokenName }}
+      modalDataAttrs={{ "data-site-token-popover": request.tokenName }}
       modalFooter={
         <swc-button
           variant="secondary"
@@ -528,7 +528,7 @@ export function TokenQuickPopover({
       onClose={onClose}
       renderModalContent={() => <div className={p.contentInModal}>{body}</div>}
       renderPopoverContent={() => (
-        <div className={p.content} data-qb-token-popover={request.tokenName}>
+        <div className={p.content} data-site-token-popover={request.tokenName}>
           <div className={p.header}>
             <p className={`${p.title} ${s.mono}`}>{request.tokenName}</p>
             {badges}

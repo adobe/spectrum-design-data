@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { DecodedPart } from "../utils/tokenExplain";
 import n from "./TokenNameTitle.module.css";
 
@@ -126,7 +126,7 @@ export function TokenNameTitle({ tokenName, parts }: TokenNameTitleProps) {
   const activePart = activeIndex !== null ? parts[activeIndex] : undefined;
 
   return (
-    <div ref={wrapRef} className={n.wrap} data-qb-anatomy="">
+    <div ref={wrapRef} className={n.wrap} data-site-anatomy="">
       <h2 className={`${s.mono} ${n.title}`}>
         {parts.map((part, i) => (
           <Fragment key={`${part.text}-${i}`}>
@@ -138,7 +138,7 @@ export function TokenNameTitle({ tokenName, parts }: TokenNameTitleProps) {
                 }}
                 type="button"
                 className={n.segment}
-                data-qb-anatomy-part={part.text}
+                data-site-anatomy-part={part.text}
                 aria-expanded={activeIndex === i}
                 aria-describedby={activeIndex === i ? cardId : undefined}
                 onPointerDown={() => {
@@ -193,7 +193,7 @@ export function TokenNameTitle({ tokenName, parts }: TokenNameTitleProps) {
           id={cardId}
           role="tooltip"
           className={n.popover}
-          data-qb-anatomy-popover={activePart.text}
+          data-site-anatomy-popover={activePart.text}
           style={{
             insetBlockStart: `${coords.top}px`,
             insetInlineStart: `${coords.left}px`,

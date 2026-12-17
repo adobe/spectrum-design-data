@@ -1,9 +1,9 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useMemo, useState } from "react";
-import type { ColorScheme } from "../../contract";
+import type { ColorScheme } from "../../types";
 import { Choice } from "../../components/Choice";
 import { useOverlays } from "../../overlays/OverlayContext";
-import s from "../../qb.module.css";
+import s from "../../site.module.css";
 import type { ComponentInfo, TokenEntry, UsageIndex } from "../../types";
 import { bindingGrids, colorCellSlots } from "../../utils/bindingGrid";
 import { sizeLabel, undrawnRows } from "../../utils/componentOptions";
@@ -77,7 +77,7 @@ export function BindingGridsView({
   }, [grids.colors]);
 
   return (
-    <div className={g.wrap} data-qb-binding-grids="">
+    <div className={g.wrap} data-site-binding-grids="">
       {!forcedView && availableViews.length > 1 ? (
         <div className={g.toolbar}>
           <Choice<GridView>
@@ -94,7 +94,7 @@ export function BindingGridsView({
       ) : null}
 
       {activeView === "colors" && grids.colors ? (
-        <div className={g.section} data-qb-color-grid="">
+        <div className={g.section} data-site-color-grid="">
           <p className={g.legend}>
             <span>Swatches in order:</span> {grids.colors.roles.join(" · ")}
             {onApplyOptions ? " · Click a row to draw it." : ""}
@@ -182,7 +182,7 @@ export function BindingGridsView({
       ) : null}
 
       {activeView === "sizes" && grids.sizes ? (
-        <div className={g.section} data-qb-size-grid="">
+        <div className={g.section} data-site-size-grid="">
           <div className={s.tableWrap} data-scroll-fade="x">
             <table className={g.matrix}>
               <caption className={g.srOnly}>
@@ -242,7 +242,7 @@ export function BindingGridsView({
         <div
           className={s.tableWrap}
           data-scroll-fade="x"
-          data-qb-binding-list=""
+          data-site-binding-list=""
         >
           <table className={s.table}>
             <thead>

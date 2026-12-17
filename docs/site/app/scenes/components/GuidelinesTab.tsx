@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink } from "../../components/ExternalLink";
 import { InfoTip } from "../../components/InfoTip";
-import s from "../../qb.module.css";
+import s from "../../site.module.css";
 import type { ComponentInfo } from "../../types";
 import type {
   GuidelineTopic,
@@ -101,7 +101,7 @@ export function GuidelinesTab({
     ];
     const cleanups: (() => void)[] = [];
     items.forEach((item) => {
-      const idx = Number(item.getAttribute("data-qb-guideline"));
+      const idx = Number(item.getAttribute("data-site-guideline"));
       if (!Number.isInteger(idx)) return;
       const onOpen = () =>
         setOpenState((prev) => {
@@ -152,7 +152,7 @@ export function GuidelinesTab({
         HTMLElementTagNameMap["swc-accordion-item"]
       >("swc-accordion-item") ?? [];
     items.forEach((item) => {
-      const idx = Number(item.getAttribute("data-qb-guideline"));
+      const idx = Number(item.getAttribute("data-site-guideline"));
       item.open = next.has(idx);
     });
   };
@@ -160,7 +160,7 @@ export function GuidelinesTab({
   const showFilter = partitioned.generalCount > 8;
 
   return (
-    <div className={gt.wrap} data-qb-guidelines="">
+    <div className={gt.wrap} data-site-guidelines="">
       <div className={gt.head}>
         <div className={gt.headLeft}>
           {showFilter ? (
@@ -181,7 +181,7 @@ export function GuidelinesTab({
             size="s"
             quiet
             onClick={toggleAll}
-            data-qb-guidelines-toggle=""
+            data-site-guidelines-toggle=""
           >
             {allOpen ? "Collapse all" : "Expand all"}
           </swc-action-button>
@@ -219,7 +219,7 @@ export function GuidelinesTab({
         <ul
           className={gt.rulesList}
           aria-label="Key rules"
-          data-qb-guideline-rules=""
+          data-site-guideline-rules=""
         >
           {visibleRules.map((item) => {
             const isHot = item.index === guideline;
@@ -230,7 +230,7 @@ export function GuidelinesTab({
                   isHot ? (hotRef as React.RefObject<HTMLLIElement>) : undefined
                 }
                 className={`${gt.ruleItem} ${isHot ? gt.guidelineHot : ""}`}
-                data-qb-guideline={item.index}
+                data-site-guideline={item.index}
               >
                 {item.type === "do-dont" ? (
                   <swc-badge size="s" variant="neutral" subtle>
@@ -268,7 +268,7 @@ export function GuidelinesTab({
                 }
                 open={openSet.has(item.index)}
                 className={isHot ? gt.guidelineHot : undefined}
-                data-qb-guideline={item.index}
+                data-site-guideline={item.index}
               >
                 <span slot="label" className={gt.label}>
                   {item.type === "do-dont" ? (

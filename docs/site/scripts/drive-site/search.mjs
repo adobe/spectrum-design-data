@@ -7,7 +7,7 @@ const mod = process.platform === "darwin" ? "Meta" : "Control";
 
 async function search(page, query) {
   await page.keyboard.press(`${mod}+k`);
-  await page.waitForSelector("[data-qb-search] [role=combobox]");
+  await page.waitForSelector("[data-site-search] [role=combobox]");
   await page.keyboard.type(query);
   await page.waitForTimeout(400);
   await page.keyboard.press("Enter");
@@ -19,18 +19,18 @@ export const scenarios = [
     name: "search",
     async run({ page, open, expect, perfMode, perf }) {
       await open(QB("home"));
-      await page.waitForSelector("[data-qb-root] main");
+      await page.waitForSelector("[data-site-root] main");
       await page.waitForTimeout(800);
       await search(page, "slider");
       expect(
-        (await page.locator("[data-qb-root] main h1").innerText()).trim() ===
+        (await page.locator("[data-site-root] main h1").innerText()).trim() ===
           "Slider",
         "slider opens the Slider blueprint",
       );
       await search(page, "accent-background-color-hover");
       expect(
         (await page
-          .locator('[data-qb-root] section[aria-label^="Token "] h2')
+          .locator('[data-site-root] section[aria-label^="Token "] h2')
           .innerText()) === "accent-background-color-hover",
         "a token name opens it on Tokens",
       );
@@ -49,7 +49,7 @@ export const scenarios = [
         await open(QB("home"));
         await page.waitForTimeout(2500);
         await page.keyboard.press(`${mod}+k`);
-        await page.waitForSelector("[data-qb-search] [role=combobox]");
+        await page.waitForSelector("[data-site-search] [role=combobox]");
         await page.waitForTimeout(1000);
         const times = [];
         for (const q of [
@@ -64,13 +64,13 @@ export const scenarios = [
           "32px",
           "spacing icon label",
         ]) {
-          await page.locator("[data-qb-search] [role=combobox]").fill(q);
+          await page.locator("[data-site-search] [role=combobox]").fill(q);
           await page.waitForTimeout(150);
           times.push(
             Number(
               await page
-                .locator("[data-qb-search]")
-                .getAttribute("data-qb-rank-ms"),
+                .locator("[data-site-search]")
+                .getAttribute("data-site-rank-ms"),
             ),
           );
         }

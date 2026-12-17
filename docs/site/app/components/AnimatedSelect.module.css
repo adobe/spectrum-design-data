@@ -9,8 +9,8 @@
   flex-direction: column;
   inline-size: 100%;
   font-family: inherit;
-  --qb-sel-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --qb-sel-popover-radius: var(--swc-corner-radius-large-default);
+  --site-sel-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --site-sel-popover-radius: var(--swc-corner-radius-large-default);
 }
 
 .trigger {
@@ -147,7 +147,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  border-radius: var(--qb-sel-popover-radius);
+  border-radius: var(--site-sel-popover-radius);
   border: 0;
   background-color: var(--swc-background-layer-2-color);
   box-shadow: var(--swc-drop-shadow-elevated);
@@ -252,7 +252,7 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline: var(--swc-spacing-75);
-  border-radius: calc(var(--qb-sel-popover-radius) - var(--swc-spacing-75));
+  border-radius: calc(var(--site-sel-popover-radius) - var(--swc-spacing-75));
   background-color: var(--swc-gray-100);
   pointer-events: none;
   z-index: 0;
@@ -288,7 +288,7 @@
   min-block-size: var(--swc-component-height-100);
   padding: 0.375rem 0.625rem;
   box-sizing: border-box;
-  border-radius: calc(var(--qb-sel-popover-radius) - var(--swc-spacing-75));
+  border-radius: calc(var(--site-sel-popover-radius) - var(--swc-spacing-75));
   color: var(--swc-gray-900);
   font-size: var(--swc-font-size-100);
   font-weight: var(--swc-medium-font-weight);
@@ -369,7 +369,7 @@
   }
 
   .chevron {
-    transition: rotate 200ms var(--qb-sel-ease-out);
+    transition: rotate 200ms var(--site-sel-ease-out);
   }
 
   @keyframes panelInBottom {
@@ -401,27 +401,27 @@
   }
 
   .panel[data-side="bottom"] {
-    animation: panelInBottom 180ms var(--qb-sel-ease-out) both;
+    animation: panelInBottom 180ms var(--site-sel-ease-out) both;
   }
 
   .panel[data-side="top"] {
-    animation: panelInTop 180ms var(--qb-sel-ease-out) both;
+    animation: panelInTop 180ms var(--site-sel-ease-out) both;
   }
 
   .listFrame {
-    transition: height 200ms var(--qb-sel-ease-out);
+    transition: height 200ms var(--site-sel-ease-out);
   }
 
   .highlight[data-animated="true"] {
     transition:
-      translate 160ms var(--qb-sel-ease-out),
-      height 160ms var(--qb-sel-ease-out),
+      translate 160ms var(--site-sel-ease-out),
+      height 160ms var(--site-sel-ease-out),
       opacity 120ms ease-out;
   }
 
   .check {
     transition:
-      clip-path 220ms var(--qb-sel-ease-out),
+      clip-path 220ms var(--site-sel-ease-out),
       opacity 100ms linear;
   }
 
@@ -450,11 +450,11 @@
   }
 
   .labelEnter {
-    animation: labelInUp 260ms var(--qb-sel-ease-out) both;
+    animation: labelInUp 260ms var(--site-sel-ease-out) both;
   }
 
   .labelExit {
-    animation: labelOutUp 260ms var(--qb-sel-ease-out) both;
+    animation: labelOutUp 260ms var(--site-sel-ease-out) both;
   }
 }
 

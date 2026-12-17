@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useLayoutEffect, useRef, useState } from "react";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 
 // The rendered inline size of an element, so drawings lay out in real CSS pixels and their
 // hairlines and labels stay at token size instead of scaling with a viewBox.

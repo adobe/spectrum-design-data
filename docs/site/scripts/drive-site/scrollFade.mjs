@@ -178,43 +178,43 @@ export const scenarios = [
         await page.setViewportSize(viewport);
         for (const scene of ["home", "component", "tokens", "ai"]) {
           await open(QB(scene));
-          await page.waitForSelector("[data-qb-root] main");
+          await page.waitForSelector("[data-site-root] main");
           await page.waitForTimeout(400);
           await auditVisibleScrollers(
             page,
             expect,
-            `quiet-blueprint ${scene} ${viewport.width}x${viewport.height}`,
+            `site ${scene} ${viewport.width}x${viewport.height}`,
           );
         }
 
         // Open SearchDialog and audit its scrollable results container.
         await page
-          .locator("[data-qb-root] header button", {
+          .locator("[data-site-root] header button", {
             hasText: "Search everything",
           })
           .click();
-        await page.waitForSelector("[data-qb-search]");
-        await page.locator("[data-qb-search] input[type=search]").fill("color");
+        await page.waitForSelector("[data-site-search]");
+        await page.locator("[data-site-search] input[type=search]").fill("color");
         await page.waitForTimeout(300);
         await auditVisibleScrollers(
           page,
           expect,
-          `quiet-blueprint search ${viewport.width}x${viewport.height}`,
+          `site search ${viewport.width}x${viewport.height}`,
         );
-        await page.locator("[data-qb-search] [data-qb-search-close]").click();
-        await page.waitForSelector("[data-qb-search]", { state: "detached" });
+        await page.locator("[data-site-search] [data-site-search-close]").click();
+        await page.waitForSelector("[data-site-search]", { state: "detached" });
       }
 
       // 2. Active vertical scroll assertions on Tokens, Components, and Search results.
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(QB("tokens"));
-      const tokenList = page.locator("[data-qb-token-list]");
+      const tokenList = page.locator("[data-site-token-list]");
       await tokenList.waitFor();
       await assertVerticalScrollCycle(tokenList, expect, "Tokens .list");
 
       // Verify non-overflowing scrollable container shows 0px fade at both ends.
       await page
-        .locator("[data-qb-root] input[type=search]")
+        .locator("[data-site-root] input[type=search]")
         .fill("accent-background-color-hover");
       await page.waitForTimeout(300);
       const singleHit = await readVerticalFades(tokenList, 0);
@@ -229,7 +229,7 @@ export const scenarios = [
 
       // Components .listbox active vertical cycle + scrollWithin padding check.
       await open(QB("component"));
-      const compList = page.locator("[data-qb-index]");
+      const compList = page.locator("[data-site-index]");
       await compList.waitFor();
       await assertVerticalScrollCycle(compList, expect, "Components .listbox");
       await readVerticalFades(compList, 0);
@@ -259,29 +259,29 @@ export const scenarios = [
 
       // SearchDialog .results active vertical cycle.
       await page
-        .locator("[data-qb-root] header button", {
+        .locator("[data-site-root] header button", {
           hasText: "Search everything",
         })
         .click();
-      await page.waitForSelector("[data-qb-search]");
-      await page.locator("[data-qb-search] input[type=search]").fill("color");
+      await page.waitForSelector("[data-site-search]");
+      await page.locator("[data-site-search] input[type=search]").fill("color");
       await page.waitForTimeout(300);
       const searchResults = page.locator(
-        '[data-qb-search] [data-scroll-fade="y"]',
+        '[data-site-search] [data-scroll-fade="y"]',
       );
       await assertVerticalScrollCycle(
         searchResults,
         expect,
         "SearchDialog .results",
       );
-      await page.locator("[data-qb-search] [data-qb-search-close]").click();
-      await page.waitForSelector("[data-qb-search]", { state: "detached" });
+      await page.locator("[data-site-search] [data-site-search-close]").click();
+      await page.waitForSelector("[data-site-search]", { state: "detached" });
 
       // 3. Horizontal scroll cycle and RTL direction flip on the narrow sheet tab bar.
       await page.setViewportSize({ width: 375, height: 812 });
       await open(QB("home"));
       const tabScroller = page.locator(
-        '[data-qb-root] nav[aria-label="Sheets"] > swc-tabs[data-scroll-fade="x"]',
+        '[data-site-root] nav[aria-label="Sheets"] > swc-tabs[data-scroll-fade="x"]',
       );
       await tabScroller.waitFor();
       await page.waitForTimeout(400);

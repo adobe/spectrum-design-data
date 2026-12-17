@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { resolveCanonicalPath } from "../scripts/hub-search-feed.mjs";
 import { APP_BASE_PATH, formatLocation } from "./router.ts";
-import type { ColorScheme } from "./contract.ts";
+import type { ColorScheme } from "./types.ts";
 
 export type TokenView = "list" | "ramps" | "scale" | "type" | "graph";
 
@@ -35,7 +35,7 @@ export const COMPONENT_SECTIONS = [
 ] as const;
 export type ComponentSection = (typeof COMPONENT_SECTIONS)[number];
 
-export type QbSheet =
+export type SiteSheet =
   | "home"
   | "component"
   | "tokens"
@@ -73,11 +73,11 @@ type QbRoute =
   | { scene: "tokens"; token?: string; view?: TokenView; filter?: TokenFilter }
   | { scene: "ai"; client?: string; install?: AiInstall };
 
-export type QbLocation = QbRoute & { colorScheme?: ColorScheme };
+export type SiteLocation = QbRoute & { colorScheme?: ColorScheme };
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const RULE = /^(?:SPEC|MANIFEST)-\d{3}$/;
-const PREFIX: Record<QbSheet, string> = {
+const PREFIX: Record<SiteSheet, string> = {
   home: "home",
   component: "c",
   tokens: "t",
@@ -92,7 +92,7 @@ const HOME_SHEETS = [
   "platforms",
   "guides",
   "spec",
-] as const satisfies readonly QbSheet[];
+] as const satisfies readonly SiteSheet[];
 
 const isView = (value: string | null): value is TokenView =>
   value === "list" ||
@@ -118,10 +118,10 @@ function compact<T extends object>(value: T): T {
 
 // Anything unreadable falls back to the scene's default, so an old or hand-edited link never breaks.
 export function parseDetail(
-  scene: QbSheet,
+  scene: SiteSheet,
   detail: string | undefined,
-): QbLocation {
-  const fallback = { scene } as QbLocation;
+): SiteLocation {
+  const fallback = { scene } as SiteLocation;
   if (!detail) return fallback;
   const [pathPart, query = ""] = detail.split("?");
   const [prefix, ...path] = pathPart.split("/");
@@ -165,7 +165,7 @@ export function parseDetail(
         state: params.get("state") ?? undefined,
         options: Object.keys(options).length ? options : undefined,
       }),
-    }) as QbLocation;
+    }) as SiteLocation;
   }
   if (scene === "tokens") {
     const view = params.get("view");
@@ -182,7 +182,7 @@ export function parseDetail(
         includePrivate: params.get("priv") === "1" ? true : undefined,
         deprecated: params.get("dep") === "1" ? true : undefined,
       }),
-    }) as QbLocation;
+    }) as SiteLocation;
   }
   if (scene === "ai") {
     const install = params.get("install");
@@ -191,7 +191,7 @@ export function parseDetail(
       client: segments[0],
       install:
         install === "plugin" || install === "skill" ? install : undefined,
-    }) as QbLocation;
+    }) as SiteLocation;
   }
   return fallback;
 }
@@ -200,7 +200,7 @@ function parseHomeSheet(
   sheet: (typeof HOME_SHEETS)[number],
   segments: string[],
   params: URLSearchParams,
-): QbLocation {
+): SiteLocation {
   if (sheet === "spec") {
     const [first, second] = segments;
     const rawSev = params.get("sev");
@@ -219,18 +219,18 @@ function parseHomeSheet(
         query: params.get("q") ?? undefined,
         severity,
         chapter: ruleChapter,
-      }) as QbLocation;
+      }) as SiteLocation;
     }
     if (first === "schemas")
       return compact({
         scene: "spec",
         view: "schemas",
         query: params.get("q") ?? undefined,
-      }) as QbLocation;
+      }) as SiteLocation;
     return compact({
       scene: "spec",
       chapter: first && SLUG.test(first) ? first : undefined,
-    }) as QbLocation;
+    }) as SiteLocation;
   }
   if (segments.some((s) => !SLUG.test(s))) return { scene: sheet };
   if (sheet === "vocab")
@@ -238,23 +238,23 @@ function parseHomeSheet(
       scene: "vocab",
       file: segments[0],
       term: segments[1],
-    }) as QbLocation;
+    }) as SiteLocation;
   if (sheet === "guides")
-    return compact({ scene: "guides", guide: segments[0] }) as QbLocation;
+    return compact({ scene: "guides", guide: segments[0] }) as SiteLocation;
   const release = params.get("r");
   return compact({
     scene: "platforms",
     view: params.get("view") === "releases" ? "releases" : undefined,
     release: release && /^[\w.@/+-]+$/.test(release) ? release : undefined,
-  }) as QbLocation;
+  }) as SiteLocation;
 }
 
 export type Navigate = (
-  to: QbLocation,
+  to: SiteLocation,
   options?: { replace?: boolean },
 ) => void;
 
-export function parseLegacyHash(hash: string): QbLocation | null {
+export function parseLegacyHash(hash: string): SiteLocation | null {
   const raw = hash.replace(/^#/, "");
   const params = new URLSearchParams(raw);
   if (!params.has("scene") && !params.has("view")) {
@@ -262,7 +262,7 @@ export function parseLegacyHash(hash: string): QbLocation | null {
   }
 
   const rawScene = params.get("scene");
-  const scene: QbSheet =
+  const scene: SiteSheet =
     rawScene === "component" || rawScene === "tokens" || rawScene === "ai"
       ? rawScene
       : "home";
@@ -273,15 +273,17 @@ export function parseLegacyHash(hash: string): QbLocation | null {
     : location;
 }
 
-export function parseLocation(url: URL): QbLocation {
+export function parseLocation(url: URL): SiteLocation {
   const legacy = parseLegacyHash(url.hash);
   if (legacy) return legacy;
 
   const canonical = resolveCanonicalPath(url.pathname, url.hash, url.search);
-  return canonical ? (canonical as QbLocation) : { scene: "home" };
+  return canonical ? (canonical as SiteLocation) : { scene: "home" };
 }
 
-export function restoreCanonicalLocation(basePath = APP_BASE_PATH): QbLocation {
+export function restoreCanonicalLocation(
+  basePath = APP_BASE_PATH,
+): SiteLocation {
   const current = new URL(window.location.href);
   const location = parseLocation(current);
   const legacyHash = parseLegacyHash(current.hash) !== null;
@@ -308,7 +310,7 @@ const subscribe = (onChange: () => void) => {
 const getSnapshot = () =>
   `${window.location.pathname}\0${window.location.search}\0${window.location.hash}`;
 
-export function useQbLocation() {
+export function useSiteLocation() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const location = useMemo(
     () => parseLocation(new URL(window.location.href)),
@@ -322,7 +324,7 @@ export function useQbLocation() {
     const next = {
       ...to,
       colorScheme: to.colorScheme ?? current.colorScheme,
-    } as QbLocation;
+    } as SiteLocation;
     const href = formatLocation(next, import.meta.env.BASE_URL);
     const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (href === currentHref) return;

@@ -2,14 +2,14 @@
 import { Choice } from "../components/Choice";
 import { Cell, SectionHead, SheetGrid } from "../components/Sheet";
 import { loadPlatforms, loadReleases, useLoaded } from "../data";
-import type { Navigate, QbLocation, PlatformsView } from "../location";
-import s from "../qb.module.css";
+import type { Navigate, SiteLocation, PlatformsView } from "../location";
+import s from "../site.module.css";
 import p from "./PlatformsScene.module.css";
 import { AlignmentView } from "./platforms/AlignmentView";
 import { ReleasesView } from "./platforms/ReleasesView";
 
 interface PlatformsSceneProps {
-  location: Extract<QbLocation, { scene: "platforms" }>;
+  location: Extract<SiteLocation, { scene: "platforms" }>;
   navigate: Navigate;
 }
 

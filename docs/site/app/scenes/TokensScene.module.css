@@ -545,7 +545,7 @@
   }
 
   .layout[data-filters-open] {
-    grid-template-columns: var(--qb-rail-width) minmax(0, 1fr);
+    grid-template-columns: var(--site-rail-width) minmax(0, 1fr);
   }
 
   .layout[data-filters-open] .indexCell {
@@ -596,14 +596,14 @@
 
 @container qb (min-width: 84rem) {
   .layout[data-filters-open] {
-    grid-template-columns: var(--qb-rail-width) minmax(0, 1.49fr) minmax(
+    grid-template-columns: var(--site-rail-width) minmax(0, 1.49fr) minmax(
         20rem,
         1fr
       );
   }
 
   .layout[data-filters-open][data-view="list"] {
-    grid-template-columns: var(--qb-rail-width) minmax(18rem, 1fr) minmax(
+    grid-template-columns: var(--site-rail-width) minmax(18rem, 1fr) minmax(
         22rem,
         1.29fr
       );

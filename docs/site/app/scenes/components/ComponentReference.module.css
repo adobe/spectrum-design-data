@@ -132,7 +132,7 @@
 }
 
 .metaFooterWrap {
-  container: qb-meta-footer / inline-size;
+  container: site-meta-footer / inline-size;
   min-inline-size: 0;
 }
 
@@ -143,7 +143,7 @@
   gap: var(--swc-spacing-200);
 }
 
-@container qb-meta-footer (min-width: 34rem) {
+@container site-meta-footer (min-width: 34rem) {
   .metaFooter[data-columns="two"] {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
   }

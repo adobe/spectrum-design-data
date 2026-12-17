@@ -7,7 +7,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import { Choice } from "../components/Choice";
 import { InfoTip } from "../components/InfoTip";
 import { U } from "../components/marks";
@@ -22,11 +22,11 @@ import type {
   ComponentSection,
   DrawConfig,
   Navigate,
-  QbLocation,
+  SiteLocation,
 } from "../location";
 import { useOverlays } from "../overlays/OverlayContext";
 import { ResponsivePopover } from "../overlays/ResponsivePopover";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { Behavior, ComponentInfo } from "../types";
 import {
   defaultDraw,
@@ -66,7 +66,7 @@ import {
 import { TokensTab } from "./components/TokensTab";
 import c from "./ComponentsScene.module.css";
 
-type ComponentLocation = Extract<QbLocation, { scene: "component" }>;
+type ComponentLocation = Extract<SiteLocation, { scene: "component" }>;
 
 interface Props {
   location: ComponentLocation;
@@ -545,7 +545,7 @@ function IndexList({
             flat.some((x) => x.name === current) ? optionId(current) : undefined
           }
           onKeyDown={onKeyDown}
-          data-qb-index=""
+          data-site-index=""
           data-scroll-fade="y"
         >
           {groups.map((group) => (
@@ -644,7 +644,7 @@ function DrawnWorkspace({
       (scene) => {
         if (!live) return;
         setResult({ key: requestKey, scene });
-        performance.measure("qb-draw", {
+        performance.measure("site-draw", {
           start: started,
           end: performance.now(),
         });
@@ -885,10 +885,10 @@ function DrawnWorkspace({
     <div
       className={c.workspace}
       data-stage-expanded={stageExpanded || undefined}
-      data-qb-workspace=""
+      data-site-workspace=""
     >
       <div className={c.stageCol}>
-        <div className={c.stageSticky} data-qb-stage="" data-scroll-fade="y">
+        <div className={c.stageSticky} data-site-stage="" data-scroll-fade="y">
           <div className={c.stageToolbar} aria-label="Drawing controls">
             <div className={c.toolbarRow}>
               {sizes.length > 1 ? (
@@ -919,7 +919,7 @@ function DrawnWorkspace({
                   className={c.configBtn}
                   aria-haspopup="dialog"
                   aria-expanded={Boolean(configAnchor)}
-                  data-qb-configure-btn=""
+                  data-site-configure-btn=""
                   onClick={(event) =>
                     setConfigAnchor((prev) =>
                       prev ? null : event.currentTarget,
@@ -949,7 +949,7 @@ function DrawnWorkspace({
               <div
                 className={c.overrideRow}
                 aria-label="Active drawing overrides"
-                data-qb-active-overrides=""
+                data-site-active-overrides=""
               >
                 {activeOptionEntries.map(([key, value]) => (
                   <button
@@ -999,7 +999,7 @@ function DrawnWorkspace({
                   }
                 />
               ) : plan ? (
-                <p className={s.note} data-qb-empty-plan="">
+                <p className={s.note} data-site-empty-plan="">
                   The recipe produced no parts to draw for this combination.
                 </p>
               ) : (
@@ -1330,7 +1330,7 @@ function UndrawnWorkspace({
   ]);
 
   return (
-    <div className={c.undrawnWrap} data-qb-workspace="">
+    <div className={c.undrawnWrap} data-site-workspace="">
       <div className={c.undrawnBanner}>
         <p className={s.note}>
           Upstream has no visual recipe for this component yet, so there is
@@ -1436,7 +1436,7 @@ function PartsStrip({
     : undefined;
 
   return (
-    <div ref={ref} className={c.partsLegend} data-qb-parts="">
+    <div ref={ref} className={c.partsLegend} data-site-parts="">
       <div className={c.partsHead}>
         <h2 className={c.legendTitle}>
           Parts
@@ -1478,7 +1478,7 @@ function PartsStrip({
           );
         })}
       </ol>
-      <p className={c.partCaption} data-qb-part-caption="">
+      <p className={c.partCaption} data-site-part-caption="">
         {activeEntry ? (
           <>
             <strong className={s.mono}>{activeEntry.part.name}</strong>{" "}

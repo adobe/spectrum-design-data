@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useEffect, useMemo, useRef } from "react";
-import type { Navigate, QbLocation } from "../location";
+import type { Navigate, SiteLocation } from "../location";
 import s from "./Longform.module.css";
 
 export interface LongformHeading {
@@ -30,7 +30,7 @@ function safeDecode(raw: string): string {
 
 function hydrateImages(html: string): string {
   return html.replace(
-    /data-qb-img="([a-z0-9-]+\.svg)"/g,
+    /data-site-img="([a-z0-9-]+\.svg)"/g,
     (match, file: string) => {
       const url = imageUrl(file);
       return url
@@ -40,8 +40,11 @@ function hydrateImages(html: string): string {
   );
 }
 
-// Turns a `data-qb` target written by scripts/quiet-blueprint-docs.mjs into a location.
-export function qbTarget(target: string): { to: QbLocation; anchor?: string } {
+// Turns a `data-site` target written by scripts/site-docs.mjs into a location.
+export function qbTarget(target: string): {
+  to: SiteLocation;
+  anchor?: string;
+} {
   const [sheetPart, rest = ""] = target.split(":");
   const [id, anchor] = rest.split("#");
   const slug = id || undefined;
@@ -106,7 +109,7 @@ export function Longform({ html, navigate, onRule, className }: LongformProps) {
     if (!root) return;
     const timers = copyTimersRef.current;
     for (const img of root.querySelectorAll<HTMLImageElement>(
-      "img[data-qb-img]",
+      "img[data-site-img]",
     )) {
       img.closest("figure, p")?.classList.add(s.plate);
     }
@@ -153,7 +156,7 @@ export function Longform({ html, navigate, onRule, className }: LongformProps) {
       className={`${s.longform} ${className ?? ""}`}
       onClick={(event) => {
         const el = event.target as HTMLElement;
-        const copyBtn = el.closest<HTMLElement>("[data-qb-copy-code]");
+        const copyBtn = el.closest<HTMLElement>("[data-site-copy-code]");
         if (copyBtn) {
           event.preventDefault();
           const pre = copyBtn.closest(`.${s.codeFrame}`)?.querySelector("pre");
@@ -189,7 +192,7 @@ export function Longform({ html, navigate, onRule, className }: LongformProps) {
           })();
           return;
         }
-        const rule = el.closest<HTMLElement>("[data-qb-rule]");
+        const rule = el.closest<HTMLElement>("[data-site-rule]");
         if (rule && onRuleRef.current) {
           event.preventDefault();
           onRuleRef.current(rule.dataset.qbRule ?? "", rule);

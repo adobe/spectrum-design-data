@@ -1,5 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-// URLs of the precompiled light and dark recipe variants served from /qb-variants/ by
+// URLs of the precompiled light and dark recipe variants served from /visual-variants/ by
 // visualVariantsPlugin() in vite.config.ts. The compact index avoids embedding 1,450 asset URLs
 // into the drawing JS bundle.
 import { VARIANT_OUTPUT_DIR } from "../../scripts/site-config.mjs";

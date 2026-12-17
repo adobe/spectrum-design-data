@@ -111,7 +111,7 @@ export function Shortcut({
       className={k.root}
       data-variant={variant}
       data-size={size}
-      data-qb-shortcut=""
+      data-site-shortcut=""
       aria-hidden="true"
       translate="no"
       dir="ltr"

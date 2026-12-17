@@ -1,12 +1,12 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Every i-button text in Quiet blueprint. Keep each body to 45 words or fewer, with at most one
 // link, and cite where the words came from. `pnpm lint` checks both (scripts/check-explainers.mjs).
-import type { QbLocation } from "../location";
+import type { SiteLocation } from "../location";
 
 export interface Explainer {
   title: string;
   body: string;
-  link?: { label: string; to: QbLocation } | { label: string; href: string };
+  link?: { label: string; to: SiteLocation } | { label: string; href: string };
   source: string;
 }
 

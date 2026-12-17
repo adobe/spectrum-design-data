@@ -15,8 +15,8 @@ import { Schedule, type ScheduleColumn } from "../components/Schedule";
 import { Cell } from "../components/Sheet";
 import { useStepShortcut } from "../components/useStepShortcut";
 import { loadSpec, specChapterLoader, useLoaded } from "../data";
-import type { Navigate, QbLocation } from "../location";
-import s from "../qb.module.css";
+import type { Navigate, SiteLocation } from "../location";
+import s from "../site.module.css";
 import type { SpecChapter, SpecIndex, SpecRule, SpecSchema } from "../types";
 import {
   RulePeek,
@@ -26,7 +26,7 @@ import {
 } from "./spec/RulePeek";
 import c from "./SpecScene.module.css";
 
-type SpecLocation = Extract<QbLocation, { scene: "spec" }>;
+type SpecLocation = Extract<SiteLocation, { scene: "spec" }>;
 type SeverityFilter = "all" | "error" | "warning" | "info";
 
 interface SpecSceneProps {

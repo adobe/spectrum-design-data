@@ -207,7 +207,7 @@ function locationForPath(parts, hash, params) {
   return null;
 }
 
-/** @returns {import("../app/location.ts").QbLocation | null} */
+/** @returns {import("../app/location.ts").SiteLocation | null} */
 export function resolveCanonicalPath(pathname, hash = "", search = "") {
   const normalized = String(pathname ?? "").replace(/\/index\.html$/, "/");
   let rel = normalized;

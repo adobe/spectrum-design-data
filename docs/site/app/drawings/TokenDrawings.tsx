@@ -3,7 +3,7 @@ import { useId, type KeyboardEvent, type MouseEvent } from "react";
 import { DimH, Defs, U, arrow } from "../components/marks";
 import { useTextWidth } from "../components/useWidth";
 import type { OverlayAnchor } from "../overlays/types";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { TokenEntry, TokenMode } from "../types";
 import { MODE_LABEL, TIER_LABEL, modesOf, pxOf } from "../utils/tokens";
 
@@ -81,7 +81,7 @@ export function CascadeElevation({
           role: "button" as const,
           tabIndex: 0,
           "aria-label": `Inspect ${name}`,
-          "data-qb-cascade-node": name,
+          "data-site-cascade-node": name,
           onClick: (e: MouseEvent<SVGGElement>) => {
             const el = e.currentTarget;
             onSelect(name, {
@@ -98,7 +98,7 @@ export function CascadeElevation({
             }
           },
         }
-      : { "data-qb-cascade-node": name };
+      : { "data-site-cascade-node": name };
 
   if (!horizontal) {
     const pitchY = boxH + U * 3;

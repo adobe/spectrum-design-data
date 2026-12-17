@@ -2,7 +2,7 @@
 import { useId } from "react";
 import { Balloon, Defs, DimH, DimV, U, hatch } from "../components/marks";
 import type { OverlayAnchor } from "../overlays/types";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { OutlineRole, Plan } from "../utils/plan";
 
 const OUTLINE_CLASS: Record<OutlineRole, string> = {
@@ -44,7 +44,7 @@ export function ComponentPlan({
       height={plan.height}
       role="img"
       aria-label={label}
-      data-qb-plan=""
+      data-site-plan=""
     >
       <Defs id={id} />
       {plan.outlines.map((o, i) => {
@@ -68,7 +68,7 @@ export function ComponentPlan({
                 height={o.h}
                 rx={o.r}
                 fill={hatch(id)}
-                data-qb-hatched=""
+                data-site-hatched=""
               />
             ) : null}
             {o.icon ? (
@@ -168,7 +168,7 @@ export function ComponentPlan({
               onPickToken?.(m.token, {
                 getBoundingClientRect: () =>
                   el
-                    .querySelector("[data-qb-label]")
+                    .querySelector("[data-site-label]")
                     ?.getBoundingClientRect() ?? el.getBoundingClientRect(),
               });
             return (
@@ -184,7 +184,7 @@ export function ComponentPlan({
                 ) : null}
                 <g
                   className={onPickToken ? s.dimTrigger : undefined}
-                  data-qb-mark="leader"
+                  data-site-mark="leader"
                   role={onPickToken ? "button" : undefined}
                   tabIndex={onPickToken ? 0 : undefined}
                   aria-label={onPickToken ? ariaLabel : undefined}
@@ -213,7 +213,7 @@ export function ComponentPlan({
                     className={s.dimText}
                     x={end[0] + U / 2}
                     y={end[1] + U / 2.8}
-                    data-qb-label=""
+                    data-site-label=""
                   >
                     {m.label}
                   </text>

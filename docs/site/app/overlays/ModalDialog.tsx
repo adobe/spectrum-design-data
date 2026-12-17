@@ -36,7 +36,7 @@ export function ModalDialog({
   useNativeModalDialog(dialogRef, onClose, { onCancel });
 
   const style = width
-    ? ({ "--qb-dialog-width": width } as CSSProperties)
+    ? ({ "--site-dialog-width": width } as CSSProperties)
     : undefined;
   const dialogProps: Record<string, unknown> = {
     closedby: "any",

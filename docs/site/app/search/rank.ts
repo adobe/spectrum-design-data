@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Pure ranking for global search. Every doc carries the location it opens.
 import { tokenOpenLocation } from "../overlays/helpers.ts";
-import type { QbLocation } from "../location.ts";
+import type { SiteLocation } from "../location.ts";
 import type { TokenEntry } from "../types.ts";
 import {
   colorsEqual,
@@ -32,7 +32,7 @@ export interface SearchDoc {
   value?: { label: string; swatch?: string };
   deprecated?: boolean;
   packagePath?: string;
-  to: QbLocation;
+  to: SiteLocation;
 }
 
 export interface IndexedDoc extends SearchDoc {

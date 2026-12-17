@@ -4,7 +4,7 @@ import { InfoTip } from "../../components/InfoTip";
 import { Schedule, type ScheduleColumn } from "../../components/Schedule";
 import { Caption, Cell } from "../../components/Sheet";
 import { useWidth } from "../../components/useWidth";
-import s from "../../qb.module.css";
+import s from "../../site.module.css";
 import type {
   PlatformFigures,
   PlatformGroup,

@@ -9,13 +9,13 @@ const drawn = JSON.parse(
 ).filter((c) => c.hasVisual);
 
 async function checkPlan(page, name, expect) {
-  await page.waitForSelector("[data-qb-plan], [data-qb-empty-plan]", {
+  await page.waitForSelector("[data-site-plan], [data-site-empty-plan]", {
     timeout: 15000,
   });
   const result = await page.evaluate(() => {
-    const plan = document.querySelector("[data-qb-plan]");
+    const plan = document.querySelector("[data-site-plan]");
     if (!plan) return { outlines: 0, overlaps: [] };
-    const boxes = [...plan.querySelectorAll("[data-qb-label]")].map((node) => ({
+    const boxes = [...plan.querySelectorAll("[data-site-label]")].map((node) => ({
       text: node.textContent,
       box: node.getBoundingClientRect(),
     }));

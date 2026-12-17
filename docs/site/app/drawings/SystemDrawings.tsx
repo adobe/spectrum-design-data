@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useId, type KeyboardEvent } from "react";
 import { Defs, U, arrow, hatch } from "../components/marks";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 
 export interface Body {
   id: string;
@@ -196,7 +196,7 @@ export function EcosystemElevation({
             tabIndex={0}
             aria-expanded={active}
             aria-label={label}
-            data-qb-eco-node={body.id}
+            data-site-eco-node={body.id}
             onClick={(event) => triggerSelect(body.id, event.currentTarget)}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {

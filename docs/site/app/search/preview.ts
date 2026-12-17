@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Pure helpers for in-modal SearchDialog previews: doc classification, glossary term lookup,
 // and matching live components and tokens.
-import type { QbLocation } from "../location.ts";
+import type { SiteLocation } from "../location.ts";
 import type {
   ComponentInfo,
   TokenEntry,
@@ -138,7 +138,7 @@ export function matchingTokensForTerm(
 
 export function tokenLocationForMatch(
   token: Pick<TokenEntry, "name" | "private">,
-): QbLocation {
+): SiteLocation {
   return {
     scene: "tokens",
     token: token.name,

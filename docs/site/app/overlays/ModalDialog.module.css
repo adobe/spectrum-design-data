@@ -1,7 +1,7 @@
 /* Copyright 2026 Adobe. All rights reserved. */
 .dialog {
   inline-size: var(
-    --qb-dialog-width,
+    --site-dialog-width,
     min(44rem, calc(100vw - var(--swc-spacing-400)))
   );
   max-block-size: min(48rem, calc(100dvh - var(--swc-spacing-600)));

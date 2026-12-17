@@ -16,13 +16,13 @@ import { Schedule, type ScheduleColumn } from "../components/Schedule";
 import { Cell, SectionHead, SheetGrid } from "../components/Sheet";
 import type { StaticExplainerId } from "../content/explainers";
 import { loadGuides, loadPackages, useLoaded } from "../data";
-import type { Navigate, QbLocation } from "../location";
-import s from "../qb.module.css";
+import type { Navigate, SiteLocation } from "../location";
+import s from "../site.module.css";
 import type { Guide, PackageEntry } from "../types";
 import g from "./GuidesScene.module.css";
 
 interface GuidesSceneProps {
-  location: Extract<QbLocation, { scene: "guides" }>;
+  location: Extract<SiteLocation, { scene: "guides" }>;
   navigate: Navigate;
 }
 
@@ -35,7 +35,9 @@ type OmitReason =
   | "area"
   | "web";
 
-function guideLocation(guide: Guide): Extract<QbLocation, { scene: "guides" }> {
+function guideLocation(
+  guide: Guide,
+): Extract<SiteLocation, { scene: "guides" }> {
   return {
     scene: "guides",
     ...(guide.source.startsWith("docs/site/src/articles/")
@@ -79,7 +81,7 @@ interface WebToolRow {
   name: string;
   summary: string;
   where: string;
-  to?: QbLocation;
+  to?: SiteLocation;
   href?: string;
 }
 
@@ -375,7 +377,7 @@ function GuidesIndex({
         order={1}
       />
       <Cell as="section" label="Guides" order={2}>
-        <div data-qb-guides-index="">
+        <div data-site-guides-index="">
           <Schedule
             caption="Guides"
             captionHidden
@@ -408,12 +410,12 @@ function GuidesIndex({
           <swc-accordion quiet size="s" className={s.more}>
             <swc-accordion-item>
               <span slot="label">Left off this list: {omittedSummary}</span>
-              <ul className={s.retired} data-qb-omitted-packages="">
+              <ul className={s.retired} data-site-omitted-packages="">
                 {omittedGroups.flatMap((group) =>
                   group.items.map((project) => (
                     <li
                       key={`${group.tag}:${project.path}`}
-                      data-qb-omitted-group={group.tag}
+                      data-site-omitted-group={group.tag}
                     >
                       <code>{project.path}</code>{" "}
                       <span className={s.tag}>{group.tag}</span>{" "}

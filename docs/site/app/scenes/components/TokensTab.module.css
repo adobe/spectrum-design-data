@@ -129,7 +129,7 @@
   white-space: normal;
 }
 
-/* Below 48rem the shared table stacks its cells (qb.module.css), so the value cell drops its fixed
+/* Below 48rem the shared table stacks its cells (site.module.css), so the value cell drops its fixed
    share and the table sizes to its content as before. */
 @container qb (max-width: 47.99rem) {
   .specTable {

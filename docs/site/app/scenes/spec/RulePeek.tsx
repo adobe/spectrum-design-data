@@ -3,7 +3,7 @@ import {
   ResponsivePopover,
   type PopoverCloseSource,
 } from "../../overlays/ResponsivePopover";
-import s from "../../qb.module.css";
+import s from "../../site.module.css";
 import type { SpecRule } from "../../types";
 import c from "../SpecScene.module.css";
 
@@ -81,12 +81,12 @@ export function RulePeek({
       modalTitle={active.id}
       modalTitleClassName={s.mono}
       modalHeaderMeta={badge}
-      modalDataAttrs={{ "data-qb-rule-peek": active.id }}
+      modalDataAttrs={{ "data-site-rule-peek": active.id }}
       restoreFocusTo={active.anchor}
       onClose={onClose}
       renderModalContent={() => <div className={c.ruleModalBody}>{body}</div>}
       renderPopoverContent={() => (
-        <div className={c.rulePopover} data-qb-rule-peek={active.id}>
+        <div className={c.rulePopover} data-site-rule-peek={active.id}>
           <div className={c.rulePeekHead}>
             <span className={c.rulePeekId}>{active.id}</span>
             {badge}

@@ -220,7 +220,7 @@
 @container qb (min-width: 64rem) {
   /* On this page sits on the end side at the Specification aside's width, so both readers match. */
   .readerLayout:not(.readerLayoutSolo) {
-    grid-template-columns: minmax(0, 1fr) var(--qb-aside-width);
+    grid-template-columns: minmax(0, 1fr) var(--site-aside-width);
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
       "head contents"

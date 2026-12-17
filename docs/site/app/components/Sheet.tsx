@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import type { CSSProperties, ReactNode } from "react";
 import type { StaticExplainerId } from "../content/explainers";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import { InfoTip } from "./InfoTip";
 
 // The ruled sheet: cells sit on a gray layer and the grid gap shows it as full hairlines.
@@ -36,9 +36,9 @@ export function Cell({
   return (
     <Tag
       className={`${s.cell} ${s.enter} ${className}`}
-      style={{ "--qb-order": order } as CSSProperties}
+      style={{ "--site-order": order } as CSSProperties}
       aria-label={label}
-      data-qb-section={dataSection}
+      data-site-section={dataSection}
     >
       {children}
     </Tag>

@@ -15,13 +15,13 @@ import { Caption, Cell } from "../components/Sheet";
 import { useStepShortcut } from "../components/useStepShortcut";
 import { useWidth } from "../components/useWidth";
 import { loadComponents, loadTokens, loadVocabulary, useLoaded } from "../data";
-import type { Navigate, QbLocation } from "../location";
+import type { Navigate, SiteLocation } from "../location";
 import { useOverlays } from "../overlays/OverlayContext";
 import {
   ResponsivePopover,
   type PopoverCloseSource,
 } from "../overlays/ResponsivePopover";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import {
   matchingComponentsForTerm,
   matchingTokensForTerm,
@@ -30,7 +30,7 @@ import type { VocabularyFile, VocabularyTerm } from "../types";
 import { compactModeLabel } from "../utils/tokens";
 import v from "./VocabularyScene.module.css";
 
-type VocabLocation = Extract<QbLocation, { scene: "vocab" }>;
+type VocabLocation = Extract<SiteLocation, { scene: "vocab" }>;
 
 interface VocabularySceneProps {
   location: VocabLocation;
@@ -394,7 +394,7 @@ function VocabularySheet({
               className={`${s.textButton} ${v.usedByBtn}`}
               aria-expanded={isOpen}
               aria-label={`${total.toLocaleString("en-US")} uses for ${row.label ?? row.id}: ${compCount} components, ${tokCount} tokens`}
-              data-qb-vocab-usedby={row.id}
+              data-site-vocab-usedby={row.id}
               onClick={(event) => openPeek(row, event.currentTarget)}
             >
               {total.toLocaleString("en-US")}
@@ -409,7 +409,7 @@ function VocabularySheet({
   const termCountLabel = `${activeFile.values.length.toLocaleString("en-US")} ${activeFile.values.length === 1 ? "term" : "terms"} · ${activeFile.file}.json`;
 
   return (
-    <div ref={rootRef} className={v.sheet} data-qb-vocab={activeFile.file}>
+    <div ref={rootRef} className={v.sheet} data-site-vocab={activeFile.file}>
       <Cell className={s.sectionHead} order={0}>
         <div className={v.sheetTitleGroup}>
           <h1 className={s.sectionTitle}>Vocabulary</h1>
@@ -1131,7 +1131,7 @@ function UsedByPopover({
       placement="bottom-end"
       popoverClassName={v.peekPopoverHost}
       modalTitle={title}
-      modalDataAttrs={{ "data-qb-vocab-peek": active.term.id }}
+      modalDataAttrs={{ "data-site-vocab-peek": active.term.id }}
       restoreFocusTo={active.triggerEl}
       onClose={onClose}
       renderModalContent={() => (
@@ -1140,7 +1140,7 @@ function UsedByPopover({
       renderPopoverContent={() => (
         <div
           className={v.peekBody}
-          data-qb-vocab-peek={active.term.id}
+          data-site-vocab-peek={active.term.id}
           data-scroll-fade="y"
         >
           <div className={v.peekHeader}>

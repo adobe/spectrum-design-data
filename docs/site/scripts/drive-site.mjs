@@ -1,5 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-// Drives Quiet blueprint in a real browser and checks what a reviewer would check.
+// Drives the site in a real browser and checks what a reviewer would check.
 //
 //   node scripts/drive-site.mjs                       # every scenario
 //   node scripts/drive-site.mjs --scenario tokens,search
@@ -138,9 +138,9 @@ for (const scenario of wanted) {
   // The longest interaction since `start`, from Event Timing entries; it stands in for INP.
   const startInteractions = (target = page) =>
     target.evaluate(() => {
-      window.__qbEvents = [];
+      window.__siteEvents = [];
       new PerformanceObserver((list) =>
-        window.__qbEvents.push(
+        window.__siteEvents.push(
           ...list
             .getEntries()
             .map((e) => ({ name: e.name, duration: e.duration })),
@@ -156,7 +156,7 @@ for (const scenario of wanted) {
       (wanted) =>
         Math.max(
           0,
-          ...window.__qbEvents
+          ...window.__siteEvents
             .filter((e) => wanted.includes(e.name))
             .map((e) => e.duration),
         ),

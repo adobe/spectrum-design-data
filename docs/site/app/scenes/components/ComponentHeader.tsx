@@ -6,7 +6,7 @@ import { InfoTip } from "../../components/InfoTip";
 import { useOverlays } from "../../overlays/OverlayContext";
 import { ResponsivePopover } from "../../overlays/ResponsivePopover";
 import type { ComponentSection } from "../../location";
-import s from "../../qb.module.css";
+import s from "../../site.module.css";
 import type { ComponentInfo } from "../../types";
 import {
   effectiveOptions,
@@ -140,7 +140,7 @@ export function ComponentHeader({
     if (fact.id === "states") {
       const states = statesOf(component);
       return (
-        <div className={h.popoverBody} data-qb-fact-popover="states">
+        <div className={h.popoverBody} data-site-fact-popover="states">
           <p className={h.popoverTitle}>States ({states.length})</p>
           {draw && onChangeDraw ? (
             <p className={h.popoverMeta}>
@@ -173,7 +173,7 @@ export function ComponentHeader({
     if (fact.id === "parts") {
       const parts = component.anatomy;
       return (
-        <div className={h.popoverBody} data-qb-fact-popover="parts">
+        <div className={h.popoverBody} data-site-fact-popover="parts">
           <p className={h.popoverTitle}>Parts ({parts.length})</p>
           {onSelectPart ? (
             <p className={h.popoverMeta}>
@@ -225,7 +225,7 @@ export function ComponentHeader({
       const variants = component.options.variant?.values ?? [];
       const activeVariant = effective?.variant;
       return (
-        <div className={h.popoverBody} data-qb-fact-popover="variants">
+        <div className={h.popoverBody} data-site-fact-popover="variants">
           <p className={h.popoverTitle}>Variants ({variants.length})</p>
           {draw && onChangeDraw ? (
             <p className={h.popoverMeta}>
@@ -277,7 +277,7 @@ export function ComponentHeader({
     if (fact.id === "sizes") {
       const sizes = sizesOf(component);
       return (
-        <div className={h.popoverBody} data-qb-fact-popover="sizes">
+        <div className={h.popoverBody} data-site-fact-popover="sizes">
           <p className={h.popoverTitle}>Sizes ({sizes.length})</p>
           {draw && onChangeDraw ? (
             <p className={h.popoverMeta}>
@@ -320,7 +320,7 @@ export function ComponentHeader({
     }
 
     return (
-      <div className={h.popoverBody} data-qb-fact-popover="role">
+      <div className={h.popoverBody} data-site-fact-popover="role">
         <p className={h.popoverTitle}>ARIA role</p>
         <p className={h.popoverMeta}>
           <code className={h.codePath}>{component.accessibility?.role}</code>
@@ -365,7 +365,7 @@ export function ComponentHeader({
     Boolean(component.subcomponent);
 
   return (
-    <header className={h.titleBlock} data-qb-component-header="">
+    <header className={h.titleBlock} data-site-component-header="">
       <div className={h.identity}>
         <div className={h.titleRow}>
           <button
@@ -379,7 +379,7 @@ export function ComponentHeader({
               railCollapsed ? "Show components index" : "Hide components index"
             }
             onClick={onToggleRail}
-            data-qb-rail-toggle=""
+            data-site-rail-toggle=""
           >
             <RailIcon collapsed={railCollapsed} />
           </button>
@@ -447,7 +447,7 @@ export function ComponentHeader({
           </div>
         ) : null}
         {component.lifecycle?.deprecatedIn ? (
-          <div className={h.archiveNotice} data-qb-archived="">
+          <div className={h.archiveNotice} data-site-archived="">
             <p className={s.note}>
               <span className={h.archiveLabel}>Archived.</span>
               <InfoTip
@@ -483,7 +483,7 @@ export function ComponentHeader({
             className={`swc-ActionButton swc-ActionButton--quiet ${h.detailsTrigger}`}
             aria-expanded={popover?.kind === "details"}
             aria-haspopup="dialog"
-            data-qb-details-trigger=""
+            data-site-details-trigger=""
             onClick={(event) =>
               setPopover((prev) =>
                 prev?.kind === "details" &&
@@ -522,9 +522,9 @@ export function ComponentHeader({
         </div>
 
         {hasPassportRows ? (
-          <dl className={h.passport} data-qb-spec-passport="">
+          <dl className={h.passport} data-site-spec-passport="">
             {facts.length > 0 ? (
-              <div className={h.passportRow} data-qb-summary-facts="">
+              <div className={h.passportRow} data-site-summary-facts="">
                 <dt>Shape</dt>
                 <dd>
                   {facts.map((fact, i) => (
@@ -567,7 +567,7 @@ export function ComponentHeader({
             ) : null}
 
             {packages.length > 0 ? (
-              <div className={h.passportRow} data-qb-summary-packages="">
+              <div className={h.passportRow} data-site-summary-packages="">
                 <dt>Code</dt>
                 <dd>
                   {packages.map((pkg, i) => (
@@ -610,7 +610,7 @@ export function ComponentHeader({
             ) : null}
 
             {component.subcomponent || usedIn.length > 0 ? (
-              <div className={h.passportRow} data-qb-summary-used-in="">
+              <div className={h.passportRow} data-site-summary-used-in="">
                 <dt>Used in</dt>
                 <dd className={h.usedInValues}>
                   {component.subcomponent ? (
@@ -638,7 +638,7 @@ export function ComponentHeader({
                       className={h.overflowChip}
                       aria-haspopup="dialog"
                       aria-expanded={popover?.kind === "usedIn"}
-                      data-qb-used-in-more=""
+                      data-site-used-in-more=""
                       onClick={(event) =>
                         setPopover((prev) =>
                           prev?.kind === "usedIn" &&

@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import {
   AnimatedSelect,
   type AnimatedSelectOption,
@@ -38,10 +38,15 @@ import {
   useLoaded,
 } from "../data";
 import type { ColorFormat } from "../drawings/TokenDrawings";
-import type { Navigate, QbLocation, TokenFilter, TokenView } from "../location";
+import type {
+  Navigate,
+  SiteLocation,
+  TokenFilter,
+  TokenView,
+} from "../location";
 import { useOverlays } from "../overlays/OverlayContext";
 import type { OverlayAnchor } from "../overlays/types";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type {
   ComponentInfo,
   TokenEntry,
@@ -62,7 +67,7 @@ import {
 } from "../utils/tokens";
 import t from "./TokensScene.module.css";
 
-type TokensLocation = Extract<QbLocation, { scene: "tokens" }>;
+type TokensLocation = Extract<SiteLocation, { scene: "tokens" }>;
 
 interface Props {
   location: TokensLocation;
@@ -519,7 +524,7 @@ function TokensSheet({
             </swc-button>
           </div>
           {nearest ? (
-            <div className={t.nearest} data-qb-nearest="">
+            <div className={t.nearest} data-site-nearest="">
               <p className={t.nearestTitle}>
                 <span
                   className={t.nearestChip}
@@ -594,7 +599,7 @@ function TokensSheet({
         label="Tokens toolbar"
         order={1}
       >
-        <div className={t.viewBar} data-qb-view-bar="">
+        <div className={t.viewBar} data-site-view-bar="">
           <div className={`${s.field} ${t.viewSearch}`}>
             <label htmlFor={searchId} className={s.fieldLabel}>
               Filter tokens
@@ -632,7 +637,7 @@ function TokensSheet({
                 aria-controls={filtersPanelId}
                 accessibleLabel={filterToggleLabel}
                 title={filterToggleLabel}
-                data-qb-token-filters-toggle=""
+                data-site-token-filters-toggle=""
                 onClick={() => setFiltersOpen((open) => !open)}
               >
                 <swc-icon slot="icon">
@@ -667,7 +672,7 @@ function TokensSheet({
             <div
               id={filtersPanelId}
               className={t.index}
-              data-qb-token-filters=""
+              data-site-token-filters=""
             >
               <div className={t.indexBody}>
                 {view === "list" || view === "graph" ? (
@@ -722,7 +727,7 @@ function TokensSheet({
               type="button"
               className={t.indexToggle}
               aria-expanded={indexOpen}
-              data-qb-token-index-toggle=""
+              data-site-token-index-toggle=""
               onClick={() => setIndexOpen((open) => !open)}
             >
               <span className={t.indexToggleName}>
@@ -903,7 +908,7 @@ function TokenList({
         flat.some((x) => x.name === current) ? optionId(current) : undefined
       }
       onKeyDown={onKeyDown}
-      data-qb-token-list=""
+      data-site-token-list=""
       data-scroll-fade="y"
     >
       {groups.map((group) => (

@@ -112,7 +112,7 @@ export function InfoTip({
         accessibleLabel={`About ${label}`}
         aria-expanded={isOpen}
         onClick={toggle}
-        data-qb-infotip=""
+        data-site-infotip=""
       >
         <swc-icon slot="icon">
           <InfoGlyph kind={kind} />

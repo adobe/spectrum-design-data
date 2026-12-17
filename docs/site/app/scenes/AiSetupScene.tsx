@@ -12,8 +12,8 @@ import { useWidth } from "../components/useWidth";
 import type { StaticExplainerId } from "../content/explainers";
 import { aiMarkdown } from "../data";
 import { McpAssembly, type AssemblyPart } from "../drawings/McpAssembly";
-import type { AiInstall, Navigate, QbLocation } from "../location";
-import s from "../qb.module.css";
+import type { AiInstall, Navigate, SiteLocation } from "../location";
+import s from "../site.module.css";
 import {
   parseAiGuide,
   parseAiPage,
@@ -161,7 +161,7 @@ export function AiSetupScene({
   location,
   navigate,
 }: {
-  location: Extract<QbLocation, { scene: "ai" }>;
+  location: Extract<SiteLocation, { scene: "ai" }>;
   navigate: Navigate;
 }) {
   const ids = page.clients.map((client) => client.id);
@@ -256,7 +256,7 @@ export function AiSetupScene({
         label="Choose how to install"
       >
         <h2 className={a.cellTitle}>Choose how to install</h2>
-        <div className={a.compareWide} data-qb-install-compare="">
+        <div className={a.compareWide} data-site-install-compare="">
           <table className={a.compareTable}>
             <caption className={a.srOnly}>
               Plugin, MCP server only, and Skill only compared

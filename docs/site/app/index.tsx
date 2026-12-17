@@ -9,13 +9,13 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import type { ColorScheme } from "./contract";
+import type { ColorScheme } from "./types";
 import { isEditableEvent } from "./keyboard";
 import { ExternalLink } from "./components/ExternalLink";
 import { InfoTip } from "./components/InfoTip";
 import { REPO_URL, SHEETS, TitleBlock } from "./components/TitleBlock";
 import { buildProvenance, stats } from "./data";
-import { useQbLocation, type Navigate, type QbSheet } from "./location";
+import { useSiteLocation, type Navigate, type SiteSheet } from "./location";
 import {
   OverlayProvider,
   type OverlayActions,
@@ -28,7 +28,7 @@ import type {
   TokenPopoverRequest,
 } from "./overlays/types";
 import { formatLocation } from "./router";
-import s from "./qb.module.css";
+import s from "./site.module.css";
 import { OverviewScene } from "./scenes/OverviewScene";
 import "./swc";
 
@@ -60,7 +60,7 @@ const TokenDetailDialog = lazy(() =>
   })),
 );
 
-const sheetTitle = (sheet: QbSheet) => {
+const sheetTitle = (sheet: SiteSheet) => {
   const title =
     SHEETS.find((item) => item.id === sheet)?.title ?? "Spectrum Design Data";
   return sheet === "home" ? title : `${title} · Spectrum Design Data`;
@@ -79,15 +79,15 @@ const ECOSYSTEM_LINKS = [
 const MAX_OVERLAY_STACK = 4;
 
 // Quiet blueprint: Blueprint's construction drawings without the marks that carry no information.
-export default function QuietBlueprint({
+export default function SiteShell({
   colorScheme,
   onColorSchemeChange,
 }: {
   colorScheme: ColorScheme;
   onColorSchemeChange: (scheme: ColorScheme) => void;
 }) {
-  const [location, navigate] = useQbLocation();
-  const sheet: QbSheet = location.scene;
+  const [location, navigate] = useSiteLocation();
+  const sheet: SiteSheet = location.scene;
   const locationKey = formatLocation(location, import.meta.env.BASE_URL);
   const [overlayStack, setOverlayStack] = useState<{
     locationKey: string;
@@ -149,7 +149,7 @@ export default function QuietBlueprint({
       // Sheet switch invalidates any saved overlay invoker on the old sheet.
       originInvokerRef.current = null;
       const focusMain = () => {
-        const main = rootRef.current?.querySelector<HTMLElement>("#qb-main");
+        const main = rootRef.current?.querySelector<HTMLElement>("#site-main");
         main?.focus({ preventScroll: true });
       };
       const prefersReduced =
@@ -354,15 +354,17 @@ export default function QuietBlueprint({
       <div
         ref={rootRef}
         className={`${s.root} swc-theme swc-theme--${colorScheme}`}
-        data-qb-root=""
+        data-site-root=""
       >
         <div className={s.sheet}>
           <a
-            href="#qb-main"
+            href="#site-main"
             className={s.skipLink}
             onClick={(event) => {
               event.preventDefault();
-              rootRef.current?.querySelector<HTMLElement>("#qb-main")?.focus();
+              rootRef.current
+                ?.querySelector<HTMLElement>("#site-main")
+                ?.focus();
             }}
           >
             Skip to main content
@@ -377,7 +379,7 @@ export default function QuietBlueprint({
             onColorSchemeChange={changeColorScheme}
             onSearch={openSearch}
           />
-          <main id="qb-main" tabIndex={-1} className={s.main} key={sheet}>
+          <main id="site-main" tabIndex={-1} className={s.main} key={sheet}>
             <Suspense fallback={loading}>
               {location.scene === "home" && (
                 <OverviewScene

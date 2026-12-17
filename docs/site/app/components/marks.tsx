@@ -1,10 +1,10 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Drawing marks shared by every sheet. Geometry is in CSS pixels; strokes, fills, and type come
-// from --swc-* tokens in qb.module.css, so the marks follow the theme. The drawing module is
+// from --swc-* tokens in site.module.css, so the marks follow the theme. The drawing module is
 // spacing-100 from the pinned token source.
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { stats } from "../data";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 
 export const U = stats.drawingUnit;
 const HALF = U / 2;
@@ -45,7 +45,7 @@ function triggerProps(onPick?: DimProps["onPick"], ariaLabel?: string) {
   const fire = (el: SVGGElement) =>
     onPick({
       getBoundingClientRect: () =>
-        el.querySelector("[data-qb-label]")?.getBoundingClientRect() ??
+        el.querySelector("[data-site-label]")?.getBoundingClientRect() ??
         el.getBoundingClientRect(),
     });
   return {
@@ -84,7 +84,7 @@ export function DimH({
       />
       <g
         className={onPick ? s.dimTrigger : undefined}
-        data-qb-mark="dim"
+        data-site-mark="dim"
         {...triggerProps(onPick, ariaLabel ?? title ?? label)}
       >
         {title ? <title>{title}</title> : null}
@@ -97,7 +97,7 @@ export function DimH({
           x={(a + b) / 2}
           y={at - HALF}
           textAnchor="middle"
-          data-qb-label=""
+          data-site-label=""
         >
           {label}
         </text>
@@ -128,7 +128,7 @@ export function DimV({
       />
       <g
         className={onPick ? s.dimTrigger : undefined}
-        data-qb-mark="dim"
+        data-site-mark="dim"
         {...triggerProps(onPick, ariaLabel ?? title ?? label)}
       >
         {title ? <title>{title}</title> : null}
@@ -141,7 +141,7 @@ export function DimV({
           x={at + dir * HALF}
           y={(a + b) / 2 + HALF / 1.4}
           textAnchor={dir > 0 ? "start" : "end"}
-          data-qb-label=""
+          data-site-label=""
         >
           {label}
         </text>

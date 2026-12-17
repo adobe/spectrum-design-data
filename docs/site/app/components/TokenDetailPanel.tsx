@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TIER_EXPLAINERS } from "../content/tierExplainers";
 import { loadTokenTypes, useLoaded } from "../data";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import { CascadeElevation, type ColorFormat } from "../drawings/TokenDrawings";
 import type { ComponentDialogRequest, OverlayAnchor } from "../overlays/types";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import t from "../scenes/TokensScene.module.css";
 import type { TokenEntry, TokenTerms, TokenUse, UsageIndex } from "../types";
 import { decodeTokenName, explainToken } from "../utils/tokenExplain";
@@ -302,7 +302,7 @@ export function TokenDetailPanel({
             </swc-button>
           </div>
         ) : null}
-        <div className={t.detailAbout} data-qb-token-about="">
+        <div className={t.detailAbout} data-site-token-about="">
           <p className={s.note}>
             {token.description
               ? token.description
@@ -344,7 +344,7 @@ export function TokenDetailPanel({
         </div>
 
         {token.deprecated ? (
-          <p className={t.deprecated} data-qb-deprecated="">
+          <p className={t.deprecated} data-site-deprecated="">
             Deprecated.{" "}
             {token.deprecated.renamed ? (
               <>
@@ -373,7 +373,7 @@ export function TokenDetailPanel({
         ) : null}
 
         {token.private ? (
-          <div className={t.privateGuidance} data-qb-private-guidance="">
+          <div className={t.privateGuidance} data-site-private-guidance="">
             <span>
               <strong>Internal building block.</strong> Prefer a semantic or
               alias token in product UI so colors adapt cleanly across light and
@@ -404,7 +404,7 @@ export function TokenDetailPanel({
         ) : null}
 
         {siblings ? (
-          <div className={t.siblings} data-qb-siblings={siblings.kind}>
+          <div className={t.siblings} data-site-siblings={siblings.kind}>
             <h3 className={t.siblingsLabel}>
               {siblings.label}{" "}
               <span className={s.count}>{siblings.items.length}</span>
@@ -513,7 +513,7 @@ export function TokenDetailPanel({
           </span>
         </h3>
         {direct.length ? (
-          <ul className={t.useList} data-qb-used-by="">
+          <ul className={t.useList} data-site-used-by="">
             {direct.map(([component, rows]) => {
               const displayName = componentNames.get(component) ?? component;
               return (

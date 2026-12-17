@@ -10,9 +10,9 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import { useOverlays } from "../overlays/OverlayContext";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { TokenEntry, UsageIndex } from "../types";
 import { primaryMode } from "../utils/tokens";
 import { InfoTip } from "./InfoTip";
@@ -443,7 +443,7 @@ export function TokenGraph({
 }: TokenGraphProps) {
   if (!token) {
     return (
-      <div className={g.body} data-qb-token-graph="">
+      <div className={g.body} data-site-token-graph="">
         <div className={g.header}>
           <h2 className={g.title}>
             Dependency graph
@@ -726,7 +726,7 @@ function TokenGraphCanvas({
   );
 
   return (
-    <div className={g.body} data-qb-token-graph="">
+    <div className={g.body} data-site-token-graph="">
       <div className={g.header}>
         <div className={g.headerTitle}>
           <h2 className={g.title}>
@@ -860,7 +860,7 @@ function TokenGraphCanvas({
                     role="button"
                     tabIndex={0}
                     aria-label={`Show ${node.count} more nodes in this column`}
-                    data-qb-graph-node="overflow"
+                    data-site-graph-node="overflow"
                     onClick={(event) => onNodeClick(event, node)}
                     onKeyDown={(event) => onNodeKeyDown(event, node)}
                   >
@@ -901,7 +901,7 @@ function TokenGraphCanvas({
                   role="button"
                   tabIndex={0}
                   aria-label={ariaLabel}
-                  data-qb-graph-node={isToken ? node.name : node.slug}
+                  data-site-graph-node={isToken ? node.name : node.slug}
                   onClick={(event) => onNodeClick(event, node)}
                   onKeyDown={(event) => onNodeKeyDown(event, node)}
                 >

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Choice } from "./Choice";
 import { Cell } from "./Sheet";
 import { oneOf, usePersisted } from "./usePersisted";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { TokenEntry } from "../types";
 import {
   colorGallery,
@@ -226,7 +226,7 @@ export function ColorsGallery({
           ) : null}
 
           {data.staticRamps.length > 0 ? (
-            <div className={g.band} data-qb-static-ramps="">
+            <div className={g.band} data-site-static-ramps="">
               <div className={g.bandHead}>
                 <h3 className={g.bandTitle}>Static and transparent palette</h3>
                 <span className={s.tag}>
@@ -535,7 +535,7 @@ export function SizesGallery({
           ) : null}
 
           {data.widths.length > 0 ? (
-            <div className={g.band} data-qb-width-scale="">
+            <div className={g.band} data-site-width-scale="">
               <div className={g.bandHead}>
                 <h3 className={g.bandTitle}>
                   Container widths and large sizes
@@ -566,7 +566,7 @@ export function SizesGallery({
                       <button
                         type="button"
                         className={g.sizeRow}
-                        data-qb-size-token={step.name}
+                        data-site-size-token={step.name}
                         aria-pressed={step.name === current}
                         onClick={() => onPick(step.name, namesOf(data.widths))}
                       >
@@ -576,7 +576,7 @@ export function SizesGallery({
                         <span className={g.barTrack} aria-hidden="true">
                           <span
                             className={g.bar}
-                            data-qb-size-bar={step.name}
+                            data-site-size-bar={step.name}
                             style={{
                               inlineSize: pct(desktop, data.maxWidthPx),
                             }}
@@ -681,7 +681,7 @@ export function TypographyGallery({
                       <button
                         type="button"
                         className={g.typeRow}
-                        data-qb-type-token={step.name}
+                        data-site-type-token={step.name}
                         aria-pressed={step.name === current}
                         onClick={() => onPick(step.name, namesOf(data.scale))}
                       >
@@ -724,7 +724,7 @@ export function TypographyGallery({
                       <button
                         type="button"
                         className={g.typeRow}
-                        data-qb-type-token={step.name}
+                        data-site-type-token={step.name}
                         aria-pressed={step.name === current}
                         onClick={() =>
                           onPick(step.name, namesOf(data.composites))

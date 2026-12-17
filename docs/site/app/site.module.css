@@ -4,8 +4,8 @@
 
 .root {
   container: qb / inline-size;
-  --qb-rail-width: 17.5rem;
-  --qb-aside-width: 15rem;
+  --site-rail-width: 17.5rem;
+  --site-aside-width: 15rem;
   min-block-size: 100%;
   box-sizing: border-box;
   padding: var(--swc-spacing-500) var(--swc-spacing-400);
@@ -190,8 +190,8 @@
    themselves. From 104rem everything fits on one row. */
 @container qb (min-width: 64rem) {
   .titleBlock {
-    grid-template-columns: var(--qb-rail-width) minmax(14rem, 1fr) var(
-        --qb-aside-width
+    grid-template-columns: var(--site-rail-width) minmax(14rem, 1fr) var(
+        --site-aside-width
       );
   }
 
@@ -212,8 +212,8 @@
 
 @container qb (min-width: 104rem) {
   .titleBlock {
-    grid-template-columns: var(--qb-rail-width) 1fr minmax(14rem, auto) var(
-        --qb-aside-width
+    grid-template-columns: var(--site-rail-width) 1fr minmax(14rem, auto) var(
+        --site-aside-width
       );
   }
 
@@ -704,30 +704,30 @@
 }
 
 /* Soften blueprint measurement lines on component plans so the component outline reads first. */
-.drawing[data-qb-plan] .part {
+.drawing[data-site-plan] .part {
   stroke: var(--swc-gray-900);
 }
 
-.drawing[data-qb-plan] .mark,
-.drawing[data-qb-plan] .balloon circle {
+.drawing[data-site-plan] .mark,
+.drawing[data-site-plan] .balloon circle {
   stroke: var(--swc-gray-500);
 }
 
-.drawing[data-qb-plan] .witness {
+.drawing[data-site-plan] .witness {
   stroke: var(--swc-gray-400);
 }
 
-.drawing[data-qb-plan] .leaderDot {
+.drawing[data-site-plan] .leaderDot {
   fill: var(--swc-gray-500);
 }
 
-.drawing[data-qb-plan] .dimHot .mark,
-.drawing[data-qb-plan] .dimHot .witness,
-.drawing[data-qb-plan] .balloonActive circle {
+.drawing[data-site-plan] .dimHot .mark,
+.drawing[data-site-plan] .dimHot .witness,
+.drawing[data-site-plan] .balloonActive circle {
   stroke: var(--swc-accent-content-color-default);
 }
 
-.drawing[data-qb-plan] .dimHot .leaderDot {
+.drawing[data-site-plan] .dimHot .leaderDot {
   fill: var(--swc-accent-content-color-default);
 }
 
@@ -764,14 +764,14 @@
 }
 
 @media (hover: hover) {
-  .drawing[data-qb-plan] .dimTrigger:hover .mark,
-  .drawing[data-qb-plan] .dimGroup:has(.dimTrigger:hover) .witness {
+  .drawing[data-site-plan] .dimTrigger:hover .mark,
+  .drawing[data-site-plan] .dimGroup:has(.dimTrigger:hover) .witness {
     stroke: var(--swc-accent-content-color-default);
   }
 
-  .drawing[data-qb-plan] .dimGroup:has(.dimTrigger:hover) .leaderDot,
-  .drawing[data-qb-plan] .dimTrigger:hover .leaderDot,
-  .drawing[data-qb-plan] .dimTrigger:hover .dimText {
+  .drawing[data-site-plan] .dimGroup:has(.dimTrigger:hover) .leaderDot,
+  .drawing[data-site-plan] .dimTrigger:hover .leaderDot,
+  .drawing[data-site-plan] .dimTrigger:hover .dimText {
     fill: var(--swc-accent-content-color-default);
   }
 }
@@ -1267,7 +1267,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: qb-step;
+  counter-reset: site-step;
 }
 
 .stepList > li {
@@ -1275,13 +1275,13 @@
   display: grid;
   gap: var(--swc-spacing-100);
   padding-inline-start: var(--swc-spacing-500);
-  counter-increment: qb-step;
+  counter-increment: site-step;
   animation: rise var(--swc-animation-duration-200)
     var(--swc-animation-ease-out) both;
 }
 
 .stepList > li::before {
-  content: counter(qb-step);
+  content: counter(site-step);
   position: absolute;
   inset-inline-start: 0;
   display: inline-grid;
@@ -1442,7 +1442,7 @@
   animation: rise var(--swc-animation-duration-200)
     var(--swc-animation-ease-out) both;
   animation-delay: calc(
-    var(--qb-order, 0) * var(--swc-animation-duration-100) / 2
+    var(--site-order, 0) * var(--swc-animation-duration-100) / 2
   );
 }
 

@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Pure helpers shared by Quiet blueprint overlays and tested directly in Node.
-import type { QbLocation, TokenFilter } from "../location.ts";
+import type { SiteLocation, TokenFilter } from "../location.ts";
 import type { ComponentInfo, TokenEntry, UsageIndex } from "../types.ts";
 import {
   defaultDraw,
@@ -158,7 +158,7 @@ export function tokenUsageCounts(
 
 export function tokenOpenLocation(
   token: TokenEntry,
-): Extract<QbLocation, { scene: "tokens" }> {
+): Extract<SiteLocation, { scene: "tokens" }> {
   const filter: TokenFilter = {};
   if (token.deprecated) filter.deprecated = true;
   if (token.private) filter.includePrivate = true;

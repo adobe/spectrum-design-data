@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useEffect, useMemo, useState } from "react";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import { isEditableEvent } from "../keyboard";
 import { TokenDetailPanel } from "../components/TokenDetailPanel";
 import { oneOf, usePersisted } from "../components/usePersisted";
@@ -14,7 +14,7 @@ import {
 } from "../data";
 import type { ColorFormat } from "../drawings/TokenDrawings";
 import { parseLocation, type Navigate } from "../location";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import { formatLocation } from "../router";
 import type { TokenEntry } from "../types";
 import { TIER_LABEL } from "../utils/tokens";
@@ -226,7 +226,7 @@ export function TokenDetailDialog({
       headerMeta={headerMeta}
       footer={footer}
       width="min(54rem, calc(100vw - var(--swc-spacing-400)))"
-      dataAttrs={{ "data-qb-token-dialog": currentName }}
+      dataAttrs={{ "data-site-token-dialog": currentName }}
       onClose={onClose}
     >
       {stillLoading ||

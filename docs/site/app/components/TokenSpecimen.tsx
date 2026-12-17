@@ -1,10 +1,10 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Live visual specimen showing what the selected token looks like in UI across modes.
 import { useMemo, useState, type ReactNode } from "react";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import { valueText, type ColorFormat } from "../drawings/TokenDrawings";
 import type { OverlayAnchor } from "../overlays/types";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { TokenEntry } from "../types";
 import { AnimatedSelect, type AnimatedSelectOption } from "./AnimatedSelect";
 import { Choice } from "./Choice";
@@ -176,7 +176,7 @@ function WireframeNote({
 }) {
   if (!token.wireframe) return null;
   return (
-    <div className={sp.wireframeRow} data-qb-wireframe="">
+    <div className={sp.wireframeRow} data-site-wireframe="">
       <span className={sp.wireframeLabel}>
         Wireframe
         <InfoTip id="tokens.wireframe" label="Wireframe" />
@@ -251,7 +251,7 @@ function ModeValueRows({
         );
       })}
       {token.wireframe ? (
-        <li className={sp.valueRow} data-qb-wireframe="">
+        <li className={sp.valueRow} data-site-wireframe="">
           <span className={sp.wireframeLabel}>
             Wireframe
             <InfoTip id="tokens.wireframe" label="Wireframe" />
@@ -333,7 +333,7 @@ function TokenPairContrast({
   const bgToken = pairToken ? (tokenIsFg ? pairToken : token) : null;
 
   return (
-    <details className={sp.compareDetails} data-qb-pair-contrast="">
+    <details className={sp.compareDetails} data-site-pair-contrast="">
       <summary className={sp.compareSummary}>
         Compare contrast with another token
       </summary>
@@ -386,7 +386,7 @@ function TokenPairContrast({
         </div>
 
         {fgToken && bgToken ? (
-          <div className={sp.pair} data-qb-pair-cards="">
+          <div className={sp.pair} data-site-pair-cards="">
             {(["light", "dark"] as const).map((scheme) => {
               const fgMv = resolveColorMode(fgToken, scheme);
               const bgMv = resolveColorMode(bgToken, scheme);
@@ -462,7 +462,7 @@ export function TokenSpecimen({
 
   if (kind === "surface-layer") {
     return (
-      <div className={sp.wrap} data-qb-specimen="surface-layer">
+      <div className={sp.wrap} data-site-specimen="surface-layer">
         <div className={sp.head}>
           <h3 className={sp.heading}>
             Five background layers (click any layer to inspect)
@@ -519,7 +519,7 @@ export function TokenSpecimen({
       token.modes[colorScheme] ?? token.modes.light ?? token.modes.any;
     const layers = activeMode?.shadow ?? [];
     return (
-      <div className={sp.wrap} data-qb-specimen="shadow">
+      <div className={sp.wrap} data-site-specimen="shadow">
         <div className={sp.head}>
           <h3 className={sp.heading}>Live elevation preview</h3>
         </div>
@@ -559,7 +559,7 @@ export function TokenSpecimen({
           })}
         </div>
         {layers.length > 0 ? (
-          <ul className={sp.shadowLayers} data-qb-shadow-layers="">
+          <ul className={sp.shadowLayers} data-site-shadow-layers="">
             {layers.map((layer, index) => (
               <li key={index} className={sp.shadowLayerRow}>
                 <span>
@@ -633,7 +633,7 @@ export function TokenSpecimen({
       lineHeight: lineHeightVal,
     };
     return (
-      <div className={sp.wrap} data-qb-specimen="typography">
+      <div className={sp.wrap} data-site-specimen="typography">
         <div className={sp.head}>
           <h3 className={sp.heading}>
             Live type specimen
@@ -772,7 +772,7 @@ export function TokenSpecimen({
       );
 
     return (
-      <div className={sp.colorBlock} data-qb-specimen={kind}>
+      <div className={sp.colorBlock} data-site-specimen={kind}>
         <div className={sp.wrap}>
           <div className={sp.head}>
             <h3 className={sp.heading}>Values</h3>
@@ -812,7 +812,7 @@ export function TokenSpecimen({
               </li>
             ))}
             {token.wireframe ? (
-              <li className={sp.valueRow} data-qb-wireframe="">
+              <li className={sp.valueRow} data-site-wireframe="">
                 <span className={sp.valueMode}>
                   <span className={sp.valueSwatch} aria-hidden="true">
                     <span
@@ -846,7 +846,7 @@ export function TokenSpecimen({
           size="s"
           density="compact"
           className={sp.contrastAccordion}
-          data-qb-contrast-section=""
+          data-site-contrast-section=""
         >
           <swc-accordion-item>
             <span slot="label" className={sp.contrastAccordionLabel}>
@@ -870,7 +870,7 @@ export function TokenSpecimen({
                   <InfoTip id="tokens.contrast" label="Contrast" />
                 </span>
                 {isForeground ? (
-                  <div data-qb-surface-picker="">
+                  <div data-site-surface-picker="">
                     <Choice<SurfaceLayerName>
                       legend="Test on surface"
                       size="xs"
@@ -1008,7 +1008,7 @@ export function TokenSpecimen({
       "0px";
     const cssRadius = raw === "0.5" ? "9999px" : raw;
     return (
-      <div className={sp.wrap} data-qb-specimen="radius">
+      <div className={sp.wrap} data-site-specimen="radius">
         <div className={sp.head}>
           <h3 className={sp.heading}>Corner radius preview</h3>
         </div>
@@ -1029,7 +1029,7 @@ export function TokenSpecimen({
       "1px";
     const px = pxOf(raw) ?? 1;
     return (
-      <div className={sp.wrap} data-qb-specimen="stroke">
+      <div className={sp.wrap} data-site-specimen="stroke">
         <div className={sp.head}>
           <h3 className={sp.heading}>Stroke thickness (1 px to 1 px)</h3>
         </div>
@@ -1052,7 +1052,7 @@ export function TokenSpecimen({
         ?.value ?? "1";
     const alpha = Math.max(0, Math.min(1, Number(raw) || 0));
     return (
-      <div className={sp.wrap} data-qb-specimen="opacity">
+      <div className={sp.wrap} data-site-specimen="opacity">
         <div className={sp.head}>
           <h3 className={sp.heading}>Opacity over checkerboard</h3>
         </div>
@@ -1097,7 +1097,7 @@ export function TokenSpecimen({
         ? `1:${Math.ceil(1 / scaleFactor)} proportional scale`
         : "1:1 actual pixels";
     return (
-      <div className={sp.wrap} data-qb-specimen="dimension">
+      <div className={sp.wrap} data-site-specimen="dimension">
         <div className={sp.head}>
           <h3 className={sp.heading}>Dimension preview</h3>
           <span className={sp.dimScaleBadge}>{ratioLabel}</span>
@@ -1137,7 +1137,7 @@ export function TokenSpecimen({
   }
 
   return (
-    <div className={sp.wrap} data-qb-specimen="number">
+    <div className={sp.wrap} data-site-specimen="number">
       <div className={sp.head}>
         <h3 className={sp.heading}>Values</h3>
       </div>

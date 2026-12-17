@@ -18,9 +18,9 @@ import {
   loadTokenTerms,
   useLoaded,
 } from "../data";
-import type { QbLocation } from "../location";
+import type { SiteLocation } from "../location";
 import { useNativeModalDialog } from "../overlays/useNativeModalDialog";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import { nearestColors, parseColorQuery } from "../utils/colorMath";
 import { compactModeLabel } from "../utils/tokens";
 import { loadFullSearchDocs, peekSearchDocs } from "./docs";
@@ -137,13 +137,13 @@ function highlight(text: string, query: string): ReactNode {
 
 interface Props {
   onClose: () => void;
-  onPick: (to: QbLocation) => void;
+  onPick: (to: SiteLocation) => void;
 }
 
 interface DetailProps {
   doc: IndexedDoc;
   titleId: string;
-  onPick: (to: QbLocation) => void;
+  onPick: (to: SiteLocation) => void;
 }
 
 function TermDetail({ doc, titleId, onPick }: DetailProps) {
@@ -192,7 +192,7 @@ function TermDetail({ doc, titleId, onPick }: DetailProps) {
     <div
       className={d.detailBody}
       data-scroll-fade="y"
-      data-qb-search-detail="term"
+      data-site-search-detail="term"
     >
       {category || source ? (
         <div className={d.detailMeta}>
@@ -369,7 +369,7 @@ function GuidelineDetail({ doc, titleId, onPick }: DetailProps) {
       <div
         className={d.detailBody}
         data-scroll-fade="y"
-        data-qb-search-detail="guideline"
+        data-site-search-detail="guideline"
       >
         <div className={d.detailMeta}>
           <span className={d.eyebrow}>{displayName}</span>
@@ -430,7 +430,7 @@ function OptionDetail({ doc, titleId, onPick }: DetailProps) {
       <div
         className={d.detailBody}
         data-scroll-fade="y"
-        data-qb-search-detail="option"
+        data-site-search-detail="option"
       >
         <div className={d.detailMeta}>
           <span className={d.eyebrow}>{displayName}</span>
@@ -532,7 +532,7 @@ function PackageDetail({ doc, titleId, onPick }: DetailProps) {
       <div
         className={d.detailBody}
         data-scroll-fade="y"
-        data-qb-search-detail="package"
+        data-site-search-detail="package"
       >
         <div className={d.detailMeta}>
           <swc-badge
@@ -946,8 +946,8 @@ export default function SearchDialog({ onClose, onPick }: Props) {
         ? { "aria-labelledby": titleId }
         : { "aria-label": "Search everything" })}
       {...({ closedby: "any" } as Record<string, string>)}
-      data-qb-search=""
-      data-qb-rank-ms={rankMs.toFixed(2)}
+      data-site-search=""
+      data-site-rank-ms={rankMs.toFixed(2)}
     >
       {detailDoc && detailKind ? (
         <div
@@ -1023,7 +1023,7 @@ export default function SearchDialog({ onClose, onPick }: Props) {
             <swc-action-button
               size="l"
               accessibleLabel="Close"
-              data-qb-search-close=""
+              data-site-search-close=""
               onClick={() => dialogRef.current?.close()}
             >
               <swc-icon slot="icon">
@@ -1107,7 +1107,7 @@ export default function SearchDialog({ onClose, onPick }: Props) {
                 role="listbox"
                 aria-label="Results"
                 hidden={rows.length === 0}
-                data-qb-search-nearest={
+                data-site-search-nearest={
                   colorFallback && groups.length === 0 ? "" : undefined
                 }
               >

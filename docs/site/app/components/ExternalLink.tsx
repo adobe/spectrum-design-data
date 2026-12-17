@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import type { ReactNode } from "react";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 
 interface ExternalLinkProps {
   href: string;

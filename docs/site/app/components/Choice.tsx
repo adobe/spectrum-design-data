@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useId } from "react";
 import type { StaticExplainerId } from "../content/explainers";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import { InfoTip } from "./InfoTip";
 
 export interface ChoiceOption<T extends string> {

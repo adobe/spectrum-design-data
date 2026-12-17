@@ -49,7 +49,7 @@
 
 @container qb (min-width: 64rem) {
   .layout {
-    grid-template-columns: var(--qb-rail-width) minmax(0, 1fr);
+    grid-template-columns: var(--site-rail-width) minmax(0, 1fr);
   }
 
   .layout[data-rail-collapsed] {

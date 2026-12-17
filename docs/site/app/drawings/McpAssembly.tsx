@@ -2,7 +2,7 @@
 import { useId } from "react";
 import { Balloon, Defs, U, arrow, hatch } from "../components/marks";
 import { useTextWidth } from "../components/useWidth";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 
 export interface AssemblyPart {
   title: string;

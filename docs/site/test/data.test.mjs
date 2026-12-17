@@ -259,6 +259,6 @@ test("markdown rule links include MANIFEST identifiers but leave code spans alon
     rules: new Set(["MANIFEST-008", "MANIFEST-009"]),
   });
 
-  assert.match(html, /data-qb-rule="MANIFEST-008"/);
+  assert.match(html, /data-site-rule="MANIFEST-008"/);
   assert.match(html, /<code>MANIFEST-009<\/code>/);
 });

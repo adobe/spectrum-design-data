@@ -537,7 +537,7 @@ export function AnimatedSelect({
     <div
       className={a.root}
       data-open={isOpen ? "true" : "false"}
-      data-qb-animated-select=""
+      data-site-animated-select=""
     >
       <div
         id={triggerId}
@@ -578,7 +578,7 @@ export function AnimatedSelect({
           ref={panelRef}
           className={a.panel}
           data-side={resolvedSide}
-          data-qb-select-panel=""
+          data-site-select-panel=""
         >
           <div className={a.searchWrap}>
             <SearchIcon />

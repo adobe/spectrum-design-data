@@ -1,11 +1,11 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ColorScheme } from "../../contract";
+import type { ColorScheme } from "../../types";
 import { Choice } from "../../components/Choice";
 import { InfoTip } from "../../components/InfoTip";
 import { loadAllTokens, loadUsage, useLoaded } from "../../data";
 import { useOverlays } from "../../overlays/OverlayContext";
-import s from "../../qb.module.css";
+import s from "../../site.module.css";
 import type { ComponentInfo } from "../../types";
 import { bindingGrids } from "../../utils/bindingGrid";
 import type {
@@ -150,7 +150,7 @@ export function TokensTab({
     ];
     const cleanups: (() => void)[] = [];
     items.forEach((item) => {
-      const partName = item.getAttribute("data-qb-token-part");
+      const partName = item.getAttribute("data-site-token-part");
       if (!partName) return;
       const onOpen = () =>
         setOpenPartsState((prev) => {
@@ -237,7 +237,7 @@ export function TokensTab({
                   .filter(Boolean)
                   .join(" ") || undefined
               }
-              data-qb-diff={row.diff !== "same" ? row.diff : undefined}
+              data-site-diff={row.diff !== "same" ? row.diff : undefined}
               onPointerEnter={() => onHotToken?.(row.token)}
               onPointerLeave={() => onHotToken?.(undefined)}
             >
@@ -323,13 +323,13 @@ export function TokensTab({
         HTMLElementTagNameMap["swc-accordion-item"]
       >("swc-accordion-item") ?? [];
     items.forEach((item) => {
-      const partName = item.getAttribute("data-qb-token-part");
+      const partName = item.getAttribute("data-site-token-part");
       if (partName) item.open = nextSet.has(partName);
     });
   };
 
   return (
-    <div className={tk.wrap} data-qb-tokens-tab="">
+    <div className={tk.wrap} data-site-tokens-tab="">
       <div className={tk.toolbar}>
         <div className={tk.toolbarLeft}>
           {lensOptions.length > 1 ? (
@@ -364,7 +364,7 @@ export function TokensTab({
               type="button"
               className={tk.filterChip}
               onClick={onClearPartFilter}
-              data-qb-part-filter-chip=""
+              data-site-part-filter-chip=""
             >
               <span>Part: {selectedPart}</span>
               <span aria-hidden="true">×</span>
@@ -375,7 +375,7 @@ export function TokensTab({
               size="s"
               quiet
               onClick={toggleAllParts}
-              data-qb-parts-expand-all=""
+              data-site-parts-expand-all=""
             >
               {allPartsExpanded ? "Collapse parts" : "Expand all parts"}
             </swc-action-button>
@@ -384,7 +384,7 @@ export function TokensTab({
       </div>
 
       {activeLens === "drawing" && baseline && specDiff ? (
-        <div className={tk.diffBar} data-qb-spec-diff="">
+        <div className={tk.diffBar} data-site-spec-diff="">
           <swc-badge
             size="s"
             variant={diffTotal > 0 ? "accent" : "neutral"}
@@ -422,12 +422,12 @@ export function TokensTab({
             density="compact"
             allow-multiple
             className={tk.partAccordion}
-            data-qb-token-groups=""
+            data-site-token-groups=""
           >
             {partGroups.map((group) => (
               <swc-accordion-item
                 key={group.part}
-                data-qb-token-part={group.part}
+                data-site-token-part={group.part}
                 open={effectiveOpenParts.has(group.part)}
               >
                 <span slot="label" className={tk.partGroupLabel}>
@@ -441,7 +441,7 @@ export function TokensTab({
             ))}
           </swc-accordion>
         ) : (
-          <div className={tk.openGroups} data-qb-token-groups="">
+          <div className={tk.openGroups} data-site-token-groups="">
             {partGroups.map((group) => (
               <div key={group.part} className={tk.openGroup}>
                 {partGroups.length > 1 ? (
@@ -493,7 +493,7 @@ export function TokensTab({
                   <tr
                     key={`removed-${row.part}-${row.prop}-${row.token}`}
                     className={tk.rowRemoved}
-                    data-qb-diff="removed"
+                    data-site-diff="removed"
                   >
                     <td>
                       <span className={s.mono}>{row.part}</span> ·{" "}

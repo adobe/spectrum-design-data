@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { SITE_BASE_PATH } from "../scripts/site-config.mjs";
-import type { QbLocation } from "./location.ts";
+import type { SiteLocation } from "./location.ts";
 
 export const APP_BASE_PATH = SITE_BASE_PATH;
 
@@ -19,7 +19,7 @@ function setParam(
 }
 
 export function formatLocation(
-  location: QbLocation,
+  location: SiteLocation,
   basePath = APP_BASE_PATH,
 ): string {
   const params = new URLSearchParams();

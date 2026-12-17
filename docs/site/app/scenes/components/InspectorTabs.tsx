@@ -85,8 +85,8 @@ export function InspectorTabs({
     const handleBeforeMatch = (event: Event) => {
       const target = event.target as HTMLElement | null;
       const matched = target
-        ?.closest<HTMLElement>("[data-qb-tab-panel]")
-        ?.getAttribute("data-qb-tab-panel") as ComponentSection | null;
+        ?.closest<HTMLElement>("[data-site-tab-panel]")
+        ?.getAttribute("data-site-tab-panel") as ComponentSection | null;
       if (matched) onSelectRef.current(matched);
     };
     container.addEventListener("beforematch", handleBeforeMatch);
@@ -98,8 +98,8 @@ export function InspectorTabs({
   const panelId = (id: ComponentSection) => `${baseId}-panel-${id}`;
 
   return (
-    <div className={t.deck} data-qb-inspector-deck="">
-      <div className={t.tabBar} data-qb-section-bar="">
+    <div className={t.deck} data-site-inspector-deck="">
+      <div className={t.tabBar} data-site-section-bar="">
         <div className={t.tabScroll} data-scroll-fade="x">
           <swc-tabs
             ref={tabsRef}
@@ -132,8 +132,8 @@ export function InspectorTabs({
               role="tabpanel"
               aria-labelledby={tabId(panel.id)}
               className={t.panel}
-              data-qb-section={panel.id}
-              data-qb-tab-panel={panel.id}
+              data-site-section={panel.id}
+              data-site-tab-panel={panel.id}
               hidden={!isActive ? true : undefined}
             >
               <div className={t.panelInner}>

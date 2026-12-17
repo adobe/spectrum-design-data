@@ -18,9 +18,9 @@ import {
   type Body,
   type Slab,
 } from "../drawings/SystemDrawings";
-import type { Navigate, QbLocation } from "../location";
+import type { Navigate, SiteLocation } from "../location";
 import type { PopoverCloseSource } from "../overlays/ResponsivePopover";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import { splitInventory } from "../utils/packages";
 import o from "./OverviewScene.module.css";
 
@@ -40,7 +40,7 @@ const START_PATHS: {
   role: string;
   body: string;
   action: string;
-  to: QbLocation;
+  to: SiteLocation;
 }[] = [
   {
     role: "I design product UI",
@@ -114,7 +114,7 @@ function EcosystemPopover({
       placement="bottom"
       popoverClassName={s.ecoPopoverHost}
       modalTitle={title}
-      modalDataAttrs={{ "data-qb-eco-popover": active.id }}
+      modalDataAttrs={{ "data-site-eco-popover": active.id }}
       restoreFocusTo={active.triggerEl}
       onClose={onClose}
       renderModalContent={() => (
@@ -124,7 +124,7 @@ function EcosystemPopover({
         </div>
       )}
       renderPopoverContent={() => (
-        <div className={s.ecoPopover} data-qb-eco-popover={active.id}>
+        <div className={s.ecoPopover} data-site-eco-popover={active.id}>
           <p className={s.termTitle}>{title}</p>
           <p className={s.ecoBody}>{body}</p>
           <div className={s.ecoActions}>{actions}</div>

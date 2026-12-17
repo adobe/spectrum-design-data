@@ -87,7 +87,7 @@ const SPEC_GROUPS = [
   },
 ];
 
-// Maps a link in upstream Markdown to an in-site target (data-qb) or an absolute URL.
+// Maps a link in upstream Markdown to an in-site target (data-site) or an absolute URL.
 function resolveLink(href, { sourcePath, chapters }) {
   if (!href || href.startsWith("#") || href.startsWith("mailto:"))
     return { href };
@@ -155,7 +155,7 @@ function linkRules(html, known) {
       if (depth > 0) return part;
       return part.replace(/\b(?:SPEC|MANIFEST)-\d{3}\b/g, (id) =>
         known.has(id)
-          ? `<button type="button" class="qb-rule" data-qb-rule="${id}">${id}</button>`
+          ? `<button type="button" class="site-rule" data-site-rule="${id}">${id}</button>`
           : id,
       );
     })
@@ -198,13 +198,13 @@ export function renderMarkdown(
         const target = resolveLink(href, { sourcePath, chapters });
         const titleAttr = linkTitle ? ` title="${escapeAttr(linkTitle)}"` : "";
         if (target.qb)
-          return `<a href="#" data-qb="${escapeAttr(target.qb)}"${titleAttr}>${inner}</a>`;
+          return `<a href="#" data-site="${escapeAttr(target.qb)}"${titleAttr}>${inner}</a>`;
         if (target.external)
           return `<a href="${escapeAttr(target.href)}" target="_blank" rel="noopener noreferrer"${titleAttr}>${inner}</a>`;
         return `<a href="${escapeAttr(target.href)}"${titleAttr}>${inner}</a>`;
       },
       table(token) {
-        return `<div class="qb-table-wrap" tabindex="0">${Renderer.prototype.table.call(this, token)}</div>`;
+        return `<div class="site-table-wrap" tabindex="0">${Renderer.prototype.table.call(this, token)}</div>`;
       },
     },
   });
@@ -212,7 +212,7 @@ export function renderMarkdown(
   let html = marked.parse(body);
   html = html.replace(
     /src="\/assets\/images\/([a-z0-9-]+\.svg)"/g,
-    'data-qb-img="$1"',
+    'data-site-img="$1"',
   );
   html = linkRules(html, rules);
   return { html, headings, title };
@@ -317,7 +317,7 @@ function buildSpec(root) {
     );
     const ruleRefs = [
       ...new Set(
-        [...html.matchAll(/data-qb-rule="((?:SPEC|MANIFEST)-\d{3})"/g)].map(
+        [...html.matchAll(/data-site-rule="((?:SPEC|MANIFEST)-\d{3})"/g)].map(
           (m) => m[1],
         ),
       ),

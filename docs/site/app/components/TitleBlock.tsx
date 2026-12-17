@@ -1,27 +1,30 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useEffect, useRef } from "react";
-import type { ColorScheme } from "../contract";
-import type { QbSheet } from "../location";
-import s from "../qb.module.css";
+import type { ColorScheme } from "../types";
+import type { SiteSheet } from "../location";
+import s from "../site.module.css";
 import { Shortcut } from "./Shortcut";
 
-export const SHEETS: readonly { id: QbSheet; label: string; title: string }[] =
-  [
-    { id: "home", label: "Overview", title: "Spectrum Design Data" },
-    { id: "component", label: "Components", title: "Components" },
-    { id: "tokens", label: "Tokens", title: "Tokens" },
-    { id: "vocab", label: "Vocabulary", title: "Vocabulary" },
-    { id: "platforms", label: "Platforms", title: "Platforms" },
-    { id: "guides", label: "Guides and tools", title: "Guides and tools" },
-    { id: "ai", label: "AI setup", title: "AI setup" },
-    { id: "spec", label: "Specification", title: "Specification" },
-  ];
+export const SHEETS: readonly {
+  id: SiteSheet;
+  label: string;
+  title: string;
+}[] = [
+  { id: "home", label: "Overview", title: "Spectrum Design Data" },
+  { id: "component", label: "Components", title: "Components" },
+  { id: "tokens", label: "Tokens", title: "Tokens" },
+  { id: "vocab", label: "Vocabulary", title: "Vocabulary" },
+  { id: "platforms", label: "Platforms", title: "Platforms" },
+  { id: "guides", label: "Guides and tools", title: "Guides and tools" },
+  { id: "ai", label: "AI setup", title: "AI setup" },
+  { id: "spec", label: "Specification", title: "Specification" },
+];
 
 export const REPO_URL = "https://github.com/adobe/spectrum-design-data";
 
 interface TitleBlockProps {
-  sheet: QbSheet;
-  onSheetChange: (sheet: QbSheet) => void;
+  sheet: SiteSheet;
+  onSheetChange: (sheet: SiteSheet) => void;
   colorScheme: ColorScheme;
   onColorSchemeChange: (scheme: ColorScheme) => void;
   onSearch: () => void;
@@ -77,7 +80,7 @@ export function TitleBlock({
   useEffect(() => {
     const tabs = tabsRef.current;
     if (!tabs) return;
-    const handle = () => onSheetRef.current(tabs.selected as QbSheet);
+    const handle = () => onSheetRef.current(tabs.selected as SiteSheet);
     tabs.addEventListener("change", handle);
     return () => tabs.removeEventListener("change", handle);
   }, []);

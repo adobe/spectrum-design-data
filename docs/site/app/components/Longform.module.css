@@ -73,7 +73,7 @@
 }
 
 .longform a:focus-visible,
-.longform :global(.qb-rule):focus-visible {
+.longform :global(.site-rule):focus-visible {
   outline: var(--swc-focus-indicator-thickness) solid
     var(--swc-focus-indicator-color);
   outline-offset: var(--swc-focus-ring-gap);
@@ -138,14 +138,14 @@
   border: 0;
 }
 
-.longform :global(.qb-table-wrap) {
+.longform :global(.site-table-wrap) {
   max-inline-size: 100%;
   margin: 0 0 var(--swc-spacing-300);
   overflow-x: auto;
   border-radius: var(--swc-corner-radius-small-default);
 }
 
-.longform :global(.qb-table-wrap):focus-visible {
+.longform :global(.site-table-wrap):focus-visible {
   outline: var(--swc-focus-indicator-thickness) solid
     var(--swc-focus-indicator-color);
   outline-offset: var(--swc-focus-ring-gap);
@@ -205,7 +205,7 @@
   font-size: var(--swc-font-size-75);
 }
 
-.longform :global(.qb-rule) {
+.longform :global(.site-rule) {
   padding: 0 var(--swc-spacing-50);
   border: var(--swc-border-width-100) solid var(--swc-gray-300);
   border-radius: var(--swc-corner-radius-small-default);
@@ -217,7 +217,7 @@
 }
 
 @media (hover: hover) {
-  .longform :global(.qb-rule):hover {
+  .longform :global(.site-rule):hover {
     border-color: var(--swc-accent-content-color-default);
   }
 }
@@ -276,7 +276,7 @@
 
 @media (forced-colors: active) {
   .longform a,
-  .longform :global(.qb-rule) {
+  .longform :global(.site-rule) {
     color: LinkText;
   }
 

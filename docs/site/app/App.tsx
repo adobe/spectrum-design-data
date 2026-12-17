@@ -1,11 +1,11 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { lazy, Suspense, useEffect, useState } from "react";
 import { STORAGE_SCOPE } from "../scripts/site-config.mjs";
-import type { ColorScheme } from "./contract";
+import type { ColorScheme } from "./types";
 import { createStorage } from "./storage";
 
 const storage = createStorage(STORAGE_SCOPE);
-const QuietBlueprint = lazy(() => import("./index"));
+const SiteShell = lazy(() => import("./index"));
 
 function storedColorScheme(): ColorScheme {
   const fromUrl = new URLSearchParams(window.location.search).get("scheme");
@@ -51,7 +51,7 @@ export default function App() {
           </div>
         }
       >
-        <QuietBlueprint
+        <SiteShell
           colorScheme={colorScheme}
           onColorSchemeChange={updateColorScheme}
         />

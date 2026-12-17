@@ -6,10 +6,10 @@ export const CANONICAL_BASE_PATH = "/spectrum-design-data";
 export const SITE_BASE_PATH = `${CANONICAL_BASE_PATH}/`;
 export const CANONICAL_SITE_ORIGIN = `${SITE_ORIGIN}${CANONICAL_BASE_PATH}`;
 
-export const STORAGE_SCOPE = "quiet-blueprint";
+export const STORAGE_SCOPE = "site";
 export const THEME_STORAGE_KEY = `sdd:${STORAGE_SCOPE}:scheme`;
 
-export const VARIANT_OUTPUT_DIR = "qb-variants";
+export const VARIANT_OUTPUT_DIR = "visual-variants";
 export const OWNED_OUTPUT_SUBDIRS = [
   "assets",
   "schemas",

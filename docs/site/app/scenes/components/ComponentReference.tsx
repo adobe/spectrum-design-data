@@ -4,7 +4,7 @@ import { ExternalLink } from "../../components/ExternalLink";
 import { InfoTip } from "../../components/InfoTip";
 import { Schedule } from "../../components/Schedule";
 import { useOverlays } from "../../overlays/OverlayContext";
-import s from "../../qb.module.css";
+import s from "../../site.module.css";
 import type { Behavior, ComponentInfo, OptionSpec } from "../../types";
 import {
   applyBehaviorStateToDraw,
@@ -187,7 +187,7 @@ export function OptionsSchedule({
   const showFilter = allRows.length > 10;
 
   return (
-    <div className={r.block} data-qb-options="">
+    <div className={r.block} data-site-options="">
       <div className={r.optionsToolbar}>
         <div className={r.optionsToolbarLeft}>
           <InfoTip id="component.options" label="Options" />
@@ -203,7 +203,7 @@ export function OptionsSchedule({
               size="s"
               quiet
               onClick={() => onChangeDraw(baseDraw)}
-              data-qb-options-reset=""
+              data-site-options-reset=""
             >
               Reset drawing
             </swc-action-button>
@@ -298,7 +298,7 @@ export function OptionsSchedule({
                       : [];
 
                 return (
-                  <tr key={row.key} data-qb-option-row={row.key}>
+                  <tr key={row.key} data-site-option-row={row.key}>
                     <th scope="row" className={r.propCell}>
                       <div className={r.propHead}>
                         <span className={r.propKey}>{row.key}</span>
@@ -396,7 +396,7 @@ export function OptionsSchedule({
             data-columns={hasAnySlots && hasRules ? "two" : "one"}
           >
             {hasAnySlots ? (
-              <div className={r.metaCard} data-qb-options-slots="">
+              <div className={r.metaCard} data-site-options-slots="">
                 <h3 className={r.subTitle}>
                   Slots
                   <InfoTip id="component.slots" label="Slots" />
@@ -466,7 +466,7 @@ export function OptionsSchedule({
             ) : null}
 
             {hasRules ? (
-              <div className={r.metaCard} data-qb-options-rules="">
+              <div className={r.metaCard} data-site-options-rules="">
                 <h3 className={r.subTitle}>
                   Rules
                   <span className={r.count}>
@@ -679,7 +679,7 @@ function BehaviorPlayground({
   const facetEntries = Object.entries(facets);
 
   return (
-    <div className={r.sim} data-qb-behavior-sim="">
+    <div className={r.sim} data-site-behavior-sim="">
       <div className={r.simHead}>
         <h3 className={r.subTitle}>Try state machine</h3>
         <div className={r.simHeadActions}>
@@ -688,7 +688,7 @@ function BehaviorPlayground({
               type="button"
               className={r.simFlag}
               aria-pressed={syncEnabled}
-              data-qb-behavior-sync=""
+              data-site-behavior-sync=""
               onClick={() => setSyncEnabled((prev) => !prev)}
             >
               {syncEnabled ? "Syncing drawing" : "Sync drawing"}
@@ -821,7 +821,7 @@ export function AccessibilitySection({
   );
 
   return (
-    <div className={r.block} data-qb-accessibility="">
+    <div className={r.block} data-site-accessibility="">
       {showFacts && a11y ? (
         <div className={r.a11ySummaryHead}>
           <InfoTip id="component.wcag" label="Accessibility" />
@@ -857,7 +857,7 @@ export function AccessibilitySection({
               </div>
             ) : null}
             {singlePart ? (
-              <div className={r.factItem} data-qb-folded-part="">
+              <div className={r.factItem} data-site-folded-part="">
                 <dt>
                   Part
                   <InfoTip
@@ -972,7 +972,7 @@ export function AccessibilitySection({
           size="s"
           density="compact"
           className={r.disclosure}
-          data-qb-behavior=""
+          data-site-behavior=""
         >
           <swc-accordion-item>
             <span slot="label">
@@ -1095,7 +1095,7 @@ export function AccessibilitySection({
       ) : null}
 
       {accessibilityGuidelines.length > 0 ? (
-        <div className={r.behaviorSection} data-qb-a11y-guidelines="">
+        <div className={r.behaviorSection} data-site-a11y-guidelines="">
           <h3 className={r.subTitle}>
             Accessibility guidance
             <span className={r.count}>{accessibilityGuidelines.length}</span>
@@ -1115,7 +1115,7 @@ export function AccessibilitySection({
                   key={item.index}
                   ref={isHot ? hotGuideRef : undefined}
                   open={isHot}
-                  data-qb-guideline={item.index}
+                  data-site-guideline={item.index}
                 >
                   <span slot="label">{item.title}</span>
                   <div className={r.guideBody}>

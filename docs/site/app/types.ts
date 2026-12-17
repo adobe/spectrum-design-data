@@ -1,6 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Shapes of the generated files written by scripts/build-site-data.mjs.
 
+export type ColorScheme = "light" | "dark";
+
 export type TokenTier =
   | "palette"
   | "semantic"
@@ -184,7 +186,7 @@ export interface DataStats {
   guides: number;
 }
 
-// Long-form and reference data built by scripts/quiet-blueprint-docs.mjs.
+// Long-form and reference data built by scripts/site-docs.mjs.
 
 export interface LongformPage {
   slug: string;

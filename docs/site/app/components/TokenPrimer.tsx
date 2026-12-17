@@ -1,9 +1,9 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Dismissible starter guide teaching Spectrum's token tiers and decision rule with live examples.
 import { useMemo } from "react";
-import type { ColorScheme } from "../contract";
+import type { ColorScheme } from "../types";
 import { useOverlays } from "../overlays/OverlayContext";
-import s from "../qb.module.css";
+import s from "../site.module.css";
 import type { TokenEntry } from "../types";
 import { Cell } from "./Sheet";
 import p from "./TokenPrimer.module.css";
@@ -58,7 +58,7 @@ export function TokenPrimer({
         label="How Spectrum tokens work"
         order={0}
       >
-        <div className={p.collapsed} data-qb-primer="hidden">
+        <div className={p.collapsed} data-site-primer="hidden">
           <p className={p.collapsedText}>
             New to design tokens? Learn how palette, semantic, and alias tokens
             fit together in 30 seconds.
@@ -83,7 +83,7 @@ export function TokenPrimer({
       label="How Spectrum tokens work"
       order={0}
     >
-      <div className={p.open} data-qb-primer="open">
+      <div className={p.open} data-site-primer="open">
         <div className={p.head}>
           <h2 className={p.title}>How Spectrum tokens work</h2>
           <swc-button
