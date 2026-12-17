@@ -456,6 +456,11 @@ pub fn display_name(t: &TokenRecord) -> String {
         } else {
             format!("{property}[{}]", qualifiers.join(","))
         }
+    } else if t.name.starts_with(&format!("{}:", t.file.display())) {
+        // Cascade records are keyed `<file path>:<index>`; that is a location, not a name.
+        t.uuid
+            .clone()
+            .unwrap_or_else(|| "(unnamed token)".to_string())
     } else {
         t.name.clone()
     }
@@ -621,6 +626,25 @@ mod tests {
                 .map(|(name, raw)| (name.to_string(), PathBuf::from("test.json"), raw))
                 .collect(),
         )
+    }
+
+    #[test]
+    fn display_name_of_a_nameless_cascade_record_is_not_its_file_path() {
+        let file = PathBuf::from("/runner/work/repo/tokens/color.tokens.json");
+        let rec = |uuid: Option<&str>| TokenRecord {
+            name: format!("{}:7", file.display()),
+            file: file.clone(),
+            index: 7,
+            schema_url: None,
+            uuid: uuid.map(str::to_string),
+            alias_target: None,
+            raw: json!({"value": "1"}),
+            layer: crate::graph::Layer::Foundation,
+        };
+        assert_eq!(display_name(&rec(Some("u-1"))), "u-1");
+        let unnamed = display_name(&rec(None));
+        assert!(!unnamed.contains("/runner"), "{unnamed}");
+        assert!(!unnamed.contains(".json"), "{unnamed}");
     }
 
     // ── Token pairing ───────────────────────────────────────────────────

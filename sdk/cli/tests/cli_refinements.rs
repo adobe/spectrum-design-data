@@ -68,6 +68,8 @@ fn query_prints_purpose_fields() {
             &dataset("tokens"),
             "--filter",
             "uuid=f24eb871-6419-4cef-88a2-cca8548ae31e",
+            "--detail",
+            "full",
         ])
         .output()
         .expect("run");
