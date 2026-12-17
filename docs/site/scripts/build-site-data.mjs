@@ -24,11 +24,35 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SITE_DIR = path.resolve(SCRIPT_DIR, "..");
 const REPO_ROOT = path.resolve(SITE_DIR, "../..");
 const OUTPUT_DIR = path.join(SITE_DIR, "generated");
-const VISUAL_CATALOG = path.join(REPO_ROOT, "sdk/wasm-visual/catalog.json");
-const VISUAL_VARIANTS = path.join(REPO_ROOT, "sdk/wasm-visual/variants");
-const SWC_DIR = path.join(REPO_ROOT, "node_modules/@adobe/spectrum-wc");
+const UNRESOLVED_REFS_BASELINE_FILE = path.join(
+  SCRIPT_DIR,
+  "unresolved-refs-baseline.json",
+);
 const EMPTY_VISUAL_CATALOG = { components: [], compiled: {} };
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
+
+export function formatUnresolvedRef(item) {
+  return `${item.component} · ${item.context} · ${item.ref}`;
+}
+
+export function checkUnresolvedRefs(
+  unmatched,
+  baselineEntries = readJson(UNRESOLVED_REFS_BASELINE_FILE).entries,
+) {
+  const baseline = new Set(baselineEntries);
+  const actual = unmatched.map(formatUnresolvedRef).sort();
+  const actualSet = new Set(actual);
+  const unexpected = actual.filter((entry) => !baseline.has(entry));
+  if (unexpected.length > 0) {
+    throw new Error(
+      `New unresolved relationship $ref(s) (${unexpected.length}):\n  ${unexpected.join("\n  ")}`,
+    );
+  }
+  const resolved = [...baseline]
+    .filter((entry) => !actualSet.has(entry))
+    .sort();
+  return { count: actual.length, resolved };
+}
 
 function readJsonDirectory(directory) {
   return Object.fromEntries(
@@ -286,7 +310,8 @@ export function buildAll({
     provenance: dataProvenance,
     tokensVersion,
   });
-  const { unmatched: _unmatched, ...statsFile } = stats;
+  const statsFile = { ...stats };
+  delete statsFile.unmatched;
   return {
     files: {
       "provenance.json": dataProvenance,
@@ -345,6 +370,7 @@ function run() {
   const { files, publicFiles, stats } = buildAll({
     requireVisuals: flags.has("--require-visuals"),
   });
+  const refStatus = checkUnresolvedRefs(stats.unmatched);
   const stale = writeOutputs(files, publicFiles, flags.has("--check"));
   const { unmatched, ...counts } = stats;
   if (flags.has("--check")) {
@@ -358,9 +384,10 @@ function run() {
     console.log("Site data is current.");
   } else {
     console.log(JSON.stringify(counts));
-    console.log(`Relationship $refs with no token name: ${unmatched.length}`);
-    for (const item of unmatched) {
-      console.log(`  ${item.component} · ${item.context} · ${item.ref}`);
+    if (refStatus.resolved.length > 0) {
+      console.log(
+        `Unresolved relationship $refs dropped to ${unmatched.length}; ${refStatus.resolved.length} baseline entry(s) can be removed from scripts/unresolved-refs-baseline.json.`,
+      );
     }
   }
 }

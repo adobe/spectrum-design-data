@@ -1,11 +1,27 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { loadVisualInputs } from "../scripts/build-site-data.mjs";
+import { parse } from "yaml";
+import {
+  checkUnresolvedRefs,
+  loadVisualInputs,
+} from "../scripts/build-site-data.mjs";
+import {
+  assertComponentContract,
+  assertStatsContract,
+  assertTokenContract,
+} from "../scripts/data-contract.mjs";
 import {
   buildComponents,
   buildTokenTerms,
@@ -238,17 +254,87 @@ test("visual inputs fall back for Node tests and fail when required for a live b
 test("spec documentation includes all current rules and value-type schemas", () => {
   const docs = buildDocs(REPO_ROOT);
   const spec = docs["spec.json"];
+  const rulesDoc = parse(
+    readFileSync(
+      join(REPO_ROOT, "packages/design-data-spec/rules/rules.yaml"),
+      "utf8",
+    ),
+  );
+  const expectedRules = rulesDoc.rules.map((rule) => rule.id);
+  const expectedManifestRules = expectedRules.filter((id) =>
+    id.startsWith("MANIFEST-"),
+  );
+  const schemaRoot = join(REPO_ROOT, "packages/design-data-spec/schemas");
+  const jsonCount = (dir) =>
+    readdirSync(dir).filter((file) => file.endsWith(".json")).length;
+  const expectedDocSchemas = jsonCount(schemaRoot);
+  const expectedTokenSchemas = jsonCount(join(schemaRoot, "token-types"));
+  const expectedValueSchemas = jsonCount(join(schemaRoot, "value-types"));
+
   const manifestRules = spec.rules.filter((rule) =>
     rule.id.startsWith("MANIFEST-"),
   );
-
-  assert.equal(spec.rules.length, 147);
-  assert.equal(manifestRules.length, 12);
+  assert.equal(spec.rules.length, expectedRules.length);
+  assert.equal(manifestRules.length, expectedManifestRules.length);
   assert.ok(manifestRules.some((rule) => rule.id === "MANIFEST-008"));
-  assert.equal(spec.schemas.length, 51);
+  assert.equal(
+    spec.schemas.length,
+    expectedDocSchemas + expectedTokenSchemas + expectedValueSchemas,
+  );
   assert.equal(
     spec.schemas.filter((schema) => schema.kind === "value-type").length,
-    4,
+    expectedValueSchemas,
+  );
+});
+
+test("unresolved relationship $ref ratchet allows baselined refs and rejects new ones", () => {
+  const known = [{ component: "avatar", context: "Label", ref: "uuid-1" }];
+  const ok = checkUnresolvedRefs(known, ["avatar · Label · uuid-1"]);
+  assert.equal(ok.count, 1);
+  assert.deepEqual(ok.resolved, []);
+
+  const improved = checkUnresolvedRefs([], ["avatar · Label · uuid-1"]);
+  assert.deepEqual(improved.resolved, ["avatar · Label · uuid-1"]);
+
+  assert.throws(
+    () =>
+      checkUnresolvedRefs(
+        [...known, { component: "button", context: "Height", ref: "uuid-2" }],
+        ["avatar · Label · uuid-1"],
+      ),
+    /New unresolved relationship \$ref/,
+  );
+});
+
+test("data contract rejects malformed token, component, and stats payloads", () => {
+  assert.throws(
+    () =>
+      assertTokenContract({
+        name: "bad-token",
+        tier: "unknown-tier",
+        kind: "color",
+        job: "color",
+        modes: {},
+      }),
+    /tier invalid/,
+  );
+  assert.throws(
+    () =>
+      assertComponentContract({
+        name: "button",
+        displayName: "Button",
+        description: "Trigger",
+        category: "actions",
+        options: {},
+        states: [],
+        anatomy: [],
+        hasVisual: "yes",
+      }),
+    /hasVisual must be a boolean/,
+  );
+  assert.throws(
+    () => assertStatsContract({ tokens: 1 }),
+    /must be a finite number/,
   );
 });
 

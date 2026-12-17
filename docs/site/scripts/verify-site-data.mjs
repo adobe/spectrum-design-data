@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { assertGeneratedDataContract } from "./data-contract.mjs";
 import {
   CANONICAL_BASE_PATH,
   CANONICAL_SITE_ORIGIN,
@@ -170,10 +171,32 @@ export function verifySiteData({
   const components = readJson(path.join(outDir, "components.json"));
   const usage = readJson(path.join(outDir, "usage.json"));
   const search = readJson(path.join(outDir, "search.json"));
+  const tokenTerms = readJson(path.join(outDir, "token-terms.json"));
+  const tokenTypes = readJson(path.join(outDir, "token-types.json"));
   const vocabulary = readJson(path.join(outDir, "vocabulary.json"));
   const spec = readJson(path.join(outDir, "spec.json"));
   const guides = readJson(path.join(outDir, "guides.json"));
+  const packages = readJson(path.join(outDir, "packages.json"));
+  const platforms = readJson(path.join(outDir, "platforms.json"));
+  const releases = readJson(path.join(outDir, "releases.json"));
+  const behaviors = readJson(path.join(outDir, "behaviors.json"));
   const variants = readJson(path.join(outDir, "visual-variants.json"));
+  assertGeneratedDataContract({
+    stats,
+    tokens,
+    deprecatedTokens,
+    components,
+    usage,
+    tokenTerms,
+    tokenTypes,
+    spec,
+    vocabulary,
+    guides,
+    packages,
+    platforms,
+    releases,
+    behaviors,
+  });
   const curated = readJson(path.join(outDir, "public/search-hub.json"));
   const tokenFeed = readJson(
     path.join(outDir, "public/search-hub-tokens.json"),

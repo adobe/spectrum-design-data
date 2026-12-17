@@ -1,6 +1,12 @@
 // Copyright 2026 Adobe. All rights reserved.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { sheetUrl } from "./urls.mjs";
 
+const SITE_DIR = path.resolve(
+  fileURLToPath(new URL("../..", import.meta.url)),
+);
 const route = (scene, scheme = "light", detail) =>
   sheetUrl(scene, detail, scheme);
 
@@ -72,13 +78,26 @@ export const scenarios = [
         "an unlisted token URL restores the blue-1000 detail",
       );
 
+      const spec = JSON.parse(
+        readFileSync(path.join(SITE_DIR, "generated/spec.json"), "utf8"),
+      );
+      const docCount = spec.schemas.filter(
+        (schema) => schema.kind === "schema",
+      ).length;
+      const tokenTypeCount = spec.schemas.filter(
+        (schema) => schema.kind === "token-type",
+      ).length;
+      const valueTypeCount = spec.schemas.filter(
+        (schema) => schema.kind === "value-type",
+      ).length;
+      const expectedSchemaSummary = `${spec.schemas.length} JSON Schemas (${docCount} document schemas, ${tokenTypeCount} token types, ${valueTypeCount} value types).`;
       await open("spec/schemas/");
-      await page.waitForFunction(() =>
-        document
-          .querySelector("[data-site-root] main")
-          ?.textContent?.includes(
-            "51 JSON Schemas (27 document schemas, 20 token types, 4 value types).",
-          ),
+      await page.waitForFunction(
+        (summary) =>
+          document
+            .querySelector("[data-site-root] main")
+            ?.textContent?.includes(summary),
+        expectedSchemaSummary,
       );
       const schemaLink = page
         .locator(

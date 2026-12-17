@@ -183,6 +183,7 @@ export interface DataStats {
   drawingUnit: number;
   specRules: number;
   specChapters: number;
+  specSchemas: number;
   guides: number;
 }
 

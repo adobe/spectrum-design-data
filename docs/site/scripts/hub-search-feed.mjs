@@ -94,7 +94,7 @@ function locationForPath(parts, hash, params) {
 
   if (section === "tokens") {
     const decodedHash = String(hash ?? "").replace(/^#/, "");
-    let hashToken = decodedHash;
+    let hashToken;
     try {
       hashToken = decodeURIComponent(decodedHash);
     } catch {

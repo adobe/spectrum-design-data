@@ -388,7 +388,11 @@ function buildSpec(root) {
     title: g.title,
     chapters: g.chapters.map(chapter),
   }));
-  const stripHtml = ({ html: _html, ...meta }) => meta;
+  const stripHtml = (entry) => {
+    const meta = { ...entry };
+    delete meta.html;
+    return meta;
+  };
   const chapterFilesMap = {};
   for (const ch of [overview, ...builtGroups.flatMap((g) => g.chapters)]) {
     chapterFilesMap[`spec-chapters/${ch.slug}.json`] = {
@@ -574,7 +578,8 @@ function buildBehaviors(root) {
   const dir = path.join(root, "packages/design-data/behaviors");
   return Object.fromEntries(
     jsonFiles(dir).map((file) => {
-      const { $schema: _schema, ...behavior } = readJson(path.join(dir, file));
+      const behavior = { ...readJson(path.join(dir, file)) };
+      delete behavior.$schema;
       return [behavior.component ?? file.replace(/\.json$/, ""), behavior];
     }),
   );
