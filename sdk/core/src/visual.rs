@@ -3684,6 +3684,23 @@ fn option_source_names(parts: &serde_json::Map<String, Value>) -> Vec<String> {
     out
 }
 
+fn condition_reads_option(parts: &serde_json::Map<String, Value>, name: &str) -> bool {
+    fn walk(v: &Value, name: &str) -> bool {
+        match v {
+            Value::Array(a) => a.iter().any(|x| walk(x, name)),
+            Value::Object(o) => {
+                o.get("options")
+                    .and_then(Value::as_object)
+                    .is_some_and(|options| options.contains_key(name))
+                    || o.values().any(|x| walk(x, name))
+            }
+            _ => false,
+        }
+    }
+
+    parts.values().any(|part| walk(part, name))
+}
+
 fn option_matches(have: &Value, want: &Value) -> bool {
     have == want
         || (have.is_null() && *want == Value::Bool(false))
@@ -4250,7 +4267,7 @@ fn solve_root(
         position,
         diags,
     };
-    if req.options.contains_key("icon") {
+    if req.options.contains_key("icon") && !condition_reads_option(parts, "icon") {
         cx.diags.push(
             "option 'icon' is not drawn and was ignored; use the request's icon field ({set, name} or \"none\")"
                 .into(),
@@ -11794,6 +11811,40 @@ mod tests {
             d.iter().any(|m| m.contains("option 'icon' is not drawn")),
             "{d:?}"
         );
+    }
+
+    #[test]
+    fn an_icon_option_used_for_visibility_is_not_reported_as_ignored() {
+        let g = icon_graph();
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {
+                "box": {"kind": "box", "children": ["mark"]},
+                "mark": {
+                    "kind": "icon",
+                    "icon": {"set": "ui", "name": "mark"},
+                    "visibleWhen": {"options": {"icon": true}}
+                }
+            }
+        });
+        let mut req = RenderRequest {
+            component: "gadget".into(),
+            size: "m".into(),
+            ..Default::default()
+        };
+        req.options.insert("icon".into(), serde_json::json!(true));
+
+        let scene = build_scene(&g, &recipe, &req).unwrap();
+
+        assert!(
+            scene
+                .diagnostics
+                .iter()
+                .all(|m| !m.contains("option 'icon' is not drawn")),
+            "{:?}",
+            scene.diagnostics
+        );
+        assert!(scene.nodes.iter().any(|n| n.part == "mark"));
     }
 
     fn pick(set: &str, name: &str) -> Option<IconOverride> {
