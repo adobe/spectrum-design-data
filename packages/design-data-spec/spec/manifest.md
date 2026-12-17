@@ -26,16 +26,16 @@ When a sentence says "platform" without a layer or an id, read it as meaning 1.
 
 ### Which names act on which kind
 
-| Name                                                           | Acts on                                                            |
-| -------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `design-data validate-manifest`                                | One platform manifest (`--manifest`, `--peer` for other platforms) |
-| `diagnoseManifest` (wasm)                                      | One platform manifest                                              |
-| `applyPlatform`, `applyPlatformChecked` (wasm)                 | A platform manifest applied to the loaded foundation               |
-| `diffPlatform` (wasm)                                          | A platform manifest against the foundation                         |
-| `design-data platform list`, `show`, `doctor`, `diff`, `apply` | Configured `[platforms.<id>]` manifests                            |
-| `design-data platform promote`                                 | A record moves from a platform manifest to the foundation          |
-| `design-data platform demote`                                  | A record moves from the foundation to a platform manifest          |
-| `design-data platform move`                                    | A record moves between two platform manifests                      |
+| Name                                                                                                    | Acts on                                                            |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `design-data validate-manifest`                                                                         | One platform manifest (`--manifest`, `--peer` for other platforms) |
+| `diagnoseManifest`, `diagnosePlatformManifest` (wasm)                                                   | One platform manifest                                              |
+| `applyPlatform`, `applyPlatformChecked`, `applyPlatformManifest`, `applyPlatformManifestChecked` (wasm) | A platform manifest applied to the loaded foundation               |
+| `diffPlatform`, `diffPlatformManifest` (wasm)                                                           | A platform manifest against the foundation                         |
+| `design-data platform list`, `show`, `doctor`, `diff`, `apply`                                          | Configured `[platforms.<id>]` manifests                            |
+| `design-data platform promote`                                                                          | A record moves from a platform manifest to the foundation          |
+| `design-data platform demote`                                                                           | A record moves from the foundation to a platform manifest          |
+| `design-data platform move`                                                                             | A record moves between two platform manifests                      |
 
 No name in this table acts on a product context document.
 

@@ -222,3 +222,27 @@ for (const id of ["ios", "web-components"]) {
     },
   );
 }
+
+const aliasManifest = () => loadPlatformManifest(repo, "web-components");
+const alias = (name, oldName, call) =>
+  test(`${name} returns exactly what ${oldName} returns`, (t) => {
+    const m = aliasManifest();
+    const fresh = () => Dataset.embedded();
+    t.deepEqual(call(fresh(), name, m), call(fresh(), oldName, m));
+  });
+
+alias("diffPlatformManifest", "diffPlatform", (d, n, m) => d[n](m));
+alias("diagnosePlatformManifest", "diagnoseManifest", (d, n, m) => d[n](m));
+alias("applyPlatformManifestChecked", "applyPlatformChecked", (d, n, m) =>
+  d[n](m),
+);
+alias("applyPlatformManifest", "applyPlatform", (d, n, m) => d[n](m));
+
+test("the deprecated names still work", (t) => {
+  const m = aliasManifest();
+  const d = Dataset.embedded();
+  t.is(typeof d.diagnoseManifest(m).length, "number");
+  t.is(d.diffPlatform(m).error, undefined);
+  t.is(Dataset.embedded().applyPlatformChecked(m).error, undefined);
+  t.is(typeof Dataset.embedded().applyPlatform(m), "object");
+});

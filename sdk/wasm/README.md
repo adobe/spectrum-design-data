@@ -165,8 +165,8 @@ const dataset = Dataset.fromSource({
 * Registry value ids must be nonempty and unique within a registry, and field `uuid`s must be
   unique.
 * Errors name the record (`fields[1]`, `registries.states.values[0]`) and nothing panics.
-* Manifest methods (`diagnoseManifest`, `applyPlatform`, `applyPlatformChecked`,
-  `diffPlatform`) work on the result: they read these catalogs, the dataset's components,
+* Manifest methods (`diagnosePlatformManifest`, `applyPlatformManifest`,
+  `applyPlatformManifestChecked`, `diffPlatformManifest`) work on the result: they read these catalogs, the dataset's components,
   and its mode sets. A component or mode set renamed by `op: rename` is found by its `uuid`,
   so give each `components[]` and `modeSets[]` record its `uuid` (the mode set `uuid` is
   also recorded as its identity).
@@ -247,6 +247,19 @@ console.log(flat['picker-border-width'].value);
 | `ds.resolve(property, context)` | `ResolveResult \| undefined` | Resolve a property in a mode-set context, e.g. `{ colorScheme: 'dark' }`                                                                                                                                                      |
 | `ds.diff(otherDataset)`         | `DiffResult`                 | Semantic diff. Fields: `renamed`, `deprecated`, `reverted`, `added`, `deleted`, `updated`                                                                                                                                     |
 | `ds.tokenCount()`               | `number`                     | Number of tokens in the dataset                                                                                                                                                                                               |
+
+### Manifest method names
+
+Each manifest method has a kind-named alias that acts on a platform manifest. The old names
+are deprecated (`@deprecated` in the `.d.ts`), still work, and stay for at least two minor
+releases.
+
+| Deprecated name        | Use                            |
+| ---------------------- | ------------------------------ |
+| `applyPlatform`        | `applyPlatformManifest`        |
+| `applyPlatformChecked` | `applyPlatformManifestChecked` |
+| `diffPlatform`         | `diffPlatformManifest`         |
+| `diagnoseManifest`     | `diagnosePlatformManifest`     |
 
 ### Registry helpers
 
