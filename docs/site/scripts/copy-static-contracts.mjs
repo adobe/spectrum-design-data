@@ -5,39 +5,32 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { SITE_BASE_PATH, SITE_ORIGIN } from "./site-config.mjs";
 import {
-  CANONICAL_BASE_PATH,
-  CANONICAL_SITE_ORIGIN,
-} from "./hub-search-feed.mjs";
+  buildLlmsTxt,
+  escapeXml,
+  listFiles,
+  schemaOutputPath,
+} from "./static-contracts.mjs";
 
 const { values } = parseArgs({
-  options: { dir: { type: "string", default: "dist-app" } },
+  options: { dir: { type: "string" } },
 });
-const siteDir = process.cwd();
-const outputDir = path.resolve(siteDir, values.dir);
+const siteDir = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const outputDir = values.dir
+  ? path.resolve(values.dir)
+  : path.resolve(siteDir, "../../site");
 const repoRoot = path.resolve(siteDir, "../..");
 const publicDir = path.join(siteDir, "public");
 const publicSchemasDir = path.join(publicDir, "schemas");
 const specSchemasDir = path.join(repoRoot, "packages/design-data-spec/schemas");
 const markdownDir = path.join(repoRoot, "docs/markdown");
 const generatedPublicDir = path.join(siteDir, "generated/public");
-const canonicalOrigin = new URL(CANONICAL_SITE_ORIGIN).origin;
-
-function listFiles(directory) {
-  assert.ok(
-    existsSync(directory),
-    `required source directory is missing: ${directory}`,
-  );
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const file = path.join(directory, entry.name);
-    return entry.isDirectory() ? listFiles(file) : [file];
-  });
-}
 
 function copyFile(source, destination) {
   assert.ok(existsSync(source), `required source file is missing: ${source}`);
@@ -45,69 +38,15 @@ function copyFile(source, destination) {
   copyFileSync(source, destination);
 }
 
-function schemaDestination(schema, sourceFile) {
-  assert.equal(
-    typeof schema.$id,
-    "string",
-    `schema needs a string $id: ${sourceFile}`,
-  );
-  const url = new URL(schema.$id);
-  assert.equal(
-    url.origin,
-    canonicalOrigin,
-    `unexpected schema origin: ${schema.$id}`,
-  );
-  assert.equal(
-    url.search,
-    "",
-    `schema $id must not have a query: ${schema.$id}`,
-  );
-  assert.equal(url.hash, "", `schema $id must not have a hash: ${schema.$id}`);
-  const basePath = `${CANONICAL_BASE_PATH}/schemas/`;
-  assert.ok(
-    url.pathname.startsWith(basePath),
-    `schema $id is outside ${basePath}: ${schema.$id}`,
-  );
-  const segments = url.pathname
-    .slice(basePath.length)
-    .split("/")
-    .filter(Boolean)
-    .map(decodeURIComponent);
-  assert.ok(segments.length > 0, `schema $id has no file path: ${schema.$id}`);
-  assert.equal(
-    segments.some(
-      (segment) => segment === "." || segment === ".." || /[/\\]/.test(segment),
-    ),
-    false,
-    `unsafe schema $id path: ${schema.$id}`,
-  );
-  const destination = path.resolve(outputDir, "schemas", ...segments);
-  const schemaOutputDir = path.resolve(outputDir, "schemas");
-  assert.ok(
-    destination.startsWith(`${schemaOutputDir}${path.sep}`),
-    `schema $id escapes the output directory: ${schema.$id}`,
-  );
-  return destination;
-}
-
-function escapeXml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-for (const file of [
-  "404.html",
-  ".nojekyll",
-  "favicon.svg",
-  "adobe_logo.svg",
-  "llms.txt",
-]) {
+for (const file of ["404.html", ".nojekyll", "favicon.svg", "adobe_logo.svg"]) {
   copyFile(path.join(publicDir, file), path.join(outputDir, file));
 }
+
+const fallback404 = readFileSync(path.join(outputDir, "404.html"), "utf8");
+assert.ok(
+  fallback404.includes(`const basePath = "${SITE_BASE_PATH}";`),
+  `404.html basePath must match SITE_BASE_PATH (${SITE_BASE_PATH})`,
+);
 
 const legacySchemas = listFiles(publicSchemasDir).filter((file) =>
   file.endsWith(".json"),
@@ -122,7 +61,7 @@ const specSchemas = listFiles(specSchemasDir).filter((file) =>
 );
 for (const source of specSchemas) {
   const schema = JSON.parse(readFileSync(source, "utf8"));
-  const destination = schemaDestination(schema, source);
+  const destination = schemaOutputPath(schema.$id, outputDir, source);
   const sourceBytes = readFileSync(source);
   if (existsSync(destination)) {
     assert.ok(
@@ -147,7 +86,7 @@ for (const record of feed.records) {
   const url = new URL(record.url);
   assert.equal(
     url.origin,
-    canonicalOrigin,
+    SITE_ORIGIN,
     `unexpected sitemap URL: ${record.url}`,
   );
   assert.equal(
@@ -168,6 +107,7 @@ const sitemap = [
   "",
 ].join("\n");
 writeFileSync(path.join(outputDir, "sitemap.xml"), sitemap);
+writeFileSync(path.join(outputDir, "llms.txt"), buildLlmsTxt(feed.records));
 
 const markdownFiles = listFiles(markdownDir).filter((file) =>
   file.endsWith(".md"),

@@ -2,14 +2,17 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { routeShellPath } from "./route-shell-path.mjs";
 
 const { values } = parseArgs({
-  options: { dir: { type: "string", default: "dist-app" } },
+  options: { dir: { type: "string" } },
 });
-const siteDir = process.cwd();
-const outputDir = path.resolve(siteDir, values.dir);
+const siteDir = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const outputDir = values.dir
+  ? path.resolve(values.dir)
+  : path.resolve(siteDir, "../../site");
 const template = readFileSync(path.join(outputDir, "index.html"), "utf8");
 const feed = JSON.parse(
   readFileSync(path.join(siteDir, "generated/public/search-hub.json"), "utf8"),

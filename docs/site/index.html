@@ -9,14 +9,11 @@
       content="API documentation, design tokens, and registry for Spectrum, Adobe's design system."
     />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <link
-      rel="canonical"
-      href="https://opensource.adobe.com/spectrum-design-data/"
-    />
+    <link rel="canonical" href="%CANONICAL_HOME_URL%" />
     <title>Spectrum Design Data</title>
     <script>
       (() => {
-        const basePath = "/spectrum-design-data/";
+        const basePath = "%SITE_BASE_PATH%";
         const params = new URLSearchParams(window.location.search);
         const originalPath = params.get("__p");
         if (!originalPath) return;
@@ -42,7 +39,7 @@
         let scheme = params.get("scheme");
         if (scheme !== "light" && scheme !== "dark") {
           try {
-            scheme = window.localStorage.getItem("sdd:quiet-blueprint:scheme");
+            scheme = window.localStorage.getItem("%THEME_STORAGE_KEY%");
           } catch {
             scheme = null;
           }

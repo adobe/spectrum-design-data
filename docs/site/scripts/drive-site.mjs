@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { createServer } from "vite";
+import { isUnlistedFallbackRoute } from "./static-contracts.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -58,17 +59,8 @@ if (!base) {
   if (!base) throw new Error("Vite did not provide a local URL.");
 }
 base = base.endsWith("/") ? base : `${base}/`;
-const isExpectedFallback404 = (url) => {
-  const pathname = new URL(url).pathname;
-  const basePath = new URL(base).pathname;
-  if (!pathname.startsWith(basePath)) return false;
-  const segments = pathname.slice(basePath.length).split("/").filter(Boolean);
-  return (
-    (segments[0] === "tokens" || segments[0] === "registry") &&
-    segments.length >= 2 &&
-    segments.every((segment) => /^[a-z0-9][a-z0-9-]*$/.test(segment))
-  );
-};
+const isExpectedFallback404 = (url) =>
+  isUnlistedFallbackRoute(url, new URL(base).pathname);
 
 const browser = await chromium.launch();
 let failed = 0;

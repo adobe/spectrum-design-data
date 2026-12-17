@@ -2,9 +2,9 @@
 // Pure builders for the Algolia-ready search feeds and canonical path resolver.
 // No filesystem or network access here so tests can exercise every function directly.
 
-export const CANONICAL_SITE_ORIGIN =
-  "https://opensource.adobe.com/spectrum-design-data";
-export const CANONICAL_BASE_PATH = "/spectrum-design-data";
+import { CANONICAL_BASE_PATH, CANONICAL_SITE_ORIGIN } from "./site-config.mjs";
+
+export { CANONICAL_BASE_PATH, CANONICAL_SITE_ORIGIN };
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const RULE = /^(?:SPEC|MANIFEST)-\d{3}$/;

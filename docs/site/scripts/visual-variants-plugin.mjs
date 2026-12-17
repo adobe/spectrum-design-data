@@ -7,6 +7,7 @@ import {
   readFileSync,
 } from "node:fs";
 import path from "node:path";
+import { SITE_BASE_PATH, VARIANT_OUTPUT_DIR } from "./site-config.mjs";
 
 export const VARIANT_FILE_RE =
   /^([a-z0-9-]+)\/([a-z0-9-]+-(?:light|dark)-[a-z0-9-]+\.json)$/;
@@ -35,7 +36,7 @@ function listVariants(directory) {
 }
 
 export function visualVariantsPlugin() {
-  let basePath = "/spectrum-design-data/";
+  let basePath = SITE_BASE_PATH;
   let outputDir = path.resolve("dist-app");
   let variantDir = path.resolve("../../sdk/wasm-visual/variants");
 
@@ -50,7 +51,7 @@ export function visualVariantsPlugin() {
       server.middlewares.use((request, response, next) => {
         const pathname = new URL(request.url ?? "/", "http://localhost")
           .pathname;
-        const prefix = `${basePath}qb-variants/`;
+        const prefix = `${basePath}${VARIANT_OUTPUT_DIR}/`;
         if (!pathname.startsWith(prefix)) return next();
         const relative = pathname.slice(prefix.length);
         const match = VARIANT_FILE_RE.exec(relative);
@@ -68,7 +69,7 @@ export function visualVariantsPlugin() {
       });
     },
     closeBundle() {
-      const destinationRoot = path.join(outputDir, "qb-variants");
+      const destinationRoot = path.join(outputDir, VARIANT_OUTPUT_DIR);
       for (const variant of listVariants(variantDir)) {
         const destinationDir = path.join(destinationRoot, variant.component);
         mkdirSync(destinationDir, { recursive: true });

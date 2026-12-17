@@ -1,88 +1,47 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
   CANONICAL_BASE_PATH,
-  CANONICAL_SITE_ORIGIN,
-} from "./hub-search-feed.mjs";
+  EAGER_DEFAULT_JS_GZIP_BUDGET_BYTES,
+  MAIN_ENTRY_GZIP_BUDGET_BYTES,
+  SITE_ORIGIN,
+  VARIANT_OUTPUT_DIR,
+} from "./site-config.mjs";
 import { routeShellPath } from "./route-shell-path.mjs";
+import {
+  buildLlmsTxt,
+  escapeXml,
+  listFiles,
+  measureDefaultRouteJsGzip,
+  schemaOutputPath,
+} from "./static-contracts.mjs";
 import { VARIANT_FILE_RE } from "./visual-variants-plugin.mjs";
 
 const { values } = parseArgs({
   options: {
-    dir: { type: "string", default: "dist-app" },
+    dir: { type: "string" },
     "require-r": { type: "boolean", default: false },
     "require-visualizer": { type: "boolean", default: false },
     "allow-legacy-release-timeline": { type: "boolean", default: false },
   },
 });
 const siteDir = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
-const outputDir = path.resolve(values.dir);
+const outputDir = values.dir
+  ? path.resolve(values.dir)
+  : path.resolve(siteDir, "../../site");
 const repoRoot = path.resolve(siteDir, "../..");
-const canonicalOrigin = new URL(CANONICAL_SITE_ORIGIN).origin;
 const publicSchemasDir = path.join(siteDir, "public/schemas");
 const specSchemasDir = path.join(repoRoot, "packages/design-data-spec/schemas");
 const variantDir = path.join(repoRoot, "sdk/wasm-visual/variants");
 const markdownDir = path.join(repoRoot, "docs/markdown");
 const generatedPublicDir = path.join(siteDir, "generated/public");
 
-function listFiles(directory) {
-  assert.ok(
-    existsSync(directory),
-    `required directory is missing: ${directory}`,
-  );
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const file = path.join(directory, entry.name);
-    return entry.isDirectory() ? listFiles(file) : [file];
-  });
-}
-
 function readJson(file) {
   return JSON.parse(readFileSync(file, "utf8"));
-}
-
-function xmlEscape(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-function schemaOutputPath(id) {
-  const url = new URL(id);
-  assert.equal(url.origin, canonicalOrigin, `unexpected schema origin: ${id}`);
-  assert.equal(url.search, "", `schema $id must not have a query: ${id}`);
-  assert.equal(url.hash, "", `schema $id must not have a hash: ${id}`);
-  const basePath = `${CANONICAL_BASE_PATH}/schemas/`;
-  assert.ok(
-    url.pathname.startsWith(basePath),
-    `schema $id is outside ${basePath}: ${id}`,
-  );
-  const segments = url.pathname
-    .slice(basePath.length)
-    .split("/")
-    .filter(Boolean)
-    .map(decodeURIComponent);
-  assert.ok(segments.length > 0, `schema $id has no path: ${id}`);
-  assert.equal(
-    segments.some(
-      (segment) => segment === "." || segment === ".." || /[/\\]/.test(segment),
-    ),
-    false,
-    `unsafe schema $id path: ${id}`,
-  );
-  const schemasDir = path.resolve(outputDir, "schemas");
-  const destination = path.resolve(schemasDir, ...segments);
-  assert.ok(
-    destination.startsWith(`${schemasDir}${path.sep}`),
-    `schema $id escapes the output directory: ${id}`,
-  );
-  return destination;
 }
 
 for (const required of [
@@ -144,7 +103,7 @@ for (const record of searchFeed.records) {
   const url = new URL(record.url);
   assert.equal(
     url.origin,
-    canonicalOrigin,
+    SITE_ORIGIN,
     `unexpected route origin: ${record.url}`,
   );
   const routeFile = routeShellPath(record.url, outputDir);
@@ -153,14 +112,14 @@ for (const record of searchFeed.records) {
     url.pathname === `${CANONICAL_BASE_PATH}/release-timeline/`;
   if (!values["allow-legacy-release-timeline"] || !isLegacyReleaseTimeline) {
     const html = readFileSync(routeFile, "utf8");
-    const canonicalTag = `<link rel="canonical" href="${xmlEscape(record.url)}" />`;
+    const canonicalTag = `<link rel="canonical" href="${escapeXml(record.url)}" />`;
     assert.ok(
       html.includes(canonicalTag),
       `route shell needs the canonical URL ${record.url}`,
     );
   }
   assert.ok(
-    sitemapUrls.has(xmlEscape(record.url)),
+    sitemapUrls.has(escapeXml(record.url)),
     `sitemap is missing ${record.url}`,
   );
   routeShellCount++;
@@ -170,6 +129,11 @@ assert.equal(
   sitemapUrls.size,
   new Set(searchFeed.records.map((record) => record.url)).size,
   "sitemap URL count must match curated search routes",
+);
+assert.equal(
+  readFileSync(path.join(outputDir, "llms.txt"), "utf8"),
+  buildLlmsTxt(searchFeed.records),
+  "llms.txt must match the generated route catalog",
 );
 
 const legacySchemas = listFiles(publicSchemasDir).filter((file) =>
@@ -192,7 +156,7 @@ const specSchemas = listFiles(specSchemasDir).filter((file) =>
 );
 for (const source of specSchemas) {
   const schema = readJson(source);
-  const destination = schemaOutputPath(schema.$id);
+  const destination = schemaOutputPath(schema.$id, outputDir, source);
   assert.ok(existsSync(destination), `missing schema $id output for ${source}`);
 }
 const v0Schemas = listFiles(path.join(outputDir, "schemas/v0")).filter((file) =>
@@ -238,10 +202,20 @@ for (const component of visualComponents) {
 for (const source of compiledVariants) {
   const relative = path.relative(variantDir, source);
   assert.ok(
-    existsSync(path.join(outputDir, "qb-variants", relative)),
-    `missing built visual variant qb-variants/${relative}`,
+    existsSync(path.join(outputDir, VARIANT_OUTPUT_DIR, relative)),
+    `missing built visual variant ${VARIANT_OUTPUT_DIR}/${relative}`,
   );
 }
+
+const jsBudget = measureDefaultRouteJsGzip(outputDir);
+assert.ok(
+  jsBudget.entryBytes <= MAIN_ENTRY_GZIP_BUDGET_BYTES,
+  `main entry gzip size ${jsBudget.entryBytes} B exceeds budget ${MAIN_ENTRY_GZIP_BUDGET_BYTES} B`,
+);
+assert.ok(
+  jsBudget.eagerTotalBytes <= EAGER_DEFAULT_JS_GZIP_BUDGET_BYTES,
+  `eager default-route JS gzip size ${jsBudget.eagerTotalBytes} B exceeds budget ${EAGER_DEFAULT_JS_GZIP_BUDGET_BYTES} B`,
+);
 
 const forbidden = [
   ["adt-dock", /adt-dock/i],
@@ -264,5 +238,5 @@ for (const file of builtHtmlAndJs) {
 }
 
 console.log(
-  `Verified ${routeShellCount} route shells, ${legacySchemas.length} legacy schemas, ${specSchemas.length} specification schemas, ${markdownFiles.length} markdown files, ${compiledVariants.length} visual variants, and ${builtHtmlAndJs.length} HTML/JS files.`,
+  `Verified ${routeShellCount} route shells, ${legacySchemas.length} legacy schemas, ${specSchemas.length} specification schemas, ${markdownFiles.length} markdown files, ${compiledVariants.length} visual variants, ${builtHtmlAndJs.length} HTML/JS files, and default-route JS (${jsBudget.entryBytes} B entry / ${jsBudget.eagerTotalBytes} B eager gzip).`,
 );

@@ -10,7 +10,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { CANONICAL_BASE_PATH } from "./hub-search-feed.mjs";
+import { CANONICAL_BASE_PATH } from "./site-config.mjs";
 
 const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",

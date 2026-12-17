@@ -2,6 +2,7 @@
 // URLs of the precompiled light and dark recipe variants served from /qb-variants/ by
 // visualVariantsPlugin() in vite.config.ts. The compact index avoids embedding 1,450 asset URLs
 // into the drawing JS bundle.
+import { VARIANT_OUTPUT_DIR } from "../../scripts/site-config.mjs";
 import variantIndexJson from "../../generated/visual-variants.json";
 
 const variantIndex = new Map<string, Set<string>>(
@@ -18,7 +19,7 @@ export function variantUrl(
 ) {
   const stem = `${size}-${colorScheme}-${scale}`;
   if (!variantIndex.get(component)?.has(stem)) return undefined;
-  return `${import.meta.env.BASE_URL}qb-variants/${component}/${stem}.json`;
+  return `${import.meta.env.BASE_URL}${VARIANT_OUTPUT_DIR}/${component}/${stem}.json`;
 }
 
 export const variantCount = [...variantIndex.values()].reduce(

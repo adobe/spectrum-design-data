@@ -7,9 +7,10 @@
 //   node scripts/check-explainers.mjs
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { EXPLAINERS } from "../app/content/explainers.ts";
 
-const ROOT = path.resolve("app");
+const ROOT = path.resolve(fileURLToPath(new URL("../app", import.meta.url)));
 const MAX_WORDS = 45;
 const PROPER = new Set([
   "Spectrum",

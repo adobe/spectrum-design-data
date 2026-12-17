@@ -1,7 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
+import { SITE_BASE_PATH } from "../scripts/site-config.mjs";
 import type { QbLocation } from "./location.ts";
 
-export const APP_BASE_PATH = "/spectrum-design-data/";
+export const APP_BASE_PATH = SITE_BASE_PATH;
 
 function normalizedBasePath(basePath: string): string {
   const segments = basePath.split("/").filter(Boolean);

@@ -1,8 +1,9 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useCallback, useSyncExternalStore } from "react";
+import { STORAGE_SCOPE } from "../../scripts/site-config.mjs";
 import { createStorage } from "../storage";
 
-const SCOPE = "quiet-blueprint";
+const SCOPE = STORAGE_SCOPE;
 const PREFIX = `sdd:${SCOPE}:`;
 const storage = createStorage(SCOPE);
 
