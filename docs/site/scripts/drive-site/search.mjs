@@ -35,6 +35,15 @@ export const scenarios = [
       await open(QB("home"));
       await page.waitForSelector("[data-site-root] main");
       await page.waitForTimeout(800);
+      const lightShortcutBg = await page
+        .locator('[data-site-shortcut][data-variant="subtle"] kbd')
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(
+        lightShortcutBg !== "rgba(0, 0, 0, 0)" &&
+          lightShortcutBg !== "transparent",
+        `keyboard shortcut caps have a subtle background in light mode (got ${lightShortcutBg})`,
+      );
       await page.keyboard.press(`${mod}+k`);
       await page.waitForSelector("[data-site-search] [role=combobox]");
       const lightChrome = await dialogChrome(page);
