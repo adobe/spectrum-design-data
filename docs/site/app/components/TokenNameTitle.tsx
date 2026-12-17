@@ -106,7 +106,7 @@ export function TokenNameTitle({ tokenName, parts }: TokenNameTitleProps) {
 
   useEffect(() => clearTimers, [tokenName, clearTimers]);
 
-  // Close when clicking or tapping outside the headline and popover, and reposition on resize.
+  // Close when clicking or tapping outside, pressing Escape (even when hover-opened), and reposition on resize.
   useEffect(() => {
     if (activeIndex === null) return;
     const onPointerDown = (event: PointerEvent) => {
@@ -114,11 +114,19 @@ export function TokenNameTitle({ tokenName, parts }: TokenNameTitleProps) {
       if (target && wrapRef.current?.contains(target)) return;
       closeImmediate();
     };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeImmediate();
+      }
+    };
     const onResize = () => positionCard(activeIndex);
     document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", onResize);
     };
   }, [activeIndex, closeImmediate, positionCard]);

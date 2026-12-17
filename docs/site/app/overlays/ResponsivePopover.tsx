@@ -120,7 +120,7 @@ export function ResponsivePopover({
       "focus" in target &&
       typeof target.focus === "function"
     ) {
-      target.focus();
+      target.focus({ preventScroll: true });
     }
   };
 

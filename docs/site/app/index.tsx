@@ -133,7 +133,9 @@ export default function SiteShell({
       if (invoker?.isConnected) {
         queueMicrotask(() => {
           const active = document.activeElement;
-          if (!active || active === document.body) invoker.focus();
+          if (!active || active === document.body) {
+            invoker.focus({ preventScroll: true });
+          }
         });
       }
     }

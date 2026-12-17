@@ -48,6 +48,12 @@ export const scenarios = [
       await page.waitForSelector('[data-site-specimen="background-color"]');
       await page.locator('[data-site-anatomy-part="accent"]').hover();
       await page.waitForSelector('[data-site-anatomy-popover="accent"]');
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(100);
+      expect(
+        (await page.locator("[data-site-anatomy-popover]").count()) === 0,
+        "Escape dismisses hover-opened inline token name popover without focus",
+      );
       await page.locator('[data-site-anatomy-part="hover"]').focus();
       await page.waitForSelector('[data-site-anatomy-popover="hover"]');
       await page.keyboard.press("Escape");
@@ -158,6 +164,20 @@ export const scenarios = [
         await moreFiltersDetails.evaluate((el) => el.open),
         "More filters is expanded by default when filters open",
       );
+      const componentSelect = page
+        .locator('[data-site-token-filters] [aria-haspopup="listbox"]')
+        .first();
+      await componentSelect.scrollIntoViewIfNeeded();
+      const scrollBeforeSelect = await page.evaluate(() => window.scrollY);
+      await componentSelect.click();
+      await page.waitForTimeout(150);
+      const scrollAfterSelect = await page.evaluate(() => window.scrollY);
+      expect(
+        Math.abs(scrollAfterSelect - scrollBeforeSelect) <= 1,
+        `Opening AnimatedSelect does not jump window scroll (${scrollBeforeSelect} -> ${scrollAfterSelect})`,
+      );
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(150);
       await page.locator("[data-site-root] label", { hasText: "Show" }).click();
       await page.locator("[data-site-token-filters-toggle]").click();
       expect(

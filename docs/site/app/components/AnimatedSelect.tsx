@@ -325,7 +325,7 @@ export function AnimatedSelect({
         setListHeight(null);
         setHighlight((prev) => ({ ...prev, visible: false, animated: false }));
         if (restoreFocus) {
-          triggerRef.current?.focus();
+          triggerRef.current?.focus({ preventScroll: true });
         }
       }
     },
@@ -399,7 +399,7 @@ export function AnimatedSelect({
     setActiveIndex(
       selectedIdx >= 0 ? selectedIdx : findFirstEnabled(filteredOptions),
     );
-    searchRef.current?.focus();
+    searchRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
   // Reset active option and scroll position when the search query changes while open.
@@ -606,7 +606,7 @@ export function AnimatedSelect({
                 aria-label="Clear search"
                 onClick={() => {
                   setQuery("");
-                  searchRef.current?.focus();
+                  searchRef.current?.focus({ preventScroll: true });
                 }}
               >
                 <CloseIcon />
