@@ -190,7 +190,7 @@
    themselves. From 104rem everything fits on one row. */
 @container qb (min-width: 64rem) {
   .titleBlock {
-    grid-template-columns: var(--site-rail-width) minmax(14rem, 1fr) var(
+    grid-template-columns: minmax(var(--site-rail-width), max-content) minmax(14rem, 1fr) var(
         --site-aside-width
       );
   }
@@ -212,7 +212,7 @@
 
 @container qb (min-width: 104rem) {
   .titleBlock {
-    grid-template-columns: var(--site-rail-width) 1fr minmax(14rem, auto) var(
+    grid-template-columns: minmax(var(--site-rail-width), max-content) 1fr minmax(14rem, auto) var(
         --site-aside-width
       );
   }
