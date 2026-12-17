@@ -4265,6 +4265,7 @@ fn run_diff(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_query(
     explicit_path: Option<&Path>,
     filter_expr: &str,
