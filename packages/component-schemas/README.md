@@ -19,10 +19,13 @@ An NPM package of JSON Schema for Spectrum components. Used in the table of opti
 
 ## Helper functions
 
-- `schemaFileNames`
-- `getSchemaFile()`
-- `getAllSchemas()`
-- `getAllSlugs()`
+* `schemaFileNames`
+* `getSchemaFile()`
+* `getAllSchemas()`
+* `getAllSlugs()`
+
+`getAllSlugs()` and each returned schema's `slug` use the component's `name`.
+`meta.documentationUrl` does not define component identity. It may be absent or shared by multiple components.
 
 ## Project file structure
 

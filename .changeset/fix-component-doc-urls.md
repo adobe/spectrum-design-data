@@ -1,8 +1,10 @@
 ---
 "@adobe/design-data-wasm": patch
+"@adobe/spectrum-component-api-schemas": patch
 "@adobe/spectrum-design-data": patch
 ---
 
-Point live component links to the current Spectrum documentation pages.
+Use current Spectrum links and keep component-name slugs stable.
 
 - **packages/design-data/components/**: replace retired links and omit links without public docs.
+- **packages/component-schemas/**: derive slugs from component names, not documentation URLs.

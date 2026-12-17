@@ -77,20 +77,27 @@ test("getAllSlugs should return all component slugs sorted", async (t) => {
 test("getAllSchemas should include slug, title, displayName, properties, and options on each schema", async (t) => {
   const schemas = await getAllSchemas();
   for (const schema of schemas) {
-    if (
-      Object.hasOwn(schema, "meta") &&
-      Object.hasOwn(schema.meta, "documentationUrl")
-    ) {
-      t.truthy(schema.slug, `${schema.name}: missing slug`);
-      t.truthy(schema.displayName, `${schema.name}: missing displayName`);
-      t.is(
-        schema.title,
-        schema.displayName,
-        `${schema.name}: title alias mismatch`,
-      );
-      t.truthy(schema.name, `${schema.name}: missing name`);
-    }
+    t.is(
+      schema.slug,
+      schema.name,
+      `${schema.name}: slug must use component identity`,
+    );
+    t.truthy(schema.displayName, `${schema.name}: missing displayName`);
+    t.is(
+      schema.title,
+      schema.displayName,
+      `${schema.name}: title alias mismatch`,
+    );
+    t.truthy(schema.name, `${schema.name}: missing name`);
   }
+});
+
+test("getSchemaBySlug should return a component without public documentation", async (t) => {
+  const schema = await getSchemaBySlug("bar-panel");
+
+  t.is(schema.name, "bar-panel");
+  t.false(Object.hasOwn(schema.meta, "documentationUrl"));
+  t.false(Object.hasOwn(schema, "slug"));
 });
 
 test("getSchemaBySlug should return a schema without a slug field", async (t) => {

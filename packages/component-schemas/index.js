@@ -35,7 +35,7 @@ export const componentsDir = resolve(specPkgPath, "..", "components");
 export const schemaFileNames = await glob(`${componentsDir}/*.json`);
 
 // Add backward-compat aliases (title, properties) to a new-format component object.
-// Slug is NOT added here — only getAllSchemas adds it, matching original behavior.
+// getAllSchemas adds the component-name slug separately.
 function withAliases(data) {
   if (!Object.hasOwn(data, "meta")) return data;
   return {
@@ -59,43 +59,17 @@ export const getSchemaFile = async (schemaFileName) => {
   return withAliases(data);
 };
 
-export const getAllSlugs = async () => {
-  return await Promise.all(schemaFileNames.map(getSchemaFile))
-    .then((schemaFileDataAr) => {
-      return schemaFileDataAr.reduce(
-        (slugs, schemaFileData) => [
-          ...slugs,
-          ...(Object.hasOwn(schemaFileData, "meta") &&
-          Object.hasOwn(schemaFileData.meta, "documentationUrl")
-            ? [
-                getSlugFromDocumentationUrl(
-                  schemaFileData.meta.documentationUrl,
-                ),
-              ]
-            : []),
-        ],
-        [],
-      );
-    })
-    .then((slugs) => slugs.sort());
-};
-
 export const getAllSchemas = async () => {
   return await Promise.all(
     schemaFileNames.map(async (schemaFileName) => {
       const data = await getSchemaFile(schemaFileName);
-      if (
-        Object.hasOwn(data, "meta") &&
-        Object.hasOwn(data.meta, "documentationUrl")
-      ) {
-        return {
-          ...data,
-          slug: getSlugFromDocumentationUrl(data.meta.documentationUrl),
-        };
-      } else return data;
+      return { ...data, slug: data.name };
     }),
   );
 };
+
+export const getAllSlugs = async () =>
+  (await getAllSchemas()).map((schema) => schema.slug).sort();
 
 export const getSchemaBySlug = async (slug) => {
   const schema = await getAllSchemas().then((schemas) =>
