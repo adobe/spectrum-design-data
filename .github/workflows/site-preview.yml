@@ -43,6 +43,8 @@ jobs:
       - name: Cache pnpm store
         uses: ./.github/actions/cache-pnpm-store
       - run: moon setup
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - run: rm -rf site && mkdir -p site
       - run: moon run markdown-generator:generate
       - run: moon run site:verify-data
