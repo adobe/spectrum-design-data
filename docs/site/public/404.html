@@ -149,7 +149,11 @@
             return `${basePath}components/${name}/`;
           return "";
         })();
-        if (moved) {
+        // A #token-name hash on an old category page goes to that token (below).
+        const tokenHash =
+          segments[0] === "tokens" &&
+          /^[a-z0-9][a-z0-9-]*$/.test(window.location.hash.slice(1));
+        if (moved && !tokenHash) {
           const search = moved.includes("?") ? "" : window.location.search;
           window.location.replace(`${moved}${search}`);
           return;

@@ -245,6 +245,30 @@ test("404 restores unlisted token and registry routes through the URL", () => {
   );
 });
 
+test("404 sends moved Eleventy URLs to their new pages", () => {
+  const cases = {
+    "/spectrum-design-data/tokens/button/":
+      "/spectrum-design-data/components/button/",
+    "/spectrum-design-data/tokens/color-palette/":
+      "/spectrum-design-data/tokens/?tier=palette",
+    "/spectrum-design-data/tokens/layout-component/":
+      "/spectrum-design-data/tokens/?tier=component&kind=dimension",
+    "/spectrum-design-data/articles/": "/spectrum-design-data/guides/",
+    "/spectrum-design-data/tools/": "/spectrum-design-data/guides/",
+    "/spectrum-design-data/components/single-calendar/":
+      "/spectrum-design-data/components/calendar/",
+    "/spectrum-design-data/components/tray/":
+      "/spectrum-design-data/components/",
+  };
+  for (const [from, to] of Object.entries(cases)) {
+    assert.equal(runNotFoundRedirect(from), to, from);
+  }
+  assert.equal(
+    runNotFoundRedirect("/spectrum-design-data/tokens/button/", "?foo=bar"),
+    "/spectrum-design-data/components/button/?foo=bar",
+  );
+});
+
 test("404 resolves legacy token-file hashes before the file name", () => {
   const redirect = runNotFoundRedirect(
     "/spectrum-design-data/tokens/color-aliases/",
