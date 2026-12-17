@@ -16,8 +16,11 @@
 //! selectors, option and state names and nested components of its own recipes, and the uuids of
 //! relationships its manifest overrides or removes.
 //!
-//! Not covered yet: the manifest's token `overrides[].target`, and foundation recipe changes
-//! for a component the platform did not replace.
+//! The report also lists the tokens the manifest deprecates (`overrides[]` entries that set
+//! `deprecatedIn`) with their `replacedBy` targets, so a consumer sees the migration.
+//!
+//! Not covered yet: the manifest's token value overrides (`overrides[].target`), and foundation
+//! recipe changes for a component the platform did not replace.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -37,6 +40,29 @@ pub struct Bindings {
     pub names: BTreeMap<String, BTreeSet<String>>,
     /// Foundation relationships the manifest overrides or removes by uuid.
     pub uuids: BTreeSet<String>,
+    /// Tokens the manifest deprecates through an `overrides[]` lifecycle entry.
+    pub deprecations: Vec<Deprecation>,
+}
+
+/// A token a platform manifest deprecates.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Deprecation {
+    pub token: String,
+    pub uuid: Option<String>,
+    pub deprecated_in: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deprecated_comment: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub replaced_by: Vec<Replacement>,
+    /// Where the manifest writes it (`/overrides/<i>`).
+    pub at: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Replacement {
+    pub uuid: String,
+    /// The replacement's display name; the uuid when no token has it.
+    pub token: String,
 }
 
 #[derive(Debug)]
@@ -78,7 +104,50 @@ pub fn collect_bindings(graph: &TokenGraph, manifest: &Value) -> Bindings {
             }
         }
     }
+    collect_deprecations(graph, manifest, &mut b);
     b
+}
+
+fn collect_deprecations(graph: &TokenGraph, manifest: &Value, b: &mut Bindings) {
+    let overrides = manifest.get("overrides").and_then(Value::as_array);
+    for (i, e) in overrides.into_iter().flatten().enumerate() {
+        let Some(deprecated_in) = e
+            .get("deprecatedIn")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+        else {
+            continue;
+        };
+        let Some(target) = e.get("target").and_then(Value::as_str) else {
+            continue;
+        };
+        let replaced_by: Vec<Replacement> = match e.get("replacedBy") {
+            Some(Value::String(s)) => vec![s.as_str()],
+            Some(Value::Array(a)) => a.iter().filter_map(Value::as_str).collect(),
+            _ => vec![],
+        }
+        .into_iter()
+        .map(|u| Replacement {
+            uuid: u.to_string(),
+            token: graph
+                .token_by_uuid(u)
+                .map_or_else(|| u.to_string(), crate::diff::display_name),
+        })
+        .collect();
+        for t in graph.manifest_override_records(target).unwrap_or_default() {
+            b.deprecations.push(Deprecation {
+                token: crate::diff::display_name(t),
+                uuid: t.uuid.clone(),
+                deprecated_in: deprecated_in.to_string(),
+                deprecated_comment: e
+                    .get("deprecatedComment")
+                    .and_then(Value::as_str)
+                    .map(String::from),
+                replaced_by: replaced_by.clone(),
+                at: format!("/overrides/{i}"),
+            });
+        }
+    }
 }
 
 fn walk(component: &str, value: &Value, file: &str, path: &str, b: &mut Bindings) {
@@ -188,6 +257,9 @@ pub struct Report {
     pub releases: Vec<String>,
     /// Components the platform uses that have no changelog in the `--to` data.
     pub no_changelog: Vec<String>,
+    /// Tokens the platform's manifest deprecates, with their replacements.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub deprecations: Vec<Deprecation>,
     /// Plain-language limits of this report.
     pub notes: Vec<String>,
 }
@@ -621,7 +693,7 @@ pub fn impact(
         ));
     }
     notes.push(
-        "Not covered yet: the manifest's token overrides (`overrides[].target`), and changes to a foundation recipe for a component the platform did not replace.".into(),
+        "Not covered yet: the manifest's token value overrides (`overrides[].target`), and changes to a foundation recipe for a component the platform did not replace.".into(),
     );
     Ok(Report {
         from: from.to_string(),
@@ -629,6 +701,7 @@ pub fn impact(
         findings,
         releases: releases.iter().map(ToString::to_string).collect(),
         no_changelog,
+        deprecations: bindings.deprecations.clone(),
         notes,
     })
 }
@@ -698,6 +771,53 @@ mod tests {
     fn rel(change: &str, context: &str, fields: Value) -> Value {
         json!({ "kind": "relationship", "change": change, "contexts": [context],
             "scope": { "property": "color" }, "name": "color", "record": "u", "fields": fields })
+    }
+
+    #[test]
+    fn a_token_the_manifest_deprecates_is_reported_with_its_replacement() {
+        let tok = |u: &str, p: &str| {
+            (
+                u.to_string(),
+                std::path::PathBuf::from("t.json"),
+                json!({ "name": { "property": p }, "value": "1px", "uuid": u }),
+            )
+        };
+        let graph = TokenGraph::from_pairs(vec![tok("u-old", "old"), tok("u-new", "new")]);
+        let manifest = |overrides: Value| json!({ "overrides": overrides });
+        let m = manifest(json!([
+            { "target": "u-old", "deprecatedIn": "3.2.0", "deprecatedComment": "merged",
+              "replacedBy": "u-new" },
+            { "target": "u-new", "value": "2px" }
+        ]));
+        let b = collect_bindings(&graph, &m);
+        assert_eq!(b.deprecations.len(), 1, "{:?}", b.deprecations);
+        let d = &b.deprecations[0];
+        assert_eq!(
+            (d.token.as_str(), d.deprecated_in.as_str()),
+            ("old", "3.2.0")
+        );
+        assert_eq!(d.deprecated_comment.as_deref(), Some("merged"));
+        assert_eq!(d.at, "/overrides/0");
+        assert_eq!(
+            d.replaced_by,
+            [Replacement {
+                uuid: "u-new".into(),
+                token: "new".into()
+            }]
+        );
+        let dir = changelog(vec![]);
+        let r = impact(
+            &b,
+            dir.path(),
+            &parse_version("3.13.0").unwrap(),
+            &parse_version("3.15.1").unwrap(),
+        )
+        .unwrap();
+        assert_eq!(r.deprecations, b.deprecations);
+        assert!(r.findings.is_empty());
+        // a platform that does not deprecate it reports nothing
+        let other = collect_bindings(&graph, &manifest(json!([])));
+        assert!(other.deprecations.is_empty());
     }
 
     #[test]
