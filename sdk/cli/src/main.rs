@@ -563,9 +563,9 @@ enum Commands {
         /// match. `full`: the complete record output (large), unlimited unless `--limit` is set
         #[arg(long, value_enum, default_value_t = QueryDetail::Compact)]
         detail: QueryDetail,
-        /// Maximum matches to print for `pretty` and `json` (default 25 with `--detail
-        /// compact`, unlimited with `--detail full`)
-        #[arg(long, value_name = "N")]
+        /// Maximum matches to print for `pretty` and `json`, at least 1 (default 25 with
+        /// `--detail compact`, unlimited with `--detail full`)
+        #[arg(long, value_name = "N", value_parser = parse_query_limit)]
         limit: Option<usize>,
         /// Color scheme mode for `--format dtcg` resolution (e.g. light, dark, wireframe)
         #[arg(long, value_name = "MODE")]
@@ -4417,10 +4417,18 @@ fn run_query(
     }
 }
 
+fn parse_query_limit(s: &str) -> Result<usize, String> {
+    match s.parse::<usize>() {
+        Ok(0) => Err("--limit must be at least 1".to_string()),
+        Ok(n) => Ok(n),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 /// How many of `total` matches to print: `--limit`, else the compact default, else all.
 fn query_cap(detail: QueryDetail, limit: Option<usize>, total: usize) -> usize {
     let cap = match (limit, detail) {
-        (Some(n), _) => n.max(1),
+        (Some(n), _) => n,
         (None, QueryDetail::Compact) => DEFAULT_QUERY_LIMIT,
         (None, QueryDetail::Full) => usize::MAX,
     };

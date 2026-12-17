@@ -123,3 +123,71 @@ fn compact_limits_to_25_and_notes_truncation() {
     );
     assert!(err.contains("Showing 2 of "), "{err}");
 }
+
+fn fixture(tokens: serde_json::Value) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("t.tokens.json"), tokens.to_string()).unwrap();
+    dir
+}
+
+fn query_values(dir: &std::path::Path, filter: &str) -> serde_json::Value {
+    let out = Command::cargo_bin("design-data")
+        .expect("binary design-data")
+        .timeout(std::time::Duration::from_secs(30))
+        .args(["query"])
+        .arg(dir)
+        .args(["--filter", filter, "--format", "json"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    serde_json::from_slice(&out).unwrap()
+}
+
+#[test]
+fn compact_value_follows_an_alias_to_its_terminal_value() {
+    let dir = fixture(serde_json::json!([
+        {"name": {"property": "plain-alias"}, "uuid": "d", "$ref": "e"},
+        {"name": {"property": "target"}, "uuid": "e", "value": "5px"}
+    ]));
+    let v = query_values(dir.path(), "property=plain-alias");
+    assert_eq!(v[0]["value"], "5px");
+}
+
+#[test]
+fn compact_value_resolves_a_set_alias_in_the_tokens_own_mode() {
+    let dir = fixture(serde_json::json!([
+        {"name": {"property": "bg", "colorScheme": "light"}, "uuid": "a-light",
+         "conceptId": "set-1", "value": "white"},
+        {"name": {"property": "bg", "colorScheme": "dark"}, "uuid": "a-dark",
+         "conceptId": "set-1", "value": "black"},
+        {"name": {"property": "fill", "colorScheme": "dark"}, "uuid": "c", "$ref": "set-1"},
+        {"name": {"property": "fill", "colorScheme": "light"}, "uuid": "c2", "$ref": "set-1"}
+    ]));
+    let dark = query_values(dir.path(), "property=fill,colorScheme=dark");
+    assert_eq!(dark[0]["value"], "black");
+    let light = query_values(dir.path(), "property=fill,colorScheme=light");
+    assert_eq!(light[0]["value"], "white");
+}
+
+#[test]
+fn compact_value_stops_on_an_alias_cycle() {
+    let dir = fixture(serde_json::json!([
+        {"name": {"property": "loop-a"}, "uuid": "f", "$ref": "g"},
+        {"name": {"property": "loop-b"}, "uuid": "g", "$ref": "f"}
+    ]));
+    let v = query_values(dir.path(), "property=loop-a");
+    assert_eq!(v[0]["value"], serde_json::Value::Null);
+}
+
+#[test]
+fn limit_zero_is_rejected() {
+    Command::cargo_bin("design-data")
+        .expect("binary design-data")
+        .arg("query")
+        .arg(tokens_dir())
+        .args(["--filter", "property=*", "--limit", "0"])
+        .assert()
+        .failure();
+}
