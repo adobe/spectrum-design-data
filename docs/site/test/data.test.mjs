@@ -242,8 +242,8 @@ test("spec documentation includes all current rules and value-type schemas", () 
     rule.id.startsWith("MANIFEST-"),
   );
 
-  assert.equal(spec.rules.length, 146);
-  assert.equal(manifestRules.length, 11);
+  assert.equal(spec.rules.length, 147);
+  assert.equal(manifestRules.length, 12);
   assert.ok(manifestRules.some((rule) => rule.id === "MANIFEST-008"));
   assert.equal(spec.schemas.length, 51);
   assert.equal(
