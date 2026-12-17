@@ -39,38 +39,41 @@ When a sentence says "platform" without a layer or an id, read it as meaning 1.
 
 No name in this table acts on a product context document.
 
+A platform diff reports a token the manifest adds as one `added` row whose `fields` list one row per leaf field the token sets (`value`, `$ref`, `name.<key>` and the rest, never `uuid`), each with no original value and the new value as `new_value`, the shape an override's rows have. A removed token keeps an empty `fields` list.
+
 Published names stay. If a name is renamed later, the old name remains as a deprecated alias for two minor releases.
 
 ## Capability matrix
 
 The manifest supports a fixed, enumerated set of operations against the foundation — it does **not** allow overriding, aliasing, or removing arbitrary foundation artifacts. Support is concentrated on tokens; translations and schemas have no manifest-level override mechanism at all.
 
-| Operation                                                 | Supported?                                                   | Field                             | Applies to                                   |
-| --------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------- | -------------------------------------------- |
-| Remove / exclude                                          | Yes                                                          | `exclude`                         | Tokens only                                  |
-| Include / whitelist                                       | Yes                                                          | `include`                         | Tokens only                                  |
-| Include by name (ship only what is listed)                | Yes                                                          | `includeNames`                    | Tokens and relationships                     |
-| Override value (type-preserving)                          | Yes                                                          | `overrides[].value`               | Tokens only                                  |
-| Override → re-alias                                       | Yes                                                          | `overrides[].$ref`                | Tokens only                                  |
-| Rename a token (same `uuid`)                              | Yes                                                          | `overrides[].name`                | Tokens only                                  |
-| Add new tokens (may alias via `$ref`)                     | Yes                                                          | `extensions/tokens/`              | Tokens                                       |
-| Add / replace components                                  | Yes                                                          | `extensions/components/`          | Components                                   |
-| Add / replace field declarations                          | Yes                                                          | `extensions/fields/`              | Fields                                       |
-| Add / replace guideline documents                         | Yes                                                          | `extensions/guidelines/`          | Guidelines                                   |
-| Declare / replace platform-local mode set                 | Yes                                                          | `extensions/mode-sets/`           | Mode sets                                    |
-| Add / remove / retarget a single mode; remove a set       | Yes                                                          | `extensions/mode-sets/` (`op`)    | Mode sets                                    |
-| Add relationships/CTRs; override/remove by `uuid`         | Yes                                                          | `extensions/relationships/`       | Relationships (CTRs)                         |
-| Add / remove naming exceptions                            | Yes                                                          | `namingExceptions`                | Naming validation                            |
-| Annotate existing terminology (cannot add new ids)        | Yes                                                          | `extensions/platform-extensions/` | Existing registry ids or modes               |
-| Add terms to an existing registry                         | Yes                                                          | `extensions/registry/`            | Registries the implementation knows          |
-| Upsert / remove own implementation mappings               | Yes                                                          | `extensions/implementations/`     | Component `implementations`                  |
-| Add / replace a component's visual recipe                 | Yes (loaded into the graph; `render` and `site` read it)     | `extensions/visuals/`             | Visual recipes                               |
-| Record where the platform cannot match a recipe           | Yes (loaded and validated; no renderer reads it)             | `extensions/deviations/`          | Component, part, property, state or option   |
-| Alias a foundation component name to a platform component | Field and SPEC-081 enforced; renderers apply it              | `componentAliases`                | `render`, `site`, WASM render, recipe lookup |
-| Restrict allowed mode-set values                          | Yes                                                          | `modeSetRestrictions`             | Mode sets                                    |
-| Reformat name serialization                               | Schema-declared only, not yet applied by the reference SDK   | `formatting`                      | Token name strings                           |
-| Override/remove/alias translations                        | No                                                           | —                                 | —                                            |
-| Override Layer-1 schemas                                  | No (decided; see [spike](manifest-schema-override-spike.md)) | —                                 | —                                            |
+| Operation                                                 | Supported?                                                   | Field                                                         | Applies to                                   |
+| --------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------------- |
+| Remove / exclude                                          | Yes                                                          | `exclude`                                                     | Tokens only                                  |
+| Include / whitelist                                       | Yes                                                          | `include`                                                     | Tokens only                                  |
+| Include by name (ship only what is listed)                | Yes                                                          | `includeNames`                                                | Tokens and relationships                     |
+| Override value (type-preserving)                          | Yes                                                          | `overrides[].value`                                           | Tokens only                                  |
+| Override → re-alias                                       | Yes                                                          | `overrides[].$ref`                                            | Tokens only                                  |
+| Rename a token (same `uuid`)                              | Yes                                                          | `overrides[].name`                                            | Tokens only                                  |
+| Deprecate a token on one platform                         | Yes                                                          | `overrides[].deprecatedIn`, `deprecatedComment`, `replacedBy` | Tokens only                                  |
+| Add new tokens (may alias via `$ref`)                     | Yes                                                          | `extensions/tokens/`                                          | Tokens                                       |
+| Add / replace components                                  | Yes                                                          | `extensions/components/`                                      | Components                                   |
+| Add / replace field declarations                          | Yes                                                          | `extensions/fields/`                                          | Fields                                       |
+| Add / replace guideline documents                         | Yes                                                          | `extensions/guidelines/`                                      | Guidelines                                   |
+| Declare / replace platform-local mode set                 | Yes                                                          | `extensions/mode-sets/`                                       | Mode sets                                    |
+| Add / remove / retarget a single mode; remove a set       | Yes                                                          | `extensions/mode-sets/` (`op`)                                | Mode sets                                    |
+| Add relationships/CTRs; override/remove by `uuid`         | Yes                                                          | `extensions/relationships/`                                   | Relationships (CTRs)                         |
+| Add / remove naming exceptions                            | Yes                                                          | `namingExceptions`                                            | Naming validation                            |
+| Annotate existing terminology (cannot add new ids)        | Yes                                                          | `extensions/platform-extensions/`                             | Existing registry ids or modes               |
+| Add terms to an existing registry                         | Yes                                                          | `extensions/registry/`                                        | Registries the implementation knows          |
+| Upsert / remove own implementation mappings               | Yes                                                          | `extensions/implementations/`                                 | Component `implementations`                  |
+| Add / replace a component's visual recipe                 | Yes (loaded into the graph; `render` and `site` read it)     | `extensions/visuals/`                                         | Visual recipes                               |
+| Record where the platform cannot match a recipe           | Yes (loaded and validated; no renderer reads it)             | `extensions/deviations/`                                      | Component, part, property, state or option   |
+| Alias a foundation component name to a platform component | Field and SPEC-081 enforced; renderers apply it              | `componentAliases`                                            | `render`, `site`, WASM render, recipe lookup |
+| Restrict allowed mode-set values                          | Yes                                                          | `modeSetRestrictions`                                         | Mode sets                                    |
+| Reformat name serialization                               | Schema-declared only, not yet applied by the reference SDK   | `formatting`                                                  | Token name strings                           |
+| Override/remove/alias translations                        | No                                                           | —                                                             | —                                            |
+| Override Layer-1 schemas                                  | No (decided; see [spike](manifest-schema-override-spike.md)) | —                                                             | —                                            |
 
 ## Manifest document
 
@@ -148,7 +151,7 @@ A platform that ships a small part of the foundation can list what it ships inst
 
 ### `overrides`
 
-Each override object **MUST** include enough information to identify a target token and supply a replacement **value**, a replacement **$ref** compatible with the target’s type, a new **name** ([renaming a token](#renaming-a-token)), or a rename together with one of the other two. An entry **MUST NOT** carry both `value` and `$ref`. It **MAY** also carry [`reason` and `basis`](#canonical-form).
+Each override object **MUST** include enough information to identify a target token and supply a replacement **value**, a replacement **$ref** compatible with the target’s type, a new **name** ([renaming a token](#renaming-a-token)), or a rename together with one of the other two. It **MAY** instead, or also, [deprecate the token](#overriding-a-tokens-lifecycle) with `deprecatedIn`, `deprecatedComment` and `replacedBy`. An entry **MUST NOT** carry both `value` and `$ref`. It **MAY** also carry [`reason` and `basis`](#canonical-form).
 
 **NORMATIVE:** Overrides **MUST NOT** change the resolved type of the token (aligns with [Cascade — type safety](cascade.md)).
 
@@ -158,7 +161,7 @@ Each override object **MUST** include enough information to identify a target to
 
 **NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` or `includeNames` removed.
 
-An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value`, `$ref` and `name` change; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
+An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value`, `$ref`, `name` and the [lifecycle fields below](#overriding-a-tokens-lifecycle) change; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
 
 **Provenance.** A replaced record carries two in-memory markers so tooling can tell where it came from:
 
@@ -168,6 +171,32 @@ An override **replaces** the foundation record for that platform's graph: the re
 | `overriddenFrom` | `{ "value": <foundation value> }` or `{ "$ref": <foundation $ref> }`, plus `"name": <foundation name object>` when the entry renames the token (and only that key when it renames without changing the value). The first override's history is kept, so it is always the foundation value, even when a token is overridden more than once (in a manifest that breaks the [one-entry-per-target rule](#canonical-form) the last override wins for the value). |
 
 These markers exist only on the platform's in-memory records. They are not written to token files and are **not** serialized in legacy output.
+
+#### Overriding a token's lifecycle
+
+An `overrides[]` entry **MAY** set `deprecatedIn`, `deprecatedComment` and `replacedBy` on the foundation token it targets. They land in the applied record's `lifecycle` object, next to the foundation's other lifecycle fields; they carry the meaning and format they have in the [token schema](token-format.md). No other lifecycle field (`introduced`, `plannedRemoval`, `moves`) can be set by an override, and a `lifecycle` object is not accepted in an entry.
+
+The deprecation is that [platform manifest's](#glossary-of-manifest-kinds) alone: the foundation record, and every other platform manifest that holds the same token, stay live. An entry that sets only lifecycle fields leaves the value, `$ref` and name as they are. To merge token A into token B, one entry for A sets `$ref` to B, `deprecatedIn`, and `replacedBy` to B's `uuid`; a later manifest release adds A to `exclude`.
+
+```json
+{
+  "target": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30",
+  "$ref": "9c1d0f5e-5b1e-4e67-8a3c-0a5f3f6a7d11",
+  "deprecatedIn": "3.2.0",
+  "deprecatedComment": "Merged into corner-radius-100 on this platform.",
+  "replacedBy": "9c1d0f5e-5b1e-4e67-8a3c-0a5f3f6a7d11",
+  "reason": "One radius scale on this platform"
+}
+```
+
+**NORMATIVE (`MANIFEST-020`):** A validator **MUST** report an error for an entry that:
+
+* sets `deprecatedComment` or `replacedBy` without `deprecatedIn`;
+* sets `replacedBy` as an array without `deprecatedComment`, as in the token schema;
+* names in `replacedBy` the target itself, or a `uuid` that no foundation token and no `extensions/tokens` entry holds;
+* sets a lifecycle field on a `target` that matches no foundation token (a record the manifest does not override).
+
+A `replacedBy` target that is itself deprecated is a warning: a deprecated record is a frozen archive ([Evolution](evolution.md)), so point at its replacement. Promoting a deprecation into the foundation, and its display in diff and impact output, are not specified yet.
 
 #### Renaming a token
 
@@ -322,17 +351,18 @@ Example: an entry that changes a foundation token, and a manifest-owned record.
 
 **NORMATIVE:** An id is minted once, in the source that creates the record, and is never minted again. Export, apply, promote and demote copy ids. A move between sources keeps identity, which is why only records identified by a `uuid` move cleanly; a record identified by a name (a component, mode set, mode, term, field) is identified by a string a rename changes.
 
-| Case                                                                                 | Result                                                                                                                                                                                                                                                                                                                         |   |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | - |
-| A manifest-owned token or relationship whose `uuid` already exists in the foundation | Error `MANIFEST-008`, unless the foundation record is the deprecated stub a demotion to this platform leaves ([Artifact moves](artifact-moves.md#demotion)). The foundation record wins and the manifest's is ignored (tokens) or doubled (relationships). To change a foundation record, write a divergence entry.            |   |
-| Two entries for one target in one manifest                                           | `MANIFEST-012`, above.                                                                                                                                                                                                                                                                                                         |   |
-| A full record with a foundation **name** and no explicit replace                     | `MANIFEST-016` (warning, error from 1.0.0); an explicit `op: replace` is silent. See [Replacing a foundation record](#replacing-a-foundation-record).                                                                                                                                                                          |   |
-| The same registry term `id` in two manifests                                         | `MANIFEST-009`: different content is an error that blocks a move or promote, identical content is an info (a candidate to share). See [`extensions/registry/`](#extensionsregistry).                                                                                                                                           |   |
-| `MANIFEST-016`                                                                       | An `extensions/` component, mode set or field that replaces a foundation record without `op: "replace"`. Warning below `specVersion` 1.0.0, error from 1.0.0. Also warnings for `op: "replace"` on an unknown name and a `uuid` match under another name. See [Replacing a foundation record](#replacing-a-foundation-record). |   |
-| `MANIFEST-017`                                                                       | An `extensions/fields` entry whose `serialization.position` a foundation field the manifest does not replace holds (error), or that another manifest field holds (warning). See [`extensions/fields/`](#extensionsfields).                                                                                                     |   |
-| `MANIFEST-018`                                                                       | An `extensions/fields` entry that is not a field declaration: no `name`, no `serialization.position`, or an unknown `impliesTokenTier`. Error; the manifest does not apply.                                                                                                                                                    |   |
-| `MANIFEST-019`                                                                       | A token in `extensions/tokens` whose `name` object holds a field that neither the foundation field catalog nor the manifest's `extensions/fields` declares (warning). A declared field holding a value of the wrong type is `SPEC-137` (error). See [`extensions/fields/`](#extensionsfields).                                 |   |
-| The same token or relationship `uuid` in two manifests                               | `MANIFEST-009` with a peer (`validate-manifest --peer`): identical content is an info (promotion evidence), different content is an error that blocks a move. `platform promote` and `platform demote` report it for every other platform of the project.                                                                      |   |
+| Case                                                                                 | Result                                                                                                                                                                                                                                                                                                                                                              |   |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | - |
+| A manifest-owned token or relationship whose `uuid` already exists in the foundation | Error `MANIFEST-008`, unless the foundation record is the deprecated stub a demotion to this platform leaves ([Artifact moves](artifact-moves.md#demotion)). The foundation record wins and the manifest's is ignored (tokens) or doubled (relationships). To change a foundation record, write a divergence entry.                                                 |   |
+| Two entries for one target in one manifest                                           | `MANIFEST-012`, above.                                                                                                                                                                                                                                                                                                                                              |   |
+| A full record with a foundation **name** and no explicit replace                     | `MANIFEST-016` (warning, error from 1.0.0); an explicit `op: replace` is silent. See [Replacing a foundation record](#replacing-a-foundation-record).                                                                                                                                                                                                               |   |
+| The same registry term `id` in two manifests                                         | `MANIFEST-009`: different content is an error that blocks a move or promote, identical content is an info (a candidate to share). See [`extensions/registry/`](#extensionsregistry).                                                                                                                                                                                |   |
+| `MANIFEST-016`                                                                       | An `extensions/` component, mode set or field that replaces a foundation record without `op: "replace"`. Warning below `specVersion` 1.0.0, error from 1.0.0. Also warnings for `op: "replace"` on an unknown name and a `uuid` match under another name. See [Replacing a foundation record](#replacing-a-foundation-record).                                      |   |
+| `MANIFEST-017`                                                                       | An `extensions/fields` entry whose `serialization.position` a foundation field the manifest does not replace holds (error), or that another manifest field holds (warning). See [`extensions/fields/`](#extensionsfields).                                                                                                                                          |   |
+| `MANIFEST-018`                                                                       | An `extensions/fields` entry that is not a field declaration: no `name`, no `serialization.position`, or an unknown `impliesTokenTier`. Error; the manifest does not apply.                                                                                                                                                                                         |   |
+| `MANIFEST-019`                                                                       | A token in `extensions/tokens` whose `name` object holds a field that neither the foundation field catalog nor the manifest's `extensions/fields` declares (warning). A declared field holding a value of the wrong type is `SPEC-137` (error). See [`extensions/fields/`](#extensionsfields).                                                                      |   |
+| `MANIFEST-020`                                                                       | An `overrides[]` entry whose lifecycle fields are inconsistent: no `deprecatedIn`, an array `replacedBy` without `deprecatedComment`, a `replacedBy` that is the target or matches no token, or a target the manifest does not override (error); a `replacedBy` that is deprecated (warning). See [Overriding a token's lifecycle](#overriding-a-tokens-lifecycle). |   |
+| The same token or relationship `uuid` in two manifests                               | `MANIFEST-009` with a peer (`validate-manifest --peer`): identical content is an info (promotion evidence), different content is an error that blocks a move. `platform promote` and `platform demote` report it for every other platform of the project.                                                                                                           |   |
 
 #### Deriving a delta
 

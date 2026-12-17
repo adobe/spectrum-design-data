@@ -1213,7 +1213,7 @@ impl ManifestReport {
 }
 
 /// Every check a manifest has, as structured diagnostics: it applies, MANIFEST-001 to
-/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-019, SPEC-137 on the tokens it adds, the foundation pin, overrides that match
+/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-020, SPEC-137 on the tokens it adds, the foundation pin, overrides that match
 /// nothing, and extensions that shadow a foundation name.
 ///
 /// Pure: no file or network access, so it runs wherever a [`TokenGraph`] does. `foundation` is the
@@ -1329,6 +1329,7 @@ pub fn diagnose_manifest(
             Some("MANIFEST-016") => "MANIFEST-016",
             Some("MANIFEST-017") => "MANIFEST-017",
             Some("MANIFEST-019") => "MANIFEST-019",
+            Some("MANIFEST-020") => "MANIFEST-020",
             Some("MANIFEST-010") => "MANIFEST-010",
             Some("MANIFEST-011") => "MANIFEST-011",
             Some("MANIFEST-014") => "MANIFEST-014",
@@ -2606,5 +2607,62 @@ mod tests {
             let (tokens, _) = super::applied_names(&g, &g);
             assert_eq!(tokens, ["zz-icon-long-size-100"]);
         }
+    }
+
+    /// `validate-manifest` and `diagnoseManifest` report MANIFEST-020 for every kind of bad
+    /// lifecycle override, and stay silent for a good one (a replacement the manifest adds, a
+    /// list with a comment).
+    #[test]
+    fn diagnose_manifest_reports_override_lifecycle() {
+        const A: &str = "3a1c0000-0000-4000-8000-0000000000a1";
+        const B: &str = "3a1c0000-0000-4000-8000-0000000000b2";
+        const ADDED: &str = "3a1c0000-0000-4000-8000-0000000000e5";
+        let tok = |name: &str, uuid: &str| {
+            (
+                uuid.to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": name }, "value": "1px", "uuid": uuid }),
+            )
+        };
+        let graph = TokenGraph::from_pairs(vec![tok("a", A), tok("b", B)]);
+        let report = |overrides: Value| {
+            let m = json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "platform": "p", "overrides": overrides,
+                "extensions": { "tokens": [{ "name": { "property": "added" },
+                    "value": "2px", "uuid": ADDED }] } });
+            diagnose_manifest(&graph, &m, &PinCheck::Skipped { reason: "t".into() })
+                .diagnostics
+                .into_iter()
+                .filter(|d| d.code == "MANIFEST-020")
+                .map(|d| d.severity)
+                .collect::<Vec<_>>()
+        };
+        use crate::report::Severity::{Error, Warning};
+        assert_eq!(
+            report(json!([{ "target": A, "replacedBy": B }])),
+            vec![Error]
+        );
+        assert_eq!(
+            report(json!([{ "target": A, "deprecatedIn": "1", "replacedBy":
+                "3a1c0000-0000-4000-8000-0000000000ff" }])),
+            vec![Error]
+        );
+        assert_eq!(
+            report(json!([{ "target": "none", "deprecatedIn": "1" }])),
+            vec![Error]
+        );
+        // a replacement the manifest adds is fine
+        assert!(
+            report(json!([{ "target": A, "deprecatedIn": "1", "replacedBy": ADDED }])).is_empty()
+        );
+        // a replacement another override deprecates is a warning
+        assert_eq!(
+            report(json!([
+                { "target": A, "deprecatedIn": "1", "replacedBy": B },
+                { "target": B, "deprecatedIn": "1", "replacedBy": ADDED }
+            ])),
+            vec![Warning]
+        );
+        assert!(report(json!([{ "target": A, "deprecatedIn": "1", "replacedBy": B }])).is_empty());
     }
 }

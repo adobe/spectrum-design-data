@@ -2297,3 +2297,23 @@ rules:
     message: "extensions/tokens[{index}] name field '{field}' is not in the field catalog; declare it in extensions/fields or drop it"
     spec_ref: spec/manifest.md#extensionsfields
     introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-020
+    name: manifest-override-lifecycle-is-consistent
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      An `overrides[]` entry may set `deprecatedIn`, `deprecatedComment` and `replacedBy` on a
+      foundation token, and no other lifecycle field. The entry is an error when it sets any of
+      them without `deprecatedIn`, when it sets `replacedBy` as a list without
+      `deprecatedComment`, when a `replacedBy` uuid is the token itself or matches no token (the
+      foundation's, or one the manifest adds), or when its target matches no foundation token (a
+      lifecycle on a record the manifest does not override). A `replacedBy` that names a deprecated
+      token is a warning, as a deprecated record is a frozen archive; point at its replacement.
+    assert: >
+      An override that sets a lifecycle field MUST set `deprecatedIn`, MUST target a foundation
+      token, and its `replacedBy` MUST name existing tokens other than the target.
+    message: "overrides[{index}] sets a lifecycle field without deprecatedIn; a deprecation names the version it starts in"
+    spec_ref: spec/manifest.md#overriding-a-tokens-lifecycle
+    introduced_in: "1.0.0-draft"
