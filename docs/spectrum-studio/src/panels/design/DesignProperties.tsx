@@ -97,6 +97,8 @@ export interface DesignPropertiesProps<T extends PropertiesEditor> {
   operations: DesignPropertyOperations<T>;
   supportedKinds?: readonly OptionProperty["kind"][];
   isBooleanUsed?: (id: string) => boolean;
+  /** Toggling a Boolean also makes its value the target for edits. */
+  booleansTargetEdits?: boolean;
   showIndentationLevel?: boolean;
   isReadOnly: boolean;
   onChange: (editor: T, taxonomy?: TaxonomyDocument) => void;
@@ -358,6 +360,9 @@ export function DesignProperties<T extends PropertiesEditor>(
                         }
                         onChange={(value) =>
                           onPreview({
+                            ...(props.booleansTargetEdits && {
+                              activePropertyId: property.id,
+                            }),
                             booleans: {
                               ...preview.booleans,
                               [property.id]: value,

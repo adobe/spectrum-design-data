@@ -7,7 +7,10 @@ import {
   createBooleanProperty,
   createVariantProperty,
 } from "../../src/features/option-groups/model";
-import { emptyStructureEditor } from "../../src/features/structures/variants";
+import {
+  booleanOverrideKey,
+  emptyStructureEditor,
+} from "../../src/features/structures/variants";
 import {
   AUTHORING_RECORD_VERSION,
   AUTHORING_STORAGE_KEY,
@@ -82,10 +85,13 @@ function fixture() {
   structure.editor = {
     ...emptyStructureEditor(),
     properties: [variant, boolean],
-    visibilityBindings: {
-      [icon.id]: { propertyId: boolean.id, inverted: false },
+    overrides: {
+      [variant.options[1].id]: { order: [text.id, icon.id] },
+      [booleanOverrideKey(boolean.id, false)]: {
+        priority: 1,
+        visibility: { [icon.id]: false },
+      },
     },
-    overrides: { [variant.options[1].id]: { order: [text.id, icon.id] } },
   };
   return { snapshot, structure, boolean, variant };
 }
@@ -642,9 +648,7 @@ test("Appearance reuses one control set for the selected visual and its constrai
   ).toHaveCount(0);
 });
 
-test("Layers keep selection, saved visibility and boolean binding in sync", async ({
-  page,
-}) => {
+test("Layers keep selection and saved visibility in sync", async ({ page }) => {
   await page.setViewportSize({ width: 1800, height: 1000 });
   const data = fixture();
   await seed(page, data.snapshot);
@@ -675,34 +679,10 @@ test("Layers keep selection, saved visibility and boolean binding in sync", asyn
     )
     .toBe(false);
   await text.getByRole("button", { name: "Show Text", exact: true }).click();
-  await text
-    .getByRole("button", { name: "Bind to a show/hide option" })
-    .click();
-  const binding = page.getByRole("dialog", { name: "Bind layer visibility" });
-  await binding.getByRole("button", { name: /Boolean property$/ }).click();
-  await page.getByRole("option", { name: "Has icon", exact: true }).click();
+  // Boolean visibility is ordinary difference editing now, not a layer binding.
   await expect(
-    binding.getByRole("checkbox", { name: "Invert visibility" }),
-  ).toBeEnabled();
-  await binding
-    .getByRole("checkbox", { name: "Invert visibility" })
-    .press("Space");
-  await expect
-    .poll(
-      async () =>
-        (await working(page)).structures.structures[0].editor
-          .visibilityBindings[data.structure.elements![1].id]?.inverted,
-    )
-    .toBe(true);
-  await binding.getByRole("button", { name: "Unbind", exact: true }).click();
-  await expect
-    .poll(
-      async () =>
-        (await working(page)).structures.structures[0].editor
-          .visibilityBindings[data.structure.elements![1].id],
-    )
-    .toBeUndefined();
-  await page.keyboard.press("Escape");
+    text.getByRole("button", { name: "Bind to a show/hide option" }),
+  ).toHaveCount(0);
   const drag = text.getByRole("button", { name: "Drag Text", exact: true });
   await drag.focus();
   await page.keyboard.press("Enter");

@@ -6,6 +6,7 @@
 // styles) are supplied by the caller, so this stays pure.
 import type { JsonValue } from "./model";
 import { exceptionsById, specificity, targetApplies } from "./differences";
+import { type Contender, pickWinner } from "../option-groups/precedence";
 import type { ComponentEditorData, Selection } from "./editorModel";
 
 export const fieldKey = (layer: string, field: string) => `${layer}|${field}`;
@@ -29,16 +30,7 @@ export function resolveDifferences(
   base: ReadonlyMap<string, JsonValue> = new Map(),
 ): Resolution {
   const exceptions = exceptionsById(editor);
-  const candidates = new Map<
-    string,
-    {
-      id: string;
-      value: JsonValue;
-      priority: number;
-      rank: number;
-      order: number;
-    }[]
-  >();
+  const candidates = new Map<string, Contender<JsonValue>[]>();
   editor.differences.forEach((difference, order) => {
     if (!targetApplies(difference.target, selection, exceptions)) return;
     const key = fieldKey(difference.layer, difference.field);
@@ -56,21 +48,12 @@ export function resolveDifferences(
   for (const [key, value] of base) fields.set(key, { value, overridden: [] });
   const issues: string[] = [];
   for (const [key, list] of candidates) {
-    list.sort(
-      (a, b) => b.priority - a.priority || b.rank - a.rank || b.order - a.order, // D4
-    );
-    const [winner, runnerUp] = list;
-    if (
-      runnerUp &&
-      runnerUp.priority === winner.priority &&
-      runnerUp.rank === winner.rank &&
-      JSON.stringify(runnerUp.value) !== JSON.stringify(winner.value)
-    )
-      issues.push(`Two equally specific changes disagree about ${key}.`);
+    const { winner, overridden, tie } = pickWinner(list); // D4
+    if (tie) issues.push(`Two equally specific changes disagree about ${key}.`);
     fields.set(key, {
       value: winner.value,
       differenceId: winner.id,
-      overridden: list.slice(1).map((entry) => entry.id),
+      overridden: overridden.map((entry) => entry.id),
     });
   }
   return { fields, issues };

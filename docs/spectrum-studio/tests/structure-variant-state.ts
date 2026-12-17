@@ -21,6 +21,7 @@ import {
   updateStructureEditorAtom,
 } from "../src/features/structures/variantState";
 import {
+  booleanOverrideKey,
   emptyStructureEditor,
   structureEditor,
 } from "../src/features/structures/variants";
@@ -279,12 +280,12 @@ const coverageCases: {
     },
   },
   {
-    name: "boolean binding and inversion",
+    name: "boolean visibility difference",
     count: 1,
     mutate: (editor) => {
-      editor.visibilityBindings[layerId] = {
-        propertyId: property.id,
-        inverted: true,
+      editor.overrides[booleanOverrideKey(property.id, true)] = {
+        priority: 1,
+        visibility: { [layerId]: false },
       };
     },
   },

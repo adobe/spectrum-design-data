@@ -237,9 +237,15 @@ function StructureDesignContent({
             authoredStructure,
             preview.activePropertyId,
             preview.options,
+            preview.booleans,
           )
         : null,
-    [authoredStructure, preview.activePropertyId, preview.options],
+    [
+      authoredStructure,
+      preview.activePropertyId,
+      preview.options,
+      preview.booleans,
+    ],
   );
   const canvasGrid = authoredStructure
     ? structureCanvasGrid(
@@ -322,12 +328,14 @@ function StructureDesignContent({
             inspectorSource,
             inspectorPreview.activePropertyId,
             inspectorPreview.options,
+            inspectorPreview.booleans,
           )
         : null,
     [
       inspectorSource,
       inspectorPreview.activePropertyId,
       inspectorPreview.options,
+      inspectorPreview.booleans,
     ],
   );
   const parentVariant =

@@ -12,6 +12,7 @@ import {
   structureEditor,
   structureVariantIssues,
   reconcileVariantLayers,
+  parseBooleanOverrideKey,
   type StructureEditorData,
   type StructureLayoutConfiguration,
   type StructurePreviewState,
@@ -39,11 +40,10 @@ export function layoutConfigurationEditor(
   configuration: StructureLayoutConfiguration,
 ): StructureEditorData {
   const editor = structureEditor(root);
-  const optionIds = new Set(Object.keys(configuration.overrides ?? {}));
+  const keys = Object.keys(configuration.overrides ?? {});
+  const optionIds = new Set(keys);
   const booleanIds = new Set(
-    Object.values(configuration.visibilityBindings ?? {}).map(
-      (binding) => binding.propertyId,
-    ),
+    keys.flatMap((key) => parseBooleanOverrideKey(key)?.propertyId ?? []),
   );
   return {
     ...emptyStructureEditor(),
@@ -120,11 +120,6 @@ export function configuredStructure(
     if (!configuration) continue;
     const inherited = layoutConfigurationEditor(owner, configuration);
     const ownerPreview = previews[owner.conceptId] ?? EMPTY_STRUCTURE_PREVIEW;
-    for (const id of Object.keys(inherited.visibilityBindings))
-      if (editor.visibilityBindings[id])
-        issues.push(
-          `${target.name}: this layer already has a visibility control.`,
-        );
     const duplicateOptions = Object.keys(inherited.overrides).filter(
       (id) => editor.overrides[id],
     );
@@ -134,10 +129,6 @@ export function configuredStructure(
       ...editor,
       properties: [...editor.properties, ...inherited.properties],
       visibility: { ...editor.visibility, ...inherited.visibility },
-      visibilityBindings: {
-        ...editor.visibilityBindings,
-        ...inherited.visibilityBindings,
-      },
       overrides: { ...editor.overrides, ...inherited.overrides },
     };
     preview = {
@@ -196,9 +187,6 @@ export function reconcileOwnedConfigurations(
                 ...configuration,
                 ...(configuration.visibility && {
                   visibility: editor.visibility,
-                }),
-                ...(configuration.visibilityBindings && {
-                  visibilityBindings: editor.visibilityBindings,
                 }),
                 ...(configuration.overrides && { overrides: editor.overrides }),
               },

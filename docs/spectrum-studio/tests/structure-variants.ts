@@ -19,12 +19,15 @@ import {
   elementBindingId,
 } from "../src/features/structures/elements";
 import {
+  booleanOverrideKey,
   emptyStructureEditor,
+  migrateEditorVisibilityBindings,
   resolveStructureOptions,
   reconcileVariantLayers,
   optionSlotChanges,
   EMPTY_STRUCTURE_PREVIEW,
   structureVariantIssues,
+  normalizeStructureEditorAfterReset,
 } from "../src/features/structures/variants";
 import { STRUCTURE_TERM_IDS } from "../src/features/structures/vocabulary";
 import { hasCustomElementTargets } from "../src/features/structures/elementResolution";
@@ -35,6 +38,7 @@ import {
 } from "../src/features/taxonomy/variantVocabulary";
 import type { TaxonomyDocument } from "../src/features/taxonomy/model";
 import {
+  activeVariant,
   duplicateVariantOption,
   removeBooleanProperty,
   removeVariantOption,
@@ -130,9 +134,9 @@ assert.equal(
 const editor = emptyStructureEditor();
 editor.properties = [property, boolean];
 editor.overrides[property.options[1].id] = { order: [icon.id, text.id] };
-editor.visibilityBindings[icon.id] = {
-  propertyId: boolean.id,
-  inverted: false,
+editor.overrides[booleanOverrideKey(boolean.id, false)] = {
+  priority: 1,
+  visibility: { [icon.id]: false },
 };
 const authored = { ...structure, elements: [text, icon], editor };
 const before = structuredClone(authored);
@@ -235,16 +239,20 @@ assert.deepEqual(
   [text.id],
 );
 const inverted = structuredClone(authored);
-inverted.editor.visibilityBindings[icon.id].inverted = true;
+delete inverted.editor.overrides[booleanOverrideKey(boolean.id, false)];
+inverted.editor.overrides[booleanOverrideKey(boolean.id, true)] = {
+  priority: 1,
+  visibility: { [icon.id]: false },
+};
 assert.deepEqual(
   resolveStructureOptions(inverted, preview).structure.elements?.map(
     (item) => item.id,
   ),
   [text.id],
 );
-inverted.editor.visibilityBindings[text.id] = {
-  propertyId: boolean.id,
-  inverted: false,
+inverted.editor.overrides[booleanOverrideKey(boolean.id, false)] = {
+  priority: 1,
+  visibility: { [text.id]: false },
 };
 assert.equal(
   resolveStructureOptions(inverted, {
@@ -266,7 +274,10 @@ const retained = reconcileVariantLayers({ ...authored, elements: [text] });
 assert.deepEqual(retained.editor?.overrides[property.options[1].id].order, [
   text.id,
 ]);
-assert.deepEqual(retained.editor?.visibilityBindings, {});
+assert.deepEqual(
+  retained.editor?.overrides[booleanOverrideKey(boolean.id, false)].visibility,
+  {},
+);
 const added = createElement("bar");
 assert.deepEqual(
   reconcileVariantLayers({
@@ -428,7 +439,14 @@ const restoredOption = restoreEditorRemoval(
 assert.deepEqual(restoredOption.properties, [...editor.properties, subsequent]);
 assert.deepEqual(restoredOption.overrides, editor.overrides);
 const deletedBoolean = removeBooleanProperty(editor, boolean.id);
-assert.deepEqual(deletedBoolean.visibilityBindings, {});
+assert.equal(
+  Object.hasOwn(
+    deletedBoolean.overrides,
+    booleanOverrideKey(boolean.id, false),
+  ),
+  false,
+  "Removing a Boolean drops its differences.",
+);
 const restoredBoolean = restoreEditorRemoval(
   {
     ...deletedBoolean,
@@ -437,15 +455,18 @@ const restoredBoolean = restoreEditorRemoval(
   editor,
   deletedBoolean,
 );
-assert.deepEqual(restoredBoolean.visibilityBindings, editor.visibilityBindings);
+assert.deepEqual(restoredBoolean.overrides, editor.overrides);
 assert.deepEqual(restoredBoolean.visibility, { [text.id]: false });
 assert.throws(
   () =>
     restoreEditorRemoval(
       {
         ...deletedBoolean,
-        visibilityBindings: {
-          [icon.id]: { propertyId: subsequent.id, inverted: true },
+        overrides: {
+          ...deletedBoolean.overrides,
+          [booleanOverrideKey(boolean.id, false)]: {
+            visibility: { [text.id]: false },
+          },
         },
       },
       editor,
@@ -689,6 +710,236 @@ assert.equal(
   false,
   "All-target rules do not require destructive selection cleanup.",
 );
+
+// Legacy Boolean bindings migrate to priority-1 Boolean differences that
+// give the same result as the old "variant AND Boolean" visibility rule.
+{
+  const second = createElement("text");
+  const has = createBooleanProperty("Has second item");
+  const position = createVariantProperty(
+    "Arrangement",
+    { [crypto.randomUUID()]: crypto.randomUUID() },
+    [
+      { name: "A", classification: { [category]: crypto.randomUUID() } },
+      { name: "B", classification: { [category]: crypto.randomUUID() } },
+      { name: "C", classification: { [category]: crypto.randomUUID() } },
+    ],
+  );
+  const legacy = {
+    ...emptyStructureEditor(),
+    properties: [position, has],
+    overrides: {
+      [position.options[1].id]: { visibility: { [second.id]: true } },
+      [position.options[2].id]: { visibility: { [second.id]: false } },
+    },
+    visibilityBindings: {
+      [second.id]: { propertyId: has.id, inverted: false },
+    },
+  };
+  const migrated = migrateEditorVisibilityBindings(legacy);
+  assert.equal("visibilityBindings" in migrated, false);
+  assert.deepEqual(migrated.overrides[booleanOverrideKey(has.id, false)], {
+    priority: 1,
+    visibility: { [second.id]: false },
+  });
+  const subject = { ...structure, elements: [text, second], editor: migrated };
+  for (const option of position.options)
+    for (const value of [true, false]) {
+      const variantShows = option.id !== position.options[2].id;
+      const resolved = resolveStructureOptions(subject, {
+        ...EMPTY_STRUCTURE_PREVIEW,
+        options: { [position.id]: option.id },
+        booleans: { [has.id]: value },
+      });
+      assert.deepEqual(resolved.issues, []);
+      assert.equal(
+        resolved.visibility[second.id] !== false,
+        variantShows && value,
+        `${option.name} with the Boolean ${value} matches the legacy result.`,
+      );
+    }
+  const nested = migrateEditorVisibilityBindings({
+    ...emptyStructureEditor(),
+    layouts: {
+      "/list": {
+        visibilityBindings: {
+          [second.id]: { propertyId: has.id, inverted: true },
+        },
+      },
+    },
+  } as never);
+  assert.deepEqual(nested.layouts?.["/list"], {
+    overrides: {
+      [booleanOverrideKey(has.id, true)]: {
+        priority: 1,
+        visibility: { [second.id]: false },
+      },
+    },
+  });
+
+  // Overlapping differences: priority wins, then an equal tie is reported
+  // and the later property is used.
+  const tie: typeof structure = {
+    ...subject,
+    editor: {
+      ...emptyStructureEditor(),
+      properties: [position, has],
+      overrides: {
+        [position.options[1].id]: { visibility: { [second.id]: false } },
+        [booleanOverrideKey(has.id, true)]: {
+          visibility: { [second.id]: true },
+        },
+      },
+    },
+  };
+  const tied = resolveStructureOptions(tie, {
+    ...EMPTY_STRUCTURE_PREVIEW,
+    options: { [position.id]: position.options[1].id },
+  });
+  assert.equal(tied.issues.length, 1, "An equal-priority overlap is reported.");
+  assert.equal(tied.visibility[second.id], true, "The later property wins.");
+  tie.editor!.overrides[position.options[1].id] = {
+    priority: 2,
+    visibility: { [second.id]: false },
+  };
+  const ranked = resolveStructureOptions(tie, {
+    ...EMPTY_STRUCTURE_PREVIEW,
+    options: { [position.id]: position.options[1].id },
+  });
+  assert.deepEqual(ranked.issues, []);
+  assert.equal(
+    ranked.visibility[second.id],
+    false,
+    "Higher priority beats property order.",
+  );
+
+  // Boolean edits route to the Boolean value's differences.
+  const on = activeVariant(
+    { ...subject, editor: migrated },
+    has.id,
+    {},
+    { [has.id]: false },
+  );
+  assert.equal(on?.option?.id, booleanOverrideKey(has.id, false));
+  assert.equal(
+    on?.isDefault,
+    false,
+    "A non-default value edits its own differences.",
+  );
+  const atDefault = activeVariant(
+    { ...subject, editor: migrated },
+    has.id,
+    {},
+    {},
+  );
+  assert.equal(
+    atDefault?.isDefault,
+    true,
+    "The default value without differences edits the base.",
+  );
+}
+{
+  // Local rules (step 2c): visibility settles first, then a rule picks layout.
+  const label = createElement("text");
+  const glyph = createElement("workflowIcon");
+  const hideLabel = createBooleanProperty("Hide label");
+  const hideIcon = createBooleanProperty("Hide icon");
+  const padding = createVariantProperty(
+    "Padding",
+    { [crypto.randomUUID()]: crypto.randomUUID() },
+    [
+      { name: "Text", classification: { [category]: crypto.randomUUID() } },
+      { name: "Uniform", classification: { [category]: crypto.randomUUID() } },
+    ],
+  );
+  const uniform = padding.options[1].id;
+  const ruled = {
+    ...createStructure("Rules"),
+    elements: [label, glyph],
+    editor: {
+      ...emptyStructureEditor(),
+      properties: [hideLabel, hideIcon, padding],
+      overrides: {
+        [booleanOverrideKey(hideLabel.id, true)]: {
+          visibility: { [label.id]: false },
+        },
+        [booleanOverrideKey(hideIcon.id, true)]: {
+          visibility: { [glyph.id]: false },
+        },
+        [uniform]: { elements: { [glyph.id]: { ...glyph, glyph: "Add" } } },
+      },
+      rules: [
+        {
+          id: "icon-only",
+          kind: "use-option" as const,
+          when: [
+            { kind: "element" as const, childId: label.id, visible: false },
+          ],
+          use: { propertyId: padding.id, optionId: uniform },
+          reason: "Icon-only buttons use uniform padding",
+        },
+        {
+          id: "not-empty",
+          kind: "not-allowed" as const,
+          when: [
+            { kind: "element" as const, childId: label.id, visible: false },
+            { kind: "element" as const, childId: glyph.id, visible: false },
+          ],
+          reason: "Icon and label can't both be hidden",
+        },
+      ],
+    },
+  };
+  const ids = (value: ReturnType<typeof resolveStructureOptions>) =>
+    value.structure.elements?.map((item) =>
+      item.kind !== "structureReference" && item.glyph === "Add"
+        ? "uniform"
+        : item.id,
+    );
+  const shown = resolveStructureOptions(ruled);
+  assert.deepEqual(shown.appliedRules, []);
+  assert.deepEqual(ids(shown), [label.id, glyph.id]);
+  const iconOnly = resolveStructureOptions(ruled, {
+    ...EMPTY_STRUCTURE_PREVIEW,
+    booleans: { [hideLabel.id]: true },
+  });
+  assert.deepEqual(iconOnly.issues, []);
+  assert.deepEqual(iconOnly.appliedRules, ["icon-only"]);
+  assert.deepEqual(
+    ids(iconOnly),
+    ["uniform"],
+    "Hiding the label picks Uniform.",
+  );
+  assert.deepEqual(
+    resolveStructureOptions(ruled, {
+      ...EMPTY_STRUCTURE_PREVIEW,
+      booleans: { [hideLabel.id]: true },
+      options: { [padding.id]: padding.defaultOptionId },
+    }).appliedRules,
+    [],
+    "An explicit choice beats the Structure rule.",
+  );
+  const empty = resolveStructureOptions(ruled, {
+    ...EMPTY_STRUCTURE_PREVIEW,
+    booleans: { [hideLabel.id]: true, [hideIcon.id]: true },
+  });
+  assert.ok(
+    empty.issues.includes("Not allowed: Icon and label can't both be hidden"),
+  );
+  assert.ok(empty.appliedRules.includes("not-empty"));
+  const broken = structuredClone(ruled);
+  broken.editor.rules[0].use = { propertyId: padding.id, optionId: "gone" };
+  assert.ok(
+    structureVariantIssues(broken).some((issue) =>
+      issue.includes("picks an unavailable option"),
+    ),
+  );
+  assert.deepEqual(
+    normalizeStructureEditorAfterReset({ rules: ruled.editor.rules })?.rules,
+    ruled.editor.rules,
+    "Reset keeps a rules-only editor.",
+  );
+}
 console.log(
   "Structure variants, Registry edits, scoped Undo, layer operations, and migration passed.",
 );

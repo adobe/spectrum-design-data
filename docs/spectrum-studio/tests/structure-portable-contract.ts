@@ -10,6 +10,7 @@ import {
 import { configuredStructure } from "../src/features/structures/configuration";
 import {
   EMPTY_STRUCTURE_PREVIEW,
+  booleanOverrideKey,
   emptyStructureEditor,
 } from "../src/features/structures/variants";
 import {
@@ -257,10 +258,11 @@ root.editor = {
   properties: [local, visible],
   layouts: {
     [`/${first.id}`]: {
-      visibilityBindings: {
-        [icon.id]: { propertyId: visible.id, inverted: true },
-      },
       overrides: {
+        [booleanOverrideKey(visible.id, true)]: {
+          priority: 1,
+          visibility: { [icon.id]: false },
+        },
         [local.options[1].id]: {
           slots: { paddingTop: null },
           order: [slot.id, icon.id],

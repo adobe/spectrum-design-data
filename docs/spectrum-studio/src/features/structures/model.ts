@@ -36,7 +36,11 @@ import {
 } from "./children";
 import { typographyReferenceCoordinates } from "../tokens/primitiveIdentity";
 import type { TypographyDocument } from "../typography/model";
-import { structureVariantIssues, type StructureEditorData } from "./variants";
+import {
+  migrateEditorVisibilityBindings,
+  structureVariantIssues,
+  type StructureEditorData,
+} from "./variants";
 import { classificationIssues } from "../option-groups/model";
 import {
   configurationSources,
@@ -358,7 +362,8 @@ function isStructureEditorData(value: unknown): value is StructureEditorData {
     ]) ||
     !Array.isArray(value.properties) ||
     !record(value.visibility) ||
-    !record(value.visibilityBindings) ||
+    (value.visibilityBindings !== undefined &&
+      !record(value.visibilityBindings)) ||
     !record(value.overrides)
   )
     return false;
@@ -387,7 +392,6 @@ function isStructureEditorData(value: unknown): value is StructureEditorData {
           ]) &&
           isStructureEditorData({
             visibility: {},
-            visibilityBindings: {},
             overrides: {},
             ...configuration,
             properties: value.properties,
@@ -420,7 +424,8 @@ function isStructureEditorData(value: unknown): value is StructureEditorData {
   )
     return false;
   if (
-    !Object.values(value.visibilityBindings).every(
+    value.visibilityBindings !== undefined &&
+    !Object.values(value.visibilityBindings as Record<string, unknown>).every(
       (binding) =>
         record(binding) &&
         fields(binding, ["propertyId", "inverted"]) &&
@@ -481,7 +486,12 @@ function isStructureEditorData(value: unknown): value is StructureEditorData {
         "order",
         "visibility",
         "elements",
+        "priority",
       ]) ||
+      (override.priority !== undefined &&
+        (typeof override.priority !== "number" ||
+          !Number.isInteger(override.priority) ||
+          override.priority < 0)) ||
       !sizes(override.sizes)
     )
       return false;
@@ -1024,7 +1034,13 @@ export function upgradeStructuresDocument(input: unknown): StructuresDocument {
               },
             }
           : source;
-      return assignStructure(normalized, {
+      const migrated = normalized.editor
+        ? {
+            ...normalized,
+            editor: migrateEditorVisibilityBindings(normalized.editor),
+          }
+        : normalized;
+      return assignStructure(migrated, {
         direction: structureSelection(source, "direction") ?? {
           value: { kind: "term", termId: terms.horizontal },
         },

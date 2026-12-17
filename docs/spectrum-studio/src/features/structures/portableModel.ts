@@ -49,6 +49,7 @@ export type StructureEffect =
   | { kind: "size"; bindingId: string; termId: string }
   | { kind: "order"; elementIds: string[] }
   | { kind: "visibility"; elementId: string; visible: boolean }
+  /** Legacy: read and migrated into a Boolean difference, never written. */
   | {
       kind: "visibilityBinding";
       elementId: string;
@@ -65,7 +66,10 @@ export type StructureEffect =
 
 export interface StructureConfiguration {
   target: StructureTarget;
+  /** A variant value id, or "true"/"false" for a Boolean option. */
   when?: StructureCondition;
+  /** Higher priority wins when conditional differences overlap. */
+  priority?: number;
   effect: StructureEffect;
 }
 

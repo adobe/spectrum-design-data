@@ -1,6 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
-import type { VariantOption, VariantProperty } from "../option-groups/model";
+import type { VariantOption } from "../option-groups/model";
 import {
+  booleanOverrideKey,
+  isOverrideKey,
   structureEditor,
   resolveStructureOptions,
   type StructureEditorData,
@@ -68,6 +70,7 @@ export function planLayerInsertion(
     structure,
     preview?.activePropertyId ?? null,
     preview?.options ?? {},
+    preview?.booleans ?? {},
   );
   const order =
     active.option && !active.isDefault
@@ -111,11 +114,21 @@ export function activeVariant(
   structure: Structure,
   propertyId: string | null,
   selections: Record<string, string>,
+  booleans: Record<string, boolean> = {},
 ) {
-  const property = structureEditor(structure).properties.find(
-    (item): item is VariantProperty =>
-      item.kind === "variant" && item.id === propertyId,
-  );
+  const editor = structureEditor(structure);
+  const selected = editor.properties.find((item) => item.id === propertyId);
+  if (selected?.kind === "boolean") {
+    const value = booleans[selected.id] ?? selected.defaultValue;
+    const id = booleanOverrideKey(selected.id, value);
+    return {
+      property: selected,
+      option: { id, name: value ? "On" : "Off" },
+      // The default value edits the base unless it already has differences.
+      isDefault: value === selected.defaultValue && !editor.overrides[id],
+    };
+  }
+  const property = selected?.kind === "variant" ? selected : undefined;
   const option = property?.options.find(
     (item) => item.id === (selections[property.id] ?? property.defaultOptionId),
   );
@@ -131,16 +144,7 @@ export function updateOptionOverrides(
   optionId: string,
   patch: StructureOptionOverrides,
 ): StructureEditorData {
-  const property = editor.properties.find(
-    (item) =>
-      item.kind === "variant" &&
-      item.options.some((option) => option.id === optionId),
-  );
-  if (
-    !property ||
-    property.kind !== "variant" ||
-    property.defaultOptionId === optionId
-  )
+  if (!isOverrideKey(editor, optionId))
     throw new Error("Choose a non-default option before saving differences.");
   return { ...editor, overrides: { ...editor.overrides, [optionId]: patch } };
 }
@@ -338,26 +342,26 @@ export function removeBooleanProperty(
     )
   )
     throw new Error("The boolean property is unavailable.");
+  const keys = new Set([
+    booleanOverrideKey(propertyId, true),
+    booleanOverrideKey(propertyId, false),
+  ]);
+  const withoutKeys = <T>(entries: { [key: string]: T }) =>
+    Object.fromEntries(
+      Object.entries(entries).filter(([key]) => !keys.has(key)),
+    );
   return {
     ...editor,
     properties: editor.properties.filter((item) => item.id !== propertyId),
-    visibilityBindings: Object.fromEntries(
-      Object.entries(editor.visibilityBindings).filter(
-        ([, binding]) => binding.propertyId !== propertyId,
-      ),
-    ),
+    overrides: withoutKeys(editor.overrides),
     ...(editor.layouts && {
       layouts: Object.fromEntries(
         Object.entries(editor.layouts).map(([path, configuration]) => [
           path,
           {
             ...configuration,
-            ...(configuration.visibilityBindings && {
-              visibilityBindings: Object.fromEntries(
-                Object.entries(configuration.visibilityBindings).filter(
-                  ([, binding]) => binding.propertyId !== propertyId,
-                ),
-              ),
+            ...(configuration.overrides && {
+              overrides: withoutKeys(configuration.overrides),
             }),
           },
         ]),
@@ -386,30 +390,24 @@ export function restoreEditorRemoval(
       {
         properties: [],
         visibility: {},
-        visibilityBindings: {},
         overrides: {},
         ...next.layouts[path],
       },
       {
         properties: [],
         visibility: {},
-        visibilityBindings: {},
         overrides: {},
         ...configuration,
       },
       {
         properties: [],
         visibility: {},
-        visibilityBindings: {},
         overrides: {},
         ...remaining,
       },
     );
     next.layouts[path] = {
       ...next.layouts[path],
-      ...(configuration.visibilityBindings && {
-        visibilityBindings: restored.visibilityBindings,
-      }),
       ...(configuration.overrides && { overrides: restored.overrides }),
       ...(restored.semanticIdentities && {
         semanticIdentities: restored.semanticIdentities,
@@ -440,18 +438,13 @@ export function restoreEditorRemoval(
       }
     }
   }
-  for (const key of ["visibilityBindings", "overrides"] as const) {
-    for (const id of Object.keys(before[key])) {
-      if (Object.hasOwn(after[key], id)) continue;
-      if (Object.hasOwn(next[key], id))
-        throw new Error(
-          "A later edit changed this binding or option. Undo cannot overwrite it.",
-        );
-    }
+  for (const id of Object.keys(before.overrides)) {
+    if (Object.hasOwn(after.overrides, id)) continue;
+    if (Object.hasOwn(next.overrides, id))
+      throw new Error(
+        "A later edit changed this option. Undo cannot overwrite it.",
+      );
   }
-  for (const [id, binding] of Object.entries(before.visibilityBindings))
-    if (!Object.hasOwn(after.visibilityBindings, id))
-      next.visibilityBindings[id] = structuredClone(binding);
   for (const [id, override] of Object.entries(before.overrides))
     if (!Object.hasOwn(after.overrides, id)) {
       next.overrides[id] = structuredClone(override);

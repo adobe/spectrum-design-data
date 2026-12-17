@@ -205,7 +205,6 @@ legacyBase.elements = [];
 legacyBase.editor = {
   ...legacyBase.editor!,
   visibility: {},
-  visibilityBindings: {},
   overrides: Object.fromEntries(
     Object.entries(legacyBase.editor!.overrides).map(([id, override]) => [
       id,

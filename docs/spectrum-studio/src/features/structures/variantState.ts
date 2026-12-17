@@ -76,7 +76,6 @@ export const updateStructureEditorAtom = atom(
       input.editor &&
       !editor.properties.length &&
       !Object.keys(editor.visibility).length &&
-      !Object.keys(editor.visibilityBindings).length &&
       !Object.keys(editor.overrides).length &&
       !Object.keys(editor.layouts ?? {}).length &&
       !Object.keys(editor.sizes ?? {}).length

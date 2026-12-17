@@ -7,6 +7,7 @@ import {
   withLayoutConfiguration,
 } from "./configuration";
 import {
+  isOverrideKey,
   structureEditor,
   optionSlotChanges,
   type StructureOptionOverrides,
@@ -47,16 +48,7 @@ export const editStructureOptionBindingsAtom = atom(
     if (!owner || !source)
       throw new Error("The selected owned layout is unavailable.");
     const editor = structureEditor(owner);
-    const property = editor.properties.find(
-      (property) =>
-        property.kind === "variant" &&
-        property.options.some((option) => option.id === input.valueId),
-    );
-    if (
-      !property ||
-      property.kind !== "variant" ||
-      property.defaultOptionId === input.valueId
-    )
+    if (!isOverrideKey(editor, input.valueId))
       throw new Error(
         "Select an available nondefault option before saving differences.",
       );

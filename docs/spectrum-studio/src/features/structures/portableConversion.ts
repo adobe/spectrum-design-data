@@ -9,7 +9,9 @@ import {
 } from "./model";
 import { isLeaf } from "./children";
 import {
+  booleanOverrideKey,
   emptyStructureEditor,
+  parseBooleanOverrideKey,
   structureVariantIssues,
   type StructureLayoutConfiguration,
   type StructureOptionOverrides,
@@ -193,6 +195,11 @@ export function toPortableStructures(
           : [],
       ),
     );
+    const booleanIds = new Set(
+      (structure.editor?.properties ?? []).flatMap((property) =>
+        property.kind === "boolean" ? [property.id] : [],
+      ),
+    );
     const collect = (
       scope: StructureLayoutConfiguration,
       target: StructureTarget,
@@ -202,8 +209,14 @@ export function toPortableStructures(
       const add = (
         effect: StructureConfiguration["effect"],
         when?: StructureCondition,
+        priority?: number,
       ) => {
-        configuration.push({ target, ...(when && { when }), effect });
+        configuration.push({
+          target,
+          ...(when && { when }),
+          ...(priority && { priority }),
+          effect,
+        });
       };
       for (const [slot, termId] of Object.entries(sizes))
         add({
@@ -216,17 +229,13 @@ export function toPortableStructures(
         });
       for (const [elementId, visible] of Object.entries(scope.visibility ?? {}))
         add({ kind: "visibility", elementId, visible });
-      for (const [elementId, binding] of Object.entries(
-        scope.visibilityBindings ?? {},
-      ))
-        add({
-          kind: "visibilityBinding",
-          elementId,
-          optionId: binding.propertyId,
-          inverted: binding.inverted,
-        });
       for (const [valueId, override] of Object.entries(scope.overrides ?? {})) {
-        const optionId = optionIds.get(valueId);
+        const boolean = parseBooleanOverrideKey(valueId);
+        const optionId = boolean
+          ? booleanIds.has(boolean.propertyId)
+            ? boolean.propertyId
+            : undefined
+          : optionIds.get(valueId);
         if (!optionId) {
           issues.push({
             structureId: structure.conceptId,
@@ -234,7 +243,11 @@ export function toPortableStructures(
           });
           continue;
         }
-        const when = { optionId, valueId };
+        const when = {
+          optionId,
+          valueId: boolean ? String(boolean.value) : valueId,
+        };
+        const priority = override.priority;
         for (const [slot, selection] of Object.entries(override.slots ?? {}))
           add(
             {
@@ -246,6 +259,7 @@ export function toPortableStructures(
               selection,
             },
             when,
+            priority,
           );
         for (const [slot, termId] of Object.entries(override.sizes ?? {}))
           add(
@@ -258,13 +272,14 @@ export function toPortableStructures(
               termId,
             },
             when,
+            priority,
           );
         if (override.order)
-          add({ kind: "order", elementIds: override.order }, when);
+          add({ kind: "order", elementIds: override.order }, when, priority);
         for (const [elementId, visible] of Object.entries(
           override.visibility ?? {},
         ))
-          add({ kind: "visibility", elementId, visible }, when);
+          add({ kind: "visibility", elementId, visible }, when, priority);
         for (const [elementId, element] of Object.entries(
           override.elements ?? {},
         )) {
@@ -294,6 +309,7 @@ export function toPortableStructures(
               ],
             },
             when,
+            priority,
           );
           examples.push({
             target,
@@ -465,22 +481,30 @@ export function fromPortableStructures(
     owner: Structure,
     scope: StructureLayoutConfiguration,
     when: StructureCondition,
+    priority?: number,
   ) => {
-    if (
-      !owner.editor!.properties.some(
-        (property) =>
-          property.kind === "variant" &&
-          property.id === when.optionId &&
-          property.options.some((option) => option.id === when.valueId),
-      )
-    ) {
+    const property = owner.editor!.properties.find(
+      (property) => property.id === when.optionId,
+    );
+    const key =
+      property?.kind === "boolean"
+        ? when.valueId === "true" || when.valueId === "false"
+          ? booleanOverrideKey(property.id, when.valueId === "true")
+          : undefined
+        : property?.options.some((option) => option.id === when.valueId)
+          ? when.valueId
+          : undefined;
+    if (!key) {
       issues.push({
         structureId: owner.conceptId,
         message: "Configuration references an unavailable option value.",
       });
       return;
     }
-    return ((scope.overrides ??= {})[when.valueId] ??= {});
+    const override = ((scope.overrides ??= {})[key] ??= {});
+    if (priority && priority > (override.priority ?? 0))
+      override.priority = priority;
+    return override;
   };
   for (const definition of document.structures) {
     for (const entry of definition.configuration) {
@@ -494,9 +518,24 @@ export function fromPortableStructures(
       const found = scopeAt(entry.target);
       if (!found) continue;
       const { owner, source, scope } = found;
-      const override = entry.when && overrideAt(owner, scope, entry.when);
-      if (entry.when && !override) continue;
       const effect = entry.effect;
+      // Legacy Boolean bindings become a priority 1 "hide when off" difference.
+      const legacy =
+        effect.kind === "visibilityBinding" && !entry.when
+          ? {
+              optionId: effect.optionId,
+              valueId: String(effect.inverted),
+            }
+          : undefined;
+      const override =
+        (entry.when || legacy) &&
+        overrideAt(
+          owner,
+          scope,
+          (entry.when ?? legacy)!,
+          legacy ? 1 : entry.priority,
+        );
+      if ((entry.when || legacy) && !override) continue;
       if (
         "elementId" in effect &&
         !source.elements?.some((child) => child.id === effect.elementId)
@@ -541,7 +580,7 @@ export function fromPortableStructures(
         const destination = override ?? scope;
         (destination.visibility ??= {})[effect.elementId] = effect.visible;
       } else if (effect.kind === "visibilityBinding") {
-        if (entry.when) {
+        if (entry.when || !override) {
           issues.push({
             structureId: owner.conceptId,
             message:
@@ -549,10 +588,7 @@ export function fromPortableStructures(
           });
           continue;
         }
-        (scope.visibilityBindings ??= {})[effect.elementId] = {
-          propertyId: effect.optionId,
-          inverted: effect.inverted,
-        };
+        (override.visibility ??= {})[effect.elementId] = false;
       } else if (effect.kind === "order") {
         const children = source.elements ?? [];
         if (
@@ -646,7 +682,6 @@ export function fromPortableStructures(
       !editor.properties.length &&
       !Object.keys(editor.overrides).length &&
       !Object.keys(editor.visibility).length &&
-      !Object.keys(editor.visibilityBindings).length &&
       !Object.keys(editor.sizes ?? {}).length &&
       !Object.keys(editor.layouts ?? {}).length &&
       editor.semanticIdentities === undefined

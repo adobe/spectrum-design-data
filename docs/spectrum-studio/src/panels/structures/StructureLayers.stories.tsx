@@ -10,6 +10,7 @@ import {
   type Structure,
 } from "../../features/structures/model";
 import {
+  booleanOverrideKey,
   emptyStructureEditor,
   reconcileVariantLayers,
   resolveStructureOptions,
@@ -35,9 +36,13 @@ function LayersHarness({
       editor: {
         ...emptyStructureEditor(),
         properties: [boolean],
-        visibilityBindings: empty
+        overrides: empty
           ? {}
-          : { [icon.id]: { propertyId: boolean.id, inverted: false } },
+          : {
+              [booleanOverrideKey(boolean.id, false)]: {
+                visibility: { [icon.id]: false },
+              },
+            },
       },
     };
   });

@@ -2,9 +2,10 @@
 import { DesignProperties } from "../design/DesignProperties";
 import type { TaxonomyDocument } from "../../features/taxonomy/model";
 import type { Store } from "../../features/notifications/impact";
-import type {
-  StructureEditorData,
-  StructurePreviewState,
+import {
+  parseBooleanOverrideKey,
+  type StructureEditorData,
+  type StructurePreviewState,
 } from "../../features/structures/variants";
 import {
   duplicateVariantOption,
@@ -38,14 +39,18 @@ export function StructureProperties(props: StructurePropertiesProps) {
         removeBooleanProperty,
         removeVariantOption,
       }}
+      booleansTargetEdits
       isBooleanUsed={(id) =>
         [
-          ...Object.values(props.editor.visibilityBindings),
-          ...Object.values(props.editor.layouts ?? {}).flatMap(
-            (configuration) =>
-              Object.values(configuration.visibilityBindings ?? {}),
+          props.editor.overrides,
+          ...Object.values(props.editor.layouts ?? {}).map(
+            (configuration) => configuration.overrides ?? {},
           ),
-        ].some((binding) => binding.propertyId === id)
+        ].some((overrides) =>
+          Object.keys(overrides).some(
+            (key) => parseBooleanOverrideKey(key)?.propertyId === id,
+          ),
+        )
       }
     />
   );

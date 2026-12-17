@@ -108,13 +108,25 @@ export function portableStructureIssues(
         const option = structure.options.find(
           (option) => option.id === when.optionId,
         );
+        const isBooleanValue =
+          option?.kind === "boolean" &&
+          (when.valueId === "true" || when.valueId === "false");
         if (
-          option?.kind !== "variant" ||
-          !option.values.some((value) => value.id === when.valueId) ||
-          option.defaultOptionId === when.valueId
+          !isBooleanValue &&
+          (option?.kind !== "variant" ||
+            !option.values.some((value) => value.id === when.valueId) ||
+            option.defaultOptionId === when.valueId)
         )
-          issue("Differences need an available nondefault option value.");
+          issue(
+            "Differences need an available nondefault option value or a Boolean value.",
+          );
       }
+      if (
+        configuration.priority !== undefined &&
+        (!Number.isInteger(configuration.priority) ||
+          configuration.priority < 0)
+      )
+        issue("Priority must be a whole number of zero or more.");
       if (effect.kind === "elementFields") {
         if (
           !Array.isArray(effect.fields.bindings) ||

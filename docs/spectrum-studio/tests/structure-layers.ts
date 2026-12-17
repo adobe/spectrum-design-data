@@ -20,7 +20,10 @@ import {
   structureCandidates,
   topLevelStructures,
 } from "../src/features/structures/children";
-import { structureEditor } from "../src/features/structures/variants";
+import {
+  booleanOverrideKey,
+  structureEditor,
+} from "../src/features/structures/variants";
 import { createStore } from "jotai";
 import { primitiveReferencesAtom } from "../src/features/tokens/primitiveReferenceState";
 import { resolveComposition } from "../src/features/structures/composition";
@@ -137,9 +140,12 @@ const source = structuredClone(content.layout!);
 source.editor = {
   ...structureEditor(source),
   properties: [...structureEditor(source).properties, boolean],
-  visibilityBindings: {
-    ...structureEditor(source).visibilityBindings,
-    [source.elements![0].id]: { propertyId: boolean.id, inverted: false },
+  overrides: {
+    ...structureEditor(source).overrides,
+    [booleanOverrideKey(boolean.id, false)]: {
+      priority: 1,
+      visibility: { [source.elements![0].id]: false },
+    },
   },
 };
 const testCatalog = catalog.map((structure) =>

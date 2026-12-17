@@ -9,6 +9,7 @@ import {
   type OptionProperty,
 } from "../src/features/option-groups/model";
 import {
+  booleanOverrideKey,
   emptyStructureEditor,
   type StructureEditorData,
 } from "../src/features/structures/variants";
@@ -96,8 +97,11 @@ function harness(
   const editor: StructureEditorData = {
     ...emptyStructureEditor(),
     properties: [variant, boolean],
-    visibilityBindings: {
-      icon: { propertyId: boolean.id, inverted: false },
+    overrides: {
+      [booleanOverrideKey(boolean.id, false)]: {
+        priority: 1,
+        visibility: { icon: false },
+      },
     },
   };
   const changes: StructureEditorData[] = [];
@@ -163,7 +167,7 @@ assert.equal(protectedOption.errors.length, 0);
 const removedBoolean = harness(boolean);
 removedBoolean.action("delete");
 assert.deepEqual(removedBoolean.changes[0].properties, [variant]);
-assert.deepEqual(removedBoolean.changes[0].visibilityBindings, {});
+assert.deepEqual(removedBoolean.changes[0].overrides, {});
 assert.deepEqual(removedBoolean.selections, []);
 
 const rejected = harness(variant, 1, false);

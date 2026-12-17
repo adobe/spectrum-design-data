@@ -245,7 +245,6 @@ legacyVertical.editor = {
   ...densityConfiguration,
   properties: [density],
   visibility: {},
-  visibilityBindings: {},
   overrides: {
     [density.options[1].id]:
       densityConfiguration.overrides![density.options[1].id],

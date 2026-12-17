@@ -5,14 +5,8 @@ import {
   IconContext,
   type IconContextValue,
   Button,
-  Checkbox,
   DialogTrigger,
-  PickerItem,
-  Popover,
   Text,
-  TextField,
-  Tooltip,
-  TooltipTrigger,
   TreeView,
   TreeViewItem,
   TreeViewItemContent,
@@ -21,24 +15,16 @@ import {
   ButtonGroup,
   Dialog as SpectrumDialog,
 } from "@react-spectrum/s2";
-import { Dialog, useContextProps, useDragAndDrop } from "react-aria-components";
+import { useContextProps, useDragAndDrop } from "react-aria-components";
 import Delete from "@react-spectrum/s2/icons/Delete";
 import Visibility from "@react-spectrum/s2/icons/Visibility";
 import VisibilityOff from "@react-spectrum/s2/icons/VisibilityOff";
 import { useEffect, useRef, useState } from "react";
-import { PropertyBindingIcon } from "../../assets/svgs/PropertyBindingIcon";
 import { CategoryIcon } from "../../components/CategoryIcon";
-import { Picker } from "../../components/fields/Picker";
-import { popoverDialogStyles } from "../../components/popoverLayout";
-import { createBooleanProperty } from "../../features/option-groups/model";
 import { isLeaf } from "../../features/structures/children";
 import { elementLabel } from "../../features/structures/elements";
 import type { Structure } from "../../features/structures/model";
-import {
-  structureEditor,
-  type StructureEditorData,
-  type VisibilityBinding,
-} from "../../features/structures/variants";
+import { type StructureEditorData } from "../../features/structures/variants";
 import {
   activeVariant,
   reorderLayers,
@@ -52,7 +38,6 @@ import {
 } from "../../features/structures/layers";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { structurePreviewsAtom } from "../../features/structures/documentState";
-import { updateStructureEditorAtom } from "../../features/structures/variantState";
 import {
   editStructureLayersAtom,
   removeElementAtom,
@@ -60,7 +45,6 @@ import {
 } from "../../features/structures/elementState";
 import { variantEditScope } from "../../features/edit-session/editScope";
 import { useNotify } from "../../components/notifications/notificationContext";
-import { withLayoutConfiguration } from "../../features/structures/configuration";
 import "./StructureEditorPanel.css";
 
 interface StructureLayersProps {
@@ -81,17 +65,16 @@ interface StructureLayersProps {
 export function StructureLayers(props: StructureLayersProps) {
   const { structure, order, selectedId, isReadOnly, report } = props;
   const previews = useAtomValue(structurePreviewsAtom);
-  const updateEditor = useSetAtom(updateStructureEditorAtom);
   const editLayers = useSetAtom(editStructureLayersAtom);
   const notify = useNotify();
   const store = useStore();
   const layers = structureLayers(structure, props.catalog, previews);
-  const rootEditor = structureEditor(structure);
   const rootPreview = structureLayerPreview(structure, previews);
   const rootVariant = activeVariant(
     structure,
     rootPreview.activePropertyId,
     rootPreview.options,
+    rootPreview.booleans,
   );
   const expandedLayouts = (items: readonly StructureLayer[]): string[] =>
     items.flatMap((layer) =>
@@ -121,68 +104,15 @@ export function StructureLayers(props: StructureLayersProps) {
     const owner = layer.owner;
     const id = child.id;
     const isRootChild = owner.conceptId === structure.conceptId;
-    const ownerEditor = structureEditor(owner);
     const ownerPath = layer.path.slice(0, layer.path.lastIndexOf("/"));
-    const configuration = rootEditor.layouts?.[ownerPath];
     const ownerPreview = structureLayerPreview(owner, previews);
     const active = activeVariant(
       owner,
       ownerPreview.activePropertyId,
       ownerPreview.options,
+      ownerPreview.booleans,
     );
     const visible = layer.configuration.visibility[id] !== false;
-    const change = (editor: StructureEditorData) => {
-      if (isRootChild) props.onChange(editor);
-      else updateEditor({ structureId: owner.conceptId, editor });
-    };
-    const bindingEditor = isRootChild
-      ? ownerEditor
-      : {
-          ...ownerEditor,
-          properties: [...rootEditor.properties, ...ownerEditor.properties],
-          visibilityBindings: {
-            ...ownerEditor.visibilityBindings,
-            ...configuration?.visibilityBindings,
-          },
-        };
-    const changeBinding = (editor: StructureEditorData) => {
-      if (isRootChild) return change(editor);
-      const binding = editor.visibilityBindings[id];
-      const newProperty = editor.properties.find(
-        (property) =>
-          !bindingEditor.properties.some((item) => item.id === property.id),
-      );
-      const parentBinding =
-        !!binding &&
-        (rootEditor.properties.some(
-          (property) => property.id === binding.propertyId,
-        ) ||
-          newProperty?.id === binding.propertyId);
-      const localBindings = { ...ownerEditor.visibilityBindings };
-      const parentBindings = { ...configuration?.visibilityBindings };
-      delete localBindings[id];
-      delete parentBindings[id];
-      if (binding) {
-        if (parentBinding) parentBindings[id] = binding;
-        else localBindings[id] = binding;
-      }
-      const localEditor = { ...ownerEditor, visibilityBindings: localBindings };
-      if (!configuration && !parentBinding) return change(localEditor);
-      updateEditor({
-        structureId: structure.conceptId,
-        editor: withLayoutConfiguration(
-          {
-            ...rootEditor,
-            properties: newProperty
-              ? [...rootEditor.properties, newProperty]
-              : rootEditor.properties,
-          },
-          ownerPath,
-          { ...configuration, visibilityBindings: parentBindings },
-        ),
-        relatedEditors: [{ structureId: owner.conceptId, editor: localEditor }],
-      });
-    };
     const label = isLeaf(child)
       ? elementLabel(child)
       : (props.catalog.find((item) => item.conceptId === child.structureId)
@@ -237,13 +167,6 @@ export function StructureLayers(props: StructureLayersProps) {
               >
                 {visible ? <VisibilityOff /> : <Visibility />}
               </ActionButton>
-              <BooleanBindingButton
-                binding={bindingEditor.visibilityBindings[id]}
-                editor={bindingEditor}
-                onChange={changeBinding}
-                layerId={id}
-                report={report}
-              />
               <DeleteLayerButton
                 label={label}
                 needsConfirmation={hasCustomElementTargets(owner, id)}
@@ -329,6 +252,7 @@ export function StructureLayers(props: StructureLayersProps) {
                 owner,
                 ownerPreview.activePropertyId,
                 ownerPreview.options,
+                ownerPreview.booleans,
               ),
             ),
             edit: { order: nextOrder },
@@ -436,126 +360,5 @@ function DeleteLayerButton({
         )}
       </SpectrumDialog>
     </DialogTrigger>
-  );
-}
-
-function BooleanBindingButton({
-  binding,
-  editor,
-  layerId,
-  onChange,
-  report,
-}: {
-  binding?: VisibilityBinding;
-  editor: StructureEditorData;
-  layerId: string;
-  onChange: (editor: StructureEditorData) => void;
-  report: (error: unknown) => void;
-}) {
-  const [name, setName] = useState("");
-  const bind = (next: VisibilityBinding | null) => {
-    try {
-      const bindings = { ...editor.visibilityBindings };
-      if (next) bindings[layerId] = next;
-      else delete bindings[layerId];
-      const after = { ...editor, visibilityBindings: bindings };
-      onChange(after);
-      return after;
-    } catch (error) {
-      report(error);
-      return null;
-    }
-  };
-  return (
-    <TooltipTrigger>
-      <DialogTrigger>
-        <ActionButton
-          size="M"
-          isQuiet
-          aria-label="Bind to a show/hide option"
-          UNSAFE_className={binding ? "structureBoundProperty" : undefined}
-        >
-          <PropertyBindingIcon />
-        </ActionButton>
-        <Popover padding="none">
-          <Dialog
-            aria-label="Bind layer visibility"
-            className={popoverDialogStyles}
-          >
-            <Picker
-              size="S"
-              label="Boolean property"
-              selectedKey={binding?.propertyId ?? null}
-              onSelectionChange={(key) => {
-                if (key !== null)
-                  bind({
-                    propertyId: String(key),
-                    inverted: binding?.inverted ?? false,
-                  });
-              }}
-            >
-              {editor.properties
-                .filter((item) => item.kind === "boolean")
-                .map((property) => (
-                  <PickerItem key={property.id} id={property.id}>
-                    {property.name}
-                  </PickerItem>
-                ))}
-            </Picker>
-            <Checkbox
-              size="S"
-              isDisabled={!binding}
-              isSelected={binding?.inverted ?? false}
-              onChange={(inverted) => {
-                if (binding) bind({ ...binding, inverted });
-              }}
-            >
-              Invert visibility
-            </Checkbox>
-            <TextField
-              size="S"
-              label="New boolean name"
-              value={name}
-              onChange={setName}
-            />
-            <Button
-              size="S"
-              variant="secondary"
-              isDisabled={!name.trim()}
-              onPress={() => {
-                try {
-                  const property = createBooleanProperty(name);
-                  onChange({
-                    ...editor,
-                    properties: [...editor.properties, property],
-                    visibilityBindings: {
-                      ...editor.visibilityBindings,
-                      [layerId]: { propertyId: property.id, inverted: false },
-                    },
-                  });
-                  setName("");
-                } catch (error) {
-                  report(error);
-                }
-              }}
-            >
-              Create and bind
-            </Button>
-            {binding && (
-              <Button
-                size="S"
-                variant="secondary"
-                onPress={() => {
-                  bind(null);
-                }}
-              >
-                Unbind
-              </Button>
-            )}
-          </Dialog>
-        </Popover>
-      </DialogTrigger>
-      <Tooltip>Bind to a show/hide option</Tooltip>
-    </TooltipTrigger>
   );
 }

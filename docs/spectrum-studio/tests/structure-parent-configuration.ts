@@ -21,8 +21,10 @@ import {
   createLocalVariantProperty,
 } from "../src/features/option-groups/model";
 import {
+  booleanOverrideKey,
   emptyStructureEditor,
   EMPTY_STRUCTURE_PREVIEW,
+  parseBooleanOverrideKey,
 } from "../src/features/structures/variants";
 import {
   configuredStructure,
@@ -77,10 +79,11 @@ root.editor = {
   properties: [visible, variant, spacious],
   layouts: {
     [`/${first.id}`]: {
-      visibilityBindings: {
-        [visual.id]: { propertyId: visible.id, inverted: false },
-      },
       overrides: {
+        [booleanOverrideKey(visible.id, false)]: {
+          priority: 1,
+          visibility: { [visual.id]: false },
+        },
         [none.id]: { slots: { paddingTop: null, paddingBottom: null } },
         [spacious.options[1].id]: {
           slots: {
@@ -155,18 +158,21 @@ assert.match(
   /unavailable owned layout/,
 );
 const invalidBinding = structuredClone(root);
-invalidBinding.editor!.layouts![`/${first.id}`].visibilityBindings![
-  visual.id
-].propertyId = crypto.randomUUID();
+const invalidOverrides =
+  invalidBinding.editor!.layouts![`/${first.id}`].overrides!;
+invalidOverrides[booleanOverrideKey(crypto.randomUUID(), false)] =
+  invalidOverrides[booleanOverrideKey(visible.id, false)];
 assert.match(
   structureConfigurationIssues(invalidBinding, catalog).join(" "),
-  /unavailable boolean/,
+  /unavailable option/,
 );
 
 const removedBoolean = removeBooleanProperty(root.editor, visible.id);
-assert.deepEqual(
-  removedBoolean.layouts![`/${first.id}`].visibilityBindings,
-  {},
+assert.equal(
+  removedBoolean.layouts![`/${first.id}`].overrides?.[
+    booleanOverrideKey(visible.id, false)
+  ],
+  undefined,
 );
 assert.deepEqual(
   restoreEditorRemoval(removedBoolean, root.editor, removedBoolean),
@@ -227,8 +233,10 @@ assert.throws(
       ...updated,
       layouts: {
         [externalPath]: {
-          visibilityBindings: {
-            [visual.id]: { propertyId: visible.id, inverted: false },
+          overrides: {
+            [booleanOverrideKey(visible.id, false)]: {
+              visibility: { [visual.id]: false },
+            },
           },
         },
       },
@@ -289,7 +297,9 @@ const removed = store.set(removeElementAtom, {
   confirmed: true,
 });
 assert.deepEqual(
-  current().editor!.layouts![`/${first.id}`].visibilityBindings,
+  current().editor!.layouts![`/${first.id}`].overrides![
+    booleanOverrideKey(visible.id, false)
+  ].visibility,
   {},
 );
 assert.deepEqual(
@@ -344,21 +354,28 @@ const resetFixture = createDefaultSnapshot();
 const list = resetFixture.structures!.structures.find(
   (item) => item.name === "List-item",
 )!;
-const boundPath = Object.keys(list.editor!.layouts!).find(
-  (path) =>
-    Object.keys(list.editor!.layouts![path].visibilityBindings ?? {}).length,
+const boundPath = Object.keys(list.editor!.layouts!).find((path) =>
+  Object.keys(list.editor!.layouts![path].overrides ?? {}).some(
+    (key) =>
+      parseBooleanOverrideKey(key) &&
+      Object.keys(list.editor!.layouts![path].overrides![key].visibility ?? {})
+        .length,
+  ),
 )!;
-const boundChild = Object.keys(
-  list.editor!.layouts![boundPath].visibilityBindings!,
-)[0];
-list.editor!.layouts![boundPath].visibilityBindings![boundChild].inverted =
-  true;
+const boundKey = Object.keys(list.editor!.layouts![boundPath].overrides!).find(
+  (key) => parseBooleanOverrideKey(key),
+)!;
+const boundVisibility =
+  list.editor!.layouts![boundPath].overrides![boundKey].visibility!;
+const boundChild = Object.keys(boundVisibility)[0];
+const shippedVisible = boundVisibility[boundChild];
+boundVisibility[boundChild] = !shippedVisible;
 list.description = "Keep this unrelated edit.";
 const changes = compareAuthoring(createDefaultSnapshot(), resetFixture);
 assert.equal(
   changes.slots.filter((slot) => slot.changed).length,
   2,
-  "Changes counts the binding edit and the independent description edit.",
+  "Changes counts the Boolean difference edit and the independent description edit.",
 );
 const reset = prepareChangeReset(
   { ...resetFixture, attachments: {} },
@@ -371,11 +388,12 @@ const reset = prepareChangeReset(
         "editor",
         "layouts",
         boundPath,
-        "visibilityBindings",
+        "overrides",
+        boundKey,
+        "visibility",
         boundChild,
-        "inverted",
       ],
-      expected: true,
+      expected: !shippedVisible,
     },
   ]),
 );
@@ -383,9 +401,10 @@ const resetList = reset.structures!.structures.find(
   (item) => item.conceptId === list.conceptId,
 )!;
 assert.equal(
-  resetList.editor!.layouts![boundPath].visibilityBindings![boundChild]
-    .inverted,
-  false,
+  resetList.editor!.layouts![boundPath].overrides![boundKey].visibility![
+    boundChild
+  ],
+  shippedVisible,
 );
 assert.equal(resetList.description, list.description);
 console.log(

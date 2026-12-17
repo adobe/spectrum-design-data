@@ -6,6 +6,7 @@ import {
   AUTHORING_RECORD_VERSION,
   AUTHORING_STORAGE_KEY,
 } from "../../src/features/edit-session/storage";
+import { parseBooleanOverrideKey } from "../../src/features/structures/variants";
 
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
@@ -55,14 +56,17 @@ const list = catalog.find((item) => item.name === "List-item")!;
 const named = (name: string) => catalog.find((item) => item.name === name)!;
 const elementIds = Object.fromEntries(
   Object.entries(list.editor!.layouts!).flatMap(([, configuration]) =>
-    Object.entries(configuration.visibilityBindings ?? {}).map(
-      ([id, binding]) => [
-        list.editor!.properties.find(
-          (property) => property.id === binding.propertyId,
-        )!.name,
+    Object.entries(configuration.overrides ?? {}).flatMap(([key, override]) => {
+      const boolean = parseBooleanOverrideKey(key);
+      if (!boolean) return [];
+      const property = list.editor!.properties.find(
+        (item) => item.id === boolean.propertyId,
+      )!;
+      return Object.keys(override.visibility ?? {}).map((id) => [
+        property.name,
         id,
-      ],
-    ),
+      ]);
+    }),
   ),
 );
 

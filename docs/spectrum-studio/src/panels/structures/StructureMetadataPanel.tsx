@@ -46,6 +46,7 @@ export function StructureMetadataPanel({
     structure,
     preview.activePropertyId,
     preview.options,
+    preview.booleans,
   );
   const overrides =
     active.option && !active.isDefault
