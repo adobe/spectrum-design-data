@@ -14,6 +14,7 @@ import {
   explainToken,
   specimenKindOf,
 } from "../app/utils/tokenExplain.ts";
+import { buildTokenGraph, clampZoom } from "../app/utils/tokenGraphLayout.ts";
 import {
   colorGallery,
   compactModeLabel,
@@ -351,4 +352,30 @@ test("TP-4: visual galleries cover static ramps, foundation dimensions, and typo
     compactModeLabel(byName.get("component-m-regular").modes.desktop),
     "14px · regular",
   );
+});
+
+test("buildTokenGraph computes ancestors, descendants, component uses, and positive canvas bounds", () => {
+  const usage = JSON.parse(readFileSync("generated/usage.json", "utf8"));
+  const components = JSON.parse(
+    readFileSync("generated/components.json", "utf8"),
+  );
+  const componentNames = new Map(
+    components.map((component) => [component.name, component.displayName]),
+  );
+  const token = byName.get("accent-background-color-hover");
+  const graph = buildTokenGraph(
+    token,
+    byName,
+    usage,
+    componentNames,
+    "light",
+    new Set(),
+  );
+
+  assert.ok(graph.ancestors.length >= 1, "hover token resolves through ancestors");
+  assert.ok(graph.nodes.some((node) => node.kind === "token" && node.isSelected));
+  assert.ok(graph.edges.length >= graph.ancestors.length);
+  assert.ok(graph.width > 0 && graph.height > 0);
+  assert.equal(clampZoom(0.1), 0.5);
+  assert.equal(clampZoom(9), 2);
 });
