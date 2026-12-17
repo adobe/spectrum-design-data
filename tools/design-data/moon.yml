@@ -19,6 +19,16 @@ tasks:
       - "test/**/*.test.js"
       - "ava.config.js"
       - "package.json"
+      - "capabilities.json"
+      - "scripts/**/*.js"
+      - "/sdk/cli/src/main.rs"
+      - "/sdk/wasm/src/*.rs"
+      - "/sdk/wasm/README.md"
+      - "/sdk/wasm/llms.txt"
+      - "/sdk/cli/README.md"
+      - "/tools/*/README.md"
+      - "/tools/*/llms.txt"
+      - "/tools/design-data-skill/skills/design-data/SKILL.md"
     deps:
       - sdk-wasm:build
 

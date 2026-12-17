@@ -21,6 +21,7 @@ access, no CLI binary, and no configuration required.
 - [Fonts for PNG renders](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#fonts-for-png-renders)
 - [Testing guideline content](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#testing-guideline-content)
 - [License](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#license)
+- [Which surface to use](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#which-surface-to-use)
 - [Repository index](https://github.com/adobe/spectrum-design-data/blob/main/docs/repo-index.md): how this package fits in the repository
 
 ## Optional

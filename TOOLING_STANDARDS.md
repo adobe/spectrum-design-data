@@ -216,7 +216,7 @@ module.exports = {
 
 ### Node.js Version
 
-- **Required**: Node.js `~20.12` (specified in engines)
+- **Required**: Node.js `22.22.0` (specified in engines)
 - All tooling must be compatible with this version
 
 ---
