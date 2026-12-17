@@ -89,6 +89,8 @@ docs/spectrum-studio/storybook-static/
 docs/spectrum-studio/test-results/
 docs/spectrum-studio/playwright-report/
 docs/spectrum-studio/reports/
+# Generated locally by the analysis-snapshot-write check; too large to commit.
+docs/spectrum-studio/data/analysis-report.json
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache

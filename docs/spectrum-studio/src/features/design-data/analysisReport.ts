@@ -1,6 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
-// The committed Analysis report. `scripts/analysis-report.ts` builds it with
-// the design-data CLI; the app only reads it and says when it is out of date.
+// The local Analysis report (git-ignored, too large to commit).
+// `scripts/analysis-report.ts` builds it with the design-data CLI; the app only
+// reads it and says when it is missing or out of date.
 import type {
   AnalysisInput,
   AnalysisRecord,
