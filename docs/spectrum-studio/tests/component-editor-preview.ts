@@ -51,14 +51,17 @@ if (design.kind === "components") {
 const grid = preview("grid");
 if (grid.kind === "components")
   assert.ok(grid.samples.length > design.samples.length);
-// Without editor input the old visual path is unchanged.
-const old = computeEditorPreview({
-  kind: "components",
-  source,
-  selectedId: shipped.id,
-  selection: {},
-  overrides: {},
-});
-if (old.kind === "components") assert.equal(old.components, undefined);
+// The old visual path is gone: a component preview needs an editor view.
+assert.throws(
+  () =>
+    computeEditorPreview({
+      kind: "components",
+      source,
+      selectedId: shipped.id,
+      selection: {},
+      overrides: {},
+    }),
+  /needs an editor view/,
+);
 
 console.log("component-editor-preview passed");

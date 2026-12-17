@@ -20,6 +20,8 @@ import {
   setComponentMetadataAtom,
 } from "../src/features/components/editorState";
 import { importComponent } from "../src/features/components/importer";
+import { createComposedStyle } from "../src/features/styles/composed";
+import { saveComposedStyleAtom } from "../src/features/styles/state";
 import { type JsonObject } from "../src/features/components/model";
 import { componentChanges } from "../src/features/components/changes";
 import { compareAuthoring } from "../src/features/changelog/registry";
@@ -131,6 +133,84 @@ for (const field of changed) {
     readPath(saved, field.address!.path),
   );
 }
+
+// Combined Style links and Structure part names save, reach Changes and reset.
+const [layerId, elementId, partId, otherPartId, linkId] = [
+  "1b0e6a52-6f4c-4d1e-9a3b-2c5d7e8f9a01",
+  "2c1f7b63-7a5d-4e2f-8b4c-3d6e8f9a0b12",
+  "3d2a8c74-8b6e-4f3a-9c5d-4e7f9a0b1c23",
+  "4e3b9d85-9c7f-4a4b-8d6e-5f8a0b1c2d34",
+  "5f4cae96-ad8a-4b5c-9e7f-6a9b1c2d3e45",
+];
+const combined = createComposedStyle("Role background");
+store.set(saveComposedStyleAtom, combined);
+const styleId = combined.id;
+const paintPart = combined.parts[0]!.id;
+const linked = {
+  ...editor,
+  layers: [
+    ...editor.layers,
+    {
+      id: layerId,
+      kind: "structureReference" as const,
+      structureId: "308a6950-fb02-4e75-bf54-046a7c5f2fa6",
+      settings: {},
+      parts: { [elementId]: partId },
+    },
+  ],
+  styles: [
+    {
+      id: linkId,
+      styleId,
+      settings: {},
+      paints: { [paintPart]: [`/${layerId}`] },
+    },
+  ],
+};
+store.set(setComponentEditorAtom, { id: action.id, editor: linked });
+const withLinks = store.get(authoringSnapshotAtom);
+assertStoredSnapshot(withLinks);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(withLinks)).components.components.find(
+    (entry: { id: string }) => entry.id === action.id,
+  ).editor,
+  linked,
+  "Style links and part names survive a save round trip.",
+);
+store.set(setComponentEditorAtom, {
+  id: action.id,
+  editor: {
+    ...linked,
+    layers: linked.layers.map((layer) =>
+      layer.id === layerId
+        ? { ...layer, parts: { [elementId]: otherPartId } }
+        : layer,
+    ),
+    styles: [
+      {
+        ...linked.styles[0],
+        settings: { [otherPartId]: { mode: "fix" as const, value: "subtle" } },
+      },
+    ],
+  },
+});
+const relinked = store.get(authoringSnapshotAtom);
+assertStoredSnapshot(relinked);
+const linkFields = compareAuthoring(withLinks, relinked)
+  .groups.flatMap((group) => group.items)
+  .flatMap((item) => item.fields)
+  .filter((field) => field.address?.path.includes("editor"));
+assert.ok(linkFields.length > 0, "Style and part edits reach Changes.");
+let linkReset: typeof relinked = relinked;
+for (const field of linkFields)
+  linkReset = restorePath(linkReset, withLinks, field.address!);
+assertStoredSnapshot(linkReset);
+assert.deepEqual(
+  linkReset.components!.components.find((entry) => entry.id === action.id)!
+    .editor,
+  linked,
+  "Resetting each change restores the saved links.",
+);
 
 // Removing the field is allowed and stays valid.
 store.set(setComponentEditorAtom, { id: action.id, editor: undefined });

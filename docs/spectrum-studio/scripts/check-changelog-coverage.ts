@@ -39,10 +39,12 @@ import schema from "../src/data/design-system.schema.json" with { type: "json" }
 // Delete/Undo, Registry term creation and Save/Cancel, with no token output.
 // Pin model shape independently from default values and upstream alignment evidence.
 const reviewedShape =
-  "44810749628420a534abd69963f5aef9f1f30aa9f1cec94c9917cdd6a91c034e";
+  // styles-lifecycle covers StyleRuleApplication.familyIds: Changes, reset, clearing.
+  "08854264d9fe52d684be20f55cf70c86214d7c424af5cc59e02b2d7df5d9985d";
 // Set from the first approved run of check-changelog-coverage after review.
 const reviewedEditorShape =
-  "4d8c2701d8480e3d6f643bf2ac6efba995238609d8af6191a30a67bde89991a4";
+  // component-editor-lifecycle covers editor styles and structure-layer parts.
+  "399e56bb4c6756f416c7d265a411bef53b810af670c851b46d567dc1c7db6998";
 const schemaMetadata = new Set([
   "title",
   "description",

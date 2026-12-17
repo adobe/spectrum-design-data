@@ -27,6 +27,7 @@ import {
   resetStyleOptionAppearanceAtom,
   addStyleApplicationAtom,
   setStyleApplicationOutputsAtom,
+  setStyleApplicationFamiliesAtom,
   removeStyleApplicationAtom,
   restoreStyleApplicationAtom,
   renameStyleAtom,
@@ -908,6 +909,52 @@ commandStore.set(setStyleApplicationOutputsAtom, {
 assert.deepEqual(commandRecipe().applications[0].outputIds, [
   commandRule.outputs![0].id,
 ]);
+// Limiting a rule to some colors appears in Changes and resets on its own.
+const beforeFamilies = commandStore.get(authoringSourceSnapshotAtom);
+assert.throws(
+  () =>
+    commandStore.set(setStyleApplicationFamiliesAtom, {
+      recipeId: recipe.id,
+      applicationId: application.id,
+      familyIds: [],
+    }),
+  /at least one color/,
+);
+commandStore.set(setStyleApplicationFamiliesAtom, {
+  recipeId: recipe.id,
+  applicationId: application.id,
+  familyIds: ["blue"],
+});
+assert.deepEqual(commandRecipe().applications[0].familyIds, ["blue"]);
+const familiesField = compareAuthoring(
+  beforeFamilies,
+  commandStore.get(authoringSourceSnapshotAtom),
+)
+  .groups.flatMap((group) => group.items)
+  .filter((item) => item.sourceKind === "style")
+  .flatMap((item) => item.fields)
+  .find((field) => field.address?.path.includes("familyIds"));
+assert(familiesField?.address, "Color limits appear in Changes.");
+assert.equal(
+  restorePath(
+    commandStore.get(authoringSourceSnapshotAtom),
+    beforeFamilies,
+    familiesField.address,
+  )
+    .styles!.recipes.find((item) => item.id === recipe.id)!
+    .applications.find((item) => item.id === application.id)!.familyIds,
+  undefined,
+  "Resetting the color limit applies the rule to every color again.",
+);
+commandStore.set(setStyleApplicationFamiliesAtom, {
+  recipeId: recipe.id,
+  applicationId: application.id,
+  familyIds: undefined,
+});
+assert(
+  !("familyIds" in commandRecipe().applications[0]),
+  "Removing the limit removes the key.",
+);
 const applied = commandRecipe().applications;
 const removedApplication = commandStore.set(removeStyleApplicationAtom, {
   recipeId: recipe.id,

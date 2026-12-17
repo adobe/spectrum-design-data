@@ -301,7 +301,7 @@
       "type": "string"
     },
     "ExpressionInterpolation": {
-      "description": "value \u2192 value formula. Variables: `x` and the parameter ids.",
+      "description": "value → value formula. Variables: `x` and the parameter ids.",
       "type": "object",
       "properties": {
         "kind": {
@@ -2023,6 +2023,13 @@
           "items": {
             "$ref": "#/definitions/NotAllowedRule"
           }
+        },
+        "styles": {
+          "description": "Combined Styles; absent in data saved before they existed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComponentStyleLink"
+          }
         }
       },
       "additionalProperties": false,
@@ -2239,6 +2246,10 @@
         "settings": {
           "$ref": "#/definitions/Record%3Cstring%2CStructureSetting%3E",
           "description": "Keyed by structure property id. A missing key uses the structure default."
+        },
+        "parts": {
+          "description": "Component part id for each Structure element the component names, keyed\nby child ids from the Structure root joined by \"/\". Unnamed elements are\nnot drawn; an unnamed nested Structure passes its named parts up.",
+          "$ref": "#/definitions/Record%3Cstring%2Cstring%3E"
         }
       },
       "additionalProperties": false,
@@ -2250,6 +2261,10 @@
       ]
     },
     "Record<string,StructureSetting>": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Record<string,string>": {
       "type": "object",
       "additionalProperties": false
     },
@@ -2473,6 +2488,41 @@
       ]
     },
     "Record<string,OptionValue[]>": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "ComponentStyleLink": {
+      "description": "A whole combined Style the component uses (style-model proposal, section 8).\nIts parts paint layers by kind; authored differences still win.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "styleId": {
+          "description": "A combined Style id.",
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "#/definitions/Record%3Cstring%2CStyleSetting%3E",
+          "description": "Keyed by Style option group id. A missing key uses the group default."
+        },
+        "paints": {
+          "description": "Layer paths a Style part paints, when its kind matches several layers.",
+          "$ref": "#/definitions/Record%3Cstring%2Cstring%5B%5D%3E"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "settings",
+        "styleId"
+      ]
+    },
+    "Record<string,StyleSetting>": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Record<string,string[]>": {
       "type": "object",
       "additionalProperties": false
     },
@@ -4919,7 +4969,7 @@
               "type": "string"
             },
             "polarityCompensation": {
-              "description": "0\u20131 strength of the contrast polarity correction.",
+              "description": "0–1 strength of the contrast polarity correction.",
               "type": "number"
             },
             "contrastMultiplier": {
@@ -6423,7 +6473,7 @@
       ]
     },
     "ScaleType": {
-      "description": "A named formula: index \u2192 value. Steps (the range of indices) belong to the foundation that uses it.",
+      "description": "A named formula: index → value. Steps (the range of indices) belong to the foundation that uses it.",
       "type": "object",
       "properties": {
         "id": {
