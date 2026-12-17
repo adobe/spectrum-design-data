@@ -16,7 +16,70 @@ fileGroups:
     - "config/**/*"
     - "eleventy.config.js"
     - "package.json"
+  siteData:
+    - "scripts/**/*.mjs"
+    - "test/**/*.mjs"
+    - "package.json"
+    - "/.ai/inventory.json"
+    - "/docs/scenarios.md"
+    - "/docs/release-timeline/public/data/releases.json"
+    - "/package.json"
+    - "/pnpm-lock.yaml"
+    - "/docs/site/src/articles/*.md"
+    - "/docs/site/src/pages/ai.md"
+    - "/packages/design-data/behaviors/**/*.json"
+    - "/packages/design-data/components/*.json"
+    - "/packages/design-data/icons/*.json"
+    - "/packages/design-data/registry/*.json"
+    - "/packages/design-data/relationships/*.json"
+    - "/packages/design-data/tokens/*.tokens.json"
+    - "/packages/design-data/visuals/*.json"
+    - "/packages/design-data-spec/rules/rules.yaml"
+    - "/packages/design-data-spec/schemas/**/*.json"
+    - "/packages/design-data-spec/spec/*.md"
+    - "/packages/tokens/package.json"
+    - "/platforms/metrics/history.jsonl"
+    - "/sdk/wasm-visual/catalog.json"
+    - "/sdk/wasm-visual/variants/**/*.json"
+    - "/tools/markdown-generator/src/token-source.js"
 tasks:
+  build-data:
+    command:
+      - node
+      - scripts/build-site-data.mjs
+    deps:
+      - "sdk:build"
+    inputs:
+      - "@globs(siteData)"
+    outputs:
+      - "generated/**/*"
+    toolchain: "system"
+    options:
+      cache: false
+  verify-data:
+    command:
+      - node
+      - scripts/verify-site-data.mjs
+    deps:
+      - "~:build-data"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(siteData)"
+      - "generated/**/*.json"
+    toolchain: "system"
+    options:
+      cache: false
+  test-data:
+    command:
+      - node
+      - --test
+      - "test/data.test.mjs"
+      - "test/hub-search.test.mjs"
+    inputs:
+      - "@globs(siteData)"
+    toolchain: "system"
+    options:
+      runInCI: true
   generateToolsPage:
     command:
       - pnpm

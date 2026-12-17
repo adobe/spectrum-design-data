@@ -86,6 +86,18 @@
       "reason": "intentional: legacy-migration input only (feeds migrate convert and regenerate-from-legacy)"
     },
     {
+      "path": "docs/site/moon.yml",
+      "reason": "intentional: watches the legacy token package version used in generated site stats; token data comes from the canonical projection"
+    },
+    {
+      "path": "docs/site/scripts/build-site-data.mjs",
+      "reason": "intentional: reads the legacy token package version only; token data comes from the canonical projection"
+    },
+    {
+      "path": "docs/site/scripts/verify-site-data.mjs",
+      "reason": "intentional: checks the legacy token version label against the canonical projection"
+    },
+    {
       "path": "docs/s2-tokens-viewer/**",
       "reason": "intentional: viewer documents the published legacy package; stays on it by design"
     },
