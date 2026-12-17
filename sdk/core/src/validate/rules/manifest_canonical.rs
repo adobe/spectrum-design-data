@@ -1443,7 +1443,6 @@ impl Rule020 {
                     }
                 }
             }
-            drop(err);
             for (sev, msgs) in [(Severity::Error, found), (Severity::Warning, warns)] {
                 for m in msgs {
                     out.push(diag(self.id(), sev, path.clone(), target, m));
