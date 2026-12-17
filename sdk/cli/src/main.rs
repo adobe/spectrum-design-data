@@ -3147,6 +3147,29 @@ fn run_platform_impact(
                     }
                 }
             }
+            if !report.deprecations.is_empty() {
+                println!(
+                    "\nDEPRECATED by this platform ({})",
+                    report.deprecations.len()
+                );
+                for d in &report.deprecations {
+                    let by = d
+                        .replaced_by
+                        .iter()
+                        .map(|r| r.token.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let by = if by.is_empty() {
+                        String::new()
+                    } else {
+                        format!(", replaced by {by}")
+                    };
+                    println!("  {} since {}{by} ({})", d.token, d.deprecated_in, d.at);
+                    if let Some(c) = &d.deprecated_comment {
+                        println!("      {c}");
+                    }
+                }
+            }
             if report.findings.is_empty() {
                 println!(
                     "\nNothing in releases {} to {} touches what this platform binds.",

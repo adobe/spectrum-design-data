@@ -189,6 +189,8 @@ The deprecation is that [platform manifest's](#glossary-of-manifest-kinds) alone
 }
 ```
 
+A platform diff reports a lifecycle override as an `updated` token row whose `fields` hold one row per lifecycle field that differs (`lifecycle.deprecatedIn`, `lifecycle.deprecatedComment`, `lifecycle.replacedBy`), with `original_value` and `new_value` as for any other override row, and attributes it to the `overrides[]` entry that sets it. A token only one of two compared platforms deprecates shows the rows only for that platform. A deprecation or its removal between base and head that no manifest entry causes (the foundation moved) shows the same rows with no provenance. `platform impact` lists each token the manifest deprecates under `deprecations` (token name and uuid, `deprecated_in`, `deprecated_comment`, each `replaced_by` target by uuid and name, and the `/overrides/<i>` pointer that writes it), so a consumer sees the migration; a deprecation is not a break and does not change the exit status.
+
 **NORMATIVE (`MANIFEST-020`):** A validator **MUST** report an error for an entry that:
 
 * sets `deprecatedComment` or `replacedBy` without `deprecatedIn`;

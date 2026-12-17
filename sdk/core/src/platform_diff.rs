@@ -62,7 +62,7 @@ enum Scope {
     ComponentRename(String, String),
     /// Mode-set changes whose uuid or name (new or old) is in the set.
     ModeSet(HashSet<String>),
-    /// An override of a token; credited only for the field groups it sets (`value`, `name`).
+    /// An override of a token; credited only for the field groups it sets (`value`, `name`, `lifecycle`).
     Override(HashSet<String>, Vec<(&'static str, Value)>),
 }
 
@@ -94,6 +94,28 @@ pub fn diff_platform(base: PlatformSide, head: PlatformSide) -> DatasetDiff {
             c.fields = added_fields(head.graph, c);
         }
     }
+    // A token that gained or lost its deprecation has no field rows from the diff: show the
+    // lifecycle fields that differ, the shape an override's rows have.
+    for c in &mut diff.changes {
+        if c.layer == Layer::Token
+            && c.kind == "token"
+            && matches!(c.change, Change::Deprecated | Change::Reverted)
+            && c.fields.is_empty()
+        {
+            let lifecycle = |g: &TokenGraph| {
+                find_token(g, &c.id)
+                    .and_then(|t| t.raw.get("lifecycle").cloned())
+                    .unwrap_or_else(|| Value::Object(Default::default()))
+            };
+            c.fields = crate::diff::diff_properties(&lifecycle(base.graph), &lifecycle(head.graph))
+                .into_iter()
+                .map(|mut f| {
+                    f.path = format!("lifecycle.{}", f.path);
+                    f
+                })
+                .collect();
+        }
+    }
     let mut entries = Vec::new();
     for (side, s) in [(Side::Base, base), (Side::Head, head)] {
         if let Some(m) = s.manifest {
@@ -112,13 +134,17 @@ pub fn diff_platform(base: PlatformSide, head: PlatformSide) -> DatasetDiff {
     diff
 }
 
+fn find_token<'a>(graph: &'a TokenGraph, id: &str) -> Option<&'a crate::graph::TokenRecord> {
+    graph.tokens.values().find(|t| match &t.uuid {
+        Some(u) => u == id,
+        None => display_name(t) == id,
+    })
+}
+
 /// One row per leaf field an added token sets (before absent, after the value), the same
 /// shape an override's rows have. Bookkeeping markers and the uuid are not fields.
 fn added_fields(graph: &TokenGraph, c: &RecordChange) -> Vec<crate::diff::PropertyChange> {
-    let Some(t) = graph.tokens.values().find(|t| match &t.uuid {
-        Some(u) => *u == c.id,
-        None => display_name(t) == c.id,
-    }) else {
+    let Some(t) = find_token(graph, &c.id) else {
         return Vec::new();
     };
     let mut rows = crate::diff::diff_properties(&Value::Object(Default::default()), &t.raw);
@@ -140,6 +166,8 @@ fn field_group(path: &str) -> Option<&'static str> {
         Some("value")
     } else if path == "name" || path.starts_with("name.") || path.starts_with("name[") {
         Some("name")
+    } else if path == "lifecycle" || path.starts_with("lifecycle.") {
+        Some("lifecycle")
     } else {
         None
     }
@@ -154,7 +182,12 @@ fn field_group(path: &str) -> Option<&'static str> {
 /// overrides differ, the head override is credited for the whole change; the foundation's share
 /// is not separated out.
 fn override_causes(entries: &[Entry], c: &RecordChange) -> Vec<Provenance> {
-    if c.layer != Layer::Token || !matches!(c.change, Change::Updated | Change::Renamed) {
+    if c.layer != Layer::Token
+        || !matches!(
+            c.change,
+            Change::Updated | Change::Renamed | Change::Deprecated | Change::Reverted
+        )
+    {
         return Vec::new();
     }
     let mut groups: Vec<&'static str> = Vec::new();
@@ -331,6 +364,13 @@ fn collect(side: Side, m: &Value, graphs: &[&TokenGraph], out: &mut Vec<Entry>) 
         }
         if let Some(n) = e.get("name") {
             sets.push(("name", n.clone()));
+        }
+        let lifecycle: serde_json::Map<String, Value> = crate::graph::OVERRIDE_LIFECYCLE_FIELDS
+            .iter()
+            .filter_map(|f| e.get(*f).map(|v| (f.to_string(), v.clone())))
+            .collect();
+        if !lifecycle.is_empty() {
+            sets.push(("lifecycle", Value::Object(lifecycle)));
         }
         push(
             format!("/overrides/{i}"),
@@ -568,6 +608,61 @@ mod tests {
         assert_eq!(entries(c), vec![(Side::Head, "/overrides/0")]);
         assert!(c.fields.iter().any(|f| f.path == "value"));
         assert!(c.fields.iter().all(|f| !f.path.starts_with("overridden")));
+    }
+
+    #[test]
+    fn lifecycle_override_is_a_field_row_on_the_platform_that_sets_it() {
+        let deprecating = man(json!({"overrides": [{"target": "u-btn-bg",
+            "deprecatedIn": "3.2.0", "deprecatedComment": "merged", "replacedBy": "u-btn-fg"}]}));
+        let plain = man(json!({}));
+        let d = run(Some(&plain), &deprecating);
+        assert_eq!(d.changes.len(), 1, "{:#?}", d.changes);
+        let c = &d.changes[0];
+        assert_eq!(
+            (c.change, c.kind, c.id.as_str()),
+            (Change::Updated, "token", "u-btn-bg")
+        );
+        let mut paths: Vec<&str> = c.fields.iter().map(|f| f.path.as_str()).collect();
+        paths.sort();
+        assert_eq!(
+            paths,
+            [
+                "lifecycle.deprecatedComment",
+                "lifecycle.deprecatedIn",
+                "lifecycle.replacedBy"
+            ],
+            "{:#?}",
+            c.fields
+        );
+        let din = c
+            .fields
+            .iter()
+            .find(|f| f.path == "lifecycle.deprecatedIn")
+            .unwrap();
+        assert_eq!(
+            (din.original_value.clone(), din.new_value.clone()),
+            (None, Some(json!("3.2.0")))
+        );
+        assert_eq!(entries(c), vec![(Side::Head, "/overrides/0")]);
+        // the other platform does not deprecate the token: no change against the foundation
+        assert!(run(None, &plain).changes.is_empty());
+        // a change in the other direction shows the field going away
+        let back = run(Some(&deprecating), &plain);
+        let c = find(&back, "u-btn-bg");
+        assert!(
+            c.fields.iter().all(|f| f.new_value.is_none()),
+            "{:#?}",
+            c.fields
+        );
+        assert_eq!(entries(c), vec![(Side::Base, "/overrides/0")], "{c:#?}");
+        // changing only the replacement shows one row
+        let moved = man(json!({"overrides": [{"target": "u-btn-bg",
+            "deprecatedIn": "3.2.0", "deprecatedComment": "merged", "replacedBy": "u-chk-bg"}]}));
+        let d = run(Some(&deprecating), &moved);
+        let c = find(&d, "u-btn-bg");
+        assert_eq!(c.fields.len(), 1, "{:#?}", c.fields);
+        assert_eq!(c.fields[0].path, "lifecycle.replacedBy");
+        assert_eq!(entries(c), vec![(Side::Head, "/overrides/0")]);
     }
 
     #[test]
