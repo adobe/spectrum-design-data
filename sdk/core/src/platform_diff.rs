@@ -16,11 +16,17 @@
 //! pointer, on the base or head side) that touch its record. Attribution is derived here from
 //! the manifests and the two graphs; the graph carries no extra markers.
 //!
-//! Identity: tokens and relationships pair by uuid, components and visual recipes by name.
-//! A rename keyed by name (no uuid) shows as a remove plus an add.
+//! Identity: tokens, relationships and mode sets pair by uuid; a component pairs by uuid when
+//! both sides carry one, else by name; visual recipes pair by (current) component name. A
+//! rename keyed by name only (no uuid) shows as a remove plus an add.
 //!
-//! Not covered: mode sets, platform extensions, fields and icons are not record-diffed, so a
-//! manifest entry that only touches those yields no change.
+//! A component rename (`op: "rename"`) is one `renamed` change. The rows it causes (a
+//! relationship, token, recipe or other component that only changed because it names the
+//! component) are rolled up under it in `cascade`, so the rename entry is the one cause. A mode
+//! set rename is likewise one `renamed` change of layer `mode-set`.
+//!
+//! Not covered: platform extensions, fields and icons are not record-diffed, so a manifest
+//! entry that only touches those yields no change.
 
 use std::collections::HashSet;
 
@@ -52,7 +58,11 @@ enum Scope {
     /// Component-layer changes of one component, optionally one kind.
     Component(String, Option<&'static str>),
     Visual(String),
-    /// An override of a token; credited only for the field groups it sets (`value`, `name`).
+    /// A component rename entry: the rename row (by uuid) and the component's other rows.
+    ComponentRename(String, String),
+    /// Mode-set changes whose uuid or name (new or old) is in the set.
+    ModeSet(HashSet<String>),
+    /// An override of a token; credited only for the field groups it sets (`value`, `name`, `lifecycle`).
     Override(HashSet<String>, Vec<(&'static str, Value)>),
 }
 
@@ -79,6 +89,33 @@ pub fn diff_platform(base: PlatformSide, head: PlatformSide) -> DatasetDiff {
         }
         true
     });
+    for c in &mut diff.changes {
+        if c.layer == Layer::Token && c.kind == "token" && c.change == Change::Added {
+            c.fields = added_fields(head.graph, c);
+        }
+    }
+    // A token that gained or lost its deprecation has no field rows from the diff: show the
+    // lifecycle fields that differ, the shape an override's rows have.
+    for c in &mut diff.changes {
+        if c.layer == Layer::Token
+            && c.kind == "token"
+            && matches!(c.change, Change::Deprecated | Change::Reverted)
+            && c.fields.is_empty()
+        {
+            let lifecycle = |g: &TokenGraph| {
+                find_token(g, &c.id)
+                    .and_then(|t| t.raw.get("lifecycle").cloned())
+                    .unwrap_or_else(|| Value::Object(Default::default()))
+            };
+            c.fields = crate::diff::diff_properties(&lifecycle(base.graph), &lifecycle(head.graph))
+                .into_iter()
+                .map(|mut f| {
+                    f.path = format!("lifecycle.{}", f.path);
+                    f
+                })
+                .collect();
+        }
+    }
     let mut entries = Vec::new();
     for (side, s) in [(Side::Base, base), (Side::Head, head)] {
         if let Some(m) = s.manifest {
@@ -97,6 +134,28 @@ pub fn diff_platform(base: PlatformSide, head: PlatformSide) -> DatasetDiff {
     diff
 }
 
+fn find_token<'a>(graph: &'a TokenGraph, id: &str) -> Option<&'a crate::graph::TokenRecord> {
+    graph.tokens.values().find(|t| match &t.uuid {
+        Some(u) => u == id,
+        None => display_name(t) == id,
+    })
+}
+
+/// One row per leaf field an added token sets (before absent, after the value), the same
+/// shape an override's rows have. Bookkeeping markers and the uuid are not fields.
+fn added_fields(graph: &TokenGraph, c: &RecordChange) -> Vec<crate::diff::PropertyChange> {
+    let Some(t) = find_token(graph, &c.id) else {
+        return Vec::new();
+    };
+    let mut rows = crate::diff::diff_properties(&Value::Object(Default::default()), &t.raw);
+    rows.retain(|f| {
+        f.path != "uuid"
+            && !f.path.starts_with("overriddenBy")
+            && !f.path.starts_with("overriddenFrom")
+    });
+    rows
+}
+
 /// Field group a changed token field belongs to.
 fn field_group(path: &str) -> Option<&'static str> {
     if path == "value"
@@ -107,6 +166,8 @@ fn field_group(path: &str) -> Option<&'static str> {
         Some("value")
     } else if path == "name" || path.starts_with("name.") || path.starts_with("name[") {
         Some("name")
+    } else if path == "lifecycle" || path.starts_with("lifecycle.") {
+        Some("lifecycle")
     } else {
         None
     }
@@ -121,7 +182,12 @@ fn field_group(path: &str) -> Option<&'static str> {
 /// overrides differ, the head override is credited for the whole change; the foundation's share
 /// is not separated out.
 fn override_causes(entries: &[Entry], c: &RecordChange) -> Vec<Provenance> {
-    if c.layer != Layer::Token || !matches!(c.change, Change::Updated | Change::Renamed) {
+    if c.layer != Layer::Token
+        || !matches!(
+            c.change,
+            Change::Updated | Change::Renamed | Change::Deprecated | Change::Reverted
+        )
+    {
         return Vec::new();
     }
     let mut groups: Vec<&'static str> = Vec::new();
@@ -170,6 +236,18 @@ fn explains(scope: &Scope, c: &RecordChange) -> bool {
                 && kind.is_none_or(|k| c.kind == k)
         }
         Scope::Visual(name) => c.layer == Layer::Visual && c.component.as_deref() == Some(name),
+        Scope::ComponentRename(name, uuid) => {
+            c.layer == Layer::Component && (c.component.as_deref() == Some(name) || &c.id == uuid)
+        }
+        Scope::ModeSet(ids) => {
+            c.layer == Layer::ModeSet
+                && (ids.contains(&c.id)
+                    || ids.contains(&c.name)
+                    || c.before
+                        .as_ref()
+                        .and_then(Value::as_str)
+                        .is_some_and(|b| ids.contains(b)))
+        }
     }
 }
 
@@ -287,6 +365,13 @@ fn collect(side: Side, m: &Value, graphs: &[&TokenGraph], out: &mut Vec<Entry>) 
         if let Some(n) = e.get("name") {
             sets.push(("name", n.clone()));
         }
+        let lifecycle: serde_json::Map<String, Value> = crate::graph::OVERRIDE_LIFECYCLE_FIELDS
+            .iter()
+            .filter_map(|f| e.get(*f).map(|v| (f.to_string(), v.clone())))
+            .collect();
+        if !lifecycle.is_empty() {
+            sets.push(("lifecycle", Value::Object(lifecycle)));
+        }
         push(
             format!("/overrides/{i}"),
             Some(t.to_string()),
@@ -339,8 +424,36 @@ fn collect(side: Side, m: &Value, graphs: &[&TokenGraph], out: &mut Vec<Entry>) 
             }
         }
     }
+    for (i, e) in ext("modeSets").iter().enumerate() {
+        let ids: HashSet<String> = ["name", "uuid"]
+            .iter()
+            .filter_map(|k| e.get(*k).and_then(Value::as_str))
+            .map(str::to_string)
+            .collect();
+        let target = e
+            .get("uuid")
+            .or_else(|| e.get("name"))
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        push(
+            format!("/extensions/modeSets/{i}"),
+            target,
+            Scope::ModeSet(ids),
+        );
+    }
     for (i, e) in ext("components").iter().enumerate() {
-        if let Some(n) = e.get("name").and_then(Value::as_str) {
+        let rename = e.get("op").and_then(Value::as_str) == Some("rename");
+        if let (true, Some(n), Some(u)) = (
+            rename,
+            e.get("name").and_then(Value::as_str),
+            e.get("uuid").and_then(Value::as_str),
+        ) {
+            push(
+                format!("/extensions/components/{i}"),
+                Some(u.to_string()),
+                Scope::ComponentRename(n.to_string(), u.to_string()),
+            );
+        } else if let Some(n) = e.get("name").and_then(Value::as_str) {
             push(
                 format!("/extensions/components/{i}"),
                 Some(n.to_string()),
@@ -498,6 +611,61 @@ mod tests {
     }
 
     #[test]
+    fn lifecycle_override_is_a_field_row_on_the_platform_that_sets_it() {
+        let deprecating = man(json!({"overrides": [{"target": "u-btn-bg",
+            "deprecatedIn": "3.2.0", "deprecatedComment": "merged", "replacedBy": "u-btn-fg"}]}));
+        let plain = man(json!({}));
+        let d = run(Some(&plain), &deprecating);
+        assert_eq!(d.changes.len(), 1, "{:#?}", d.changes);
+        let c = &d.changes[0];
+        assert_eq!(
+            (c.change, c.kind, c.id.as_str()),
+            (Change::Updated, "token", "u-btn-bg")
+        );
+        let mut paths: Vec<&str> = c.fields.iter().map(|f| f.path.as_str()).collect();
+        paths.sort();
+        assert_eq!(
+            paths,
+            [
+                "lifecycle.deprecatedComment",
+                "lifecycle.deprecatedIn",
+                "lifecycle.replacedBy"
+            ],
+            "{:#?}",
+            c.fields
+        );
+        let din = c
+            .fields
+            .iter()
+            .find(|f| f.path == "lifecycle.deprecatedIn")
+            .unwrap();
+        assert_eq!(
+            (din.original_value.clone(), din.new_value.clone()),
+            (None, Some(json!("3.2.0")))
+        );
+        assert_eq!(entries(c), vec![(Side::Head, "/overrides/0")]);
+        // the other platform does not deprecate the token: no change against the foundation
+        assert!(run(None, &plain).changes.is_empty());
+        // a change in the other direction shows the field going away
+        let back = run(Some(&deprecating), &plain);
+        let c = find(&back, "u-btn-bg");
+        assert!(
+            c.fields.iter().all(|f| f.new_value.is_none()),
+            "{:#?}",
+            c.fields
+        );
+        assert_eq!(entries(c), vec![(Side::Base, "/overrides/0")], "{c:#?}");
+        // changing only the replacement shows one row
+        let moved = man(json!({"overrides": [{"target": "u-btn-bg",
+            "deprecatedIn": "3.2.0", "deprecatedComment": "merged", "replacedBy": "u-chk-bg"}]}));
+        let d = run(Some(&deprecating), &moved);
+        let c = find(&d, "u-btn-bg");
+        assert_eq!(c.fields.len(), 1, "{:#?}", c.fields);
+        assert_eq!(c.fields[0].path, "lifecycle.replacedBy");
+        assert_eq!(entries(c), vec![(Side::Head, "/overrides/0")]);
+    }
+
+    #[test]
     fn query_override_one_entry_many_changes() {
         let d = run(
             None,
@@ -528,6 +696,33 @@ mod tests {
         let c = find(&d, "u-new");
         assert_eq!(c.change, Change::Added);
         assert_eq!(entries(c), vec![(Side::Head, "/extensions/tokens/0")]);
+    }
+
+    #[test]
+    fn added_token_has_a_row_per_field_it_sets() {
+        let t = json!({"name": {"property": "color", "component": "toast"}, "value": "#000", "description": "d", "uuid": "u-new"});
+        let d = run(None, &man(json!({"extensions": {"tokens": [t]}})));
+        let c = find(&d, "u-new");
+        let rows: Vec<_> = c
+            .fields
+            .iter()
+            .map(|f| {
+                (
+                    f.path.as_str(),
+                    f.original_value.is_none(),
+                    f.new_value.clone(),
+                )
+            })
+            .collect();
+        assert!(
+            rows.contains(&("value", true, Some(json!("#000")))),
+            "{rows:?}"
+        );
+        assert!(
+            rows.contains(&("description", true, Some(json!("d")))),
+            "{rows:?}"
+        );
+        assert!(c.fields.iter().all(|f| f.path != "uuid"));
     }
 
     #[test]
@@ -788,5 +983,161 @@ mod tests {
         );
         assert_eq!(d.changes.len(), 1, "{:#?}", d.changes);
         assert_eq!(entries(&d.changes[0]), vec![(Side::Head, "/overrides/0")]);
+    }
+
+    fn foundation_with_uuids() -> TokenGraph {
+        let mut g = foundation();
+        for c in &mut g.components {
+            c.raw["uuid"] = json!(format!("c-{}", c.name));
+        }
+        g
+    }
+
+    fn rename_entry(uuid: &str, name: &str) -> Value {
+        man(json!({"extensions": {"components": [{"op": "rename", "uuid": uuid, "name": name}]}}))
+    }
+
+    #[test]
+    fn component_rename_is_one_change_with_its_cascade_rolled_up() {
+        let m = rename_entry("c-button", "action-button");
+        let mut hg = foundation_with_uuids();
+        hg.apply_platform_manifest(&m).unwrap();
+        let bg = foundation_with_uuids();
+        let d = diff_platform(
+            PlatformSide {
+                graph: &bg,
+                manifest: None,
+            },
+            PlatformSide {
+                graph: &hg,
+                manifest: Some(&m),
+            },
+        );
+        assert_eq!(d.changes.len(), 1, "{:#?}", d.changes);
+        let c = &d.changes[0];
+        assert_eq!(
+            (c.layer, c.kind, c.change),
+            (Layer::Component, "component", Change::Renamed)
+        );
+        assert_eq!(c.id, "c-button");
+        assert_eq!(c.name, "action-button");
+        assert_eq!(c.before, Some(json!("button")));
+        assert_eq!(entries(c), vec![(Side::Head, "/extensions/components/0")]);
+        let rolled: HashSet<&str> = c.cascade.iter().map(|r| r.id.as_str()).collect();
+        for id in ["u-btn-bg", "u-btn-fg", "r-1", "r-2", "r-3"] {
+            assert!(rolled.contains(id), "{id} in {:?}", c.cascade);
+        }
+        assert!(c.cascade.iter().any(|r| r.layer == Layer::Visual));
+        // The checkbox rows are untouched.
+        assert!(!rolled.contains("u-chk-bg"));
+    }
+
+    #[test]
+    fn component_rename_with_a_real_change_keeps_that_change_as_its_own_row() {
+        let m = man(
+            json!({"overrides": [{"target": "u-btn-bg", "value": "#fff"}],
+            "extensions": {"components": [{"op": "rename", "uuid": "c-button", "name": "action-button"}]}}),
+        );
+        let mut hg = foundation_with_uuids();
+        hg.apply_platform_manifest(&m).unwrap();
+        let bg = foundation_with_uuids();
+        let d = diff_platform(
+            PlatformSide {
+                graph: &bg,
+                manifest: None,
+            },
+            PlatformSide {
+                graph: &hg,
+                manifest: Some(&m),
+            },
+        );
+        let bgc = find(&d, "u-btn-bg");
+        assert_eq!(entries(bgc), vec![(Side::Head, "/overrides/0")]);
+        assert!(bgc.fields.iter().any(|f| f.path == "value"));
+        let r = find(&d, "c-button");
+        assert!(r.cascade.iter().all(|x| x.id != "u-btn-bg"));
+        assert!(r.cascade.iter().any(|x| x.id == "u-btn-fg"));
+    }
+
+    #[test]
+    fn component_pairs_by_uuid_not_by_name() {
+        // Same name, different uuid: not a rename, a remove plus an add.
+        let (mut bg, mut hg) = (foundation_with_uuids(), foundation_with_uuids());
+        hg.components[0].raw["uuid"] = json!("c-other");
+        let _ = &mut bg;
+        let d = diff_platform(
+            PlatformSide {
+                graph: &bg,
+                manifest: None,
+            },
+            PlatformSide {
+                graph: &hg,
+                manifest: None,
+            },
+        );
+        assert!(d.changes.iter().all(|c| c.change != Change::Renamed));
+    }
+
+    fn mode_set_graph(name: &str, uuid: &str) -> TokenGraph {
+        let mut g = TokenGraph::default();
+        let doc = json!({"name": name, "uuid": uuid, "default": "light",
+            "modes": [{"name": "light", "uuid": "m-l"}, {"name": "dark", "uuid": "m-d"}]});
+        g.mode_sets.push(crate::graph::ModeSetRecord {
+            file: PathBuf::from("m.json"),
+            name: name.into(),
+            modes: vec!["light".into(), "dark".into()],
+            default_mode: "light".into(),
+        });
+        g.identity.record_mode_set(doc.as_object().unwrap());
+        g
+    }
+
+    fn mode_diff(m: Option<&Value>, head: TokenGraph) -> DatasetDiff {
+        let bg = mode_set_graph("colorScheme", "ms-1");
+        diff_platform(
+            PlatformSide {
+                graph: &bg,
+                manifest: None,
+            },
+            PlatformSide {
+                graph: &head,
+                manifest: m,
+            },
+        )
+    }
+
+    #[test]
+    fn mode_set_rename_is_reported_once_and_attributed() {
+        let m = man(
+            json!({"extensions": {"modeSets": [{"op": "rename", "uuid": "ms-1", "name": "theme"}]}}),
+        );
+        let d = mode_diff(Some(&m), mode_set_graph("theme", "ms-1"));
+        assert_eq!(d.changes.len(), 1, "{:#?}", d.changes);
+        let c = &d.changes[0];
+        assert_eq!(
+            (c.layer, c.kind, c.change),
+            (Layer::ModeSet, "mode-set", Change::Renamed)
+        );
+        assert_eq!((c.id.as_str(), c.name.as_str()), ("ms-1", "theme"));
+        assert_eq!(c.before, Some(json!("colorScheme")));
+        assert_eq!(entries(c), vec![(Side::Head, "/extensions/modeSets/0")]);
+        assert_eq!(serde_json::to_value(c).unwrap()["layer"], "mode-set");
+    }
+
+    #[test]
+    fn mode_set_with_other_uuid_is_removed_and_added() {
+        let d = mode_diff(None, mode_set_graph("theme", "ms-2"));
+        let got: Vec<_> = d.changes.iter().map(|c| c.change).collect();
+        assert_eq!(got.len(), 2, "{got:?}");
+        assert!(got.contains(&Change::Added) && got.contains(&Change::Removed));
+    }
+
+    #[test]
+    fn mode_set_same_name_new_mode_is_updated() {
+        let mut head = mode_set_graph("colorScheme", "ms-1");
+        head.mode_sets[0].modes.push("darker".into());
+        let d = mode_diff(None, head);
+        assert_eq!(d.changes.len(), 1);
+        assert_eq!(d.changes[0].change, Change::Updated);
     }
 }

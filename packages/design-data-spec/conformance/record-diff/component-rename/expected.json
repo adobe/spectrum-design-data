@@ -1,0 +1,11 @@
+[
+  {
+    "layer": "component",
+    "kind": "component",
+    "change": "renamed",
+    "id": "c-1",
+    "name": "action-button",
+    "before": "button",
+    "cascade": ["group/slots/items", "r-1", "action-button/visual/component"]
+  }
+]

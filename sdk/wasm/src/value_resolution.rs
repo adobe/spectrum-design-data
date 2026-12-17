@@ -12,6 +12,7 @@ use crate::error::js_err;
 pub struct ValueResolutionRecord {
     id: String,
     source: String,
+    #[tsify(type = "unknown")]
     raw: serde_json::Value,
 }
 
@@ -19,7 +20,8 @@ pub struct ValueResolutionRecord {
 #[tsify(from_wasm_abi)]
 pub struct ValueResolutionMode {
     name: String,
-    modes: Vec<String>,
+    #[tsify(type = "(string | { name: string; uuid?: string })[]")]
+    modes: Vec<serde_json::Value>,
     default: String,
 }
 
@@ -54,6 +56,7 @@ pub struct ValueResolutionResult {
     selected_id: Option<String>,
     label: Option<String>,
     context: HashMap<String, String>,
+    #[tsify(type = "unknown")]
     value: Option<serde_json::Value>,
     chain: Vec<String>,
     issue: Option<String>,
@@ -72,8 +75,21 @@ pub struct ValueResolver {
 #[wasm_bindgen]
 impl ValueResolver {
     #[wasm_bindgen(constructor)]
-    pub fn new(input: ValueResolutionInput) -> Self {
-        Self {
+    pub fn new(input: ValueResolutionInput) -> Result<ValueResolver, JsValue> {
+        let mode_sets = input
+            .mode_sets
+            .into_iter()
+            .map(|mode| {
+                design_data_core::identity::mode_names(&mode.modes)
+                    .map(|modes| value_resolution::ModeDeclaration {
+                        name: mode.name,
+                        modes,
+                        default: mode.default,
+                    })
+                    .map_err(js_err)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Self {
             resolver: value_resolution::ValueResolver::new(
                 input
                     .records
@@ -84,17 +100,9 @@ impl ValueResolver {
                         raw: record.raw,
                     })
                     .collect(),
-                input
-                    .mode_sets
-                    .into_iter()
-                    .map(|mode| value_resolution::ModeDeclaration {
-                        name: mode.name,
-                        modes: mode.modes,
-                        default: mode.default,
-                    })
-                    .collect(),
+                mode_sets,
             ),
-        }
+        })
     }
 
     #[wasm_bindgen(js_name = "resolveValues")]

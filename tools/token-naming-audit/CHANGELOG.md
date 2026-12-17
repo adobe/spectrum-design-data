@@ -1,5 +1,37 @@
 # @adobe/token-naming-audit
 
+## 0.1.145
+
+### Patch Changes
+
+- Updated dependencies [[`f1b4f5e`](https://github.com/adobe/spectrum-design-data/commit/f1b4f5ec17a232369a1b993f366a14902e5ce082), [`37f9fc0`](https://github.com/adobe/spectrum-design-data/commit/37f9fc08c9d4cd5c2a51bd42e501782ab1967573)]:
+  - @adobe/design-data-wasm@0.51.1
+  - @adobe/spectrum-design-data@4.28.0
+
+## 0.1.144
+
+### Patch Changes
+
+- Updated dependencies [[`0e2c6d9`](https://github.com/adobe/spectrum-design-data/commit/0e2c6d9fe0d6029d006720eaed02b1c6fd415936), [`9c0ac76`](https://github.com/adobe/spectrum-design-data/commit/9c0ac76332d962e845457606d520f15ef9dbf6eb), [`6db2b3f`](https://github.com/adobe/spectrum-design-data/commit/6db2b3f8710563135407727c3cc38b70d3394f00), [`a5bb8f4`](https://github.com/adobe/spectrum-design-data/commit/a5bb8f4014340de17179d41a22d14b4ae01ed320)]:
+  - @adobe/design-data-wasm@0.51.0
+  - @adobe/spectrum-design-data@4.28.0
+
+## 0.1.143
+
+### Patch Changes
+
+- Updated dependencies [[`059f91a`](https://github.com/adobe/spectrum-design-data/commit/059f91aac56f6211c14cd67bb641ec10f51679ea), [`7663a11`](https://github.com/adobe/spectrum-design-data/commit/7663a11b763198f0f70eda93cb59fede0a7b3326), [`b802a8e`](https://github.com/adobe/spectrum-design-data/commit/b802a8efd777c5f3b55978f604495fcc998f9ae1), [`3281ab4`](https://github.com/adobe/spectrum-design-data/commit/3281ab457e3a41f67c576c14357ebdc963f73317), [`86f0620`](https://github.com/adobe/spectrum-design-data/commit/86f0620bce09a65cf5911ef1b5bf0a8af36ee135)]:
+  - @adobe/design-data-wasm@0.50.1
+  - @adobe/spectrum-design-data@4.28.0
+
+## 0.1.142
+
+### Patch Changes
+
+- Updated dependencies [[`4ca1f5e`](https://github.com/adobe/spectrum-design-data/commit/4ca1f5e7a6466b186f8533a19ae28bed128f2e70), [`19936f6`](https://github.com/adobe/spectrum-design-data/commit/19936f6e3df13599df4978321fd7ea3400c39d66)]:
+  - @adobe/spectrum-design-data@4.27.0
+  - @adobe/design-data-wasm@0.50.0
+
 ## 0.1.141
 
 ### Patch Changes

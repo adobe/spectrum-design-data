@@ -1,5 +1,19 @@
 # @adobe/token-corpus-migrate
 
+## 0.1.122
+
+### Patch Changes
+
+- Updated dependencies [[`7663a11`](https://github.com/adobe/spectrum-design-data/commit/7663a11b763198f0f70eda93cb59fede0a7b3326)]:
+  - @adobe/spectrum-design-data@4.28.0
+
+## 0.1.121
+
+### Patch Changes
+
+- Updated dependencies [[`4ca1f5e`](https://github.com/adobe/spectrum-design-data/commit/4ca1f5e7a6466b186f8533a19ae28bed128f2e70)]:
+  - @adobe/spectrum-design-data@4.27.0
+
 ## 0.1.120
 
 ### Patch Changes

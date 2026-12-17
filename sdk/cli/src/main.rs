@@ -21,6 +21,7 @@ mod doctor;
 mod format;
 mod lifecycle;
 mod platform_apply;
+mod platform_move;
 mod render_batch;
 mod resolve_values;
 mod spec_sheet;
@@ -558,6 +559,14 @@ enum Commands {
         /// Output only the match count
         #[arg(long)]
         count: bool,
+        /// `compact` (default): name, resolved value, uuid, component and property per
+        /// match. `full`: the complete record output (large), unlimited unless `--limit` is set
+        #[arg(long, value_enum, default_value_t = QueryDetail::Compact)]
+        detail: QueryDetail,
+        /// Maximum matches to print for `pretty` and `json`, at least 1 (default 25 with
+        /// `--detail compact`, unlimited with `--detail full`)
+        #[arg(long, value_name = "N", value_parser = parse_query_limit)]
+        limit: Option<usize>,
         /// Color scheme mode for `--format dtcg` resolution (e.g. light, dark, wireframe)
         #[arg(long, value_name = "MODE")]
         color_scheme: Option<String>,
@@ -974,6 +983,26 @@ enum PlatformSub {
         #[arg(long)]
         force: bool,
     },
+    /// Move one token or relationship from a platform manifest into the foundation, with the
+    /// same uuid: the record goes into a foundation file and out of the manifest; an `overrides`
+    /// entry for a foundation token is folded into the foundation record. Other platforms that
+    /// ship the token keep their value through `basis` override entries it adds (and reports).
+    /// Records `lifecycle.moves` on a token. Needs `--proposal <file under docs/proposals/>`.
+    /// `--dry-run` reports the impact and writes nothing. Components, mode sets, fields and
+    /// registry terms are refused (not moved yet)
+    Promote(PlatformMoveArgs),
+    /// Move one foundation token or relationship to one platform manifest, with the same uuid:
+    /// the foundation record stays as a deprecated stub (a token also records
+    /// `lifecycle.moves`), the full record goes to the platform's `extensions/`, and that
+    /// platform's `overrides` entry is folded into it. Needs `--proposal`. `--dry-run` reports
+    /// the impact and writes nothing
+    Demote(PlatformMoveArgs),
+    /// Move one token or relationship from one local platform manifest to another, with the same
+    /// uuid: it is added to the `to` manifest first, then removed from `from`; other platforms'
+    /// `overrides` are untouched. Needs `--proposal`. A token records a `lifecycle.moves` entry.
+    /// The foundation is not a platform: use `promote` and `demote`. `--dry-run` reports the
+    /// impact and writes nothing
+    Move(PlatformToPlatformArgs),
     /// Emit a standalone, publishable repo for a local `[platforms.<id>]` entry
     /// (manifest.json, extensions/, README, LICENSE, `.design-data.toml` pinned
     /// at the entry's `foundationVersion`, and a CI validation workflow), plus
@@ -995,6 +1024,84 @@ enum PlatformSub {
         #[arg(long)]
         with_consumer_smoke: bool,
     },
+}
+
+#[derive(Args)]
+struct PlatformToPlatformArgs {
+    /// The platform whose manifest the record leaves (a local `[platforms.<id>]` entry)
+    from: String,
+    /// The platform whose manifest the record enters (a local `[platforms.<id>]` entry)
+    to: String,
+    /// uuid of the token or relationship the `from` manifest owns
+    #[arg(long, value_name = "UUID")]
+    entry: String,
+    /// The proposal: a file under `docs/proposals/` of this project, recorded as the move's
+    /// `proposal`. Required
+    #[arg(long, value_name = "FILE")]
+    proposal: PathBuf,
+    /// Version recorded in the `lifecycle.moves` entry (default: the `foundationVersion` of the
+    /// `to` manifest)
+    #[arg(long, value_name = "VERSION")]
+    version: Option<String>,
+    /// Date the change lands, recorded as `lifecycle.moves[].date` (YYYY-MM-DD)
+    #[arg(long, value_name = "DATE")]
+    date: Option<String>,
+    /// Report the impact and write nothing
+    #[arg(long)]
+    dry_run: bool,
+    /// Print the plan as JSON
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct PlatformMoveArgs {
+    /// The platform whose manifest the record leaves (promote) or enters (demote); it must be a
+    /// local `[platforms.<id>]` entry
+    id: String,
+    /// uuid of the token or relationship
+    #[arg(long, value_name = "UUID")]
+    entry: String,
+    /// The proposal: a file under `docs/proposals/` of this project, recorded as the move's
+    /// `proposal`. Required
+    #[arg(long, value_name = "FILE")]
+    proposal: PathBuf,
+    /// The foundation version that contains the move (`lifecycle.moves[].version`, and the
+    /// stub's `deprecatedIn` for a demotion)
+    #[arg(long, value_name = "VERSION")]
+    version: String,
+    /// Date the change lands, recorded as `lifecycle.moves[].date` (YYYY-MM-DD)
+    #[arg(long, value_name = "DATE")]
+    date: Option<String>,
+    /// Foundation file a promoted record goes to (default: the file holding the most tokens
+    /// of the same `$schema`, or `<component>.json` for a relationship)
+    #[arg(long, value_name = "FILE")]
+    to_file: Option<String>,
+    /// Report the impact and write nothing
+    #[arg(long)]
+    dry_run: bool,
+    /// Print the plan as JSON
+    #[arg(long)]
+    json: bool,
+}
+
+impl PlatformMoveArgs {
+    fn into_args(
+        self,
+        direction: design_data_core::move_plan::Direction,
+    ) -> platform_move::MoveArgs {
+        platform_move::MoveArgs {
+            direction,
+            platform: self.id,
+            entry: self.entry,
+            proposal: self.proposal,
+            version: self.version,
+            date: self.date,
+            to_file: self.to_file,
+            dry_run: self.dry_run,
+            json: self.json,
+        }
+    }
 }
 
 #[derive(Subcommand)]
@@ -1339,6 +1446,65 @@ enum QueryFormat {
     Dtcg,
 }
 
+/// Detail level for the `query` command, matching the MCP `detail` argument.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, ValueEnum)]
+enum QueryDetail {
+    #[default]
+    Compact,
+    Full,
+}
+
+/// Default match limit for compact `query` output (same as the MCP query tool).
+const DEFAULT_QUERY_LIMIT: usize = 25;
+
+/// Terminal value of a token for compact output: follows `$ref` aliases in the context
+/// of the token's own mode fields, then reads `value`.
+fn compact_value(graph: &TokenGraph, t: &TokenRecord) -> serde_json::Value {
+    let mut ctx: HashMap<String, String> = HashMap::new();
+    if let Some(n) = t.raw.get("name").and_then(|v| v.as_object()) {
+        for (k, v) in n {
+            if let Some(s) = v.as_str() {
+                ctx.insert(k.clone(), s.to_string());
+            }
+        }
+    }
+    let mut current = t;
+    let mut seen = HashSet::new();
+    seen.insert(current.name.clone());
+    while let Some(target) = current.alias_target.as_deref() {
+        let Some(next) = graph.resolve_alias_in_context(target, &ctx) else {
+            break;
+        };
+        if !seen.insert(next.name.clone()) {
+            break;
+        }
+        current = next;
+    }
+    current
+        .raw
+        .get("value")
+        .cloned()
+        .unwrap_or(serde_json::Value::Null)
+}
+
+/// Compact projection of a matched token: what a caller needs, without the record.
+fn compact_token(graph: &TokenGraph, t: &TokenRecord) -> serde_json::Value {
+    let field = |k: &str| {
+        t.raw
+            .get("name")
+            .and_then(|n| n.get(k))
+            .cloned()
+            .unwrap_or(serde_json::Value::Null)
+    };
+    serde_json::json!({
+        "name": display_name(t),
+        "value": compact_value(graph, t),
+        "uuid": t.uuid,
+        "component": field("component"),
+        "property": field("property"),
+    })
+}
+
 /// The `--platform <id>` value from the top-level [`Cli`] flag (h890.27.4), set
 /// once in `main` before any command handler runs. Read by [`resolve_data_source`]
 /// so every call site picks it up automatically without threading it through 16+
@@ -1406,6 +1572,12 @@ fn produces_committed_output(command: &Commands) -> bool {
         | Commands::SpecSheet { .. }
         | Commands::Site { .. } => true,
         // Only the subcommands that write files: a read-only one added later is not blocked.
+        Commands::Platform { sub } => {
+            matches!(
+                sub,
+                PlatformSub::Promote(_) | PlatformSub::Demote(_) | PlatformSub::Move(_)
+            )
+        }
         Commands::Catalog { sub } => matches!(sub, CatalogSub::Export { .. }),
         Commands::Figma { sub } => matches!(sub, FigmaSub::Export { .. }),
         _ => false,
@@ -2450,7 +2622,10 @@ fn run_validate(explicit_path: Option<&Path>, opts: ValidateOpts) -> miette::Res
     let comps_dir = resolved.components;
     let relationships_dir = resolved.relationships;
 
-    let mut report = validate::validate_all_with_platform(
+    // The foundation `fields/` catalog, so a manifest's same-name field is judged against it
+    // (MANIFEST-016).
+    let fields_dir = resolved.fields.as_deref();
+    let mut report = validate::validate_all_with_platform_catalogs(
         path,
         &registry,
         &exceptions,
@@ -2461,7 +2636,11 @@ fn run_validate(explicit_path: Option<&Path>, opts: ValidateOpts) -> miette::Res
         relationships_dir.as_deref(),
         opts.visuals_path.as_deref(),
         resolved.icons.as_deref(),
-        platform_manifest,
+        platform_manifest.clone(),
+        &validate::PlatformCatalogs {
+            fields: fields_dir,
+            registry_manifest: platform_manifest.as_ref(),
+        },
     )
     .into_diagnostic()
     .wrap_err("validation failed")?;
@@ -2588,6 +2767,18 @@ fn run_behavior_graph(
     Ok(ExitCode::SUCCESS)
 }
 
+/// The platform manifest selected by `--platform`, `DESIGN_DATA_PLATFORM` or `default_platform`
+/// (`behavior test` has its own `--platform`, so only the latter two reach it there), Layer 1
+/// validated with its `extensions/` merged in. `None` when no platform is selected, which is also
+/// the case with no project config (the command runs on a bare `--behaviors-path`). An unknown
+/// platform or an unusable config is an error, as it is for `validate`.
+fn selected_platform_manifest() -> miette::Result<Option<serde_json::Value>> {
+    let resolved = resolve_data_source(CliPathOverrides::default())?;
+    manifest::load_configured_manifest(&resolved)
+        .into_diagnostic()
+        .wrap_err("failed to load platform manifest")
+}
+
 /// `design-data behavior test`: exit 1 when any vector fails.
 fn run_behavior_test(
     component: Option<String>,
@@ -2598,29 +2789,43 @@ fn run_behavior_test(
     trace: Option<String>,
     trace_output: Option<PathBuf>,
 ) -> miette::Result<ExitCode> {
-    use design_data_core::behavior::{all_capabilities_in, run_dir_reported, Status};
+    use design_data_core::behavior::{all_capabilities_in, run_dir_with_registry, Status};
     let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
     let suites = probe_dir(
         suites_path,
         "packages/design-data-spec/conformance/behavior",
     )?;
-    let registry = behaviors.parent().map_or_else(
-        || design_data_core::registry::RegistryData::embedded_arc().clone(),
-        |d| design_data_core::registry::RegistryData::for_dataset(d).0,
+    let (loaded, registry_warnings) = behaviors.parent().map_or_else(
+        || {
+            (
+                design_data_core::registry::RegistryData::embedded_arc().clone(),
+                Vec::new(),
+            )
+        },
+        design_data_core::registry::RegistryData::for_dataset,
     );
+    let registry = match selected_platform_manifest()? {
+        Some(manifest) => std::sync::Arc::new(
+            loaded
+                .with_manifest_terms(&manifest)
+                .map_err(|e| miette::miette!("{e}"))?,
+        ),
+        None => loaded,
+    };
     let mut caps = all_capabilities_in(&registry);
     for w in without {
         if !caps.remove(w) {
             miette::bail!("unknown capability '{w}'");
         }
     }
-    let (results, registry_warnings) = run_dir_reported(
+    let results = run_dir_with_registry(
         &behaviors,
         &suites,
         component.as_deref(),
         platform.as_deref(),
         &caps,
         trace.is_some(),
+        &registry,
     )
     .into_diagnostic()?;
     design_data_core::graph::emit_registry_warnings(&registry_warnings);
@@ -2716,6 +2921,9 @@ fn run_validate_dataset(path: &Path, opts: ValidateDatasetOpts) -> miette::Resul
         ..Default::default()
     })?;
 
+    let platform_manifest = manifest::load_configured_manifest(&resolved)
+        .into_diagnostic()
+        .wrap_err("failed to load platform manifest")?;
     let schema_root = resolved.schemas_root;
     let registry = SchemaRegistry::load_legacy_token_schemas(&schema_root)
         .into_diagnostic()
@@ -2735,10 +2943,17 @@ fn run_validate_dataset(path: &Path, opts: ValidateDatasetOpts) -> miette::Resul
     // flagging component-scoped gap endpoints (see spec047.rs). Only the
     // full `validate` subcommand — which does load components — enforces
     // that arm.
-    let mut report =
-        validate::validate_dataset(&dataset_root, &registry, &exceptions, None, None, None)
-            .into_diagnostic()
-            .wrap_err("validation failed")?;
+    let mut report = validate::validate_dataset_with_platform(
+        &dataset_root,
+        &registry,
+        &exceptions,
+        None,
+        None,
+        None,
+        platform_manifest.as_ref(),
+    )
+    .into_diagnostic()
+    .wrap_err("validation failed")?;
 
     // Layer 1 schema-shape validation of the registered catalog directories.
     match resolve_spec_schemas(opts.spec_schemas, &dataset_root, &cwd) {
@@ -2996,6 +3211,29 @@ fn run_platform_impact(
                     }
                     if let Some(s) = &f.source {
                         println!("      source:  {s}");
+                    }
+                }
+            }
+            if !report.deprecations.is_empty() {
+                println!(
+                    "\nDEPRECATED by this platform ({})",
+                    report.deprecations.len()
+                );
+                for d in &report.deprecations {
+                    let by = d
+                        .replaced_by
+                        .iter()
+                        .map(|r| r.token.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let by = if by.is_empty() {
+                        String::new()
+                    } else {
+                        format!(", replaced by {by}")
+                    };
+                    println!("  {} since {}{by} ({})", d.token, d.deprecated_in, d.at);
+                    if let Some(c) = &d.deprecated_comment {
+                        println!("      {c}");
                     }
                 }
             }
@@ -4050,11 +4288,14 @@ fn run_diff(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_query(
     explicit_path: Option<&Path>,
     filter_expr: &str,
     format: QueryFormat,
     count_only: bool,
+    detail: QueryDetail,
+    limit: Option<usize>,
     color_scheme: Option<String>,
     scale: Option<String>,
     contrast: Option<String>,
@@ -4124,18 +4365,53 @@ fn run_query(
             println!("{}", serde_json::to_string_pretty(&doc).into_diagnostic()?);
         }
         QueryFormat::Json => {
-            let raw_values: Vec<&serde_json::Value> = results.iter().map(|t| &t.raw).collect();
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&raw_values).into_diagnostic()?
-            );
+            let cap = query_cap(detail, limit, results.len());
+            let shown = &results[..cap];
+            if detail == QueryDetail::Full {
+                let raw_values: Vec<&serde_json::Value> = shown.iter().map(|t| &t.raw).collect();
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&raw_values).into_diagnostic()?
+                );
+            } else {
+                let compact: Vec<serde_json::Value> =
+                    shown.iter().map(|t| compact_token(&graph, t)).collect();
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&compact).into_diagnostic()?
+                );
+            }
+            if cap < results.len() {
+                eprintln!("{}", truncation_note(cap, results.len()));
+            }
         }
         QueryFormat::Pretty => {
+            let cap = query_cap(detail, limit, results.len());
             if results.is_empty() {
                 println!("No matching tokens.");
+            } else if detail == QueryDetail::Compact {
+                println!("{} token(s) matched:\n", results.len());
+                for t in &results[..cap] {
+                    let c = compact_token(&graph, t);
+                    let text = |k: &str| match &c[k] {
+                        serde_json::Value::Null => "-".to_string(),
+                        serde_json::Value::String(s) => s.clone(),
+                        other => other.to_string(),
+                    };
+                    println!("  {} = {}", text("name"), text("value"));
+                    println!(
+                        "    uuid: {}  component: {}  property: {}",
+                        text("uuid"),
+                        text("component"),
+                        text("property")
+                    );
+                }
+                if cap < results.len() {
+                    println!("\n{}", truncation_note(cap, results.len()));
+                }
             } else {
                 println!("{} token(s) matched:\n", results.len());
-                for t in &results {
+                for t in &results[..cap] {
                     let name = display_name(t);
                     let uuid = t.uuid.as_deref().unwrap_or("-");
                     let schema = t.raw.get("$schema").and_then(|v| v.as_str()).unwrap_or("-");
@@ -4162,6 +4438,30 @@ fn run_query(
     } else {
         Ok(ExitCode::SUCCESS)
     }
+}
+
+fn parse_query_limit(s: &str) -> Result<usize, String> {
+    match s.parse::<usize>() {
+        Ok(0) => Err("--limit must be at least 1".to_string()),
+        Ok(n) => Ok(n),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// How many of `total` matches to print: `--limit`, else the compact default, else all.
+fn query_cap(detail: QueryDetail, limit: Option<usize>, total: usize) -> usize {
+    let cap = match (limit, detail) {
+        (Some(n), _) => n,
+        (None, QueryDetail::Compact) => DEFAULT_QUERY_LIMIT,
+        (None, QueryDetail::Full) => usize::MAX,
+    };
+    cap.min(total)
+}
+
+fn truncation_note(shown: usize, total: usize) -> String {
+    format!(
+        "Showing {shown} of {total}. Narrow the filter (state=, property=, colorScheme=, scale=) or raise --limit."
+    )
 }
 
 /// `design-data export [PATH]` — export the whole resolved dataset: every distinct
@@ -6151,6 +6451,24 @@ fn main() -> ExitCode {
                 platform_apply::run_diff(&id, against.as_deref(), json)
             }
             PlatformSub::Apply { id, out, force } => platform_apply::run_apply(&id, &out, force),
+            PlatformSub::Promote(a) => {
+                platform_move::run(a.into_args(design_data_core::move_plan::Direction::Promote))
+            }
+            PlatformSub::Demote(a) => {
+                platform_move::run(a.into_args(design_data_core::move_plan::Direction::Demote))
+            }
+            PlatformSub::Move(a) => {
+                platform_move::run_platform_move(platform_move::PlatformMoveArgs {
+                    from: a.from,
+                    to: a.to,
+                    entry: a.entry,
+                    proposal: a.proposal,
+                    version: a.version,
+                    date: a.date,
+                    dry_run: a.dry_run,
+                    json: a.json,
+                })
+            }
             PlatformSub::Eject {
                 id,
                 out,
@@ -6379,6 +6697,8 @@ fn main() -> ExitCode {
             filter,
             format,
             count,
+            detail,
+            limit,
             color_scheme,
             scale,
             contrast,
@@ -6387,6 +6707,8 @@ fn main() -> ExitCode {
             &filter,
             format,
             count,
+            detail,
+            limit,
             color_scheme,
             scale,
             contrast,

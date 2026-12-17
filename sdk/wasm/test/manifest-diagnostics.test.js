@@ -342,3 +342,58 @@ test("MANIFEST-016: a correct op: replace raises nothing on a dataset with no ca
     t.false(codes(d).includes("MANIFEST-016"), JSON.stringify(d));
   }
 });
+
+test("op: rename on a component is skipped on a dataset with no components", (t) => {
+  const entry = {
+    op: "rename",
+    uuid: "7c0c0000-0000-4000-8000-000000000001",
+    name: "pill-button",
+    basis: { name: "button" },
+  };
+  const m = manifest({ extensions: { components: [entry] } });
+  // The Dataset holds no components catalog, so it cannot tell an unknown uuid from an
+  // unloaded catalog: no MANIFEST-013, and the entry is not added as a component.
+  t.deepEqual(diagnose(m), []);
+  const ds = foundation();
+  try {
+    const r = ds.applyPlatformChecked(m);
+    t.is(r.error, undefined);
+    t.deepEqual(r.diagnostics, []);
+  } finally {
+    ds.free();
+  }
+});
+
+test("MANIFEST-017 and MANIFEST-018: a manifest field's position and shape", (t) => {
+  const field = (extra) => ({
+    name: "zzFeel",
+    kind: "semantic",
+    registry: null,
+    validation: "none",
+    serialization: { position: 50 },
+    ...extra,
+  });
+  const run = (...fields) => diagnose(manifest({ extensions: { fields } }));
+  t.deepEqual(codes(run(field({}))), []);
+  const held = run(field({ serialization: { position: 9 } }));
+  t.deepEqual(codes(held), ["MANIFEST-017"]);
+  t.is(held[0].severity, "error");
+  const tie = run(field({}), field({ name: "zzTone" }));
+  t.deepEqual(codes(tie), ["MANIFEST-017"]);
+  t.is(tie[0].severity, "warning");
+
+  const nameless = field({});
+  delete nameless.name;
+  const positionless = field({});
+  delete positionless.serialization;
+  for (const bad of [
+    nameless,
+    positionless,
+    field({ impliesTokenTier: "bogus" }),
+  ]) {
+    const d = run(bad);
+    t.deepEqual(codes(d), ["MANIFEST-018"], JSON.stringify(d));
+    t.is(d[0].severity, "error");
+  }
+  t.deepEqual(codes(run(field({ impliesTokenTier: "none" }))), []);
+});

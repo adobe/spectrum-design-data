@@ -1,0 +1,6 @@
+{
+  "fields": { "present": ["elevationLevel"] },
+  "fieldCatalog": {
+    "elevationLevel": { "position": 91, "excludeFromLegacyKey": true }
+  }
+}

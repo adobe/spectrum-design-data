@@ -46,7 +46,7 @@ mod spec036;
 mod spec037;
 mod spec038;
 mod spec039;
-mod spec040;
+pub(crate) mod spec040;
 mod spec041;
 mod spec042;
 mod spec043;
@@ -391,6 +391,9 @@ pub fn default_rules() -> Vec<Box<dyn ValidationRule>> {
         Box::new(manifest_canonical::Rule014),
         Box::new(manifest_canonical::Rule015),
         Box::new(manifest_canonical::Rule016),
+        Box::new(manifest_canonical::Rule017),
+        Box::new(manifest_canonical::Rule019),
+        Box::new(manifest_canonical::Rule020),
         Box::new(spec134::Rule),
         Box::new(spec135::Rule),
         Box::new(spec136::Rule),

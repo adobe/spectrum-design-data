@@ -65,6 +65,40 @@ test("an override is a change attributed to its manifest entry", (t) => {
   );
 });
 
+test("an added token has one row per field it sets, before absent", (t) => {
+  const r = diffOf(
+    manifest({
+      extensions: {
+        tokens: [
+          {
+            name: { property: "color", component: "toast" },
+            value: "#000",
+            description: "toast text",
+            uuid: "u-new",
+          },
+        ],
+      },
+    }),
+  );
+  t.is(r.error, undefined);
+  const c = r.diff.changes.find((x) => x.id === "u-new");
+  t.is(c.change, "added");
+  const row = (p) => c.fields.find((f) => f.path === p);
+  t.is(row("value").new_value, "#000");
+  t.is(row("value").original_value, undefined);
+  t.is(row("description").new_value, "toast text");
+  t.is(row("uuid"), undefined);
+});
+
+test("an override still has before and after rows", (t) => {
+  const r = diffOf(
+    manifest({ overrides: [{ target: "u-btn-bg", value: "#bbb" }] }),
+  );
+  const f = r.diff.changes[0].fields.find((x) => x.path === "value");
+  t.is(f.original_value, "#aaa");
+  t.is(f.new_value, "#bbb");
+});
+
 test("an exclude removes the token and names the exclude entry", (t) => {
   const r = diffOf(manifest({ exclude: ["property=color"] }));
   t.is(r.error, undefined);
@@ -150,6 +184,38 @@ test("a dataset with a platform applied refuses the diff", (t) => {
   ds.free();
 });
 
+test("a lifecycle override is per-field rows on the platform that sets it", (t) => {
+  const r = diffOf(
+    manifest({
+      overrides: [
+        {
+          target: "u-btn-bg",
+          deprecatedIn: "3.2.0",
+          deprecatedComment: "merged",
+          replacedBy: "u-btn-fg",
+        },
+      ],
+    }),
+  );
+  t.is(r.error, undefined);
+  t.is(r.diff.changes.length, 1);
+  const c = r.diff.changes[0];
+  t.deepEqual(c.fields.map((f) => f.path).sort(), [
+    "lifecycle.deprecatedComment",
+    "lifecycle.deprecatedIn",
+    "lifecycle.replacedBy",
+  ]);
+  const din = c.fields.find((f) => f.path === "lifecycle.deprecatedIn");
+  t.is(din.new_value, "3.2.0");
+  t.is(din.original_value, undefined);
+  t.deepEqual(
+    c.provenance.map((p) => p.entry),
+    ["/overrides/0"],
+  );
+  // a platform that does not deprecate it reports no change
+  t.is(diffOf(manifest({})).diff.changes.length, 0);
+});
+
 const cli = [
   process.env.DESIGN_DATA_CLI,
   process.env.CARGO_TARGET_DIR &&
@@ -188,3 +254,27 @@ for (const id of ["ios", "web-components"]) {
     },
   );
 }
+
+const aliasManifest = () => loadPlatformManifest(repo, "web-components");
+const alias = (name, oldName, call) =>
+  test(`${name} returns exactly what ${oldName} returns`, (t) => {
+    const m = aliasManifest();
+    const fresh = () => Dataset.embedded();
+    t.deepEqual(call(fresh(), name, m), call(fresh(), oldName, m));
+  });
+
+alias("diffPlatformManifest", "diffPlatform", (d, n, m) => d[n](m));
+alias("diagnosePlatformManifest", "diagnoseManifest", (d, n, m) => d[n](m));
+alias("applyPlatformManifestChecked", "applyPlatformChecked", (d, n, m) =>
+  d[n](m),
+);
+alias("applyPlatformManifest", "applyPlatform", (d, n, m) => d[n](m));
+
+test("the deprecated names still work", (t) => {
+  const m = aliasManifest();
+  const d = Dataset.embedded();
+  t.is(typeof d.diagnoseManifest(m).length, "number");
+  t.is(d.diffPlatform(m).error, undefined);
+  t.is(Dataset.embedded().applyPlatformChecked(m).error, undefined);
+  t.is(typeof Dataset.embedded().applyPlatform(m), "object");
+});

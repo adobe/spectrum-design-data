@@ -24,6 +24,7 @@ parallel type surface.
 - [API](https://github.com/adobe/spectrum-design-data/blob/main/sdk/wasm/README.md#api)
 - [TypeScript](https://github.com/adobe/spectrum-design-data/blob/main/sdk/wasm/README.md#typescript)
 - [License](https://github.com/adobe/spectrum-design-data/blob/main/sdk/wasm/README.md#license)
+- [Which surface to use](https://github.com/adobe/spectrum-design-data/blob/main/sdk/wasm/README.md#which-surface-to-use)
 - [Repository index](https://github.com/adobe/spectrum-design-data/blob/main/docs/repo-index.md): how this package fits in the repository
 
 ## Optional

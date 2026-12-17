@@ -1,0 +1,10 @@
+{
+  "modeSets": [
+    {
+      "name": "colorScheme",
+      "modes": ["light", "dark"],
+      "default": "light",
+      "uuid": "3a1c0000-0000-4000-8000-000000000001"
+    }
+  ]
+}

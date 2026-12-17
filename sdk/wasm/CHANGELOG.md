@@ -1,5 +1,135 @@
 # @adobe/design-data-wasm
 
+## 0.51.1
+
+### Patch Changes
+
+- [#2636](https://github.com/adobe/spectrum-design-data/pull/2636) [`f1b4f5e`](https://github.com/adobe/spectrum-design-data/commit/f1b4f5ec17a232369a1b993f366a14902e5ce082) Thanks [@GarthDB](https://github.com/GarthDB)! - Check the tokens a manifest adds against the field catalog in the manifest diagnostics.
+
+  `diagnoseManifest`, `applyPlatformChecked`, `design-data validate-manifest` and `platform doctor`
+  now judge the name object of each `extensions/tokens` token against the catalog with the manifest's
+  own `extensions/fields` merged in. A wrong-typed value (text for an integer field) is `SPEC-137`,
+  with the message `validate` gives. A name key the catalog does not declare, such as a field a
+  caller's catalog lacks, is the new warning `MANIFEST-019` (`manifest-token-name-field-declared`).
+  `validate` on a dataset is unchanged for a valid manifest.
+
+- [#2638](https://github.com/adobe/spectrum-design-data/pull/2638) [`37f9fc0`](https://github.com/adobe/spectrum-design-data/commit/37f9fc08c9d4cd5c2a51bd42e501782ab1967573) Thanks [@GarthDB](https://github.com/GarthDB)! - `design-data validate --platform <id>` now reads the registry with the terms that platform's
+  manifest adds under `extensions/registry/`, as `validate-dataset --platform` does. Registry-backed
+  rules such as SPEC-118 no longer report a term a manifest adds as unknown.
+
+  `MANIFEST-015` now compares a manifest's terms against the foundation registry. A new term is not
+  reported as skipped, and a duplicate of a foundation term still is.
+
+## 0.51.0
+
+### Minor Changes
+
+- [#2634](https://github.com/adobe/spectrum-design-data/pull/2634) [`0e2c6d9`](https://github.com/adobe/spectrum-design-data/commit/0e2c6d9fe0d6029d006720eaed02b1c6fd415936) Thanks [@NateBaldwinDesign](https://github.com/NateBaldwinDesign)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Add batch value resolution for editors that resolve many tokens across mode contexts at once.
+  - **ValueResolver**: resolves a batch of tokens against caller-declared mode sets, keeping
+    identities, contexts, structured values and issues. Modes may be strings or `{ name, uuid }`
+    objects; a mode without a name is rejected.
+  - **Diagnostics**: tied siblings, undeclared mode axes or modes, duplicate ids and null values
+    return an issue and a null value, never an arbitrary selection.
+  - **design-data resolve-values**: CLI command with the same JSON contract, read from stdin.
+
+- [#2631](https://github.com/adobe/spectrum-design-data/pull/2631) [`9c0ac76`](https://github.com/adobe/spectrum-design-data/commit/9c0ac76332d962e845457606d520f15ef9dbf6eb) Thanks [@GarthDB](https://github.com/GarthDB)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Support live component rendering from caller-supplied design data.
+  - **Dataset.fromSource**: load tokens and rendering catalogs into an independent dataset
+    using the existing resolver, scene measurements, and SVG renderer.
+
+- [#2632](https://github.com/adobe/spectrum-design-data/pull/2632) [`6db2b3f`](https://github.com/adobe/spectrum-design-data/commit/6db2b3f8710563135407727c3cc38b70d3394f00) Thanks [@GarthDB](https://github.com/GarthDB)! - <!-- Copyright 2026 Adobe. All rights reserved. -->
+
+  Let `Dataset.fromSource` take a caller-owned field catalog and registries.
+  - **`fields`**: optional field declarations (the `fields/*.json` shape). When given they replace the
+    embedded catalog; `[]` means no fields; omitted keeps the embedded one.
+  - **`registries`**: optional registry documents keyed by registry file name. Each replaces the
+    embedded registry of that name; registries not named keep the embedded copy.
+  - Mode-set `uuid`s in the source are now recorded as identity, so `op: rename` by uuid works on a
+    `fromSource` dataset (the foundation `colorScheme`, `scale` and `contrast` stay refused).
+
+### Patch Changes
+
+- [#2630](https://github.com/adobe/spectrum-design-data/pull/2630) [`a5bb8f4`](https://github.com/adobe/spectrum-design-data/commit/a5bb8f4014340de17179d41a22d14b4ae01ed320) Thanks [@GarthDB](https://github.com/GarthDB)! - Update the `ManifestDiagnostic` and `diagnoseManifest` doc comments to list every manifest code
+  (MANIFEST-001 to 006 and 008 to 018).
+
+## 0.50.1
+
+### Patch Changes
+
+- [#2620](https://github.com/adobe/spectrum-design-data/pull/2620) [`059f91a`](https://github.com/adobe/spectrum-design-data/commit/059f91aac56f6211c14cd67bb641ec10f51679ea) Thanks [@GarthDB](https://github.com/GarthDB)! - Report a component rename and a mode set rename once in the platform diff.
+
+  A component that keeps its `uuid` under a new name is one `renamed` change, not a removal plus an
+  addition. The relationships, tokens, recipes and other components that changed only because they
+  name the component are rolled up under it (`cascade`), so the manifest entry that renames the
+  component is the one cause. Mode sets are a new diff layer (`mode-set`, identified by `uuid`) with
+  their own attribution to `extensions/modeSets/` entries. `Dataset.diffPlatform` and
+  `design-data platform diff` carry the new layer and the `cascade` list; the table prints
+  `old -> new (+N rolled up)`.
+
+- [#2614](https://github.com/adobe/spectrum-design-data/pull/2614) [`7663a11`](https://github.com/adobe/spectrum-design-data/commit/7663a11b763198f0f70eda93cb59fede0a7b3326) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the foundation fields `renderingBehavior` and `modeBehavior`.
+
+  Two optional name-object fields for primitive and semantic color tokens, each with a one-term
+  advisory registry (`rendering-behaviors.json`: `transparent`; `mode-behaviors.json`: `static`). An
+  unknown term only warns, so terms can be added later. The CLI embeds both registries.
+
+- [#2625](https://github.com/adobe/spectrum-design-data/pull/2625) [`b802a8e`](https://github.com/adobe/spectrum-design-data/commit/b802a8efd777c5f3b55978f604495fcc998f9ae1) Thanks [@GarthDB](https://github.com/GarthDB)! - A manifest field's position and shape are now checked.
+
+  `MANIFEST-017` reports an `extensions/fields` entry whose `serialization.position` a foundation
+  field already holds (an error, unless the same manifest replaces that field), or that another
+  manifest field holds (a warning, as manifest order then decides the legacy key).
+
+  `MANIFEST-018` reports an entry with no `name`, no `serialization.position` or an unknown
+  `impliesTokenTier`. The CLI now reports it with that code instead of a bare schema error, and
+  `diagnoseManifest` reports it instead of `SPEC-082`.
+
+  A field without `impliesTokenTier` implies no tier everywhere, including a dataset `fields/` folder
+  written by `platform apply`. A field that reuses a foundation name without `op: replace` was and
+  stays `MANIFEST-016`.
+
+- [#2622](https://github.com/adobe/spectrum-design-data/pull/2622) [`3281ab4`](https://github.com/adobe/spectrum-design-data/commit/3281ab457e3a41f67c576c14357ebdc963f73317) Thanks [@GarthDB](https://github.com/GarthDB)! - A field a platform manifest declares in `extensions/fields/` is now added to the applied graph's
+  field catalog.
+
+  Its position, validation, scope, tiers, `valueType` and `excludeFromLegacyKey` reach naming and
+  specificity as a foundation field's do. A manifest `include`, `exclude` or override query may name a
+  field the same manifest declares. A field without `impliesTokenTier` implies no tier. `op: replace`
+  of a foundation field still works, and a replace without `op` is still reported as `MANIFEST-016`.
+
+- [#2624](https://github.com/adobe/spectrum-design-data/pull/2624) [`86f0620`](https://github.com/adobe/spectrum-design-data/commit/86f0620bce09a65cf5911ef1b5bf0a8af36ee135) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `design-data platform promote` and `platform demote` for tokens and relationships.
+  - **spec/artifact-moves.md**: new "The commands" section (proposal required, uuid copied, stub left
+    on demotion, basis entries for other platforms, refusals), registry term and field rows, and
+    `MANIFEST-008` as the single-owner rule.
+  - **rules/rules.yaml**: `MANIFEST-008` accepts the deprecated stub a demotion to this platform
+    leaves. `MANIFEST-009` also compares a token or relationship `uuid` held by a peer manifest (info
+    when equal, error when different). `SPEC-077` stays reserved.
+  - **spec/manifest.md**: the same-uuid case is specified, and promoting a rename is refused.
+  - **conformance**: manifest-canonical cases for the stub exception and the peer `uuid` check.
+  - **wasm**: the new `MANIFEST-008` and `MANIFEST-009` behavior reaches `diagnoseManifest`.
+
+## 0.50.0
+
+### Minor Changes
+
+- [#2608](https://github.com/adobe/spectrum-design-data/pull/2608) [`19936f6`](https://github.com/adobe/spectrum-design-data/commit/19936f6e3df13599df4978321fd7ea3400c39d66) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `Dataset.diffPlatform(manifest, pin?)`, which diffs the foundation against the foundation with a
+  platform manifest applied and returns the `design-data platform diff --json` document as data:
+  `{ base, head, diff: { changes, resolved }, diagnostics, error? }`. Each change carries its
+  `provenance` (the manifest entries behind it). `diagnostics` is what `diagnoseManifest` reports. A
+  manifest that cannot be applied returns `diagnostics` and `error` (no `diff`) instead of throwing;
+  `error` is absent when the manifest applies, as in `applyPlatformChecked`. The dataset is not
+  modified.
+
+### Patch Changes
+
+- [#2609](https://github.com/adobe/spectrum-design-data/pull/2609) [`4ca1f5e`](https://github.com/adobe/spectrum-design-data/commit/4ca1f5e7a6466b186f8533a19ae28bed128f2e70) Thanks [@GarthDB](https://github.com/GarthDB)! - Give every component, field, mode set, mode and registry term a stable `uuid`.
+
+  Each of the 97 components, 33 fields, 3 mode sets, 7 modes and 814 registry terms now carries a
+  version 4 `uuid`, the same format as a token's. Mode entries move from a plain string to
+  `{ "name", "uuid" }`; the names are unchanged. Names and ids stay the lookup keys. Validation,
+  status, primer, legacy output, spec sheets and platform output are unchanged. The CLI's embedded
+  registry copy (`registry_data.rs`) is regenerated to include the uuids.
+
 ## 0.49.0
 
 ### Minor Changes

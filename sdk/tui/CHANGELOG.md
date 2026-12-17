@@ -1,5 +1,26 @@
 # @adobe/design-data-tui
 
+## 0.26.0
+
+### Minor Changes
+
+- [#2604](https://github.com/adobe/spectrum-design-data/pull/2604) [`1bfcfa1`](https://github.com/adobe/spectrum-design-data/commit/1bfcfa14ce0861e1f49bff458857be8c7abdfec3) Thanks [@GarthDB](https://github.com/GarthDB)! - Read the field catalog from the dataset's `fields/` folder, like the registry.
+
+  Name-field metadata (position, validation, scope, tier rules, legacy-key exclusion) now comes
+  from `<dataset>/fields/*.json`, so a dataset can declare a field this CLI does not know. A field
+  the folder lacks, or whose file cannot be read, falls back to this CLI's embedded copy with one
+  warning naming it. A dataset without a `fields/` folder uses the embedded catalog and prints
+  nothing. Output on the repo dataset is unchanged.
+
+- [#2606](https://github.com/adobe/spectrum-design-data/pull/2606) [`b5598b2`](https://github.com/adobe/spectrum-design-data/commit/b5598b2684fe81f88fd6f1000f3fde6477d00cf2) Thanks [@GarthDB](https://github.com/GarthDB)! - Read and keep an optional `uuid` on mode sets, modes, fields and components.
+
+  A mode set may list a mode as `{ "name", "uuid" }`; every command reads it as its name, so
+  `validate`, `primer`, `spec-sheet` and the legacy output are unchanged. `SPEC-005` also reports a
+  mode name repeated across the string and object forms. `mode-set add-mode`, `rename-mode`,
+  `remove-mode` and `platform apply` keep an object mode and its uuid instead of writing a string. The
+  cache holds the uuids in a separate table and its schema version moves to 5, so a cache an older CLI
+  built is rebuilt once.
+
 ## 0.25.0
 
 ### Minor Changes

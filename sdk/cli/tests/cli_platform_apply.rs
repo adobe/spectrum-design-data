@@ -139,6 +139,36 @@ fn diff_json_carries_each_changes_provenance() {
 }
 
 #[test]
+fn diff_reports_a_component_rename_once_with_its_cascade_rolled_up() {
+    let p = project(base_manifest("fixture"), None);
+    let dir = p.path().join("extensions/components");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("rename.json"),
+        json!({"op": "rename", "uuid": "0b67ab36-5674-4aea-95f6-953758d5d9d3", "name": "push-button"})
+            .to_string(),
+    )
+    .unwrap();
+    cli(p.path(), &["platform", "diff", "fixture"])
+        .success()
+        .stdout(contains("1 change(s)"))
+        .stdout(contains("button -> push-button"))
+        .stdout(contains("rolled up"))
+        .stdout(contains("head:/extensions/components/0"));
+    let out = cli(p.path(), &["platform", "diff", "fixture", "--json"])
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let v: Value = serde_json::from_slice(&out).unwrap();
+    let changes = v["diff"]["changes"].as_array().unwrap();
+    assert_eq!(changes.len(), 1, "{changes:#?}");
+    assert_eq!(changes[0]["change"], "renamed");
+    assert_eq!(changes[0]["before"], "button");
+    assert!(changes[0]["cascade"].as_array().unwrap().len() > 10);
+}
+
+#[test]
 fn diff_against_compares_two_platforms() {
     let p = {
         let p = project(base_manifest("fixture"), Some(base_manifest("other")));
@@ -418,4 +448,105 @@ fn force_removes_stale_files_in_the_managed_directories() {
             "{d}/stale.json survived"
         );
     }
+}
+
+/// A manifest field with `valueType: "integer"` and a token using it: `platform apply` writes the
+/// field without hand edits, and `validate` on the output reports a wrong-typed value (SPEC-137).
+fn integer_field_project(level: Value) -> tempfile::TempDir {
+    let p = project(base_manifest("fixture"), None);
+    let write = |rel: &str, v: Value| {
+        let path = p.path().join("extensions").join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, v.to_string()).unwrap();
+    };
+    write(
+        "fields/elevation-level.json",
+        json!({"name": "elevationLevel", "kind": "semantic", "registry": null,
+               "validation": "none", "serialization": {"position": 91},
+               "valueType": "integer", "excludeFromLegacyKey": true}),
+    );
+    write(
+        "tokens/level.tokens.json",
+        json!([{
+            "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+            "name": {"property": "elevation", "component": "card", "elevationLevel": level},
+            "value": "4px",
+            "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a2f22",
+            "excludeFromLegacy": true
+        }]),
+    );
+    p
+}
+
+#[test]
+fn applied_output_reports_a_wrong_typed_integer_field_value() {
+    for (level, errors) in [(json!(2), false), (json!("2"), true)] {
+        let p = integer_field_project(level);
+        let out = p.path().join("out");
+        cli(
+            p.path(),
+            &[
+                "platform",
+                "apply",
+                "fixture",
+                "--out",
+                out.to_str().unwrap(),
+            ],
+        )
+        .success();
+        assert!(out.join("fields/elevationLevel.json").exists());
+        let tokens = out.join("tokens");
+        let assert = cli(
+            p.path(),
+            &["validate", tokens.to_str().unwrap(), "--format", "json"],
+        );
+        let stdout = String::from_utf8_lossy(&assert.get_output().stdout).to_string();
+        assert_eq!(
+            stdout.contains("name.elevationLevel must be an integer"),
+            errors,
+            "{stdout}"
+        );
+    }
+}
+
+/// The tokens a manifest adds are checked against the applied catalog by the manifest commands:
+/// a wrong-typed value is SPEC-137 (an error), a name key no catalog declares is MANIFEST-019.
+#[test]
+fn manifest_commands_check_the_tokens_the_manifest_adds() {
+    let good = integer_field_project(json!(2));
+    cli(good.path(), &["validate-manifest", "--platform", "fixture"])
+        .success()
+        .stderr(
+            contains("MANIFEST-019")
+                .not()
+                .and(contains("SPEC-137").not()),
+        );
+
+    let bad = integer_field_project(json!("2"));
+    cli(bad.path(), &["validate-manifest", "--platform", "fixture"])
+        .code(1)
+        .stderr(contains("name.elevationLevel must be an integer"));
+    cli(bad.path(), &["platform", "doctor", "fixture"])
+        .code(1)
+        .stdout(contains("FAIL tokens"))
+        .stdout(contains("name.elevationLevel must be an integer"));
+
+    // The same token with the field's declaration removed: the catalog lacks the key.
+    let lacking = integer_field_project(json!(2));
+    fs::remove_file(
+        lacking
+            .path()
+            .join("extensions/fields/elevation-level.json"),
+    )
+    .unwrap();
+    cli(
+        lacking.path(),
+        &["validate-manifest", "--platform", "fixture"],
+    )
+    .success()
+    .stderr(contains("MANIFEST-019").and(contains("elevationLevel")));
+    cli(lacking.path(), &["platform", "doctor", "fixture"])
+        .success()
+        .stdout(contains("warn tokens"))
+        .stdout(contains("MANIFEST-019"));
 }

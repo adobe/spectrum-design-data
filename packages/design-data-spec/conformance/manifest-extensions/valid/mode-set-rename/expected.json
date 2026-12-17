@@ -1,0 +1,12 @@
+{
+  "modeSets": {
+    "present": ["pointerDensity"],
+    "absent": ["density"],
+    "modes": {
+      "pointerDensity": {
+        "modes": ["compact", "regular"],
+        "default": "regular"
+      }
+    }
+  }
+}

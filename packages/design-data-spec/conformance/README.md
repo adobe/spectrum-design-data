@@ -70,6 +70,8 @@ Each **invalid** case lives under `invalid/<RULE_ID>/` with:
 | `valid/SPEC-136`                       | SPEC-136 | A clean component, a deprecated component with a collision, and a value-only record sharing an identity: no error.                                                                                                                                                 |
 | `invalid/SPEC-137`                     | SPEC-137 | A token whose name object has `scaleIndex` as text (error).                                                                                                                                                                                                        |
 | `valid/SPEC-137`                       | SPEC-137 | A token whose name object has an integer `scaleIndex`: no error.                                                                                                                                                                                                   |
+| `invalid/SPEC-137-array`               | SPEC-137 | A token whose name object has `state` (an array field) as text (error).                                                                                                                                                                                            |
+| `valid/SPEC-137-array`                 | SPEC-137 | A token whose name object has `state` as an array of strings: no error.                                                                                                                                                                                            |
 | `invalid/SPEC-138`                     | SPEC-138 | A binding names a key that is not in the keyboard-keys registry (error).                                                                                                                                                                                           |
 | `valid/SPEC-138`                       | SPEC-138 | A binding names a registered key: no error.                                                                                                                                                                                                                        |
 | `invalid/SPEC-139`                     | SPEC-139 | A guideline has a category that is not in the guideline-categories registry (error).                                                                                                                                                                               |
@@ -118,6 +120,15 @@ Each **resolution** case lives under `resolution/<name>/` with:
 The Rust SDK drives these fixtures in `sdk/core/src/lib.rs` (`resolution_conformance` module, closes [#768](https://github.com/adobe/spectrum-design-data/issues/768)).
 
 ***
+
+## Record diff conformance fixtures
+
+Each case under `record-diff/<name>/` holds `old.json` and `new.json` (a dataset snapshot: `components` and `visuals` keyed by name, `relationships`, and `modeSets` as `{name, uuid, default, modes}`) and `expected.json` (the changes: `layer`, `kind`, `change`, `id`, `name`, `before`, and the ids rolled up under it in `cascade`). The Rust SDK drives them in `sdk/core/src/record_diff.rs` (`record_diff_conformance`).
+
+| Case                           | What it pins                                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `record-diff/component-rename` | A component with the same `uuid` and a new name is one `renamed` row; its relationship, recipe and slot rows roll up under it. |
+| `record-diff/mode-set-rename`  | A mode set with the same `uuid` and a new name is one `renamed` row of layer `mode-set`.                                       |
 
 ## Diff conformance fixtures
 

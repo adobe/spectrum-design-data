@@ -530,7 +530,7 @@ impl From<design_data_core::report::ValidationReport> for ValidationResult {
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
 pub struct ManifestDiagnostic {
-    /// `MANIFEST-001`..`MANIFEST-016`, `SPEC-082`, `SPEC-132`, `SPEC-133` or `shadows`.
+    /// `MANIFEST-001`..`MANIFEST-006`, `MANIFEST-008`..`MANIFEST-020`, `SPEC-082`, `SPEC-132`, `SPEC-133`, `SPEC-137` (a wrong-typed name-object value on a token the manifest adds) or `shadows`.
     pub code: String,
     #[tsify(type = "\"error\" | \"warning\" | \"info\"")]
     pub severity: String,
@@ -589,7 +589,9 @@ pub struct PlatformDiffResult {
     /// The manifest's `platform` id (empty when it has none).
     pub head: String,
     /// `{ changes, resolved }` exactly as `design-data platform diff --json` prints under
-    /// `diff`; every change carries its `provenance` (manifest entry pointers). Absent when the
+    /// `diff`; every change carries its `provenance` (manifest entry pointers). A change's
+    /// `layer` is `token`, `relationship`, `component`, `visual` or `mode-set`; a renamed record
+    /// lists the rows it caused in `cascade`. Absent when the
     /// manifest could not be applied.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[tsify(

@@ -1,0 +1,43 @@
+{
+  "components": {
+    "button": {
+      "name": "button",
+      "uuid": "c-1",
+      "options": {
+        "size": {
+          "type": "enum"
+        }
+      }
+    },
+    "group": {
+      "name": "group",
+      "uuid": "c-2",
+      "slots": [
+        {
+          "name": "items",
+          "accepts": ["button"]
+        }
+      ]
+    }
+  },
+  "relationships": [
+    {
+      "uuid": "r-1",
+      "scope": {
+        "component": "button",
+        "property": "height"
+      },
+      "context": "Height",
+      "$ref": "t1"
+    }
+  ],
+  "visuals": {
+    "button": {
+      "component": "button",
+      "parts": {
+        "a": {}
+      }
+    }
+  },
+  "modeSets": []
+}

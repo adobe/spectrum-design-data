@@ -29,7 +29,7 @@ use crate::validate::rule::{ValidationContext, ValidationRule};
 /// `component.options.state.values[]`. If a future component declared a `state`
 /// option with its own `values[]`, SPEC-040 would still skip it — intentionally
 /// conservative so SPEC-022 remains the sole authority on state values.
-const RESERVED: &[&str] = &[
+pub(crate) const RESERVED: &[&str] = &[
     "property",
     "component",
     "variant", // SPEC-019: component-variant-valid (Error)

@@ -393,3 +393,207 @@ fn replacing_a_real_foundation_field_with_op_replace_is_silent() {
     run(dir.path(), &["platform", "doctor"])
         .stdout(predicates::str::contains("MANIFEST-016").not());
 }
+
+const ACTION_BUTTON_UUID: &str = "53312f10-12fd-4d95-a70d-28a010d53474";
+
+fn renaming_action_button(name: &str, uuid: &str) -> Value {
+    json!({"op": "rename", "uuid": uuid, "name": name, "basis": {"name": "action-button"}})
+}
+
+#[test]
+fn a_component_rename_is_valid_and_doctor_is_clean() {
+    let dir = project(
+        json!({}),
+        &[(
+            "extensions/components/action-button.json",
+            renaming_action_button("studio-action-button", ACTION_BUTTON_UUID),
+        )],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(predicates::str::contains("MANIFEST-01").not());
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("ok   canonical"));
+}
+
+#[test]
+fn a_component_rename_that_cannot_apply_is_manifest_013() {
+    for (name, uuid, needle) in [
+        (
+            "button",
+            ACTION_BUTTON_UUID,
+            "a name another component already has",
+        ),
+        (
+            "studio-action-button",
+            "00000000-0000-4000-8000-000000000000",
+            "no foundation component has that uuid",
+        ),
+    ] {
+        let dir = project(
+            json!({}),
+            &[(
+                "extensions/components/action-button.json",
+                renaming_action_button(name, uuid),
+            )],
+        );
+        run(dir.path(), &["validate-manifest"])
+            .failure()
+            .stderr(contains("MANIFEST-013"))
+            .stderr(contains(needle));
+        run(dir.path(), &["platform", "doctor"])
+            .failure()
+            .stdout(contains("MANIFEST-013"));
+    }
+}
+
+#[test]
+fn a_component_rename_plus_a_replace_is_manifest_012() {
+    let dir = project(
+        json!({}),
+        &[
+            (
+                "extensions/components/a-rename.json",
+                renaming_action_button("studio-action-button", ACTION_BUTTON_UUID),
+            ),
+            (
+                "extensions/components/b-replace.json",
+                replacing_action_button(Some("replace")),
+            ),
+        ],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-012 (validate-manifest)"));
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("MANIFEST-012"));
+}
+
+#[test]
+fn a_redundant_or_drifted_component_rename_warns() {
+    let redundant = project(
+        json!({}),
+        &[(
+            "extensions/components/action-button.json",
+            renaming_action_button("action-button", ACTION_BUTTON_UUID),
+        )],
+    );
+    run(redundant.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-010 (validate-manifest)"));
+    let mut drifted = renaming_action_button("studio-action-button", ACTION_BUTTON_UUID);
+    drifted["basis"] = json!({"name": "old-action-button"});
+    let dir = project(
+        json!({}),
+        &[("extensions/components/action-button.json", drifted)],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-011 (validate-manifest)"));
+}
+
+/// `colorScheme`, `scale` and `contrast` are named by legacy output and routing: a platform
+/// cannot rename them.
+#[test]
+fn renaming_a_foundation_mode_set_is_manifest_013() {
+    for (uuid, name, old) in [
+        (
+            "b611028c-2f56-4ffd-9a56-38eefb60673d",
+            "colorMode",
+            "colorScheme",
+        ),
+        ("691d0ded-f4f3-4b3c-a32c-d402518d9180", "size", "scale"),
+        ("cdd94e2e-dc48-4819-839a-b52a1ef737b0", "level", "contrast"),
+    ] {
+        let dir = project(
+            json!({}),
+            &[(
+                "extensions/mode-sets/rename.json",
+                json!({"op": "rename", "uuid": uuid, "name": name, "basis": {"name": old}}),
+            )],
+        );
+        run(dir.path(), &["validate-manifest"])
+            .failure()
+            .stderr(contains("MANIFEST-013"))
+            .stderr(contains("cannot be renamed"));
+        run(dir.path(), &["platform", "doctor"])
+            .failure()
+            .stdout(contains("MANIFEST-013"));
+    }
+}
+
+fn new_field(name: &str, position: u64) -> Value {
+    json!({"name": name, "kind": "semantic", "registry": null, "validation": "none",
+        "serialization": {"position": position}, "required": false})
+}
+
+#[test]
+fn a_field_at_a_foundation_position_is_manifest_017_error() {
+    // `property` holds position 9.
+    let dir = project(
+        json!({}),
+        &[("extensions/fields/f.json", new_field("zzFeel", 9))],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .code(1)
+        .stderr(contains("MANIFEST-017 (validate-manifest)"))
+        .stderr(contains("foundation field 'property'"));
+    run(dir.path(), &["platform", "doctor"])
+        .failure()
+        .stdout(contains("MANIFEST-017"));
+}
+
+#[test]
+fn two_manifest_fields_at_one_position_warn_manifest_017() {
+    let dir = project(
+        json!({}),
+        &[
+            ("extensions/fields/a.json", new_field("zzFeel", 50)),
+            ("extensions/fields/b.json", new_field("zzTone", 50)),
+        ],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-017 (validate-manifest)"))
+        .stderr(contains("manifest field 'zzFeel'"));
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("warn canonical"));
+}
+
+#[test]
+fn a_field_with_a_free_position_and_no_tier_is_clean() {
+    let dir = project(
+        json!({}),
+        &[("extensions/fields/f.json", new_field("zzFeel", 50))],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(predicates::str::contains("MANIFEST-017").not());
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("ok   canonical"));
+}
+
+#[test]
+fn a_field_without_a_name_or_position_is_manifest_018_not_a_raw_schema_error() {
+    for (record, what) in [
+        (
+            json!({"kind": "semantic", "registry": null, "validation": "none",
+                "serialization": {"position": 50}}),
+            "`name`",
+        ),
+        (
+            json!({"name": "zzFeel", "kind": "semantic", "registry": null, "validation": "none"}),
+            "`serialization.position`",
+        ),
+        (
+            json!({"name": "zzFeel", "kind": "semantic", "registry": null, "validation": "none",
+                "serialization": {"position": 50}, "impliesTokenTier": "bogus"}),
+            "`impliesTokenTier`",
+        ),
+    ] {
+        let dir = project(json!({}), &[("extensions/fields/f.json", record)]);
+        run(dir.path(), &["platform", "doctor"])
+            .failure()
+            .stdout(contains("MANIFEST-018"));
+        run(dir.path(), &["validate-manifest"])
+            .failure()
+            .stderr(contains("MANIFEST-018 (validate-manifest)"))
+            .stderr(contains(what));
+    }
+}

@@ -121,11 +121,11 @@ impl FieldCatalogEntry {
             Some("none") | None => FieldValidation::None,
             Some(_) => return Err("has an unknown `validation`".to_string()),
         };
-        let implies = match v.get("impliesTokenTier").and_then(Value::as_str) {
-            Some("component") => Some("component".to_string()),
-            Some("semantic") => Some("semantic".to_string()),
-            Some("none") => None,
-            _ => return Err("has no valid `impliesTokenTier`".to_string()),
+        let implies = match v.get("impliesTokenTier") {
+            Some(Value::String(t)) if t == "component" || t == "semantic" => Some(t.clone()),
+            Some(Value::String(t)) if t == "none" => None,
+            None | Some(Value::Null) => None,
+            Some(_) => return Err("has an unknown `impliesTokenTier`".to_string()),
         };
         let allowed = match v.get("allowedTokenTiers") {
             None | Some(Value::Null) => None,
@@ -201,6 +201,49 @@ impl FieldCatalog {
     /// All entries in `serialization.position` order (ascending).
     pub fn entries_by_position(&self) -> &[FieldCatalogEntry] {
         &self.entries
+    }
+
+    /// Build the catalog from caller-supplied field records (the shape of
+    /// `packages/design-data/fields/*.json`), with no embedded fallback: the records are the
+    /// whole catalog, ordered by `serialization.position`, and an empty slice is an empty
+    /// catalog. A record that is not a field declaration, a repeated field name or a repeated
+    /// `serialization.position` is an error naming the record's index.
+    pub fn from_records(records: &[Value]) -> Result<Self, String> {
+        let mut entries: Vec<FieldCatalogEntry> = Vec::with_capacity(records.len());
+        for (i, record) in records.iter().enumerate() {
+            let entry = FieldCatalogEntry::from_field_json(record).map_err(|why| {
+                match record.get("name").and_then(Value::as_str) {
+                    Some(n) => format!("fields[{i}] ('{n}') {why}"),
+                    None => format!("fields[{i}] {why}"),
+                }
+            })?;
+            if let Some(first) = entries.iter().position(|e| e.name == entry.name) {
+                return Err(format!(
+                    "fields[{i}]: duplicate field name '{}' (also fields[{first}])",
+                    entry.name
+                ));
+            }
+            if let Some(first) = entries.iter().position(|e| e.position == entry.position) {
+                return Err(format!(
+                    "fields[{i}] ('{}'): duplicate serialization.position {} (also fields[{first}])",
+                    entry.name, entry.position
+                ));
+            }
+            if let Some(uuid) = record.get("uuid").and_then(Value::as_str) {
+                if let Some(first) = records[..i]
+                    .iter()
+                    .position(|r| r.get("uuid").and_then(Value::as_str) == Some(uuid))
+                {
+                    return Err(format!(
+                        "fields[{i}] ('{}'): duplicate uuid '{uuid}' (also fields[{first}])",
+                        entry.name
+                    ));
+                }
+            }
+            entries.push(entry);
+        }
+        entries.sort_by_key(|e| e.position);
+        Ok(Self { entries })
     }
 
     /// Build the catalog from a dataset's `fields/` folder (`*.json`, one field each).
@@ -942,6 +985,55 @@ impl RegistryData {
         (Self::from_sources(&|s| accepted.get(s).cloned()), warnings)
     }
 
+    /// Build the registry data from caller-supplied registry documents keyed by file stem
+    /// (`"states"`, see [`RegistryData::source_names`]). Each document is the JSON of a
+    /// `registry/<stem>.json` file: an object whose `values` is an array of objects with a
+    /// string `id` (an empty array is an empty registry). A supplied registry replaces the
+    /// embedded one whole; a stem not supplied keeps the embedded copy. An unknown stem or a
+    /// malformed document is an error naming it.
+    pub fn from_documents(
+        documents: &std::collections::BTreeMap<String, Value>,
+    ) -> Result<Self, String> {
+        let mut texts: HashMap<&str, String> = HashMap::new();
+        for (stem, doc) in documents {
+            let Some(&known) = REGISTRY_SOURCE_STEMS.iter().find(|s| **s == stem) else {
+                return Err(format!(
+                    "registries.{stem}: unknown registry (expected one of: {})",
+                    REGISTRY_SOURCE_STEMS.join(", ")
+                ));
+            };
+            let Some(values) = doc.get("values").and_then(Value::as_array) else {
+                return Err(format!(
+                    "registries.{stem}: expected an object with a `values` array"
+                ));
+            };
+            let mut seen: HashSet<&str> = HashSet::new();
+            for (i, e) in values.iter().enumerate() {
+                let id = e
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .filter(|id| !id.trim().is_empty())
+                    .ok_or_else(|| {
+                        format!("registries.{stem}.values[{i}]: expected an object with a nonempty string `id`")
+                    })?;
+                if !seen.insert(id) {
+                    return Err(format!(
+                        "registries.{stem}.values[{i}]: duplicate id '{id}'"
+                    ));
+                }
+            }
+            texts.insert(known, doc.to_string());
+        }
+        Ok(Self::from_sources(&|s| texts.get(s).cloned()))
+    }
+
+    /// A copy whose field catalog is `fields` (replacing, not merging with, the current one).
+    pub fn with_fields(&self, fields: FieldCatalog) -> Self {
+        let mut out = self.clone();
+        out.fields = std::sync::Arc::new(fields);
+        out
+    }
+
     /// The registry vocabulary of the dataset rooted at `root` (the folder holding `registry/`),
     /// with the fallback warnings of [`RegistryData::from_dataset_dir`]. A dataset without a
     /// `registry/` folder gets the embedded handle and no warnings.
@@ -1123,6 +1215,44 @@ impl RegistryData {
         r
     }
 
+    #[cfg(test)]
+    pub(crate) fn without_field(&self, name: &str) -> Self {
+        let mut r = self.clone();
+        let entries = self
+            .fields
+            .entries
+            .iter()
+            .filter(|e| e.name != name)
+            .cloned()
+            .collect();
+        r.fields = std::sync::Arc::new(FieldCatalog { entries });
+        r
+    }
+
+    /// A copy whose field catalog also holds the platform manifest's `extensions/fields` entries:
+    /// a new name is added, a foundation name is replaced, both kept in position order. An entry
+    /// without `impliesTokenTier` implies no tier. An entry that is not a field declaration
+    /// (no name, or no `serialization.position`) is an error.
+    pub fn with_extra_fields(&self, fields: &[Value]) -> Result<Self, String> {
+        let mut entries = self.fields.entries.clone();
+        for (i, f) in fields.iter().enumerate() {
+            let e = FieldCatalogEntry::from_field_json(f).map_err(|why| {
+                match f.get("name").and_then(Value::as_str) {
+                    Some(n) => format!("fields[{i}] ('{n}') {why}"),
+                    None => format!("fields[{i}] {why}"),
+                }
+            })?;
+            match entries.iter_mut().find(|x| x.name == e.name) {
+                Some(slot) => *slot = e,
+                None => entries.push(e),
+            }
+        }
+        entries.sort_by_key(|e| e.position);
+        let mut out = self.clone();
+        out.fields = std::sync::Arc::new(FieldCatalog { entries });
+        Ok(out)
+    }
+
     /// A copy of this vocabulary with `terms` (full registry value records, see
     /// `registry-value.json` `$defs/value`) added to the registry `registry`, named by registry
     /// file stem (`"states"`) or field name (`"state"`). Both spellings of the registry gain the
@@ -1144,6 +1274,26 @@ impl RegistryData {
     pub fn with_extra_terms(&self, registry: &str, terms: &[Value]) -> Result<Self, String> {
         self.with_extra_terms_reporting(registry, terms)
             .map(|(out, _)| out)
+    }
+
+    /// The registry with every term a platform manifest's `extensions.registry` adds, as
+    /// [`Self::with_extra_terms`] applies them registry by registry. A manifest with no such
+    /// section returns an unchanged copy.
+    pub fn with_manifest_terms(&self, manifest: &Value) -> Result<Self, String> {
+        let mut merged = self.clone();
+        if let Some(by_registry) = manifest
+            .get("extensions")
+            .and_then(|e| e.get("registry"))
+            .and_then(Value::as_object)
+        {
+            for (name, terms) in by_registry {
+                let terms = terms.as_array().map_or(&[][..], Vec::as_slice);
+                merged = merged.with_extra_terms(name, terms).map_err(|why| {
+                    format!("platform manifest extensions.registry/{name}: {why}")
+                })?;
+            }
+        }
+        Ok(merged)
     }
 
     /// As [`Self::with_extra_terms`], also returning one [`TermSkip`] per term it skipped, so a
@@ -1431,6 +1581,32 @@ pub(crate) fn test_registry_with(stem: &str, extra: Value) -> std::sync::Arc<Reg
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_field_file_without_implies_token_tier_loads_and_implies_none() {
+        let dir = tempfile::tempdir().unwrap();
+        let f = |name: &str, extra: &str| {
+            std::fs::write(
+                dir.path().join(format!("{name}.json")),
+                format!(
+                    r#"{{"name":"{name}","kind":"semantic","validation":"none","serialization":{{"position":50}}{extra}}}"#
+                ),
+            )
+            .unwrap();
+        };
+        f("zzFeel", "");
+        let (catalog, warnings) = FieldCatalog::from_dataset_dir(dir.path());
+        let e = catalog.get("zzFeel").expect("loaded, not skipped");
+        assert_eq!(e.implies_tier(), None);
+        assert!(
+            !warnings.iter().any(|w| w.contains("zzFeel")),
+            "{warnings:?}"
+        );
+        // A value the schema does not allow is still refused.
+        f("zzFeel", r#","impliesTokenTier":"bogus""#);
+        let (catalog, _) = FieldCatalog::from_dataset_dir(dir.path());
+        assert!(catalog.get("zzFeel").is_none());
+    }
 
     #[test]
     fn for_behavior_agrees_with_embedded_on_what_the_runner_reads() {

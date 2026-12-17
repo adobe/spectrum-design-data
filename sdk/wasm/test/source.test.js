@@ -412,3 +412,27 @@ test("fromSource is available through the web entrypoint without a browser", asy
     dataset.free();
   }
 });
+
+test("fromSource accepts object-form modes and rejects a repeated object mode name", (t) => {
+  const input = source();
+  input.modeSets = [
+    {
+      name: "colorScheme",
+      modes: [{ name: "light", uuid: "m-light" }, { name: "dark" }],
+      default: "dark",
+    },
+  ];
+  const dataset = Dataset.fromSource(input);
+  t.teardown(() => dataset.free());
+  const dark = sceneFor(dataset, input, request({}, { colorScheme: "dark" }));
+  t.deepEqual(dark.diagnostics, []);
+
+  input.modeSets[0].modes = [{ name: "light" }, { name: "light", uuid: "x" }];
+  t.throws(() => Dataset.fromSource(input), {
+    message: /modeSets\[0\].*distinct/,
+  });
+  input.modeSets[0].modes = [{ uuid: "no-name" }];
+  t.throws(() => Dataset.fromSource(input), {
+    message: /modeSets\[0\].*modes/,
+  });
+});

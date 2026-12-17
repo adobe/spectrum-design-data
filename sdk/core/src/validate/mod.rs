@@ -161,6 +161,80 @@ pub fn validate_all_with_platform(
     icons_path: Option<&Path>,
     platform_manifest: Option<serde_json::Value>,
 ) -> Result<ValidationReport, CoreError> {
+    validate_all_impl(
+        data_path,
+        schema_registry,
+        naming_exceptions,
+        mode_sets_path,
+        components_path,
+        names_dir,
+        guidelines_path,
+        relationships_path,
+        visuals_path,
+        icons_path,
+        platform_manifest,
+        &PlatformCatalogs::default(),
+    )
+}
+
+/// What a selected platform manifest completes beyond the rules' own `manifest` document.
+#[derive(Default)]
+pub struct PlatformCatalogs<'a> {
+    /// The foundation `fields/` catalog, so a manifest's same-name field is judged against it
+    /// (`MANIFEST-016`).
+    pub fields: Option<&'a Path>,
+    /// A platform manifest whose `extensions.registry` terms join the dataset's registry before
+    /// any rule reads it.
+    pub registry_manifest: Option<&'a serde_json::Value>,
+}
+
+/// [`validate_all_with_platform`] that also loads [`PlatformCatalogs`].
+#[allow(clippy::too_many_arguments)]
+pub fn validate_all_with_platform_catalogs(
+    data_path: &Path,
+    schema_registry: &SchemaRegistry,
+    naming_exceptions: &HashSet<String>,
+    mode_sets_path: Option<&Path>,
+    components_path: Option<&Path>,
+    names_dir: Option<&Path>,
+    guidelines_path: Option<&Path>,
+    relationships_path: Option<&Path>,
+    visuals_path: Option<&Path>,
+    icons_path: Option<&Path>,
+    platform_manifest: Option<serde_json::Value>,
+    catalogs: &PlatformCatalogs<'_>,
+) -> Result<ValidationReport, CoreError> {
+    validate_all_impl(
+        data_path,
+        schema_registry,
+        naming_exceptions,
+        mode_sets_path,
+        components_path,
+        names_dir,
+        guidelines_path,
+        relationships_path,
+        visuals_path,
+        icons_path,
+        platform_manifest,
+        catalogs,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn validate_all_impl(
+    data_path: &Path,
+    schema_registry: &SchemaRegistry,
+    naming_exceptions: &HashSet<String>,
+    mode_sets_path: Option<&Path>,
+    components_path: Option<&Path>,
+    names_dir: Option<&Path>,
+    guidelines_path: Option<&Path>,
+    relationships_path: Option<&Path>,
+    visuals_path: Option<&Path>,
+    icons_path: Option<&Path>,
+    platform_manifest: Option<serde_json::Value>,
+    catalogs: &PlatformCatalogs<'_>,
+) -> Result<ValidationReport, CoreError> {
     let mut report = structural::validate_structural(data_path, schema_registry)?;
     let mut graph = TokenGraph::from_json_dir_with_names_and_catalogs(
         data_path,
@@ -169,6 +243,16 @@ pub fn validate_all_with_platform(
         components_path,
     )?;
     crate::graph::emit_registry_warnings(&graph.registry_warnings);
+    if let Some(manifest) = catalogs.registry_manifest {
+        graph
+            .merge_manifest_registry_terms(manifest)
+            .map_err(CoreError::ParseError)?;
+    }
+    if let Some(dir) = catalogs.fields.filter(|d| d.is_dir()) {
+        let (fields, side) = TokenGraph::load_spec_fields_with_identity(dir)?;
+        graph.fields = fields;
+        graph.identity.merge(side);
+    }
     if let Some(dir) = guidelines_path {
         if dir.is_dir() {
             graph.guidelines = TokenGraph::load_spec_guidelines(dir)?;
@@ -247,6 +331,28 @@ pub fn validate_dataset(
     components_path: Option<&Path>,
     names_dir: Option<&Path>,
 ) -> Result<ValidationReport, CoreError> {
+    validate_dataset_with_platform(
+        dataset_root,
+        schema_registry,
+        naming_exceptions,
+        mode_sets_path,
+        components_path,
+        names_dir,
+        None,
+    )
+}
+
+/// [`validate_dataset`] with the registry terms of `platform_manifest` added to the dataset's
+/// registry. Rules still read the `manifest.json` next to `tokens/`, not this document.
+pub fn validate_dataset_with_platform(
+    dataset_root: &Path,
+    schema_registry: &SchemaRegistry,
+    naming_exceptions: &HashSet<String>,
+    mode_sets_path: Option<&Path>,
+    components_path: Option<&Path>,
+    names_dir: Option<&Path>,
+    platform_manifest: Option<&serde_json::Value>,
+) -> Result<ValidationReport, CoreError> {
     let root = dataset_structure::resolve_dataset_root(dataset_root);
 
     let mut report = ValidationReport::default();
@@ -269,7 +375,7 @@ pub fn validate_dataset(
     let tokens_dir = root.join("tokens");
     let guidelines_dir = root.join("guidelines");
     let relationships_dir = root.join("relationships");
-    let rest = validate_all_with_full_options(
+    let rest = validate_all_impl(
         &tokens_dir,
         schema_registry,
         naming_exceptions,
@@ -280,6 +386,11 @@ pub fn validate_dataset(
         Some(&relationships_dir),
         Some(&root.join("visuals")),
         Some(&root.join("icons")),
+        None,
+        &PlatformCatalogs {
+            fields: None,
+            registry_manifest: platform_manifest,
+        },
     )?;
     report.merge(rest);
     Ok(report)

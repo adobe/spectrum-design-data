@@ -644,7 +644,7 @@ dependencies = [
 
 [[package]]
 name = "design-data-cli"
-version = "0.64.1"
+version = "0.64.5"
 dependencies = [
  "assert_cmd",
  "chrono",
@@ -757,7 +757,7 @@ dependencies = [
 
 [[package]]
 name = "design-data-tui"
-version = "0.25.0"
+version = "0.26.0"
 dependencies = [
  "clap",
  "crossterm",

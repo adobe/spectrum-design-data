@@ -252,6 +252,32 @@
     }
   },
   {
+    "case": "lifecycle-moves-token-platform-to-platform",
+    "schema": "token.schema.json",
+    "valid": true,
+    "doc": {
+      "name": {
+        "property": "x"
+      },
+      "value": "1",
+      "lifecycle": {
+        "moves": [
+          {
+            "direction": "move",
+            "from": {
+              "platform": "ios"
+            },
+            "to": {
+              "platform": "web"
+            },
+            "version": "1.0.0",
+            "proposal": "docs/proposals/001-move.md"
+          }
+        ]
+      }
+    }
+  },
+  {
     "case": "lifecycle-moves-token-bad-direction",
     "schema": "token.schema.json",
     "valid": false,
@@ -263,7 +289,7 @@
       "lifecycle": {
         "moves": [
           {
-            "direction": "move",
+            "direction": "sideways",
             "from": {
               "platform": "ios",
               "platformVersion": "0.3.0"
@@ -290,7 +316,7 @@
       "lifecycle": {
         "moves": [
           {
-            "direction": "move",
+            "direction": "sideways",
             "from": {
               "platform": "ios",
               "platformVersion": "0.3.0"

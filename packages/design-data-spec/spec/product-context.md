@@ -104,6 +104,8 @@ This makes the product context document self-maintaining during agent-assisted a
 
 ## Relationship to platform manifest
 
+The product context is the product kind of manifest; see the [glossary of manifest kinds](manifest.md#glossary-of-manifest-kinds). No tooling reads it today.
+
 The platform manifest (Layer 2) declares which foundation tokens a platform includes, excludes, or overrides at a structural level. The product context document (Layer 3) records the *intent* behind a product team's specific value choices. The two documents are complementary and independent.
 
 | Document               | Layer | Primary audience                    | Records                                |

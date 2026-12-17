@@ -16,13 +16,15 @@
 //!
 //! * `MANIFEST-008`: a manifest-owned token or relationship whose `uuid` already exists in the
 //!   foundation. Error.
-//! * `MANIFEST-010`: an `overrides[]` entry that sets what the foundation already has. Warning.
-//! * `MANIFEST-011`: an `overrides[]` entry whose `basis` no longer matches the foundation.
-//!   Warning.
-//! * `MANIFEST-012`: two entries for one target in one manifest. Warning, an error from spec
-//!   1.0.0.
-//! * `MANIFEST-013`: an `overrides[]` rename (`name`) that the manifest cannot apply: it targets
-//!   more than one token, or takes a name another token has. Error.
+//! * `MANIFEST-010`: an `overrides[]` entry that sets what the foundation already has, or a
+//!   component `op: rename` to the name the component has. Warning.
+//! * `MANIFEST-011`: an `overrides[]` entry, or a component rename, whose `basis` no longer
+//!   matches the foundation. Warning.
+//! * `MANIFEST-012`: two entries for one target (a token, a relationship uuid, a component by
+//!   uuid or name) in one manifest. Warning, an error from spec 1.0.0.
+//! * `MANIFEST-013`: a rename the manifest cannot apply: an `overrides[]` rename (`name`) that
+//!   targets more than one token or takes a name another token has, or a component `op: rename`
+//!   whose uuid no foundation component holds or whose new name another component has. Error.
 //! * `MANIFEST-014`: a token the manifest owns (or a rename) that carries a mode value outside
 //!   its mode set, or a `modeSetRestrictions` entry that allows one. Warning.
 //! * `MANIFEST-009`: a registry term whose id another manifest (a peer the host supplied through
@@ -30,6 +32,9 @@
 //!   are equal. Silent when no peer is given, so `validate` alone never reports it.
 //! * `MANIFEST-015`: a manifest registry term skipped under first-record-wins, because the
 //!   foundation or an earlier term of the manifest holds its id or an alias. Warning.
+//! * `MANIFEST-017`: an `extensions/fields` entry whose `serialization.position` a foundation field
+//!   (one the manifest does not replace) already holds: error. A position another manifest field
+//!   holds: warning, as the order between them is defined (manifest order) but easy to get wrong.
 //! * `MANIFEST-016`: an `extensions/components`, `mode-sets` or `fields` entry that replaces a
 //!   foundation record by name without `op: replace`. Warning, an error from spec 1.0.0. Also a
 //!   warning: `op: replace` on a name the foundation does not have (skipped when the foundation
@@ -93,6 +98,56 @@ fn set_by(entry: &Value) -> Option<(&'static str, &Value)> {
         .or_else(|| entry.get("$ref").map(|v| ("$ref", v)))
 }
 
+/// The `extensions/components` entries that are `op: rename`, with their index in the merged array.
+fn component_renames(manifest: &Value) -> impl Iterator<Item = (usize, &Value)> {
+    entries(manifest, "/extensions/components")
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
+}
+
+/// The `extensions/modeSets` entries that are `op: rename`, with their index in the merged array.
+fn mode_set_renames(manifest: &Value) -> impl Iterator<Item = (usize, &Value)> {
+    entries(manifest, "/extensions/modeSets")
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
+}
+
+/// Whether a foundation record is the deprecated stub a demotion to this manifest's platform
+/// leaves (`spec/artifact-moves.md#demotion`): it is deprecated, and it names the platform.
+/// A token names it in a `lifecycle.moves` entry (`direction: demote`, `from` the foundation,
+/// `to` this platform); a relationship has no `moves`, so its `deprecatedComment` names the
+/// platform in backticks. The stub's notice window is not checked here.
+fn is_demotion_stub(record: &Value, manifest: &Value, has_moves: bool) -> bool {
+    let Some(platform) = manifest.get("platform").and_then(Value::as_str) else {
+        return false;
+    };
+    let lc = record.get("lifecycle");
+    let deprecated = lc
+        .and_then(|l| l.get("deprecatedIn"))
+        .and_then(Value::as_str)
+        .is_some_and(|s| !s.is_empty());
+    if !deprecated {
+        return false;
+    }
+    if has_moves {
+        lc.and_then(|l| l.get("moves"))
+            .and_then(Value::as_array)
+            .is_some_and(|moves| {
+                moves.iter().any(|m| {
+                    m.get("direction").and_then(Value::as_str) == Some("demote")
+                        && m.pointer("/from/foundation") == Some(&Value::Bool(true))
+                        && m.pointer("/to/platform").and_then(Value::as_str) == Some(platform)
+                })
+            })
+    } else {
+        lc.and_then(|l| l.get("deprecatedComment"))
+            .and_then(Value::as_str)
+            .is_some_and(|c| c.contains(&format!("`{platform}`")))
+    }
+}
+
 pub struct Rule008;
 
 impl ValidationRule for Rule008 {
@@ -114,6 +169,9 @@ impl ValidationRule for Rule008 {
                 continue;
             };
             if let Some(existing) = ctx.graph.token_by_uuid(uuid) {
+                if is_demotion_stub(&existing.raw, manifest, true) {
+                    continue;
+                }
                 out.push(diag(
                     self.id(),
                     Severity::Error,
@@ -138,12 +196,9 @@ impl ValidationRule for Rule008 {
             let Some(uuid) = rel.get("uuid").and_then(Value::as_str) else {
                 continue;
             };
-            if ctx
-                .graph
-                .relationships
-                .iter()
-                .any(|r| r.uuid.as_deref() == Some(uuid))
-            {
+            if ctx.graph.relationships.iter().any(|r| {
+                r.uuid.as_deref() == Some(uuid) && !is_demotion_stub(&r.raw, manifest, false)
+            }) {
                 out.push(diag(
                     self.id(),
                     Severity::Error,
@@ -245,6 +300,49 @@ impl Rule010 {
                 ));
             }
         }
+        for (i, entry) in component_renames(manifest) {
+            let (Some(uuid), Some(name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                continue;
+            };
+            if graph
+                .component_by_uuid(uuid)
+                .is_some_and(|c| c.name == name)
+            {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/components/{i}"),
+                    Some(uuid),
+                    format!(
+                        "extensions.components[{i}] renames component {uuid} to '{name}', the name \
+                         the foundation already has; the entry is redundant"
+                    ),
+                ));
+            }
+        }
+        for (i, entry) in mode_set_renames(manifest) {
+            let (Some(uuid), Some(name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                continue;
+            };
+            if graph.mode_set_by_uuid(uuid).is_some_and(|m| m.name == name) {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/modeSets/{i}"),
+                    Some(uuid),
+                    format!(
+                        "extensions.modeSets[{i}] renames mode set {uuid} to '{name}', the name \
+                         the foundation already has; the entry is redundant"
+                    ),
+                ));
+            }
+        }
         out
     }
 }
@@ -322,6 +420,55 @@ impl Rule011 {
                         "overrides[{i}] for target '{target}' was decided against a foundation \
                          {field} that has since changed (drift); review the entry against the \
                          pinned foundation and update its basis"
+                    ),
+                ));
+            }
+        }
+        for (i, entry) in component_renames(manifest) {
+            let (Some(uuid), Some(basis)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("basis"),
+            ) else {
+                continue;
+            };
+            let Some(component) = graph.component_by_uuid(uuid) else {
+                continue;
+            };
+            if let Some(field) = stale_basis_field(basis, &component.raw) {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/components/{i}/basis/{field}"),
+                    Some(uuid),
+                    format!(
+                        "extensions.components[{i}] for component {uuid} was decided against a \
+                         foundation {field} that has since changed (drift); review the entry \
+                         against the pinned foundation and update its basis"
+                    ),
+                ));
+            }
+        }
+        for (i, entry) in mode_set_renames(manifest) {
+            let (Some(uuid), Some(basis)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("basis"),
+            ) else {
+                continue;
+            };
+            let Some(set) = graph.mode_set_by_uuid(uuid) else {
+                continue;
+            };
+            let raw = serde_json::json!({ "name": set.name });
+            if let Some(field) = stale_basis_field(basis, &raw) {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/modeSets/{i}/basis/{field}"),
+                    Some(uuid),
+                    format!(
+                        "extensions.modeSets[{i}] for mode set {uuid} was decided against a \
+                         foundation {field} that has since changed (drift); review the entry \
+                         against the pinned foundation and update its basis"
                     ),
                 ));
             }
@@ -429,6 +576,85 @@ impl Rule012 {
                 seen.push((uuid, j));
             }
         }
+
+        // Component entries: one per record. A record is named by its uuid (a rename's own, or
+        // the uuid the foundation holds under the name a replace carries), else by its name, so
+        // a rename plus a replace of the same component, or two entries of one name, are caught.
+        let mut seen: Vec<(String, usize)> = Vec::new();
+        for (j, entry) in entries(manifest, "/extensions/components")
+            .iter()
+            .enumerate()
+        {
+            let renames = entry.get("op").and_then(Value::as_str) == Some("rename");
+            let name = entry.get("name").and_then(Value::as_str);
+            let by_name = || {
+                name.and_then(|n| graph.components.iter().find(|c| c.name == n))
+                    .and_then(|c| c.raw.get("uuid"))
+                    .and_then(Value::as_str)
+            };
+            let uuid = if renames {
+                entry.get("uuid").and_then(Value::as_str)
+            } else {
+                by_name().or_else(|| entry.get("uuid").and_then(Value::as_str))
+            };
+            let Some(id) = uuid
+                .map(|u| format!("uuid {u}"))
+                .or_else(|| name.map(|n| format!("name {n}")))
+            else {
+                continue;
+            };
+            if let Some((_, i)) = seen.iter().find(|(k, _)| *k == id) {
+                out.push(diag(
+                    self.id(),
+                    severity,
+                    format!("/extensions/components/{j}"),
+                    uuid.or(name),
+                    format!(
+                        "extensions.components[{j}] and extensions.components[{i}] both target \
+                         the component with {id}; keep one entry per component"
+                    ),
+                ));
+            } else {
+                seen.push((id, j));
+            }
+        }
+
+        // Mode-set entries that name one set twice: a rename plus a whole-set `replace`, or two
+        // of either. addMode, removeMode and setDefault edit a set and may sit beside a rename.
+        let mut seen: Vec<(String, usize)> = Vec::new();
+        for (j, entry) in entries(manifest, "/extensions/modeSets").iter().enumerate() {
+            let op = entry.get("op").and_then(Value::as_str);
+            if !matches!(op, Some("rename" | "replace")) {
+                continue;
+            }
+            let name = entry.get("name").and_then(Value::as_str);
+            let uuid = if op == Some("rename") {
+                entry.get("uuid").and_then(Value::as_str)
+            } else {
+                name.and_then(|n| graph.identity.mode_set_uuid(n))
+                    .or_else(|| entry.get("uuid").and_then(Value::as_str))
+            };
+            let Some(id) = uuid
+                .map(|u| format!("uuid {u}"))
+                .or_else(|| name.map(|n| format!("name {n}")))
+            else {
+                continue;
+            };
+            if let Some((_, i)) = seen.iter().find(|(k, _)| *k == id) {
+                out.push(diag(
+                    self.id(),
+                    severity,
+                    format!("/extensions/modeSets/{j}"),
+                    uuid.or(name),
+                    format!(
+                        "extensions.modeSets[{j}] and extensions.modeSets[{i}] both target \
+                         the mode set with {id}; keep one entry per mode set"
+                    ),
+                ));
+            } else {
+                seen.push((id, j));
+            }
+        }
         out
     }
 }
@@ -450,7 +676,9 @@ impl ValidationRule for Rule013 {
         };
         let renames = entries(manifest, "/overrides")
             .iter()
-            .any(|e| e.get("name").is_some());
+            .any(|e| e.get("name").is_some())
+            || component_renames(manifest).next().is_some()
+            || mode_set_renames(manifest).next().is_some();
         if !renames {
             return vec![];
         }
@@ -462,22 +690,38 @@ impl ValidationRule for Rule013 {
         if !message.contains("MANIFEST-013") {
             return vec![];
         }
-        let index = message
-            .split("overrides[")
-            .nth(1)
-            .and_then(|r| r.split(']').next())
-            .and_then(|i| i.parse::<usize>().ok());
-        let target = index
-            .and_then(|i| entries(manifest, "/overrides").get(i))
-            .and_then(|e| e.get("target"))
-            .and_then(Value::as_str);
-        vec![diag(
-            self.id(),
-            Severity::Error,
-            index.map_or_else(|| "/overrides".into(), |i| format!("/overrides/{i}/name")),
-            target,
-            message,
-        )]
+        // The message names the entry it failed on: `overrides[i]` or `extensions.components[i]`.
+        let entry_index = |marker: &str| {
+            message
+                .split(marker)
+                .nth(1)
+                .and_then(|r| r.split(']').next())
+                .and_then(|i| i.parse::<usize>().ok())
+        };
+        let (path, target) = if let Some(i) = entry_index("extensions.modeSets[") {
+            let target = entries(manifest, "/extensions/modeSets")
+                .get(i)
+                .and_then(|e| e.get("uuid"))
+                .and_then(Value::as_str);
+            (format!("/extensions/modeSets/{i}/name"), target)
+        } else if let Some(i) = entry_index("extensions.components[") {
+            let target = entries(manifest, "/extensions/components")
+                .get(i)
+                .and_then(|e| e.get("uuid"))
+                .and_then(Value::as_str);
+            (format!("/extensions/components/{i}/name"), target)
+        } else if let Some(i) = entry_index("overrides[") {
+            let target = entries(manifest, "/overrides")
+                .get(i)
+                .and_then(|e| e.get("target"))
+                .and_then(Value::as_str);
+            (format!("/overrides/{i}/name"), target)
+        } else if message.contains("modeSetRestrictions") {
+            ("/modeSetRestrictions".into(), None)
+        } else {
+            ("/overrides".into(), None)
+        };
+        vec![diag(self.id(), Severity::Error, path, target, message)]
     }
 }
 
@@ -678,6 +922,69 @@ impl ValidationRule for Rule009 {
                 }
             }
         }
+        out.extend(self.record_conflicts(manifest, ctx.graph.peer_manifests()));
+        out
+    }
+}
+
+impl Rule009 {
+    /// A token or relationship `uuid` that another manifest also owns: info when the records are
+    /// the same, an error when they differ (a move or promote cannot choose between them).
+    fn record_conflicts(&self, manifest: &Value, peers: &[Value]) -> Vec<Diagnostic> {
+        let note_free = |v: &Value| {
+            let mut v = v.clone();
+            if let Some(o) = v.as_object_mut() {
+                for k in ["reason", "basis"] {
+                    o.shift_remove(k);
+                }
+            }
+            v
+        };
+        let mut out = Vec::new();
+        for (peer_index, peer) in peers.iter().enumerate() {
+            let label = peer
+                .get("platform")
+                .and_then(Value::as_str)
+                .map_or_else(|| format!("peer manifest {peer_index}"), str::to_string);
+            for (kind, key) in [("token", "tokens"), ("relationship", "relationships")] {
+                let pointer = format!("/extensions/{key}");
+                for (i, rec) in entries(manifest, &pointer).iter().enumerate() {
+                    if rec.get("op").is_some() {
+                        continue;
+                    }
+                    let Some(uuid) = rec.get("uuid").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    let Some(theirs) = entries(peer, &pointer).iter().find(|t| {
+                        t.get("op").is_none() && t.get("uuid").and_then(Value::as_str) == Some(uuid)
+                    }) else {
+                        continue;
+                    };
+                    let path = format!("{pointer}/{i}");
+                    if note_free(theirs) == note_free(rec) {
+                        out.push(diag(
+                            self.id(),
+                            Severity::Info,
+                            path,
+                            Some(uuid),
+                            format!(
+                                "{kind} {uuid} is also owned, with the same content, by {label}: a candidate to promote"
+                            ),
+                        ));
+                    } else {
+                        out.push(diag(
+                            self.id(),
+                            Severity::Error,
+                            path,
+                            Some(uuid),
+                            format!(
+                                "{kind} {uuid} is also owned by {label} with different content; a move or promote cannot choose between them"
+                            ),
+                        ));
+                    }
+                }
+            }
+        }
         out
     }
 }
@@ -701,7 +1008,9 @@ impl ValidationRule for Rule015 {
         let mut merged = None;
         let mut out = Vec::new();
         for (name, terms) in registry_terms(manifest) {
-            let base = merged.as_ref().unwrap_or_else(|| ctx.graph.registry());
+            let base = merged
+                .as_ref()
+                .unwrap_or_else(|| ctx.graph.foundation_registry());
             // An unknown or rejected registry is a load error, reported by the loader.
             let Ok((next, skips)) = base.with_extra_terms_reporting(name, terms) else {
                 return out;
@@ -778,6 +1087,10 @@ impl ValidationRule for Rule016 {
                 .enumerate()
             {
                 let op = entry.get("op").and_then(Value::as_str);
+                // A component rename is its own entry (MANIFEST-013), not a replace.
+                if *category == "components" && op == Some("rename") {
+                    continue;
+                }
                 // A mode-set op other than `replace` edits an existing set.
                 if *category == "modeSets" && entry.get("op").is_some() && op != Some("replace") {
                     continue;
@@ -787,6 +1100,21 @@ impl ValidationRule for Rule016 {
                 };
                 let path = format!("/extensions/{category}/{i}");
                 let explicit = op == Some("replace");
+                // A name a rename of this manifest vacates is free: an entry using it adds a
+                // new component (MANIFEST-012 reports the pairing).
+                let renamed = |(_, r): (usize, &Value)| {
+                    r.get("uuid")
+                        .and_then(Value::as_str)
+                        .is_some_and(|u| uuid_of(name).as_deref() == Some(u))
+                };
+                let vacated = match *category {
+                    "components" => component_renames(manifest).any(renamed),
+                    "modeSets" => mode_set_renames(manifest).any(renamed),
+                    _ => false,
+                };
+                if vacated && !explicit {
+                    continue;
+                }
                 if names.iter().any(|n| n == name) {
                     if !explicit {
                         out.push(diag(
@@ -814,9 +1142,15 @@ impl ValidationRule for Rule016 {
                         Severity::Warning,
                         path,
                         Some(name),
-                        format!(
-                            "{category} entry '{name}' carries the uuid of the foundation record '{old}': a rename is not supported yet, so it is added as a new record"
-                        ),
+                        if matches!(*category, "components" | "modeSets") {
+                            format!(
+                                "{category} entry '{name}' carries the uuid of the foundation record '{old}': it is added as a new record. To rename '{old}', write an entry with \"op\": \"rename\", its uuid and the new name"
+                            )
+                        } else {
+                            format!(
+                                "{category} entry '{name}' carries the uuid of the foundation record '{old}': a rename is not supported yet, so it is added as a new record"
+                            )
+                        },
                     ));
                 } else if explicit && !names.is_empty() {
                     // A foundation with no records of this category (a host that loaded none, such
@@ -830,6 +1164,287 @@ impl ValidationRule for Rule016 {
                             "{category} entry '{name}' says \"op\": \"replace\" but the foundation has no record of that name; it is added as a new record. Check the name"
                         ),
                     ));
+                }
+            }
+        }
+        out
+    }
+}
+
+pub struct Rule017;
+
+impl ValidationRule for Rule017 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-017"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-field-position-is-free"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let foundation = ctx.graph.registry().fields().entries_by_position();
+        let declared = entries(manifest, "/extensions/fields");
+        // A foundation field the manifest replaces gives up its position.
+        let replaced: Vec<&str> = declared
+            .iter()
+            .filter_map(|e| e.get("name").and_then(Value::as_str))
+            .collect();
+        let mut out = Vec::new();
+        // The manifest fields seen so far, by position.
+        let mut taken: Vec<(u64, &str)> = Vec::new();
+        for (i, entry) in declared.iter().enumerate() {
+            let (Some(name), Some(position)) = (
+                entry.get("name").and_then(Value::as_str),
+                entry
+                    .pointer("/serialization/position")
+                    .and_then(Value::as_u64),
+            ) else {
+                continue;
+            };
+            let path = format!("/extensions/fields/{i}");
+            if let Some(f) = foundation
+                .iter()
+                .find(|f| u64::from(f.position) == position && !replaced.contains(&f.name.as_str()))
+            {
+                out.push(diag(
+                    self.id(),
+                    Severity::Error,
+                    path,
+                    Some(name),
+                    format!(
+                        "field '{name}' takes serialization.position {position}, which the foundation field '{}' holds; pick a free position, or replace '{}' with \"op\": \"replace\"",
+                        f.name, f.name
+                    ),
+                ));
+            } else if let Some((_, other)) =
+                taken.iter().find(|(p, n)| *p == position && *n != name)
+            {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    path,
+                    Some(name),
+                    format!(
+                        "field '{name}' takes serialization.position {position}, which the manifest field '{other}' also holds; legacy keys order them by manifest order, so give each its own position"
+                    ),
+                ));
+            }
+            taken.push((position, name));
+        }
+        out
+    }
+}
+
+/// The name-object fields of the tokens a manifest adds (`extensions/tokens`) judged against
+/// `catalog`, which must already hold the manifest's own fields, and `mode_sets`, the names of the
+/// mode sets in scope (a token carries a mode as a name key). `legacyKey`, the pin of the legacy
+/// name, is not a field. A field the catalog does not
+/// declare is MANIFEST-019 (a warning); a wrong-typed value is SPEC-137 (an error), through the
+/// same check `validate` runs on an applied graph.
+pub fn manifest_token_diagnostics(
+    catalog: &crate::registry::FieldCatalog,
+    mode_sets: &[&str],
+    manifest: &Value,
+    with_types: bool,
+) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    for (i, token) in entries(manifest, "/extensions/tokens").iter().enumerate() {
+        let Some(obj) = token.get("name").and_then(Value::as_object) else {
+            continue;
+        };
+        let label = token.get("uuid").and_then(Value::as_str);
+        for key in obj.keys().filter(|k| {
+            k.as_str() != "legacyKey"
+                && catalog.get(k).is_none()
+                && !mode_sets.contains(&k.as_str())
+        }) {
+            out.push(diag(
+                "MANIFEST-019",
+                Severity::Warning,
+                format!("/extensions/tokens/{i}/name/{key}"),
+                label,
+                format!(
+                    "extensions/tokens[{i}] name field '{key}' is not in the field catalog; declare it in extensions/fields or drop it"
+                ),
+            ));
+        }
+        if with_types {
+            for (key, message) in super::spec137::name_field_problems(obj, catalog) {
+                out.push(diag(
+                    "SPEC-137",
+                    Severity::Error,
+                    format!("/extensions/tokens/{i}/name/{key}"),
+                    label,
+                    message,
+                ));
+            }
+        }
+    }
+    out
+}
+
+pub struct Rule019;
+
+impl ValidationRule for Rule019 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-019"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-token-name-field-declared"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let fields = entries(manifest, "/extensions/fields");
+        // A field list that does not merge is reported by the apply step (MANIFEST-018, MANIFEST-016);
+        // against the unmerged catalog every field the manifest adds would look undeclared.
+        let Ok(merged) = ctx.registry.with_extra_fields(fields) else {
+            return vec![];
+        };
+        let registry = &merged;
+        let mut mode_sets: Vec<&str> = ctx
+            .graph
+            .mode_sets
+            .iter()
+            .map(|m| m.name.as_str())
+            .collect();
+        mode_sets.extend(
+            entries(manifest, "/extensions/modeSets")
+                .iter()
+                .filter_map(|m| m.get("name").and_then(Value::as_str)),
+        );
+        manifest_token_diagnostics(registry.fields(), &mode_sets, manifest, false)
+    }
+}
+
+pub struct Rule020;
+
+impl ValidationRule for Rule020 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-020"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-override-lifecycle-is-consistent"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        self.check(
+            ctx.graph,
+            manifest,
+            &override_query_keys(ctx.graph, manifest),
+        )
+    }
+}
+
+impl Rule020 {
+    fn check(
+        &self,
+        graph: &TokenGraph,
+        manifest: &Value,
+        keys: &HashSet<String>,
+    ) -> Vec<Diagnostic> {
+        use crate::graph::OVERRIDE_LIFECYCLE_FIELDS;
+        let added: HashSet<&str> = entries(manifest, "/extensions/tokens")
+            .iter()
+            .filter_map(|t| t.get("uuid").and_then(Value::as_str))
+            .collect();
+        let deprecated_by_manifest: HashSet<&str> = entries(manifest, "/overrides")
+            .iter()
+            .filter(|e| e.get("deprecatedIn").is_some())
+            .filter_map(|e| e.get("target").and_then(Value::as_str))
+            .collect();
+        let mut out = Vec::new();
+        for (i, entry) in entries(manifest, "/overrides").iter().enumerate() {
+            if !OVERRIDE_LIFECYCLE_FIELDS
+                .iter()
+                .any(|f| entry.get(*f).is_some())
+            {
+                continue;
+            }
+            let target = entry.get("target").and_then(Value::as_str);
+            let path = format!("/overrides/{i}");
+            let mut found: Vec<String> = Vec::new();
+            let mut warns: Vec<String> = Vec::new();
+            let mut err = |message: String| found.push(message);
+            let deprecated = entry
+                .get("deprecatedIn")
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.is_empty());
+            if !deprecated {
+                err(format!(
+                    "overrides[{i}] sets a lifecycle field without deprecatedIn; a deprecation \
+                     names the version it starts in"
+                ));
+            }
+            if let Some(t) = target {
+                if graph
+                    .manifest_override_records_with(t, keys)
+                    .is_ok_and(|r| r.is_empty())
+                {
+                    err(format!(
+                        "overrides[{i}] sets a lifecycle field on target '{t}', which the manifest \
+                         does not override: it matches no foundation token"
+                    ));
+                }
+            }
+            let replaced = entry.get("replacedBy").unwrap_or(&Value::Null);
+            let ids: Vec<&str> = match replaced {
+                Value::String(s) => vec![s.as_str()],
+                Value::Array(a) => a.iter().filter_map(Value::as_str).collect(),
+                _ => vec![],
+            };
+            if replaced.is_array()
+                && entry
+                    .get("deprecatedComment")
+                    .and_then(Value::as_str)
+                    .is_none_or(str::is_empty)
+            {
+                err(format!(
+                    "overrides[{i}] replacedBy is a list; it needs a deprecatedComment"
+                ));
+            }
+            for id in ids {
+                if graph
+                    .manifest_override_records_with(target.unwrap_or(""), keys)
+                    .is_ok_and(|r| r.iter().any(|r| r.uuid.as_deref() == Some(id)))
+                {
+                    err(format!("overrides[{i}] replacedBy names the token itself"));
+                    continue;
+                }
+                match graph.token_by_uuid(id) {
+                    None if added.contains(id) => {}
+                    None => err(format!(
+                        "overrides[{i}] replacedBy {id} matches no token; the replacement must exist"
+                    )),
+                    Some(t) => {
+                        let dep = t
+                            .raw
+                            .pointer("/lifecycle/deprecatedIn")
+                            .and_then(Value::as_str)
+                            .is_some_and(|s| !s.is_empty());
+                        if dep || deprecated_by_manifest.contains(id) {
+                            warns.push(format!(
+                                "overrides[{i}] replacedBy {id} names a deprecated token; \
+                                 point at its replacement"
+                            ));
+                        }
+                    }
+                }
+            }
+            for (sev, msgs) in [(Severity::Error, found), (Severity::Warning, warns)] {
+                for m in msgs {
+                    out.push(diag(self.id(), sev, path.clone(), target, m));
                 }
             }
         }
@@ -862,9 +1477,12 @@ pub fn canonical_diagnostics_with(
     out.extend(Rule009.validate(&ctx));
     out.extend(Rule015.validate(&ctx));
     out.extend(Rule016.validate(&ctx));
+    out.extend(Rule017.validate(&ctx));
+    out.extend(Rule019.validate(&ctx));
     out.extend(Rule010.check(foundation, manifest, &keys));
     out.extend(Rule011.check(foundation, manifest, &keys));
     out.extend(Rule012.check(foundation, manifest, &keys));
+    out.extend(Rule020.check(foundation, manifest, &keys));
     match applied {
         Some(applied) => out.extend(mode_value_diagnostics(applied, manifest)),
         None => out.extend(Rule014.validate(&ctx)),
@@ -1002,6 +1620,26 @@ mod tests {
     }
 
     #[test]
+    fn a_field_list_that_does_not_merge_flags_no_token() {
+        use crate::validate::rule::{ValidationContext, ValidationRule};
+        let g = crate::graph::TokenGraph::from_pairs(vec![]);
+        let m = json!({
+            "extensions": {
+                "fields": [{"name": "zzBad"}],
+                "tokens": [{"name": {"property": "p", "zzBad": "x"}, "value": "1", "uuid": "u"}]
+            }
+        });
+        let ex = HashSet::new();
+        let ctx = ValidationContext {
+            graph: &g,
+            naming_exceptions: &ex,
+            registry: crate::validate::rules::embedded_registry(),
+            manifest: Some(&m),
+        };
+        assert!(super::Rule019.validate(&ctx).is_empty());
+    }
+
+    #[test]
     fn valid_cases_raise_nothing() {
         let cases = dirs("valid");
         assert!(cases.len() >= 2);
@@ -1021,6 +1659,8 @@ mod tests {
             "MANIFEST-014",
             "MANIFEST-015",
             "MANIFEST-016",
+            "MANIFEST-017",
+            "MANIFEST-019",
         ] {
             assert!(
                 default_rules().iter().any(|r| r.id() == id),
@@ -1365,5 +2005,198 @@ mod tests {
         let d = canonical_diagnostics(&g, &m);
         assert_eq!(d.len(), 1, "{d:?}");
         assert_eq!(d[0].rule_id.as_deref(), Some("MANIFEST-014"));
+    }
+
+    #[test]
+    fn field_diagnostics_reach_a_library_caller_with_their_codes() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let (g, _) = load(&root().join("valid/canonical-override"));
+        let skipped = PinCheck::Skipped { reason: "t".into() };
+        let field = |name: &str, position: u64| {
+            json!({"name": name, "kind": "semantic", "registry": null, "validation": "none",
+                "serialization": {"position": position}})
+        };
+        let report = |fields: Vec<Value>| {
+            let m = json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "extensions": {"fields": fields}});
+            diagnose_manifest(&g, &m, &skipped)
+        };
+        let codes = |r: &crate::manifest::ManifestReport| -> Vec<(&'static str, Severity)> {
+            r.diagnostics
+                .iter()
+                .filter(|d| d.code != "shadows")
+                .map(|d| (d.code, d.severity))
+                .collect()
+        };
+
+        // A foundation position is an error, a manifest-only tie a warning, a free one is clean
+        // and needs no `impliesTokenTier`.
+        let r = report(vec![field("zzA", 9)]);
+        assert!(r.applied);
+        assert_eq!(codes(&r), vec![("MANIFEST-017", Severity::Error)]);
+        let r = report(vec![field("zzA", 50), field("zzB", 50)]);
+        assert_eq!(codes(&r), vec![("MANIFEST-017", Severity::Warning)]);
+        let r = report(vec![field("zzA", 50)]);
+        assert!(r.applied && codes(&r).is_empty());
+        // Replacing the foundation field that holds the position frees it.
+        let mut replace = field("property", 9);
+        replace["op"] = json!("replace");
+        assert!(codes(&report(vec![replace])).is_empty());
+        // So does moving the holder away and taking its position in the same manifest.
+        let mut moved = field("property", 60);
+        moved["op"] = json!("replace");
+        assert!(codes(&report(vec![moved, field("zzA", 9)])).is_empty());
+
+        // Not a field declaration: MANIFEST-018, and the manifest does not apply.
+        let mut nameless = field("x", 50);
+        nameless.as_object_mut().unwrap().remove("name");
+        let mut positionless = field("zzA", 50);
+        positionless
+            .as_object_mut()
+            .unwrap()
+            .remove("serialization");
+        let mut bogus_tier = field("zzA", 50);
+        bogus_tier["impliesTokenTier"] = json!("bogus");
+        for bad in [nameless, positionless, bogus_tier] {
+            let r = report(vec![bad]);
+            assert!(!r.applied);
+            assert_eq!(codes(&r), vec![("MANIFEST-018", Severity::Error)]);
+        }
+    }
+
+    const A: &str = "3a1c0000-0000-4000-8000-0000000000a1";
+    const B: &str = "3a1c0000-0000-4000-8000-0000000000b2";
+    const OLD: &str = "3a1c0000-0000-4000-8000-0000000000c3";
+    const NEW: &str = "3a1c0000-0000-4000-8000-0000000000d4";
+
+    fn lifecycle_graph() -> crate::graph::TokenGraph {
+        let tok = |name: &str, uuid: &str, lc: Value| {
+            (
+                uuid.to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": name }, "value": "1px", "uuid": uuid, "lifecycle": lc }),
+            )
+        };
+        crate::graph::TokenGraph::from_pairs(vec![
+            tok("a", A, json!({})),
+            tok("b", B, json!({})),
+            tok("old", OLD, json!({ "deprecatedIn": "3.0.0" })),
+            tok("new", NEW, json!({})),
+        ])
+    }
+
+    fn lifecycle_findings(entry: Value, with_rule: bool) -> Vec<(String, Severity)> {
+        let g = lifecycle_graph();
+        let m = json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+            "platform": "p", "overrides": [entry] });
+        let rules: Vec<_> = default_rules()
+            .into_iter()
+            .filter(|r| with_rule || r.id() != "MANIFEST-020")
+            .collect();
+        let exceptions = HashSet::new();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: g.registry(),
+            manifest: Some(&m),
+        };
+        rules
+            .iter()
+            .flat_map(|r| r.validate(&ctx))
+            .filter(|d| d.rule_id.as_deref() == Some("MANIFEST-020"))
+            .map(|d| (d.message, d.severity))
+            .collect()
+    }
+
+    /// Each MANIFEST-020 branch reports on its own entry, and nothing once the rule is not
+    /// registered.
+    #[test]
+    fn manifest_020_override_lifecycle_branches() {
+        assert!(default_rules().iter().any(|r| r.id() == "MANIFEST-020"));
+        let ok = json!({ "target": A, "$ref": B, "deprecatedIn": "3.2.0", "replacedBy": B });
+        assert!(lifecycle_findings(ok, true).is_empty());
+        let list_ok = json!({ "target": A, "deprecatedIn": "3.2.0",
+            "deprecatedComment": "merged", "replacedBy": [B, NEW] });
+        assert!(lifecycle_findings(list_ok, true).is_empty());
+        let cases: Vec<(&str, Value, Severity)> = vec![
+            (
+                "without deprecatedIn",
+                json!({ "target": A, "replacedBy": B }),
+                Severity::Error,
+            ),
+            (
+                "without deprecatedIn",
+                json!({ "target": A, "deprecatedComment": "x" }),
+                Severity::Error,
+            ),
+            (
+                "needs a deprecatedComment",
+                json!({ "target": A, "deprecatedIn": "3.2.0", "replacedBy": [B] }),
+                Severity::Error,
+            ),
+            (
+                "matches no token",
+                json!({ "target": A, "deprecatedIn": "3.2.0",
+                    "replacedBy": "3a1c0000-0000-4000-8000-0000000000ff" }),
+                Severity::Error,
+            ),
+            (
+                "names the token itself",
+                json!({ "target": A, "deprecatedIn": "3.2.0", "replacedBy": A }),
+                Severity::Error,
+            ),
+            (
+                "does not override",
+                json!({ "target": "no-such-token", "deprecatedIn": "3.2.0" }),
+                Severity::Error,
+            ),
+            (
+                "deprecated token",
+                json!({ "target": A, "deprecatedIn": "3.2.0", "replacedBy": OLD }),
+                Severity::Warning,
+            ),
+        ];
+        for (needle, entry, severity) in cases {
+            let found = lifecycle_findings(entry.clone(), true);
+            assert!(
+                found
+                    .iter()
+                    .any(|(m, s)| m.contains(needle) && *s == severity),
+                "{entry}: {found:?}"
+            );
+            assert!(lifecycle_findings(entry, false).is_empty());
+        }
+    }
+
+    /// A lifecycle-only override puts the three fields on the applied record, leaves the value
+    /// alone, and touches only the platform that wrote it.
+    #[test]
+    fn override_lifecycle_lands_on_one_platform_only() {
+        let entry = json!({ "target": A, "$ref": B, "deprecatedIn": "3.2.0",
+            "deprecatedComment": "merged", "replacedBy": B });
+        let manifest = |entries: Value| {
+            json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "platform": "p", "overrides": entries })
+        };
+        let mut ios = lifecycle_graph();
+        ios.apply_platform_manifest(&manifest(json!([entry])))
+            .unwrap();
+        let mut web = lifecycle_graph();
+        web.apply_platform_manifest(&manifest(json!([]))).unwrap();
+        let lc = &ios.token_by_uuid(A).unwrap().raw["lifecycle"];
+        assert_eq!(lc["deprecatedIn"], "3.2.0");
+        assert_eq!(lc["deprecatedComment"], "merged");
+        assert_eq!(lc["replacedBy"], B);
+        assert_eq!(ios.token_by_uuid(A).unwrap().raw["$ref"], B);
+        assert!(web.token_by_uuid(A).unwrap().raw["lifecycle"]
+            .get("deprecatedIn")
+            .is_none());
+        // lifecycle only: the value stays
+        let mut only = lifecycle_graph();
+        only.apply_platform_manifest(&manifest(json!([{ "target": A, "deprecatedIn": "3.2.0" }])))
+            .unwrap();
+        let rec = &only.token_by_uuid(A).unwrap().raw;
+        assert_eq!(rec["value"], "1px");
+        assert_eq!(rec["lifecycle"]["deprecatedIn"], "3.2.0");
     }
 }

@@ -1,5 +1,27 @@
 # @adobe/spectrum-design-data
 
+## 4.28.0
+
+### Minor Changes
+
+- [#2614](https://github.com/adobe/spectrum-design-data/pull/2614) [`7663a11`](https://github.com/adobe/spectrum-design-data/commit/7663a11b763198f0f70eda93cb59fede0a7b3326) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the foundation fields `renderingBehavior` and `modeBehavior`.
+
+  Two optional name-object fields for primitive and semantic color tokens, each with a one-term
+  advisory registry (`rendering-behaviors.json`: `transparent`; `mode-behaviors.json`: `static`). An
+  unknown term only warns, so terms can be added later. The CLI embeds both registries.
+
+## 4.27.0
+
+### Minor Changes
+
+- [#2609](https://github.com/adobe/spectrum-design-data/pull/2609) [`4ca1f5e`](https://github.com/adobe/spectrum-design-data/commit/4ca1f5e7a6466b186f8533a19ae28bed128f2e70) Thanks [@GarthDB](https://github.com/GarthDB)! - Give every component, field, mode set, mode and registry term a stable `uuid`.
+
+  Each of the 97 components, 33 fields, 3 mode sets, 7 modes and 814 registry terms now carries a
+  version 4 `uuid`, the same format as a token's. Mode entries move from a plain string to
+  `{ "name", "uuid" }`; the names are unchanged. Names and ids stay the lookup keys. Validation,
+  status, primer, legacy output, spec sheets and platform output are unchanged. The CLI's embedded
+  registry copy (`registry_data.rs`) is regenerated to include the uuids.
+
 ## 4.26.0
 
 ### Minor Changes

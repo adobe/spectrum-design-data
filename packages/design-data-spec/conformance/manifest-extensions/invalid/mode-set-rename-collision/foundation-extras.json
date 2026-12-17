@@ -1,0 +1,16 @@
+{
+  "modeSets": [
+    {
+      "name": "density",
+      "modes": ["compact", "regular"],
+      "default": "regular",
+      "uuid": "3a1c0000-0000-4000-8000-000000000001"
+    },
+    {
+      "name": "scale2",
+      "modes": ["a"],
+      "default": "a",
+      "uuid": "3a1c0000-0000-4000-8000-000000000002"
+    }
+  ]
+}

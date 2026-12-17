@@ -128,7 +128,14 @@ fn render_table(base: &str, head: &str, diff: &DatasetDiff) -> String {
                     .collect::<Vec<_>>()
                     .join(", ")
             };
-            [verb(&c.change), c.kind.to_string(), c.name.clone(), by]
+            let mut name = match (&c.change, c.before.as_ref().and_then(|b| b.as_str())) {
+                (Change::Renamed, Some(old)) => format!("{old} -> {}", c.name),
+                _ => c.name.clone(),
+            };
+            if !c.cascade.is_empty() {
+                name.push_str(&format!(" (+{} rolled up)", c.cascade.len()));
+            }
+            [verb(&c.change), c.kind.to_string(), name, by]
         })
         .collect();
     let mut w = ["CHANGE".len(), "KIND".len(), "NAME".len()];
@@ -209,7 +216,7 @@ fn copy_dir(from: &Path, to: &Path) -> miette::Result<()> {
 
 /// Resolve symlinks and `..` in a path that may not exist yet: canonicalize the deepest
 /// existing ancestor and append the rest.
-fn resolve_path(p: &Path) -> std::path::PathBuf {
+pub(crate) fn resolve_path(p: &Path) -> std::path::PathBuf {
     let abs = std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
     let mut rest = Vec::new();
     let mut cur = abs.as_path();

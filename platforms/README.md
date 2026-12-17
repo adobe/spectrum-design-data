@@ -140,9 +140,11 @@ The six steps, for both directions:
 5. **Verify.** Validate, snapshot and parity, SPEC-076.
 6. **Record.** Add a `lifecycle.moves` entry.
 
-`design-data platform move --dry-run` (step 2) and `design-data platform move`
-(step 3) are **planned** (p6ga.8.18.2 and p6ga.8.18.3). Until they exist, do
-steps 2 and 3 by hand.
+`design-data platform promote` and `design-data platform demote` do steps 2 and 3 for a token or a
+relationship, with `--dry-run` for the impact check; both need `--proposal <file under
+docs/proposals/>` and `--version`. `design-data platform move <from> <to>` does the same between
+two local platform manifests (it needs `--proposal`, not `--version`). Components, mode sets, fields and registry terms are
+still moved by hand ([spec](../packages/design-data-spec/spec/artifact-moves.md#the-commands)).
 
 ### Example A: promote Dark Elevated
 
@@ -157,11 +159,11 @@ now needs an elevated dark surface.
    `colorScheme`. Check who sets `colorScheme`: today `packages/design-data/mode-sets/color-scheme.json`
    lists `light`, `dark`, `wireframe`, and iOS excludes `colorScheme=wireframe`
    in `platforms/ios/manifest.json`. Look for the `colorScheme=dark-elevated` tokens
-   in `platforms/ios/extensions/tokens/`. Planned: `design-data platform move --dry-run`.
+   in `platforms/ios/extensions/tokens/`. `platform promote --dry-run` covers the tokens; the mode set is not moved by the command yet.
 3. **Move.** Add `dark-elevated` to the foundation `colorScheme` and move the
    `dark-elevated` tokens (with their `uuid`s) from `platforms/ios/extensions/tokens/`
    to `packages/design-data/tokens/`. Delete the iOS replacement mode set in the
-   same change. Planned: `design-data platform move`.
+   same change. `platform promote` moves the tokens; the mode set is moved by hand.
 4. **Compatibility.** The promotion must declare a fallback for `dark-elevated`
    (here `dark`; the set's default is `light`, which would be wrong). Platforms with
    no values for the new mode resolve to the fallback, so their output is unchanged. Any iOS value that differs from the
@@ -189,8 +191,8 @@ iOS already overrides it in `platforms/ios/manifest.json`.
 1. **Proposal.** Issue stating that iOS is the only consumer.
 2. **Impact check.** Search for `$ref`s and overrides that target this `uuid`
    (`design-data query --filter "colorFamily=seafoam"` with and without `--platform`).
-   Other platforms that resolve it need the notice period. Planned:
-   `design-data platform move --dry-run`.
+   Other platforms that resolve it need the notice period. Run
+   `design-data platform demote ios --entry <uuid> --proposal <file> --version <v> --dry-run`.
 3. **Move.** Add the token, with the same `uuid`, to `platforms/ios/extensions/tokens/`.
    In the foundation file, keep the record as a stub with `lifecycle.deprecatedIn`
    set to the current foundation version, a `deprecatedComment` that names `ios`,

@@ -568,7 +568,9 @@ fn build_extensions_value(
         }
         let schema = schema_dir.join(schema_file);
         // `components/` and `fields/` entries may say `op: replace` (MANIFEST-016).
-        let validation = if matches!(*dir_name, "components" | "fields") {
+        let validation = if *dir_name == "components" {
+            FragmentValidation::ComponentItem(&schema)
+        } else if *dir_name == "fields" {
             FragmentValidation::ReplaceableItem(&schema)
         } else {
             FragmentValidation::Item(&schema)
@@ -731,6 +733,10 @@ enum FragmentValidation<'a> {
     /// `components/` and `fields/`: as [`Self::Item`], and an entry may carry `"op": "replace"`
     /// (MANIFEST-016), which belongs to the entry and is dropped before the record is validated.
     ReplaceableItem(&'a Path),
+    /// `components/`: as [`Self::ReplaceableItem`], and an entry may instead be an
+    /// `"op": "rename"` entry (MANIFEST-013), which names no full component: it is checked by
+    /// [`check_rename_entry`] and not against the component schema.
+    ComponentItem(&'a Path),
     /// `relationships/`: each flattened entry *without* an `"op"` key (a plain
     /// add) is validated against `relationship.schema.json`. Entries with `"op"`
     /// (override/remove) have no schema of their own — `relationship.schema.json`
@@ -790,7 +796,18 @@ fn load_and_concat(
             }
             FragmentValidation::ReplaceableItem(schema) => {
                 for item in &items {
-                    check_fragment(f, &without_replace_op(f, item)?, schema)?;
+                    let record = without_replace_op(f, item, "")?;
+                    check_field_identity(f, &record)?;
+                    check_fragment(f, &record, schema)?;
+                }
+            }
+            FragmentValidation::ComponentItem(schema) => {
+                for item in &items {
+                    if item.get("op").and_then(Value::as_str) == Some("rename") {
+                        check_rename_entry(f, item, "component")?;
+                    } else {
+                        check_fragment(f, &without_replace_op(f, item, " or \"rename\"")?, schema)?;
+                    }
                 }
             }
             FragmentValidation::RelationshipAdds(schema) => {
@@ -813,7 +830,9 @@ fn load_and_concat(
                         .get("op")
                         .is_none_or(|op| op.as_str() == Some("replace"))
                     {
-                        check_fragment(f, &without_replace_op(f, item)?, schema)?;
+                        check_fragment(f, &without_replace_op(f, item, "")?, schema)?;
+                    } else if item.get("op").and_then(Value::as_str) == Some("rename") {
+                        check_rename_entry(f, item, "mode set")?;
                     }
                 }
             }
@@ -825,23 +844,115 @@ fn load_and_concat(
     Ok(out)
 }
 
+/// An `op: "rename"` component entry holds the foundation component's `uuid`, the new `name`, and
+/// optionally `basis` (`{ "name": <old name> }`) and `reason`: no other field, as the record keeps
+/// every other field it has. Anything else is an error naming the file.
+fn check_rename_entry(file: &Path, entry: &Value, kind: &str) -> Result<(), CoreError> {
+    let bad = |why: String| {
+        CoreError::ParseError(format!(
+            "extension fragment {} failed validation (op rename): {why}",
+            file.display()
+        ))
+    };
+    let Some(obj) = entry.as_object() else {
+        return Err(bad("an entry must be an object".into()));
+    };
+    if let Some(extra) = obj
+        .keys()
+        .find(|k| !matches!(k.as_str(), "op" | "uuid" | "name" | "basis" | "reason"))
+    {
+        return Err(bad(format!(
+            "unexpected field \"{extra}\"; a rename entry holds uuid, name, basis and reason"
+        )));
+    }
+    if obj
+        .get("uuid")
+        .and_then(Value::as_str)
+        .is_none_or(str::is_empty)
+    {
+        return Err(bad(format!(
+            "\"uuid\" (the foundation {kind}'s uuid) is required"
+        )));
+    }
+    let component = kind == "component";
+    let valid_name = |n: &str| {
+        let mut chars = n.chars();
+        if component {
+            chars.next().is_some_and(|c| c.is_ascii_lowercase())
+                && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        } else {
+            chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+                && chars.all(|c| c.is_ascii_alphanumeric())
+        }
+    };
+    if !obj
+        .get("name")
+        .and_then(Value::as_str)
+        .is_some_and(valid_name)
+    {
+        return Err(bad(format!(
+            "\"name\" (the new name) is required and must match {}",
+            if component {
+                "^[a-z][a-z0-9-]*$"
+            } else {
+                "^[a-zA-Z][a-zA-Z0-9]*$"
+            }
+        )));
+    }
+    let (_, errors) = without_entry_notes(entry);
+    if !errors.is_empty() {
+        return Err(bad(errors.join("; ")));
+    }
+    Ok(())
+}
+
 /// `op: "replace"` marks an `extensions/` entry as replacing a foundation record of the same name
 /// (MANIFEST-016). It belongs to the entry, not to the record, so it is dropped before the record
 /// is validated against the foundation schema. Any other `op` on a component or field is an error
 /// here; a mode-set `op` that is not `replace` never reaches this function.
-fn without_replace_op(file: &Path, value: &Value) -> Result<Value, CoreError> {
+fn without_replace_op(file: &Path, value: &Value, also: &str) -> Result<Value, CoreError> {
     let mut v = value.clone();
     if let Some(o) = v.as_object_mut() {
         if let Some(op) = o.remove("op") {
             if op.as_str() != Some("replace") {
                 return Err(CoreError::ParseError(format!(
-                    "extension fragment {}: \"op\" must be \"replace\" ({op})",
+                    "extension fragment {}: \"op\" must be \"replace\"{also} ({op})",
                     file.display()
                 )));
             }
         }
     }
     Ok(v)
+}
+
+/// A `fields/` entry needs a `name`, a `serialization.position` and, when given, a known
+/// `impliesTokenTier` before the schema is asked:
+/// the schema would reject it too, but with no code, and a host that skips the schema fails in the
+/// catalog merge with the same code (MANIFEST-018).
+fn check_field_identity(file: &Path, item: &Value) -> Result<(), CoreError> {
+    let has_name = item
+        .get("name")
+        .and_then(Value::as_str)
+        .is_some_and(|n| !n.is_empty());
+    let has_position = item
+        .pointer("/serialization/position")
+        .is_some_and(Value::is_u64);
+    let has_tier = item.get("impliesTokenTier").is_none_or(|t| {
+        t.is_null() || matches!(t.as_str(), Some("component" | "semantic" | "none"))
+    });
+    for (ok, what) in [
+        (has_name, "`name`"),
+        (has_position, "`serialization.position`"),
+        (has_tier, "`impliesTokenTier` (component, semantic or none)"),
+    ] {
+        if !ok {
+            return Err(CoreError::ParseError(format!(
+                "MANIFEST-018 (validate-manifest): extension fragment {} has a field entry without a valid {what}",
+                file.display()
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// Validate `value` (a whole fragment file, or one entry flattened out of it)
@@ -1052,7 +1163,7 @@ pub struct Shadow {
 /// One finding about a manifest, with the stable id of the check that raised it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct ManifestDiagnostic {
-    /// `MANIFEST-001` to `MANIFEST-016`, `SPEC-082` (the manifest does not apply), `SPEC-132`
+    /// `MANIFEST-001` to `MANIFEST-018`, `SPEC-082` (the manifest does not apply), `SPEC-132`
     /// (an override that matches no token), or `shadows` (an extension reusing a foundation name).
     pub code: &'static str,
     pub severity: crate::report::Severity,
@@ -1102,7 +1213,7 @@ impl ManifestReport {
 }
 
 /// Every check a manifest has, as structured diagnostics: it applies, MANIFEST-001 to
-/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-016, the foundation pin, overrides that match
+/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-020, SPEC-137 on the tokens it adds, the foundation pin, overrides that match
 /// nothing, and extensions that shadow a foundation name.
 ///
 /// Pure: no file or network access, so it runs wherever a [`TokenGraph`] does. `foundation` is the
@@ -1148,10 +1259,16 @@ pub fn diagnose_manifest(
         Ok(o) => o,
         Err(e) => {
             let message = e.to_string();
-            let code = ["MANIFEST-004", "MANIFEST-005", "MANIFEST-013", "SPEC-133"]
-                .into_iter()
-                .find(|c| message.contains(c))
-                .unwrap_or("SPEC-082");
+            let code = [
+                "MANIFEST-004",
+                "MANIFEST-005",
+                "MANIFEST-013",
+                "MANIFEST-018",
+                "SPEC-133",
+            ]
+            .into_iter()
+            .find(|c| message.contains(c))
+            .unwrap_or("SPEC-082");
             push(&mut report, code, Severity::Error, message, None, None);
             return report;
         }
@@ -1210,6 +1327,9 @@ pub fn diagnose_manifest(
             Some("MANIFEST-009") => "MANIFEST-009",
             Some("MANIFEST-015") => "MANIFEST-015",
             Some("MANIFEST-016") => "MANIFEST-016",
+            Some("MANIFEST-017") => "MANIFEST-017",
+            Some("MANIFEST-019") => "MANIFEST-019",
+            Some("MANIFEST-020") => "MANIFEST-020",
             Some("MANIFEST-010") => "MANIFEST-010",
             Some("MANIFEST-011") => "MANIFEST-011",
             Some("MANIFEST-014") => "MANIFEST-014",
@@ -1220,6 +1340,27 @@ pub fn diagnose_manifest(
             code,
             d.severity,
             format!("{code} (validate-manifest): {}", d.message),
+            d.token,
+            d.instance_path,
+        );
+    }
+
+    // The tokens the manifest adds, against the applied catalog (the manifest's own fields merged).
+    // The unknown-field finding (MANIFEST-019) comes with the canonical-form checks above.
+    for d in manifest_canonical::manifest_token_diagnostics(
+        applied.registry().fields(),
+        &[],
+        manifest,
+        true,
+    )
+    .into_iter()
+    .filter(|d| d.rule_id.as_deref() == Some("SPEC-137"))
+    {
+        push(
+            &mut report,
+            "SPEC-137",
+            d.severity,
+            d.message,
             d.token,
             d.instance_path,
         );
@@ -1276,7 +1417,9 @@ pub fn shadowed_artifacts(foundation: &TokenGraph, manifest: &Value) -> Vec<Shad
     let fields: Vec<&String> = foundation.fields.iter().map(|f| &f.name).collect();
     let mode_sets: Vec<&String> = foundation.mode_sets.iter().map(|m| &m.name).collect();
     let guidelines: Vec<&String> = foundation.guidelines.iter().map(|g| &g.name).collect();
-    for e in entries(manifest, "components") {
+    for e in entries(manifest, "components")
+        .filter(|e| e.get("op").and_then(Value::as_str) != Some("rename"))
+    {
         check(
             "components",
             e.get("name").and_then(Value::as_str),
@@ -1955,7 +2098,7 @@ mod tests {
     #[test]
     fn an_op_other_than_replace_on_a_component_or_field_is_rejected() {
         for (dir_name, file, mut body) in replace_entries().into_iter().take(2) {
-            body["op"] = json!("rename");
+            body["op"] = json!("remove");
             let dir = tempfile::tempdir().unwrap();
             let manifest_path =
                 write_manifest_with_extensions(dir.path(), json!({}), &[(dir_name, file, body)]);
@@ -2464,5 +2607,62 @@ mod tests {
             let (tokens, _) = super::applied_names(&g, &g);
             assert_eq!(tokens, ["zz-icon-long-size-100"]);
         }
+    }
+
+    /// `validate-manifest` and `diagnoseManifest` report MANIFEST-020 for every kind of bad
+    /// lifecycle override, and stay silent for a good one (a replacement the manifest adds, a
+    /// list with a comment).
+    #[test]
+    fn diagnose_manifest_reports_override_lifecycle() {
+        const A: &str = "3a1c0000-0000-4000-8000-0000000000a1";
+        const B: &str = "3a1c0000-0000-4000-8000-0000000000b2";
+        const ADDED: &str = "3a1c0000-0000-4000-8000-0000000000e5";
+        let tok = |name: &str, uuid: &str| {
+            (
+                uuid.to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": name }, "value": "1px", "uuid": uuid }),
+            )
+        };
+        let graph = TokenGraph::from_pairs(vec![tok("a", A), tok("b", B)]);
+        let report = |overrides: Value| {
+            let m = json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "platform": "p", "overrides": overrides,
+                "extensions": { "tokens": [{ "name": { "property": "added" },
+                    "value": "2px", "uuid": ADDED }] } });
+            diagnose_manifest(&graph, &m, &PinCheck::Skipped { reason: "t".into() })
+                .diagnostics
+                .into_iter()
+                .filter(|d| d.code == "MANIFEST-020")
+                .map(|d| d.severity)
+                .collect::<Vec<_>>()
+        };
+        use crate::report::Severity::{Error, Warning};
+        assert_eq!(
+            report(json!([{ "target": A, "replacedBy": B }])),
+            vec![Error]
+        );
+        assert_eq!(
+            report(json!([{ "target": A, "deprecatedIn": "1", "replacedBy":
+                "3a1c0000-0000-4000-8000-0000000000ff" }])),
+            vec![Error]
+        );
+        assert_eq!(
+            report(json!([{ "target": "none", "deprecatedIn": "1" }])),
+            vec![Error]
+        );
+        // a replacement the manifest adds is fine
+        assert!(
+            report(json!([{ "target": A, "deprecatedIn": "1", "replacedBy": ADDED }])).is_empty()
+        );
+        // a replacement another override deprecates is a warning
+        assert_eq!(
+            report(json!([
+                { "target": A, "deprecatedIn": "1", "replacedBy": B },
+                { "target": B, "deprecatedIn": "1", "replacedBy": ADDED }
+            ])),
+            vec![Warning]
+        );
+        assert!(report(json!([{ "target": A, "deprecatedIn": "1", "replacedBy": B }])).is_empty());
     }
 }

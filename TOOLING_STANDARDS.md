@@ -220,7 +220,7 @@ module.exports = {
 
 ### Node.js Version
 
-* **Toolchain**: Node.js `22.12.0` (pinned in `.moon/toolchains.yml` and the root `engines`)
+* **Toolchain**: Node.js `22.22.0` (pinned in `.moon/toolchains.yml` and the root `engines`)
 * **Package support**: packages declare `>=20.12.0` in engines; `docs/spectrum-studio` requires `^20.19.0 || >=22.12.0` (Vite 8)
 * All tooling must be compatible with the toolchain version
 
