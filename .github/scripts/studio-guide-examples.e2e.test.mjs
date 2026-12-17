@@ -337,6 +337,8 @@ describe("studio mapping guide", { concurrency: true }, () => {
           "studio",
           "--filter",
           "property=studio-accent-radius",
+          "--detail",
+          "full",
           "--format",
           "json",
         ],

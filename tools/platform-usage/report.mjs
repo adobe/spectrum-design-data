@@ -107,7 +107,7 @@ const exec = (args) => {
   }
 };
 const run = (...args) => JSON.parse(exec(args));
-const query = (platform, extra = ["--format", "json"]) =>
+const query = (platform, extra = ["--detail", "full", "--format", "json"]) =>
   run(
     "query",
     `${DATA}/tokens`,

@@ -81,7 +81,16 @@ const regenerate =
   "UPDATE_OWN_RECORDS=1 node --test --test-name-pattern 'committed set' .github/scripts/ios-manifest-tokens.test.mjs";
 const queryAll = (...extra) =>
   JSON.parse(
-    run("query", ...extra, "--filter", "property=*", "--format", "json"),
+    run(
+      "query",
+      ...extra,
+      "--filter",
+      "property=*",
+      "--detail",
+      "full",
+      "--format",
+      "json",
+    ),
   );
 const SHIPPED = [
   "accent-background-color-default",
@@ -156,6 +165,8 @@ test("ios manifest yields the shipped Spectrum iOS token set", () => {
       "ios",
       "--filter",
       "property=*",
+      "--detail",
+      "full",
       "--format",
       "json",
     ),
@@ -298,6 +309,8 @@ test("the applied names are exactly the shipped set plus the documented extras",
       "ios",
       "--filter",
       "property=*",
+      "--detail",
+      "full",
       "--format",
       "json",
     ),
@@ -490,6 +503,8 @@ const appliedFoundationNames = (dir) => {
     "./tokens",
     "--filter",
     "property=*",
+    "--detail",
+    "full",
     "--format",
     "json",
   );
