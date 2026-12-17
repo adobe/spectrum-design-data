@@ -8,7 +8,7 @@
   "description": "Groups related content, such as a preview, a title and a description, on one surface. A card can be selectable and can be clickable as a whole.",
   "meta": {
     "category": "containers",
-    "documentationUrl": "https://spectrum.adobe.com/page/card/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/cards"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "A color area allows users to visually select two properties of a color simultaneously. It's commonly used together with a color slider or color wheel.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/color-area/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/color-area"
   },
   "documentBlocks": [
     {

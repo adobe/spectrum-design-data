@@ -8,7 +8,7 @@
   "description": "Similar to status lights, badges are for showing a small amount of color-categorized metadata. They're ideal for getting a user''s attention.",
   "meta": {
     "category": "status",
-    "documentationUrl": "https://spectrum.adobe.com/page/badge/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/badge"
   },
   "documentBlocks": [
     {

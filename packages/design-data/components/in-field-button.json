@@ -7,8 +7,7 @@
   "displayName": "In-field button",
   "description": "A button embedded inside a field's input area, such as a clear or disclosure action.",
   "meta": {
-    "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/in-field-button/"
+    "category": "inputs"
   },
   "subcomponent": true,
   "options": {

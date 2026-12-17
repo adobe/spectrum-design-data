@@ -8,7 +8,7 @@
   "description": "A swatch shows a small sample of a fill — such as a color, gradient, texture, or material — that is intended to be applied to an object.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/swatch/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/swatch"
   },
   "documentBlocks": [
     {

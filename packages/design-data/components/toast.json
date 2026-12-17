@@ -8,7 +8,7 @@
   "description": "Toasts display brief, temporary notifications. They're meant to be noticed without disrupting a user's experience or requiring an action to be taken.",
   "meta": {
     "category": "feedback",
-    "documentationUrl": "https://spectrum.adobe.com/page/toast/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/toast"
   },
   "documentBlocks": [
     {

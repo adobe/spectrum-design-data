@@ -7,8 +7,7 @@
   "displayName": "Opacity Checkerboard",
   "description": "Opacity checkerboards provide a visual pattern background used in color swatches and UI elements to indicate transparency or when no color is selected.",
   "meta": {
-    "category": "status",
-    "documentationUrl": "https://spectrum.adobe.com/page/opacity-checkerboard/"
+    "category": "status"
   },
   "subcomponent": true,
   "options": {

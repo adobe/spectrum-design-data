@@ -8,7 +8,7 @@
   "description": "Status lights describe the condition of an entity. They can be used to convey semantic meaning, such as statuses and categories.",
   "meta": {
     "category": "status",
-    "documentationUrl": "https://spectrum.adobe.com/page/status-light/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/status-light"
   },
   "documentBlocks": [
     {

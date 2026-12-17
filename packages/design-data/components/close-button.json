@@ -8,7 +8,7 @@
   "description": "The close button is used inside of other components, like a toast or an action bar, for closing or dismissing its parent component.",
   "meta": {
     "category": "actions",
-    "documentationUrl": "https://spectrum.adobe.com/page/close-button/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/close-button"
   },
   "documentBlocks": [
     {

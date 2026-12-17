@@ -8,7 +8,7 @@
   "description": "A tag field is an input field that allows users to enter and manage tags.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/tag-field/"
+    "documentationUrl": "https://spectrum.adobe.com/web/design-only/components/tag-field"
   },
   "documentBlocks": [
     {

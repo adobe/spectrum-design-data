@@ -7,8 +7,7 @@
   "displayName": "Clear button",
   "description": "An icon-only button inside another component that clears or removes its value, such as the remove control on a tag or the clear control in a search field.",
   "meta": {
-    "category": "actions",
-    "documentationUrl": "https://spectrum.adobe.com/page/clear-button/"
+    "category": "actions"
   },
   "subcomponent": true,
   "implementations": [

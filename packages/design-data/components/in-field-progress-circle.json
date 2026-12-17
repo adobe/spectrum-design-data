@@ -8,7 +8,7 @@
   "description": "In field progress circles indicate progress for loading states within form fields and input areas.",
   "meta": {
     "category": "feedback",
-    "documentationUrl": "https://spectrum.adobe.com/page/in-field-progress-circle/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/progress-circle"
   },
   "subcomponent": true,
   "options": {

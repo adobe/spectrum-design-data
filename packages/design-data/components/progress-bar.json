@@ -8,7 +8,7 @@
   "description": "Progress bars show the progression of a system operation: downloading, uploading, processing, etc., in a visual way. They can represent either determinate or indeterminate progress.",
   "meta": {
     "category": "status",
-    "documentationUrl": "https://spectrum.adobe.com/page/progress-bar/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/progress-bar"
   },
   "documentBlocks": [
     {

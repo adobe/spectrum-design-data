@@ -8,7 +8,7 @@
   "description": "Heading is a typography component used to create various levels of hierarchies between text.",
   "meta": {
     "category": "typography",
-    "documentationUrl": "https://spectrum.adobe.com/page/heading/"
+    "documentationUrl": "https://spectrum.adobe.com/foundations/typography/typography-system"
   },
   "options": {
     "script": {

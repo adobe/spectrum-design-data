@@ -8,7 +8,7 @@
   "description": "Code is a typography component used for inline and block code, set in a monospaced typeface.",
   "meta": {
     "category": "typography",
-    "documentationUrl": "https://spectrum.adobe.com/page/code/"
+    "documentationUrl": "https://spectrum.adobe.com/foundations/typography/typography-system"
   },
   "options": {
     "script": {

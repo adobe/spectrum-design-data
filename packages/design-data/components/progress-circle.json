@@ -8,7 +8,7 @@
   "description": "Progress circles show the progression of a system operation such as downloading, uploading, processing, etc. in a visual way. They can represent determinate or indeterminate progress.",
   "meta": {
     "category": "status",
-    "documentationUrl": "https://spectrum.adobe.com/page/progress-circle/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/progress-circle"
   },
   "documentBlocks": [
     {

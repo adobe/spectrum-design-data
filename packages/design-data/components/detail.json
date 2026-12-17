@@ -8,7 +8,7 @@
   "description": "Detail is a typography component used for disclosing extra information or smaller items in hierarchical relationships of text.",
   "meta": {
     "category": "typography",
-    "documentationUrl": "https://spectrum.adobe.com/page/detail/"
+    "documentationUrl": "https://spectrum.adobe.com/foundations/typography/typography-system"
   },
   "options": {
     "script": {

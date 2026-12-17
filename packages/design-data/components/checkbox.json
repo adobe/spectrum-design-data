@@ -8,7 +8,7 @@
   "description": "Checkboxes allow users to select multiple items from a list of individual items, or to mark one individual item as selected.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/checkbox/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/checkbox"
   },
   "documentBlocks": [
     {

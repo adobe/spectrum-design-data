@@ -8,7 +8,7 @@
   "description": "An illustrated message displays an illustration with a short title and description, often used for empty states or error states.",
   "meta": {
     "category": "feedback",
-    "documentationUrl": "https://spectrum.adobe.com/page/illustrated-message/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/illustrated-message"
   },
   "documentBlocks": [
     {

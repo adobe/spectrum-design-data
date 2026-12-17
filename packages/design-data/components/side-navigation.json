@@ -8,7 +8,7 @@
   "description": "Side navigation lets users navigate the entire content of a product or a section. These can be used for a single level or a multi-level navigation.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/side-navigation/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/side-navigation"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "A color wheel lets users visually change an individual channel of a color on a circular track.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/color-wheel/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/color-wheel"
   },
   "documentBlocks": [
     {

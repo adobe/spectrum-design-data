@@ -7,8 +7,7 @@
   "displayName": "Bar panel",
   "description": "A panel anchored to an edge, exposing a drag handle for moving it. Also called a toolbar.",
   "meta": {
-    "category": "containers",
-    "documentationUrl": "https://spectrum.adobe.com/page/bar-panel/"
+    "category": "containers"
   },
   "options": {
     "style": {

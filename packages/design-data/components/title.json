@@ -8,7 +8,7 @@
   "description": "Title is a typography component used for large, prominent headings and display text.",
   "meta": {
     "category": "typography",
-    "documentationUrl": "https://spectrum.adobe.com/page/title/"
+    "documentationUrl": "https://spectrum.adobe.com/foundations/typography/typography-system"
   },
   "options": {
     "script": {

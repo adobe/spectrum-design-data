@@ -8,7 +8,7 @@
   "description": "A tree view provides users with a way to navigate nested hierarchical information.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/tree-view/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/tree-view"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "A drop zone allows users to drag and drop files or other content into a designated area.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/drop-zone/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/drop-zone"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "Help text provides either an informative description or an error message that gives more context about what a user needs to input. It’s commonly used in forms.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/help-text/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/help-text"
   },
   "documentBlocks": [
     {

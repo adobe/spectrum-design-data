@@ -8,7 +8,7 @@
   "description": "Field labels give context to the information that a user needs to input. They're commonly used in forms.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/field-label/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/field-label"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "A search field is used for searching and filtering items.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/search-field/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/search-field"
   },
   "documentBlocks": [
     {
