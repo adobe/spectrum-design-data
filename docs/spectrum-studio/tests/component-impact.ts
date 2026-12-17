@@ -1,8 +1,11 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createDefaultSnapshot } from "../src/features/edit-session/state";
-import { importComponent } from "../src/features/components/importer";
+import {
+  createDefaultSnapshot,
+  createNumericValidationStore,
+} from "../src/features/edit-session/state";
+import { componentEditorRequest } from "../src/features/edit-session/editorPreviewWork";
+import { exportComponentRecipe } from "../src/features/components/recipeExport";
 import type { JsonObject } from "../src/features/components/model";
 import { computeComparison } from "../src/features/changelog/computeComparison";
 import {
@@ -262,13 +265,12 @@ const none = componentImpactForSnapshots(shipped, structuredClone(shipped));
 assert.equal(none.status, "ready");
 if (none.status === "ready") {
   assert.equal(none.summary.affected.count, 0);
-  assert.equal(
-    none.summary.affected.total,
-    shipped.components!.components.reduce(
-      (sum, component) => sum + component.assignments.length,
-      0,
-    ),
+  const assignments = shipped.components!.components.reduce(
+    (sum, component) => sum + component.assignments.length,
+    0,
   );
+  // The saved Action button editor also counts its exported recipe values.
+  assert.ok(none.summary.affected.total > assignments);
 }
 const working = structuredClone(shipped);
 // The Size scale uses the spacing scale type, so shift its base value.
@@ -322,96 +324,76 @@ for (const before of [shipped, missingSnapshot]) {
       /unavailable token missing-impact-target/,
     );
 }
-// A component built in the editor counts its exported recipe values too, so a
-// foundation change reaches it through its Structure, not only its assignments.
-const read = (path: string) =>
-  JSON.parse(
-    readFileSync(
-      new URL(`../../../packages/design-data/${path}`, import.meta.url),
-      "utf8",
-    ),
-  );
-const withEditor = (snapshot: typeof shipped) => {
-  const copy = structuredClone(snapshot);
-  const action = copy.components!.components.find(
-    (entry) => entry.declaration.name === "action-button",
-  )!;
-  const { editor } = importComponent(
-    action,
-    read("visuals/action-button.json") as JsonObject,
-  );
-  // Base's icon, text label and hold icon carry the component's parts; Base
-  // has no progress element, so progress moves out of the container.
-  const ids = action.identities.parts;
-  const container = editor.layers[0];
-  assert.ok(container.kind === "layout");
-  const progress = container.children.find(
-    (layer) => layer.id === ids.progress,
-  )!;
-  const baseParts = {
-    "3698b347-b9ce-4169-971f-65be14613b8d": ids.icon,
-    "c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e":
-      ids.label,
-    "79fadbc7-c74e-4852-ac7c-dae958ed8419": ids["hold-icon"],
-  };
-  const path = `/${ids.container}`;
-  const moved = new Map<string, string>([
-    ...Object.entries(baseParts).map(
-      ([key, id]) => [`${path}/${id}`, `${path}/${key}`] as const,
-    ),
-    [`${path}/${ids.progress}`, `/${ids.progress}`],
-  ]);
-  action.editor = {
-    ...editor,
-    layers: [
-      {
-        id: ids.container,
-        kind: "structureReference",
-        structureId: "308a6950-fb02-4e75-bf54-046a7c5f2fa6",
-        settings: {},
-        parts: baseParts,
-      },
-      progress,
-      ...editor.layers.slice(1),
-    ],
-    differences: editor.differences.map((item) => ({
-      ...item,
-      layer: moved.get(item.layer) ?? item.layer,
-    })),
-  };
-  return { copy, id: action.id, assignments: action.assignments.length };
-};
-const built = withEditor(shipped);
+// The shipped Action button is built in the editor on the Base Structure, so
+// it counts its exported recipe values too, and a foundation change reaches it
+// through Base, not only through its assignments.
+const action = shipped.components!.components.find(
+  (entry) => entry.declaration.name === "action-button",
+)!;
+assert.ok(action.editor, "The shipped Action button has a saved editor.");
 const builtRow = (result: ReturnType<typeof componentImpactForSnapshots>) => {
   assert.equal(result.status, "ready");
   return result.status === "ready"
-    ? result.summary.components.find((row) => row.id === built.id)!
+    ? result.summary.components.find((row) => row.id === action.id)!
     : undefined!;
 };
 const builtSame = builtRow(
-  componentImpactForSnapshots(built.copy, structuredClone(built.copy)),
+  componentImpactForSnapshots(shipped, structuredClone(shipped)),
 );
 assert.equal(builtSame.affected.count, 0);
 assert.ok(
-  builtSame.affected.total > built.assignments,
+  builtSame.affected.total > action.assignments.length,
   "Exported recipe values join the component's denominator.",
 );
-const builtWorking = structuredClone(built.copy);
-builtWorking.typography.textSize += 2;
-const builtChanged = builtRow(
-  componentImpactForSnapshots(built.copy, builtWorking),
+const larger = structuredClone(shipped);
+larger.typography.textSize += 2;
+const builtChanged = builtRow(componentImpactForSnapshots(shipped, larger));
+const withoutEditor = (snapshot: typeof shipped) => {
+  const copy = structuredClone(snapshot);
+  for (const entry of copy.components!.components)
+    if (entry.id === action.id) delete entry.editor;
+  return copy;
+};
+const plainImpact = componentImpactForSnapshots(
+  withoutEditor(shipped),
+  withoutEditor(larger),
 );
-const plainWorking = structuredClone(shipped);
-plainWorking.typography.textSize += 2;
-const plainImpact = componentImpactForSnapshots(shipped, plainWorking);
 const plainChanged =
   plainImpact.status === "ready"
-    ? (plainImpact.summary.components.find((row) => row.id === built.id)
+    ? (plainImpact.summary.components.find((row) => row.id === action.id)
         ?.affected.count ?? 0)
     : 0;
 assert.ok(
   builtChanged.affected.count > plainChanged,
   "A text size change reaches the Base Structure values the editor exports.",
+);
+// Full chain: the text size foundation -> Base -> the Action button's exported
+// block padding. The preview resolves through the same request.
+const containerProps = (snapshot: typeof shipped) => {
+  const store = createNumericValidationStore(snapshot);
+  const { recipe } = exportComponentRecipe(
+    action,
+    action.editor!,
+    undefined,
+    componentEditorRequest(store, action.editor!),
+  );
+  return (recipe.parts as Record<string, { props: JsonObject }>).container
+    .props;
+};
+const before = containerProps(shipped);
+const after = containerProps(larger);
+const moved = Object.keys(after).filter(
+  (prop) => JSON.stringify(after[prop]) !== JSON.stringify(before[prop]),
+);
+assert.deepEqual(
+  moved,
+  ["paddingBlockStart", "paddingBlockEnd"],
+  "A text size change moves the block padding Base derives from it, and nothing else on the container.",
+);
+assert.deepEqual(
+  after.cornerRadius,
+  before.cornerRadius,
+  "Values the Action button authors itself stay put.",
 );
 
 console.log(

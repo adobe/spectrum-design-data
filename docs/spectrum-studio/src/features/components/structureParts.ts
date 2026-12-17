@@ -5,6 +5,7 @@
 // resolved, visible elements), so the two cannot disagree about part names.
 import type { CSSProperties } from "react";
 import { isLeaf, type StructureChild } from "../structures/children";
+import { elementLabel } from "../structures/elements";
 import type {
   ResolvedChild,
   ResolvedComposition,
@@ -114,6 +115,37 @@ export function resolvedStructureParts(
 /** Direct child part names, in order. */
 export const childNames = (nodes: readonly StructurePartNode[]) =>
   nodes.map((node) => node.name);
+
+export interface StructureElementEntry {
+  /** Child ids from the Structure root, joined by "/". */
+  key: string;
+  /** Element and nested Structure names from the root, for display. */
+  label: string;
+}
+
+/** Every element and nested Structure a layer can name as a part, in order. */
+export function structureElementEntries(
+  structure: Structure,
+  lookup: StructureLookup,
+): StructureElementEntry[] {
+  const visit = (
+    source: Structure | undefined,
+    prefix: string,
+    trail: string,
+  ): StructureElementEntry[] =>
+    (source?.elements ?? []).flatMap((child) => {
+      const key = prefix ? `${prefix}/${child.id}` : child.id;
+      if (isLeaf(child)) {
+        const name = elementLabel(child);
+        return [{ key, label: trail ? `${trail} › ${name}` : name }];
+      }
+      const nested = lookup(child.structureId);
+      const name = nested?.name ?? "Missing structure";
+      const label = trail ? `${trail} › ${name}` : name;
+      return [{ key, label }, ...visit(nested, key, label)];
+    });
+  return visit(structure, "", "");
+}
 
 /** Every node of a walk, depth first. */
 export const allNodes = (

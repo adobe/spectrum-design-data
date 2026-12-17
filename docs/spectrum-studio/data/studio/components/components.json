@@ -246,6 +246,411 @@
         "down": "3b4ccd95-11a1-4525-afd4-e038cca743f8",
         "keyboard-focus": "1f00a519-7dc9-4704-8611-bbb650492559"
       }
+    },
+    "editor": {
+      "layers": [
+        {
+          "id": "240e9c96-5648-4c12-bfd2-861f89fe06f7",
+          "kind": "structureReference",
+          "structureId": "308a6950-fb02-4e75-bf54-046a7c5f2fa6",
+          "settings": {},
+          "parts": {
+            "3698b347-b9ce-4169-971f-65be14613b8d": "c7de84aa-d468-4802-a009-5c66858bec8a",
+            "c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e": "9b897a04-5081-4029-99ef-2de6b88344f5",
+            "79fadbc7-c74e-4852-ac7c-dae958ed8419": "157c0400-0009-425c-a4d0-3967286af3d6"
+          }
+        },
+        {
+          "id": "bb145318-2a84-4ac3-9db3-47df667a174e",
+          "kind": "visual",
+          "termId": "44d05161-a960-4fed-ac11-723b4021cca0",
+          "bindings": []
+        },
+        {
+          "id": "45e0965c-7c0b-4b6a-87ef-eee9fd00d7fc",
+          "kind": "visual",
+          "termId": "44d05161-a960-4fed-ac11-723b4021cca0",
+          "bindings": []
+        }
+      ],
+      "properties": [
+        {
+          "id": "e41314fe-6b74-468a-a35b-583cd5e6ba03",
+          "kind": "boolean",
+          "name": "hideLabel",
+          "defaultValue": false
+        },
+        {
+          "id": "42c6ea95-1cb4-44df-9920-1d28e3ea3746",
+          "kind": "variant",
+          "name": "size",
+          "classification": {},
+          "defaultOptionId": "m",
+          "options": [
+            {
+              "id": "xs",
+              "name": "xs",
+              "classification": {}
+            },
+            {
+              "id": "s",
+              "name": "s",
+              "classification": {}
+            },
+            {
+              "id": "m",
+              "name": "m",
+              "classification": {}
+            },
+            {
+              "id": "l",
+              "name": "l",
+              "classification": {}
+            },
+            {
+              "id": "xl",
+              "name": "xl",
+              "classification": {}
+            }
+          ]
+        },
+        {
+          "id": "93468e1b-251c-4394-9566-7cb3a59eb14e",
+          "kind": "boolean",
+          "name": "isQuiet",
+          "defaultValue": false
+        },
+        {
+          "id": "68c37bc4-70b5-45c0-823e-5322727375fd",
+          "kind": "boolean",
+          "name": "isEmphasized",
+          "defaultValue": false
+        },
+        {
+          "id": "29413fb5-c2e7-465c-8ec7-1a707e7a84ae",
+          "kind": "boolean",
+          "name": "hasHoldIcon",
+          "defaultValue": false
+        },
+        {
+          "id": "studio.interactive-context",
+          "kind": "variant",
+          "name": "Interactive context",
+          "categoryId": "8915faa1-1a27-48ce-b4fe-1ba29bf7505b",
+          "classification": {},
+          "defaultOptionId": "rest",
+          "options": [
+            {
+              "id": "rest",
+              "name": "Rest",
+              "classification": {}
+            },
+            {
+              "id": "50becbf0-9cf5-4df6-a656-dd9cb1d66a60",
+              "name": "Selected",
+              "classification": {
+                "8915faa1-1a27-48ce-b4fe-1ba29bf7505b": "50becbf0-9cf5-4df6-a656-dd9cb1d66a60"
+              }
+            },
+            {
+              "id": "b22bd8a4-08c2-4186-ba99-cda3b29ad344",
+              "name": "Disabled",
+              "classification": {
+                "8915faa1-1a27-48ce-b4fe-1ba29bf7505b": "b22bd8a4-08c2-4186-ba99-cda3b29ad344"
+              }
+            },
+            {
+              "id": "f35609ce-cce8-422a-a504-fd4e7a92e792",
+              "name": "Loading",
+              "classification": {
+                "8915faa1-1a27-48ce-b4fe-1ba29bf7505b": "f35609ce-cce8-422a-a504-fd4e7a92e792"
+              }
+            }
+          ]
+        },
+        {
+          "id": "studio.interaction",
+          "kind": "variant",
+          "name": "Interaction",
+          "categoryId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+          "classification": {},
+          "defaultOptionId": "7e0af4fe-fa80-4f0a-ab95-448324ee8e9a",
+          "options": [
+            {
+              "id": "7e0af4fe-fa80-4f0a-ab95-448324ee8e9a",
+              "name": "Default",
+              "classification": {
+                "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "7e0af4fe-fa80-4f0a-ab95-448324ee8e9a"
+              }
+            },
+            {
+              "id": "47dccbe1-70ac-4879-a770-93f292b48907",
+              "name": "Hover",
+              "classification": {
+                "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "47dccbe1-70ac-4879-a770-93f292b48907"
+              }
+            },
+            {
+              "id": "83361a0d-207e-43fc-83c9-259346571c22",
+              "name": "Focus",
+              "classification": {
+                "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "83361a0d-207e-43fc-83c9-259346571c22"
+              }
+            },
+            {
+              "id": "1ef67476-ec27-4587-99b3-85512a392fa7",
+              "name": "Down",
+              "classification": {
+                "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "1ef67476-ec27-4587-99b3-85512a392fa7"
+              }
+            },
+            {
+              "id": "e5660667-58fe-4c1c-b914-dfdef87116e0",
+              "name": "Drag",
+              "classification": {
+                "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "e5660667-58fe-4c1c-b914-dfdef87116e0"
+              }
+            }
+          ]
+        }
+      ],
+      "differences": [
+        {
+          "id": "e4417d54-518e-42af-aea9-864fe487f37d",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
+          "field": "prop:direction",
+          "value": {
+            "value": "row"
+          }
+        },
+        {
+          "id": "95c0425f-580e-491c-9276-ed935c2d3e5d",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
+          "field": "prop:align",
+          "value": {
+            "value": "center"
+          }
+        },
+        {
+          "id": "4a0c59fa-4edb-4c04-a682-368880a0dbe5",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
+          "field": "prop:justify",
+          "value": {
+            "value": "center"
+          }
+        },
+        {
+          "id": "82942575-7d1e-4691-a288-32d463e0a2fa",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
+          "field": "prop:height",
+          "value": {
+            "relationship": {
+              "property": "height",
+              "part": "container"
+            }
+          }
+        },
+        {
+          "id": "4c912173-500f-4614-94ae-d55faed59cd3",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
+          "field": "prop:cornerRadius",
+          "value": {
+            "relationship": {
+              "property": "corner-radius",
+              "part": "container"
+            }
+          }
+        },
+        {
+          "id": "df111af3-79f3-42db-94af-5109159a0111",
+          "target": {
+            "kind": "option",
+            "propertyId": "93468e1b-251c-4394-9566-7cb3a59eb14e",
+            "value": true
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
+          "field": "prop:fill",
+          "value": {
+            "value": "transparent"
+          }
+        },
+        {
+          "id": "81fe7f75-29d8-4685-9471-e3135778d04f",
+          "target": {
+            "kind": "option",
+            "propertyId": "93468e1b-251c-4394-9566-7cb3a59eb14e",
+            "value": false
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7",
+          "field": "prop:fill",
+          "value": {
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "container"
+            }
+          }
+        },
+        {
+          "id": "ec257c8e-299e-4219-b419-5c5101f856a8",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e",
+          "field": "prop:fontSize",
+          "value": {
+            "relationship": {
+              "property": "font-size",
+              "part": "label"
+            }
+          }
+        },
+        {
+          "id": "398c151d-7908-4f41-8dbf-49ff30c56b3b",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e",
+          "field": "prop:lineHeight",
+          "value": {
+            "relationship": {
+              "property": "line-height",
+              "part": "label"
+            }
+          }
+        },
+        {
+          "id": "605a6b95-c04e-4b31-a537-e370075fc254",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e",
+          "field": "prop:fontWeight",
+          "value": {
+            "relationship": {
+              "property": "font-weight",
+              "part": "label"
+            }
+          }
+        },
+        {
+          "id": "46ca5c97-30a3-4244-ac0c-23c1e7ca95b0",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/45e0965c-7c0b-4b6a-87ef-eee9fd00d7fc",
+          "field": "prop:stroke",
+          "value": {
+            "relationship": {
+              "property": "color",
+              "part": "focus-indicator"
+            }
+          }
+        },
+        {
+          "id": "8601f579-20e4-40e3-84ca-1c8f4cd1cf14",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/45e0965c-7c0b-4b6a-87ef-eee9fd00d7fc",
+          "field": "prop:strokeWidth",
+          "value": {
+            "relationship": {
+              "property": "thickness",
+              "part": "focus-indicator"
+            }
+          }
+        },
+        {
+          "id": "c461e966-efcf-436b-a6a9-00add706ab44",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/45e0965c-7c0b-4b6a-87ef-eee9fd00d7fc",
+          "field": "prop:gapToParent",
+          "value": {
+            "relationship": {
+              "property": "gap",
+              "part": "focus-indicator"
+            }
+          }
+        },
+        {
+          "id": "232ca22e-c24b-4d8b-ba23-59fb7589d94d",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/bb145318-2a84-4ac3-9db3-47df667a174e",
+          "field": "prop:width",
+          "value": {
+            "relationship": {
+              "property": "size",
+              "part": "icon"
+            }
+          }
+        },
+        {
+          "id": "25a2bf8c-55fd-4091-a68e-2b01b35de632",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/bb145318-2a84-4ac3-9db3-47df667a174e",
+          "field": "prop:height",
+          "value": {
+            "relationship": {
+              "property": "size",
+              "part": "icon"
+            }
+          }
+        },
+        {
+          "id": "0c280deb-d021-4b86-80e5-afdceb034dd2",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/bb145318-2a84-4ac3-9db3-47df667a174e",
+          "field": "prop:trackColor",
+          "value": {
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "progress"
+            }
+          }
+        },
+        {
+          "id": "8fea4b88-55ff-4ebe-a003-e39cf2a1f1b8",
+          "target": {
+            "kind": "all"
+          },
+          "layer": "/bb145318-2a84-4ac3-9db3-47df667a174e",
+          "field": "prop:color",
+          "value": {
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "progress"
+            }
+          }
+        }
+      ],
+      "exceptions": [],
+      "notAllowed": []
     }
   },
   {

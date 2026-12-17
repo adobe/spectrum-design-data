@@ -62,6 +62,11 @@ assert.throws(
 );
 
 // Adding the whole field is one change, and resetting it removes the field.
+// The shipped action button already saves an editor, so compare with a copy
+// that has none.
+const bare = structuredClone(baseline);
+delete bare.components!.components.find((entry) => entry.id === action.id)!
+  .editor;
 store.set(enterEditModeAtom);
 store.set(setComponentEditorAtom, { id: action.id, editor });
 const added = store.get(authoringSnapshotAtom);
@@ -78,18 +83,18 @@ assert.deepEqual(
   { ...action, editor: undefined },
 );
 assert.ok(
-  componentChanges(added.components!, baseline.components!).some((item) =>
+  componentChanges(added.components!, bare.components!).some((item) =>
     item.fields.some((field) => field.key === "Differences"),
   ),
 );
 const editorFields = (snapshot: typeof added) =>
-  compareAuthoring(baseline, snapshot)
+  compareAuthoring(bare, snapshot)
     .groups.flatMap((group) => group.items)
     .flatMap((item) => item.fields)
     .filter((field) => field.address?.path.includes("editor"));
 const addedFields = editorFields(added);
 assert.equal(addedFields.length, 1, "Adding the editor counts as one change.");
-const reset = restorePath(added, baseline, addedFields[0].address!);
+const reset = restorePath(added, bare, addedFields[0].address!);
 assertStoredSnapshot(reset);
 assert.equal(
   reset.components!.components.find((entry) => entry.id === action.id)!.editor,

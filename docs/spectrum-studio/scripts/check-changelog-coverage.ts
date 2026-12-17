@@ -43,8 +43,9 @@ const reviewedShape =
   "08854264d9fe52d684be20f55cf70c86214d7c424af5cc59e02b2d7df5d9985d";
 // Set from the first approved run of check-changelog-coverage after review.
 const reviewedEditorShape =
-  // component-editor-lifecycle covers editor styles and structure-layer parts.
-  "399e56bb4c6756f416c7d265a411bef53b810af670c851b46d567dc1c7db6998";
+  // component-editor-lifecycle covers editor styles and structure-layer parts;
+  // parts is an element-key map so the saved Action button editor validates.
+  "12cbff0abee4eca6d9ac7b200ba5a9fbd705feeadaf87fd6b9a25b6c6874212a";
 const schemaMetadata = new Set([
   "title",
   "description",

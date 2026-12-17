@@ -191,13 +191,18 @@ export function componentImpactForSnapshots(
   working: EditSessionSnapshot,
 ): ComponentImpactResult {
   try {
+    const shippedTokens = catalog(shipped, shipped.components),
+      workingTokens = catalog(working, working.components);
+    // Name a missing token before building editor values, which need a valid snapshot.
+    entries(shipped.components, shippedTokens);
+    entries(working.components, workingTokens);
     return {
       status: "ready",
       summary: summarizeComponentImpact(
         shipped.components,
         working.components,
-        catalog(shipped, shipped.components),
-        catalog(working, working.components),
+        shippedTokens,
+        workingTokens,
         componentEditorValues(shipped),
         componentEditorValues(working),
       ),

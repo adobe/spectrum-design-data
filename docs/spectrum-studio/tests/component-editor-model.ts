@@ -24,6 +24,7 @@ import {
   allProperties,
   includedPropertyId,
   setStructureSetting,
+  setStructurePart,
   settingIssues,
   structureSelection,
   type StructureCatalog,
@@ -730,6 +731,22 @@ assert.equal(
         mode: "include",
       }),
     /Only a structure layer/,
+  );
+  // A part names one element at a time; clearing the last mapping removes
+  // the map rather than storing an empty one.
+  const first = setStructurePart(editor, basePath, "a", "part-1");
+  const moved = setStructurePart(first, basePath, "b", "part-1");
+  assert.deepEqual(
+    (findLayer(moved.layers, basePath) as StructureLayer).parts,
+    {
+      b: "part-1",
+    },
+  );
+  const none = setStructurePart(moved, basePath, "b", undefined);
+  assert.ok(!("parts" in (findLayer(none.layers, basePath) as StructureLayer)));
+  assert.throws(
+    () => setStructurePart(editor, "/missing", "a", "part-1"),
+    /no longer available/,
   );
 }
 

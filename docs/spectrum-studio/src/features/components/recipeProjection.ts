@@ -247,7 +247,8 @@ export function projectComponentRecipe(
   const writeChildren = (part: JsonObject, mine: string[]) => {
     const before = Array.isArray(part.children) ? part.children : [];
     // Children that live elsewhere in the tree (a part shared by two
-    // parents) or are not editor layers keep their original positions.
+    // parents), are not editor layers, or are kept layers no parent places
+    // (such as a layer beside a Structure) keep their original positions.
     const queue = [...mine];
     const next = before.flatMap((child) =>
       typeof child === "string" && mine.includes(child)
@@ -256,7 +257,8 @@ export function projectComponentRecipe(
           : []
         : typeof child === "string" &&
             identified.has(child) &&
-            (!kept.has(child) || (parents.get(child) ?? 0) < 2)
+            (!kept.has(child) ||
+              (placed.has(child) && (parents.get(child) ?? 0) < 2))
           ? []
           : [child],
     );
@@ -267,6 +269,7 @@ export function projectComponentRecipe(
     ...(icon && { icon }),
     props: {},
   });
+  const writes: [JsonObject, string[]][] = [];
   for (const { path, layer } of entries) {
     const name = layerPart.get(path);
     if (!name) continue;
@@ -282,22 +285,24 @@ export function projectComponentRecipe(
       );
     const part = parts[name] as JsonObject;
     if (layer.kind === "layout")
-      writeChildren(
+      writes.push([
         part,
         layer.children.flatMap((child) => {
           const childName = layerPart.get(`${path}/${child.id}`);
           return childName ? [childName] : [];
         }),
-      );
+      ]);
     const skeleton = skeletons.get(path);
-    if (skeleton) writeChildren(part, childNames(skeleton));
+    if (skeleton) writes.push([part, childNames(skeleton)]);
   }
   for (const node of nodePaths.values()) {
     if (!object(parts[node.name]))
       parts[node.name] = newPart(node.kind, node.icon);
     if (node.kind === "box")
-      writeChildren(parts[node.name] as JsonObject, childNames(node.children));
+      writes.push([parts[node.name] as JsonObject, childNames(node.children)]);
   }
+  const placed = new Set(writes.flatMap(([, mine]) => mine));
+  for (const [part, mine] of writes) writeChildren(part, mine);
   const top = entries.find(
     ({ path }) => layerPart.has(path) && path.split("/").length === 2,
   );

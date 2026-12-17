@@ -47,7 +47,7 @@ export interface StructureLayer {
    * by child ids from the Structure root joined by "/". Unnamed elements are
    * not drawn; an unnamed nested Structure passes its named parts up.
    */
-  parts?: Record<string, string>;
+  parts?: { [elementKey: string]: string };
 }
 /** A wrapper that lays out its children, such as the number field's field. */
 export interface LayoutLayer {

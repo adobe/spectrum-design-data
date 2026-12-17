@@ -15,15 +15,18 @@ const data = fileURLToPath(
 const recipe = JSON.parse(
   readFileSync(join(data, "visuals/action-button.json"), "utf8"),
 ) as JsonObject;
-const source = createDefaultSnapshot();
+const shippedSource = createDefaultSnapshot();
+// The shipped action button saves an editor; the recipe-only case uses a copy without it.
+const source = structuredClone(shippedSource);
 const shipped = source.components!.components.find(
   (entry) => entry.declaration.name === "action-button",
 )!;
-const preview = (view: "design" | "grid") =>
+delete shipped.editor;
+const preview = (view: "design" | "grid", snapshot = source) =>
   computeEditorPreview(
     {
       kind: "components",
-      source,
+      source: snapshot,
       selectedId: shipped.id,
       selection: {},
       overrides: {},
@@ -51,6 +54,21 @@ if (design.kind === "components") {
 const grid = preview("grid");
 if (grid.kind === "components")
   assert.ok(grid.samples.length > design.samples.length);
+// On the Base Structure, the progress layer sits beside the Structure and
+// keeps its place in the container, so the pending state still draws it.
+const onBase = preview("design", shippedSource);
+if (onBase.kind === "components") {
+  const parts = onBase.samples[0].recipe.parts as Record<
+    string,
+    { children?: string[] }
+  >;
+  assert.deepEqual(parts.container.children, [
+    "icon",
+    "progress",
+    "label",
+    "hold-icon",
+  ]);
+}
 // The old visual path is gone: a component preview needs an editor view.
 assert.throws(
   () =>

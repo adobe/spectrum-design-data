@@ -83,6 +83,7 @@ import {
 import {
   allProperties,
   followSetting,
+  setStructurePart,
   setStructureSetting,
   settingValues,
   structureCatalog,
@@ -138,6 +139,8 @@ import {
   elementLabel,
 } from "../../features/structures/elements";
 import { structuresDocumentAtom } from "../../features/structures/documentState";
+import type { Structure } from "../../features/structures/model";
+import { structureElementEntries } from "../../features/components/structureParts";
 import { topLevelStructures } from "../../features/structures/children";
 import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
 import { EditorIssues } from "../../panels/design/EditorIssues";
@@ -1586,6 +1589,7 @@ function IncludedName({
  * each variation chooses it, or it is always one value.
  */
 function StructureOptions({
+  component,
   editor,
   layer,
   layerPath,
@@ -1606,130 +1610,213 @@ function StructureOptions({
         issues={["This layer uses a structure that no longer exists."]}
       />
     );
-  if (!properties.length) return null;
+  const parts = (
+    <StructurePartPickers
+      component={component}
+      layer={layer}
+      readOnly={readOnly}
+      structure={structure}
+      onChange={(key, partId) =>
+        save((current) => setStructurePart(current, layerPath, key, partId))
+      }
+    />
+  );
+  if (!properties.length) return parts;
   const store = (propertyId: string, next: StructureSetting) =>
     save((current) =>
       setStructureSetting(current, layerPath, propertyId, next),
     );
   return (
-    <Accordion size="S" density="spacious" defaultExpandedKeys={["options"]}>
-      <AccordionItem id="options">
-        <AccordionItemTitle>{`${structure.name} options`}</AccordionItemTitle>
+    <>
+      {parts}
+      <Accordion size="S" density="spacious" defaultExpandedKeys={["options"]}>
+        <AccordionItem id="options">
+          <AccordionItemTitle>{`${structure.name} options`}</AccordionItemTitle>
+          <AccordionItemPanel>
+            <div className="cedStack">
+              {properties.map((property) => {
+                const setting = layer.settings[property.id];
+                const values = settingValues(property);
+                const source =
+                  setting?.mode === "follow"
+                    ? sources.find((item) => item.id === setting.propertyId)
+                    : undefined;
+                const selected =
+                  setting?.mode === "include"
+                    ? INCLUDE
+                    : setting?.mode === "fix"
+                      ? fixKey(setting.value)
+                      : setting?.mode === "follow"
+                        ? followKey(setting.propertyId)
+                        : null;
+                return (
+                  <div key={property.id} className="cedStack">
+                    <Picker
+                      size="S"
+                      label={property.name}
+                      placeholder="Structure default"
+                      isDisabled={readOnly}
+                      selectedKey={selected}
+                      onSelectionChange={(key) => {
+                        if (key === null || key === selected) return;
+                        const followed = sources.find(
+                          (item) => followKey(item.id) === key,
+                        );
+                        store(
+                          property.id,
+                          key === INCLUDE
+                            ? { mode: "include" }
+                            : followed
+                              ? followSetting(followed, property)
+                              : {
+                                  mode: "fix",
+                                  value: values.find(
+                                    (value) => fixKey(value) === key,
+                                  )!,
+                                },
+                        );
+                      }}
+                    >
+                      {[
+                        <PickerItem key={INCLUDE} id={INCLUDE}>
+                          Let each variation choose
+                        </PickerItem>,
+                        ...values.map((value) => (
+                          <PickerItem key={fixKey(value)} id={fixKey(value)}>
+                            {`Always ${valueLabel(property, value)}`}
+                          </PickerItem>
+                        )),
+                        ...sources.map((item) => (
+                          <PickerItem
+                            key={followKey(item.id)}
+                            id={followKey(item.id)}
+                          >
+                            {`Follow ${item.name}`}
+                          </PickerItem>
+                        )),
+                      ]}
+                    </Picker>
+                    {setting?.mode === "include" && (
+                      <IncludedName
+                        key={setting.name ?? ""}
+                        initial={setting.name ?? ""}
+                        placeholder={
+                          layer.name
+                            ? `${layer.name} ${property.name}`
+                            : property.name
+                        }
+                        readOnly={readOnly}
+                        onSave={(name) => {
+                          const { name: _old, ...rest } = setting;
+                          void _old;
+                          store(property.id, name ? { ...rest, name } : rest);
+                        }}
+                      />
+                    )}
+                    {setting?.mode === "follow" &&
+                      source &&
+                      settingValues(source).map((from) => (
+                        <Picker
+                          key={String(from)}
+                          size="S"
+                          label={`When ${source.name} is ${valueLabel(source, from)}`}
+                          isDisabled={readOnly}
+                          selectedKey={
+                            setting.map[String(from)] === undefined
+                              ? null
+                              : fixKey(setting.map[String(from)])
+                          }
+                          onSelectionChange={(key) => {
+                            const value = values.find(
+                              (item) => fixKey(item) === key,
+                            );
+                            if (value === undefined) return;
+                            store(property.id, {
+                              ...setting,
+                              map: { ...setting.map, [String(from)]: value },
+                            });
+                          }}
+                        >
+                          {values.map((value) => (
+                            <PickerItem key={fixKey(value)} id={fixKey(value)}>
+                              {valueLabel(property, value)}
+                            </PickerItem>
+                          ))}
+                        </Picker>
+                      ))}
+                  </div>
+                );
+              })}
+            </div>
+          </AccordionItemPanel>
+        </AccordionItem>
+      </Accordion>
+    </>
+  );
+}
+
+const NOT_DRAWN = "__not-drawn__";
+
+/**
+ * Which component part each element of the Structure draws. Unnamed elements
+ * are not drawn; a part names at most one element.
+ */
+function StructurePartPickers({
+  component,
+  layer,
+  readOnly,
+  structure,
+  onChange,
+}: {
+  component: ComponentRecord;
+  layer: StructureLayer;
+  readOnly: boolean;
+  structure: Structure;
+  onChange: (elementKey: string, partId: string | undefined) => void;
+}) {
+  const { structures } = useAtomValue(structuresDocumentAtom);
+  const entries = useMemo(
+    () =>
+      structureElementEntries(structure, (id) =>
+        structures.find((item) => item.conceptId === id),
+      ),
+    [structure, structures],
+  );
+  const choices = Object.entries(component.identities.parts);
+  if (!entries.length) return null;
+  return (
+    <Accordion size="S" density="spacious" defaultExpandedKeys={["parts"]}>
+      <AccordionItem id="parts">
+        <AccordionItemTitle>{`${structure.name} parts`}</AccordionItemTitle>
         <AccordionItemPanel>
           <div className="cedStack">
-            {properties.map((property) => {
-              const setting = layer.settings[property.id];
-              const values = settingValues(property);
-              const source =
-                setting?.mode === "follow"
-                  ? sources.find((item) => item.id === setting.propertyId)
-                  : undefined;
-              const selected =
-                setting?.mode === "include"
-                  ? INCLUDE
-                  : setting?.mode === "fix"
-                    ? fixKey(setting.value)
-                    : setting?.mode === "follow"
-                      ? followKey(setting.propertyId)
-                      : null;
-              return (
-                <div key={property.id} className="cedStack">
-                  <Picker
-                    size="S"
-                    label={property.name}
-                    placeholder="Structure default"
-                    isDisabled={readOnly}
-                    selectedKey={selected}
-                    onSelectionChange={(key) => {
-                      if (key === null || key === selected) return;
-                      const followed = sources.find(
-                        (item) => followKey(item.id) === key,
-                      );
-                      store(
-                        property.id,
-                        key === INCLUDE
-                          ? { mode: "include" }
-                          : followed
-                            ? followSetting(followed, property)
-                            : {
-                                mode: "fix",
-                                value: values.find(
-                                  (value) => fixKey(value) === key,
-                                )!,
-                              },
-                      );
-                    }}
-                  >
-                    {[
-                      <PickerItem key={INCLUDE} id={INCLUDE}>
-                        Let each variation choose
-                      </PickerItem>,
-                      ...values.map((value) => (
-                        <PickerItem key={fixKey(value)} id={fixKey(value)}>
-                          {`Always ${valueLabel(property, value)}`}
-                        </PickerItem>
-                      )),
-                      ...sources.map((item) => (
-                        <PickerItem
-                          key={followKey(item.id)}
-                          id={followKey(item.id)}
-                        >
-                          {`Follow ${item.name}`}
-                        </PickerItem>
-                      )),
-                    ]}
-                  </Picker>
-                  {setting?.mode === "include" && (
-                    <IncludedName
-                      key={setting.name ?? ""}
-                      initial={setting.name ?? ""}
-                      placeholder={
-                        layer.name
-                          ? `${layer.name} ${property.name}`
-                          : property.name
-                      }
-                      readOnly={readOnly}
-                      onSave={(name) => {
-                        const { name: _old, ...rest } = setting;
-                        void _old;
-                        store(property.id, name ? { ...rest, name } : rest);
-                      }}
-                    />
-                  )}
-                  {setting?.mode === "follow" &&
-                    source &&
-                    settingValues(source).map((from) => (
-                      <Picker
-                        key={String(from)}
-                        size="S"
-                        label={`When ${source.name} is ${valueLabel(source, from)}`}
-                        isDisabled={readOnly}
-                        selectedKey={
-                          setting.map[String(from)] === undefined
-                            ? null
-                            : fixKey(setting.map[String(from)])
-                        }
-                        onSelectionChange={(key) => {
-                          const value = values.find(
-                            (item) => fixKey(item) === key,
-                          );
-                          if (value === undefined) return;
-                          store(property.id, {
-                            ...setting,
-                            map: { ...setting.map, [String(from)]: value },
-                          });
-                        }}
-                      >
-                        {values.map((value) => (
-                          <PickerItem key={fixKey(value)} id={fixKey(value)}>
-                            {valueLabel(property, value)}
-                          </PickerItem>
-                        ))}
-                      </Picker>
-                    ))}
-                </div>
-              );
-            })}
+            {entries.map((entry) => (
+              <Picker
+                key={entry.key}
+                size="S"
+                label={entry.label}
+                placeholder="Not drawn"
+                isDisabled={readOnly}
+                selectedKey={layer.parts?.[entry.key] ?? null}
+                onSelectionChange={(key) => {
+                  if (key === null) return;
+                  const next = key === NOT_DRAWN ? undefined : String(key);
+                  if (next === layer.parts?.[entry.key]) return;
+                  onChange(entry.key, next);
+                }}
+              >
+                {[
+                  <PickerItem key={NOT_DRAWN} id={NOT_DRAWN}>
+                    Not drawn
+                  </PickerItem>,
+                  ...choices.map(([name, id]) => (
+                    <PickerItem key={id} id={id}>
+                      {name}
+                    </PickerItem>
+                  )),
+                ]}
+              </Picker>
+            ))}
           </div>
         </AccordionItemPanel>
       </AccordionItem>

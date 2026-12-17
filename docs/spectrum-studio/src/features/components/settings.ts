@@ -114,12 +114,10 @@ export function followSetting(
   };
 }
 
-/** Sets (or, with undefined, clears) how a structure layer uses one option. */
-export function setStructureSetting(
+function updateStructureLayer(
   editor: ComponentEditorData,
   path: string,
-  propertyId: string,
-  setting: StructureSetting | undefined,
+  change: (layer: StructureLayer) => StructureLayer,
 ): ComponentEditorData {
   const ids = path.split("/").filter(Boolean);
   const update = (
@@ -134,16 +132,52 @@ export function setStructureSetting(
           : layer;
       if (layer.kind !== "structureReference")
         throw new Error("Only a structure layer has structure options.");
-      const { [propertyId]: _previous, ...rest } = layer.settings;
-      void _previous;
-      return {
-        ...layer,
-        settings: setting ? { ...rest, [propertyId]: setting } : rest,
-      };
+      return change(layer);
     });
   if (!findLayer(editor.layers, path))
     throw new Error("This layer is no longer available.");
   return { ...editor, layers: update(editor.layers, 0) };
+}
+
+/** Sets (or, with undefined, clears) how a structure layer uses one option. */
+export function setStructureSetting(
+  editor: ComponentEditorData,
+  path: string,
+  propertyId: string,
+  setting: StructureSetting | undefined,
+): ComponentEditorData {
+  return updateStructureLayer(editor, path, (layer) => {
+    const { [propertyId]: _previous, ...rest } = layer.settings;
+    void _previous;
+    return {
+      ...layer,
+      settings: setting ? { ...rest, [propertyId]: setting } : rest,
+    };
+  });
+}
+
+/**
+ * Names (or, with undefined, stops drawing) one Structure element as a
+ * component part. A part names at most one element, so naming it here
+ * releases any other element that used it.
+ */
+export function setStructurePart(
+  editor: ComponentEditorData,
+  path: string,
+  elementKey: string,
+  partId: string | undefined,
+): ComponentEditorData {
+  return updateStructureLayer(editor, path, (layer) => {
+    const parts = Object.fromEntries(
+      Object.entries(layer.parts ?? {}).filter(
+        ([key, id]) => key !== elementKey && id !== partId,
+      ),
+    );
+    if (partId) parts[elementKey] = partId;
+    const { parts: _old, ...rest } = layer;
+    void _old;
+    return Object.keys(parts).length ? { ...rest, parts } : rest;
+  });
 }
 
 /** Properties the component gets from structures it includes options of. */

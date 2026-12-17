@@ -2249,7 +2249,10 @@
         },
         "parts": {
           "description": "Component part id for each Structure element the component names, keyed\nby child ids from the Structure root joined by \"/\". Unnamed elements are\nnot drawn; an unnamed nested Structure passes its named parts up.",
-          "$ref": "#/definitions/Record%3Cstring%2Cstring%3E"
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false,
@@ -2261,10 +2264,6 @@
       ]
     },
     "Record<string,StructureSetting>": {
-      "type": "object",
-      "additionalProperties": false
-    },
-    "Record<string,string>": {
       "type": "object",
       "additionalProperties": false
     },
