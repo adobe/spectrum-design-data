@@ -12,6 +12,7 @@ import {
   type StructureLayer,
 } from "../src/features/components/editorModel";
 import {
+  assertComponentEditorSources,
   findLayer,
   insertLayer,
   layerIssues,
@@ -730,6 +731,38 @@ assert.equal(
       }),
     /Only a structure layer/,
   );
+}
+
+// Source protection: a Structure (even inside a layout) or combined Style a
+// component uses cannot be removed; unused sources and unrelated components pass.
+{
+  const styleId = uid();
+  const using = {
+    declaration: { displayName: "Number field" },
+    editor: {
+      ...EMPTY_COMPONENT_EDITOR,
+      layers: [{ ...field, children: [accessory] }],
+      styles: [{ id: uid(), styleId, settings: {} }],
+    },
+  };
+  const unrelated = { declaration: { displayName: "Plain" } };
+  const structures = [{ conceptId: accessoryId }];
+  const styles = [{ id: styleId }];
+  assertComponentEditorSources([using, unrelated], structures, styles);
+  assertComponentEditorSources(
+    [using],
+    [...structures, { conceptId: baseId }],
+    [...styles, { id: uid() }],
+  );
+  assert.throws(
+    () => assertComponentEditorSources([using, unrelated], [], styles),
+    /Number field uses this Structure/,
+  );
+  assert.throws(
+    () => assertComponentEditorSources([using], structures, []),
+    /Number field uses this Style/,
+  );
+  assertComponentEditorSources([unrelated], [], []);
 }
 
 console.log("component editor model: ok");

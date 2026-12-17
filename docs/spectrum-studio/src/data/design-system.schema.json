@@ -301,7 +301,7 @@
       "type": "string"
     },
     "ExpressionInterpolation": {
-      "description": "value → value formula. Variables: `x` and the parameter ids.",
+      "description": "value \u2192 value formula. Variables: `x` and the parameter ids.",
       "type": "object",
       "properties": {
         "kind": {
@@ -1938,9 +1938,6 @@
         "id": {
           "type": "string"
         },
-        "visual": {
-          "$ref": "#/definitions/ComponentVisualData"
-        },
         "editor": {
           "description": "Layers, structure settings, differences, exceptions and not-allowed rules.",
           "$ref": "#/definitions/ComponentEditorData"
@@ -1991,107 +1988,6 @@
         "id",
         "identities",
         "optionOrder"
-      ]
-    },
-    "ComponentVisualData": {
-      "type": "object",
-      "properties": {
-        "source": {
-          "type": "string",
-          "const": "action-button"
-        },
-        "properties": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/OptionProperty"
-          }
-        },
-        "parts": {
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/ComponentVisualPart"
-          }
-        },
-        "differences": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/definitions/ComponentVisualPart"
-            }
-          }
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "differences",
-        "parts",
-        "properties",
-        "source"
-      ]
-    },
-    "ComponentVisualPart": {
-      "type": "object",
-      "properties": {
-        "structureId": {
-          "type": [
-            "null",
-            "string"
-          ]
-        },
-        "styleId": {
-          "type": [
-            "null",
-            "string"
-          ]
-        },
-        "styleFamilyId": {
-          "type": [
-            "null",
-            "string"
-          ]
-        },
-        "props": {
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/ComponentVisualValue"
-          }
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "props"
-      ]
-    },
-    "ComponentVisualValue": {
-      "anyOf": [
-        {
-          "type": "object",
-          "properties": {
-            "value": {
-              "type": [
-                "string",
-                "number"
-              ]
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "value"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "$ref": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "$ref"
-          ]
-        }
       ]
     },
     "ComponentEditorData": {
@@ -5023,7 +4919,7 @@
               "type": "string"
             },
             "polarityCompensation": {
-              "description": "0–1 strength of the contrast polarity correction.",
+              "description": "0\u20131 strength of the contrast polarity correction.",
               "type": "number"
             },
             "contrastMultiplier": {
@@ -6527,7 +6423,7 @@
       ]
     },
     "ScaleType": {
-      "description": "A named formula: index → value. Steps (the range of indices) belong to the foundation that uses it.",
+      "description": "A named formula: index \u2192 value. Steps (the range of indices) belong to the foundation that uses it.",
       "type": "object",
       "properties": {
         "id": {

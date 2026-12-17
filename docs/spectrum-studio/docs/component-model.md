@@ -228,7 +228,7 @@ From general Spectrum 2 knowledge; not yet checked against the data.
 
 | Area | Today | Direction |
 |---|---|---|
-| Component editor (`features/components/visualModel.ts`) | Action button only. Differences target one option or one boolean value. | Any component; layers; structure settings; exceptions; Not allowed. |
+| Component editor (`features/components/editorModel.ts`) | Any component, with layers, Structure settings, Style links, exceptions and Not allowed. Structure values and Style colors show in the preview only; Impact does not count editor edits. | Export Structure values and Style-derived relationship rows; count them in Impact. |
 | Structure options (`features/structures/variants.ts`) | Two options changing the same thing is a conflict. Booleans control visibility only. | Most specific wins, then priority; booleans drive any difference. |
 | Structure ↔ component options | No mapping. | Include, fix, follow. |
 | Slots | Untyped elements. | Typed slots (RFC #1801). |

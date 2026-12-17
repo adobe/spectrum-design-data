@@ -53,26 +53,21 @@ import {
   assertEditorPreviewKind,
   type EditorPreviewKind,
 } from "./editorPreviewKinds";
-import {
-  componentVisualData,
-  emptyComponentPreview,
-} from "../components/visualModel";
-import {
-  projectComponentVisualSample,
-  type ComponentVisualSample,
-} from "../components/visualProjection";
+import type { ComponentVisualSample } from "../components/visualProjection";
 import type { ComponentVisualRender } from "../components/visualRuntime";
 import {
   componentEditorData,
   componentEditorSamples,
   type ComponentEditorView,
+  type StructureResolver,
 } from "../components/editorSamples";
+import type { StructureLookup } from "../components/structureParts";
+import { EMPTY_STRUCTURE_PREVIEW } from "../structures/variants";
 import { structureCatalog } from "../components/settings";
 import type { Selection } from "../components/editorModel";
 import type { JsonObject } from "../components/model";
-import { structureCanvasGrid } from "../structures/canvasGrid";
 import { resolveCompositionResult } from "../structures/composition";
-import { styleLibraryArtifactsAtom, stylesDocumentAtom } from "../styles/state";
+import { stylesDocumentAtom } from "../styles/state";
 import { styleLinkContext } from "../components/styleLinks";
 import { componentTokensAtom } from "../components/state";
 import { contextForModes, modeSetDefaultMode } from "../modes/combinations";
@@ -84,7 +79,7 @@ export interface EditorPreviewInput {
   overrides: PreviewOverrides;
   selectedId: string | null;
   componentPreview?: { label: string; states: string[]; icon?: string };
-  /** Set by the component editor: draws its editor data instead of the old visual data. */
+  /** The component editor's view and selection; required for components. */
   componentEditor?: { view: ComponentEditorView; selection: Selection };
 }
 
@@ -124,129 +119,54 @@ export function computeEditorPreview(
     const mode = Object.fromEntries(
       Object.entries(context).map(([key, value]) => [key, String(value)]),
     );
-    if (input.componentEditor) {
-      const data = componentEditorData(component, extras.componentRecipe);
-      const stylesDocument = data.editor.styles?.length
-        ? store.get(stylesDocumentAtom)
-        : undefined;
-      const result = componentEditorSamples(
-        component,
-        data.editor,
-        extras.componentRecipe,
-        {
-          ...input.componentEditor,
-          catalog: structureCatalog(
-            store.get(structuresDocumentAtom).structures,
-          ),
-          ...(stylesDocument && {
-            styles: styleLinkContext(
-              stylesDocument,
-              store.get(componentTokensAtom),
-              store.get(browserModeContextAtom).key,
-            ),
-          }),
-        },
-      );
-      return {
-        kind: "components" as const,
-        samples: result.samples as ComponentVisualSample[],
-        references: [] as ExtractAtomValue<typeof primitiveReferencesAtom>,
-        mode,
-        label:
-          input.componentPreview?.label ??
-          component.declaration.displayName ??
-          component.declaration.name,
-        states: input.componentPreview?.states ?? [],
-        icon: input.componentPreview?.icon,
-        components: [component.declaration as unknown as JsonObject],
-        issues: [...data.issues, ...result.issues],
-        renders: null as ComponentVisualRender[] | null,
-      };
-    }
-    const editor = componentVisualData(component);
-    const references = store.get(primitiveReferencesAtom);
-    const catalog = store.get(structuresDocumentAtom).structures;
-    const structureBundles = new Map<
-      string,
-      ExtractAtomValue<typeof focusedTshirtArtifactsAtom>
-    >();
-    const hasStyle = [editor.parts, ...Object.values(editor.differences)].some(
-      (parts) => Object.values(parts).some((part) => part.styleId),
+    if (!input.componentEditor)
+      throw new Error("The component preview needs an editor view.");
+    const data = componentEditorData(component, extras.componentRecipe);
+    const stylesDocument = data.editor.styles?.length
+      ? store.get(stylesDocumentAtom)
+      : undefined;
+    const structureList = store.get(structuresDocumentAtom).structures;
+    const hasStructure = data.editor.layers.some(
+      function visit(layer): boolean {
+        return (
+          layer.kind === "structureReference" ||
+          (layer.kind === "layout" && layer.children.some(visit))
+        );
+      },
     );
-    const styles = hasStyle
-      ? store.get(styleLibraryArtifactsAtom)
-      : { rows: [], issues: [] };
-    const samples: ComponentVisualSample[] = structureCanvasGrid(
-      editor.properties,
-      emptyComponentPreview,
-    ).flatMap((column) =>
-      column.cells.map((cell) => ({
-        key: cell.key,
-        column: column.label,
-        label: cell.label,
-        preview: { ...cell.preview, activePropertyId: column.propertyId },
-        states: input.componentPreview?.states ?? [],
-        ...projectComponentVisualSample(
-          component,
-          { ...cell.preview, activePropertyId: column.propertyId },
-          {
-            references,
-            styles: store.get(stylesDocumentAtom).recipes,
-            styleRows: styles.rows,
-            styleIssues: styles.issues,
-            structure(id, size) {
-              const source = catalog.find((entry) => entry.conceptId === id);
-              if (!source)
-                return {
-                  styles: {},
-                  issues: ["The bound Structure is unavailable."],
-                };
-              if (!structureBundles.has(id)) {
-                store.set(selectedStructureIdAtom, id);
-                structureBundles.set(id, store.get(focusedTshirtArtifactsAtom));
-              }
-              const generation = structureBundles.get(id);
-              const result = resolveCompositionResult(
-                source,
-                catalog,
-                references,
-                store.get(rulesAtom),
-                generation?.status === "ready" ? generation.bundle : undefined,
-                input.selection,
-                size,
-              );
-              return result.status === "ready"
-                ? {
-                    styles: result.value.resolved.styles,
-                    issues: [
-                      ...result.value.issues,
-                      ...result.value.warnings,
-                      ...(result.value.children.length
-                        ? [
-                            "Only this Structure's root layout is bound; its child layers are not inserted.",
-                          ]
-                        : []),
-                      ...Object.values(result.value.resolved.issues).filter(
-                        (issue): issue is string => !!issue,
-                      ),
-                    ],
-                  }
-                : { styles: {}, issues: [result.error] };
-            },
-          },
-        ),
-      })),
+    const structures = hasStructure
+      ? structureResolver(store, structureList)
+      : undefined;
+    const result = componentEditorSamples(
+      component,
+      data.editor,
+      extras.componentRecipe,
+      {
+        ...input.componentEditor,
+        catalog: structureCatalog(structureList),
+        ...(structures && { structures }),
+        ...(stylesDocument && {
+          styles: styleLinkContext(
+            stylesDocument,
+            store.get(componentTokensAtom),
+            store.get(browserModeContextAtom).key,
+          ),
+        }),
+      },
     );
     return {
       kind: "components" as const,
-      samples,
-      references,
+      samples: result.samples as ComponentVisualSample[],
+      references: [] as ExtractAtomValue<typeof primitiveReferencesAtom>,
       mode,
-      label: input.componentPreview?.label ?? "Action button",
+      label:
+        input.componentPreview?.label ||
+        component.declaration.displayName ||
+        component.declaration.name,
       states: input.componentPreview?.states ?? [],
       icon: input.componentPreview?.icon,
-      components: undefined as JsonObject[] | undefined,
-      issues: [] as string[],
+      components: [component.declaration as unknown as JsonObject],
+      issues: [...data.issues, ...result.issues],
       renders: null as ComponentVisualRender[] | null,
     };
   }
@@ -381,3 +301,60 @@ export function computeEditorPreview(
   };
 }
 export type EditorPreviewOutput = ReturnType<typeof computeEditorPreview>;
+
+/** Resolves a component's Structure layers through the Structures resolver. */
+function structureResolver(
+  store: ReturnType<typeof createNumericValidationStore>,
+  catalog: ExtractAtomValue<typeof structuresDocumentAtom>["structures"],
+): { lookup: StructureLookup; resolve: StructureResolver } {
+  const byId = new Map(catalog.map((entry) => [entry.conceptId, entry]));
+  let shared:
+    | {
+        references: ExtractAtomValue<typeof primitiveReferencesAtom>;
+        rules: ExtractAtomValue<typeof rulesAtom>;
+        textStyles: ExtractAtomValue<typeof previewTextStyleSourceAtom>;
+      }
+    | undefined;
+  const bundles = new Map<
+    string,
+    ExtractAtomValue<typeof focusedTshirtArtifactsAtom>
+  >();
+  return {
+    lookup: (id) => byId.get(id),
+    resolve(id, size, selection) {
+      const source = byId.get(id);
+      if (!source)
+        return { status: "error", error: "Its Structure is unavailable." };
+      shared ??= {
+        references: store.get(primitiveReferencesAtom),
+        rules: store.get(rulesAtom),
+        textStyles: store.get(previewTextStyleSourceAtom),
+      };
+      if (!bundles.has(id)) {
+        store.set(selectedStructureIdAtom, id);
+        bundles.set(id, store.get(focusedTshirtArtifactsAtom));
+      }
+      const generation = bundles.get(id);
+      const options: Record<string, string> = {};
+      const booleans: Record<string, boolean> = {};
+      for (const [property, value] of Object.entries(selection))
+        if (typeof value === "boolean") booleans[property] = value;
+        else options[property] = String(value);
+      return resolveCompositionResult(
+        source,
+        catalog,
+        shared.references,
+        shared.rules,
+        generation?.status === "ready" ? generation.bundle : undefined,
+        {},
+        size,
+        undefined,
+        {},
+        options,
+        1,
+        { [id]: { ...EMPTY_STRUCTURE_PREVIEW, options, booleans } },
+        shared.textStyles,
+      );
+    },
+  };
+}

@@ -18,7 +18,8 @@ import {
 } from "../styles/state";
 import { upgradeCanonicalTokenIdentities } from "./canonicalIdentityUpgrade";
 import { createScopedStyleCatalog } from "../components/scopedStyleCatalog";
-import { assertComponentVisualSources } from "../components/visualModel";
+import { assertComponentEditorSources } from "../components/composition";
+import { composedStylesOf } from "../styles/composed";
 import { reconcileStyleSource } from "../styles/artifacts";
 import { tokenIdentity } from "../tokens/canonicalIdentity";
 import {
@@ -721,14 +722,14 @@ export function assertStoredSnapshot(
     );
   }
   assertComponentDocument(value.components, value.taxonomy);
-  assertComponentVisualSources(
+  assertComponentEditorSources(
     value.components.components,
     value.structures.structures,
-    value.styles?.recipes ?? [],
+    value.styles ? composedStylesOf(value.styles) : [],
   );
   if (
     value.components.components.some(
-      (component) => component.assignments.length || component.visual,
+      (component) => component.assignments.length,
     )
   ) {
     assertComponentReferences(
@@ -1202,7 +1203,7 @@ registerAuthoringGuard("component-dependencies", (get, updates) => {
   if (
     !updates.has("components") &&
     !get(componentsDocumentAtom).components.some(
-      (component) => component.assignments.length || component.visual,
+      (component) => component.assignments.length || component.editor,
     )
   )
     return;
@@ -1222,7 +1223,8 @@ registerAuthoringGuard("component-dependencies", (get, updates) => {
       candidate.styles?.schemaVersion === current.schemaVersion &&
       candidate.styles.recipes === current.recipes &&
       candidate.styles.publications === current.publications &&
-      candidate.styles.colorRoles === current.colorRoles
+      candidate.styles.colorRoles === current.colorRoles &&
+      candidate.styles.composedStyles === current.composedStyles
     )
       return;
   }
@@ -1233,12 +1235,15 @@ registerAuthoringGuard("component-dependencies", (get, updates) => {
   )
     return;
   const components = candidate.components ?? get(componentsDocumentAtom);
-  assertComponentVisualSources(
+  assertComponentEditorSources(
     components.components,
     candidate.structures?.structures ?? [],
-    candidate.styles?.recipes ?? [],
+    candidate.styles ? composedStylesOf(candidate.styles) : [],
   );
   assertComponentDocument(components, candidate.taxonomy);
+  // Only assignments read tokens; skip building the catalog without them.
+  if (!components.components.some((component) => component.assignments.length))
+    return;
   assertComponentReferences(
     components,
     candidate.taxonomy,

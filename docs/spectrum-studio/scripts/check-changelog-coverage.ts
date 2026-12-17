@@ -119,78 +119,7 @@ export function assertChangeSchemaCoverage(value: {
     );
     return definition.properties;
   };
-  // component-visual-model and component-visual-lifecycle exercise the additive
-  // bindings, stable option targets, field reset, source safety and Save/Cancel.
   const component = propertiesOf("ComponentRecord");
-  assert.deepEqual(Reflect.get(component, "visual"), {
-    $ref: "#/definitions/ComponentVisualData",
-  });
-  Reflect.deleteProperty(component, "visual");
-  assert.deepEqual(
-    schemaShape(definitions.ComponentVisualData),
-    schemaShape({
-      type: "object",
-      properties: {
-        source: { type: "string", const: "action-button" },
-        properties: {
-          type: "array",
-          items: { $ref: "#/definitions/OptionProperty" },
-        },
-        parts: {
-          type: "object",
-          additionalProperties: { $ref: "#/definitions/ComponentVisualPart" },
-        },
-        differences: {
-          type: "object",
-          additionalProperties: {
-            type: "object",
-            additionalProperties: { $ref: "#/definitions/ComponentVisualPart" },
-          },
-        },
-      },
-      additionalProperties: false,
-      required: ["differences", "parts", "properties", "source"],
-    }),
-  );
-  assert.deepEqual(
-    schemaShape(definitions.ComponentVisualPart),
-    schemaShape({
-      type: "object",
-      properties: {
-        structureId: { type: ["null", "string"] },
-        styleId: { type: ["null", "string"] },
-        styleFamilyId: { type: ["null", "string"] },
-        props: {
-          type: "object",
-          additionalProperties: { $ref: "#/definitions/ComponentVisualValue" },
-        },
-      },
-      additionalProperties: false,
-      required: ["props"],
-    }),
-  );
-  assert.deepEqual(
-    schemaShape(definitions.ComponentVisualValue),
-    schemaShape({
-      anyOf: [
-        {
-          type: "object",
-          properties: { value: { type: ["string", "number"] } },
-          additionalProperties: false,
-          required: ["value"],
-        },
-        {
-          type: "object",
-          properties: { $ref: { type: "string" } },
-          additionalProperties: false,
-          required: ["$ref"],
-        },
-      ],
-    }),
-  );
-  delete definitions.ComponentVisualData;
-  delete definitions.ComponentVisualPart;
-  delete definitions.ComponentVisualValue;
   // component-editor-model, component-editor-recipe, component-editor-fixtures and
   // component-editor-lifecycle cover the additive editor field: whole-field Changes,
   // per-section legacy Changes, field reset, Save/Cancel, reload and unrelated data.

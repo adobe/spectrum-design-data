@@ -25,6 +25,13 @@ import {
   selectionFromRecipeWhen,
   whenFromStateSelection,
 } from "./interactionAxes";
+import {
+  allNodes,
+  authoredStructureParts,
+  childNames,
+  type StructureLookup,
+  type StructurePartNode,
+} from "./structureParts";
 
 /** Difference field for one recipe prop of a part. */
 export const RECIPE_FIELD_PREFIX = "prop:";
@@ -151,18 +158,31 @@ function inOrder(entry: JsonObject, previous: JsonObject): JsonObject {
   const ordered: JsonObject = {};
   for (const key of Object.keys(previous))
     if (key in entry) ordered[key] = entry[key];
-  return Object.assign(ordered, entry);
+  Object.assign(ordered, entry);
+  // State options (isSelected, isDisabled) are mapped after plain options;
+  // keep the previous order so an unedited entry matches.
+  const when = ordered.when;
+  if (object(when) && object(previous.when)) {
+    const nested = inOrder(when, previous.when);
+    if (object(when.options) && object(previous.when.options))
+      nested.options = inOrder(when.options, previous.when.options);
+    ordered.when = nested;
+  }
+  return ordered;
 }
 
 export interface RecipeProjection {
   recipe: JsonObject;
   issues: string[];
+  /** Part name for each layer path, including named Structure elements. */
+  layerParts: Map<string, string>;
 }
 
 export function projectComponentRecipe(
   record: Pick<ComponentRecord, "identities" | "declaration">,
   editor: ComponentEditorData,
   base?: JsonObject,
+  structures?: StructureLookup,
 ): RecipeProjection {
   const issues: string[] = [];
   const names = partNames(record);
@@ -172,6 +192,9 @@ export function projectComponentRecipe(
   const parts = object(recipe.parts) ? recipe.parts : (recipe.parts = {});
   const entries = layerEntries(editor.layers);
   const layerPart = new Map<string, string>();
+  // Named Structure elements, keyed by the Structure layer's path.
+  const skeletons = new Map<string, StructurePartNode[]>();
+  const nodePaths = new Map<string, StructurePartNode>();
   for (const { path, layer } of entries) {
     const name = names.get(layer.id);
     if (!name) {
@@ -181,10 +204,31 @@ export function projectComponentRecipe(
       continue;
     }
     if (layer.kind === "structureReference") {
-      issues.push(
-        `${name}: structure layers are not written to the recipe yet.`,
-      );
-      continue;
+      const structure = structures?.(layer.structureId);
+      if (!structure)
+        issues.push(
+          `${name}: its Structure is unavailable, so its elements are not written.`,
+        );
+      else {
+        const nodes = authoredStructureParts(
+          structure,
+          layer,
+          names,
+          structures!,
+        );
+        skeletons.set(path, nodes);
+        for (const node of allNodes(nodes)) {
+          const nodePath = `${path}/${node.key}`;
+          if ([...layerPart.values()].includes(node.name))
+            issues.push(
+              `${node.name} is named twice, so only its first layer is written.`,
+            );
+          else {
+            layerPart.set(nodePath, node.name);
+            nodePaths.set(nodePath, node);
+          }
+        }
+      }
     }
     layerPart.set(path, name);
   }
@@ -200,40 +244,59 @@ export function projectComponentRecipe(
   // Parts the editor knows but no longer has a layer for were removed.
   for (const name of Object.keys(parts))
     if (identified.has(name) && !kept.has(name)) delete parts[name];
+  const writeChildren = (part: JsonObject, mine: string[]) => {
+    const before = Array.isArray(part.children) ? part.children : [];
+    // Children that live elsewhere in the tree (a part shared by two
+    // parents) or are not editor layers keep their original positions.
+    const queue = [...mine];
+    const next = before.flatMap((child) =>
+      typeof child === "string" && mine.includes(child)
+        ? queue.length
+          ? [queue.shift()!]
+          : []
+        : typeof child === "string" &&
+            identified.has(child) &&
+            (!kept.has(child) || (parents.get(child) ?? 0) < 2)
+          ? []
+          : [child],
+    );
+    part.children = [...next, ...queue];
+  };
+  const newPart = (kind: string, icon?: StructurePartNode["icon"]) => ({
+    kind,
+    ...(icon && { icon }),
+    props: {},
+  });
   for (const { path, layer } of entries) {
     const name = layerPart.get(path);
     if (!name) continue;
-    if (!object(parts[name])) {
-      parts[name] = { kind: newPartKind(layer), props: {} };
-      if (layer.kind === "workflowIcon" || layer.kind === "uiIcon")
-        (parts[name] as JsonObject).icon = {
-          set: layer.kind === "uiIcon" ? "ui" : "workflow",
-          name: kebab(layer.glyph ?? ""),
-        };
-    }
-    const part = parts[name] as JsonObject;
-    if (layer.kind === "layout") {
-      const before = Array.isArray(part.children) ? part.children : [];
-      const mine = layer.children.flatMap((child) => {
-        const childName = layerPart.get(`${path}/${child.id}`);
-        return childName ? [childName] : [];
-      });
-      // Children that live elsewhere in the tree (a part shared by two
-      // parents) or are not editor layers keep their original positions.
-      const queue = [...mine];
-      const next = before.flatMap((child) =>
-        typeof child === "string" && mine.includes(child)
-          ? queue.length
-            ? [queue.shift()!]
-            : []
-          : typeof child === "string" &&
-              identified.has(child) &&
-              (!kept.has(child) || (parents.get(child) ?? 0) < 2)
-            ? []
-            : [child],
+    if (!object(parts[name]))
+      parts[name] = newPart(
+        newPartKind(layer),
+        layer.kind === "workflowIcon" || layer.kind === "uiIcon"
+          ? {
+              set: layer.kind === "uiIcon" ? "ui" : "workflow",
+              name: kebab(layer.glyph ?? ""),
+            }
+          : undefined,
       );
-      part.children = [...next, ...queue];
-    }
+    const part = parts[name] as JsonObject;
+    if (layer.kind === "layout")
+      writeChildren(
+        part,
+        layer.children.flatMap((child) => {
+          const childName = layerPart.get(`${path}/${child.id}`);
+          return childName ? [childName] : [];
+        }),
+      );
+    const skeleton = skeletons.get(path);
+    if (skeleton) writeChildren(part, childNames(skeleton));
+  }
+  for (const node of nodePaths.values()) {
+    if (!object(parts[node.name]))
+      parts[node.name] = newPart(node.kind, node.icon);
+    if (node.kind === "box")
+      writeChildren(parts[node.name] as JsonObject, childNames(node.children));
   }
   const top = entries.find(
     ({ path }) => layerPart.has(path) && path.split("/").length === 2,
@@ -295,5 +358,5 @@ export function projectComponentRecipe(
           next.length === 1 && !Array.isArray(original) ? next[0] : next;
     }
   }
-  return { recipe, issues };
+  return { recipe, issues, layerParts: layerPart };
 }

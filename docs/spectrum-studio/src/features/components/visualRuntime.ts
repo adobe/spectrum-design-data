@@ -5,10 +5,6 @@ import scale from "../../../../../packages/design-data/mode-sets/scale.json";
 import contrast from "../../../../../packages/design-data/mode-sets/contrast.json";
 import ui from "../../../../../packages/design-data/icons/ui.json";
 import workflow from "../../../../../packages/design-data/icons/workflow.json";
-import {
-  componentVisualDeclaration,
-  componentVisualTokenId,
-} from "./visualModel";
 import { visualObject, type ComponentVisualSample } from "./visualProjection";
 import type { JsonObject } from "./model";
 import type { PrimitiveReference } from "../tokens/primitiveReferences";
@@ -32,10 +28,13 @@ export interface ComponentVisualRenderInput {
   /**
    * Design-data declarations to load. The first is the component drawn; the
    * rest are components its layers reference (a number field uses field
-   * parts). Defaults to the action button.
+   * parts).
    */
-  components?: JsonObject[];
+  components: JsonObject[];
 }
+
+/** Preview-only identity for a Studio value injected into the render dataset. */
+export const componentVisualTokenId = (id: string) => `studio-preview/${id}`;
 
 type RenderDataset = Pick<Wasm.Dataset, "renderScene" | "renderSvg" | "free">;
 interface ComponentRendererModule {
@@ -66,9 +65,8 @@ export function createComponentVisualRenderer(
       input: ComponentVisualRenderInput,
     ): Promise<ComponentVisualRender[]> {
       const { module } = await initialize();
-      const components = input.components ?? [
-        componentVisualDeclaration as unknown as JsonObject,
-      ];
+      const components = input.components;
+      if (!components.length) throw new Error("Choose a component to render.");
       const names = components.map((declaration) => {
         if (typeof declaration.name !== "string" || !declaration.name)
           throw new Error("A component to render has no name.");

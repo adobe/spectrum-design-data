@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 
 const files = [
-  "src/features/components/visualModel.ts",
   "src/features/components/visualState.ts",
   "src/features/components/visualProjection.ts",
   "src/features/components/visualRuntime.ts",

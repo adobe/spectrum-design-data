@@ -14,10 +14,6 @@ import type {
 } from "./model";
 import { isJsonValue } from "./model";
 import { componentRelationships } from "./projection";
-import {
-  isComponentVisualData,
-  assertComponentVisualProperties,
-} from "./visualModel";
 import { isComponentEditorData } from "./editorModel";
 
 export const COMPONENT_PROFILE = "spectrum-design-data-components-ctr-v1";
@@ -125,10 +121,8 @@ function isRecord(value: unknown): value is ComponentRecord {
         "identities",
         "optionOrder",
         "assignments",
-        "visual",
         "editor",
       ]) &&
-      (value.visual === undefined || isComponentVisualData(value.visual)) &&
       (value.editor === undefined || isComponentEditorData(value.editor)) &&
       (value.catalogId === undefined || typeof value.catalogId === "string") &&
       typeof value.id === "string" &&
@@ -199,10 +193,9 @@ export function assertComponentDocument(
     claimed.add(`${kind}:${value}`);
   };
   for (const component of document.components) {
-    if (component.visual) {
-      assertComponentVisualProperties(component.visual);
+    if (component.editor) {
       if (taxonomy) {
-        for (const property of component.visual.properties) {
+        for (const property of component.editor.properties) {
           if (property.kind !== "variant") continue;
           if (
             property.categoryId &&

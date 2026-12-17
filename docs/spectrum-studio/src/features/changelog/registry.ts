@@ -472,13 +472,9 @@ export function compareAuthoring(
         definition.category === "structures" && names.at(-1) === "textStyle";
       const newComponentVisual =
         definition.topic === "components" &&
-        ["visual", "editor"].includes(names[0]) &&
+        names[0] === "editor" &&
         names.length === 1 &&
         (left === undefined || right === undefined);
-      const componentVisualValue =
-        definition.topic === "components" &&
-        names[0] === "visual" &&
-        names.at(-2) === "props";
       // Lifecycle is valid only as a whole, so it shows and resets as one field.
       const lifecycleField = names.at(-1) === "lifecycle";
       if (
@@ -490,7 +486,6 @@ export function compareAuthoring(
         !styleAppearanceField &&
         !textStyleReference &&
         !newComponentVisual &&
-        !componentVisualValue &&
         !lifecycleField
       ) {
         const keys = new Set([

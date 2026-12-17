@@ -1,11 +1,11 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { createComponentVisualRenderer } from "../src/features/components/visualRuntime";
-import { componentRenderedValue } from "../src/features/components/visualProjection";
 import {
   componentVisualTokenId,
-  emptyComponentPreview,
-} from "../src/features/components/visualModel";
+  createComponentVisualRenderer,
+} from "../src/features/components/visualRuntime";
+import { componentRenderedValue } from "../src/features/components/visualProjection";
+import { EMPTY_STRUCTURE_PREVIEW } from "../src/features/structures/variants";
 import type { ComponentVisualRenderInput } from "../src/features/components/visualRuntime";
 import type { JsonObject } from "../src/features/components/model";
 
@@ -71,7 +71,7 @@ const input: ComponentVisualRenderInput = {
       key: "default",
       column: "",
       label: "",
-      preview: emptyComponentPreview,
+      preview: EMPTY_STRUCTURE_PREVIEW,
       recipe,
       options: {},
       states: [],
@@ -97,6 +97,7 @@ const input: ComponentVisualRenderInput = {
   mode: { colorScheme: "dark" },
   label: "Preview",
   states: ["hover"],
+  components: [{ name: "action-button" }],
 };
 const result = await renderer.render(input);
 assert.deepEqual(
@@ -215,6 +216,10 @@ assert.deepEqual(
 await assert.rejects(
   () => renderer.render({ ...input, components: [{}] }),
   /has no name/,
+);
+await assert.rejects(
+  () => renderer.render({ ...input, components: [] }),
+  /Choose a component/,
 );
 malformed = true;
 await assert.rejects(() => renderer.render(input), /invalid scene/);

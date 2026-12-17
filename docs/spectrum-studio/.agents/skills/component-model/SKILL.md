@@ -86,7 +86,7 @@ and `visuals/<id>.json`) into Studio. Studio never edits design-data.
 - [`references/gap-matrix.md`](references/gap-matrix.md): where the current
   build stands against each criterion. Update it when a gap closes.
 - Plan: [`docs/component-editor-plan.md`](../../../docs/component-editor-plan.md).
-- Debt: DEBT-069 to DEBT-071 in `docs/known-debt.md`.
+- Debt: the Components section of `docs/known-debt.md`.
 
 ## Related skills
 

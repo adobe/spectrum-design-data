@@ -253,7 +253,6 @@ export function checkInventory(
         "shared-token-matching.ts",
         "slider-live-preview.ts",
         "preview-worker.ts",
-        "component-visual-model.ts",
         "component-visual-runtime.ts",
         "component-visual-canvas.ts",
         "component-model-manifest.ts",

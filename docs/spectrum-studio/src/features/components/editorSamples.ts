@@ -25,8 +25,20 @@ import { styleBase, type StyleLinkContext } from "./styleLinks";
 import {
   allProperties,
   settingIssues,
+  structureSelection,
   type StructureCatalog,
 } from "./settings";
+import { layerEntries } from "./composition";
+import type { ResolvedComposition } from "../structures/composition";
+import {
+  allNodes,
+  authoredStructureParts,
+  prependEntries,
+  resolvedStructureParts,
+  structureRecipeProps,
+  valueEntries,
+  type StructureLookup,
+} from "./structureParts";
 import type { ComponentVisualSample } from "./visualProjection";
 import {
   isStateAxisProperty,
@@ -92,6 +104,7 @@ const valueName = (property: OptionProperty, value: OptionValue) =>
  */
 function withStyles(
   recipe: JsonObject,
+  layerParts: ReadonlyMap<string, string>,
   names: ReadonlyMap<string, string>,
   fields: ReturnType<typeof styleBase>["fields"],
 ): { recipe: JsonObject; issues: string[] } {
@@ -101,7 +114,7 @@ function withStyles(
   const issues: string[] = [];
   for (const [key, entry] of fields) {
     const [path, field] = key.split("|");
-    const name = names.get(path.split("/").pop()!);
+    const name = layerParts.get(path) ?? names.get(path.split("/").pop()!);
     const part = name ? parts[name] : undefined;
     if (!part || typeof part !== "object") {
       issues.push(
@@ -109,17 +122,90 @@ function withStyles(
       );
       continue;
     }
-    const prop = field.slice(RECIPE_FIELD_PREFIX.length);
-    const props = (part.props ??= {}) as JsonObject;
-    const current = props[prop];
-    props[prop] = [
-      { ...(entry.value as JsonObject), priority: -1 },
-      ...(current === undefined
-        ? []
-        : Array.isArray(current)
-          ? current
-          : [current]),
-    ];
+    prependEntries(part, {
+      [field.slice(RECIPE_FIELD_PREFIX.length)]: entry.value as JsonObject,
+    });
+  }
+  return { recipe: next, issues };
+}
+
+/** Resolves one Structure for a sample: its own option ids -> values. */
+export type StructureResolver = (
+  structureId: string,
+  size: string,
+  selection: Selection,
+) =>
+  | { status: "ready"; value: ResolvedComposition }
+  | { status: "error"; error: string };
+
+/**
+ * The recipe with each Structure layer's resolved values for one selection.
+ * Like Style values, they are the lowest-priority entries, so authored
+ * entries win. Elements the Structure hides for this selection are dropped.
+ */
+function withStructures(
+  recipe: JsonObject,
+  editor: ComponentEditorData,
+  layerParts: ReadonlyMap<string, string>,
+  names: ReadonlyMap<string, string>,
+  structures: { lookup: StructureLookup; resolve: StructureResolver },
+  catalog: StructureCatalog,
+  selection: Selection,
+  size: string,
+): { recipe: JsonObject; issues: string[] } {
+  const layers = layerEntries(editor.layers).flatMap(({ path, layer }) =>
+    layer.kind === "structureReference" && layerParts.has(path)
+      ? [{ path, layer }]
+      : [],
+  );
+  if (!layers.length) return { recipe, issues: [] };
+  const next = structuredClone(recipe);
+  const parts = next.parts as Record<string, JsonObject>;
+  const issues: string[] = [];
+  for (const { path, layer } of layers) {
+    const name = layerParts.get(path)!;
+    const result = structures.resolve(
+      layer.structureId,
+      size,
+      structureSelection(layer, catalog, selection),
+    );
+    if (result.status === "error") {
+      issues.push(`${name}: ${result.error}`);
+      continue;
+    }
+    const resolved = result.value;
+    issues.push(...resolved.issues);
+    const nodes = resolvedStructureParts(resolved, layer, names, () =>
+      issues.push(
+        `${name}: a shown Structure element has no part name, so it is not drawn.`,
+      ),
+    );
+    const authored = structures.lookup(layer.structureId);
+    const visible = new Set(allNodes(nodes).map((node) => node.name));
+    const skeleton = authored
+      ? allNodes(
+          authoredStructureParts(authored, layer, names, structures.lookup),
+        )
+      : [];
+    const hidden = new Set(
+      skeleton.map((node) => node.name).filter((part) => !visible.has(part)),
+    );
+    for (const part of Object.values(parts))
+      if (Array.isArray(part?.children))
+        part.children = part.children.filter(
+          (child) => typeof child !== "string" || !hidden.has(child),
+        );
+    if (parts[name])
+      prependEntries(
+        parts[name],
+        valueEntries(structureRecipeProps(resolved.resolved.styles, "box")),
+      );
+    for (const node of allNodes(nodes))
+      if (parts[node.name] && node.styles)
+        prependEntries(
+          parts[node.name],
+          valueEntries(structureRecipeProps(node.styles, node.kind)),
+        );
   }
   return { recipe: next, issues };
 }
@@ -153,9 +239,16 @@ export function componentEditorSamples(
     catalog?: StructureCatalog;
     /** Combined Styles the editor's links resolve against. */
     styles?: StyleLinkContext;
+    /** Resolves Structure layers; without it they draw only their saved recipe entries. */
+    structures?: { lookup: StructureLookup; resolve: StructureResolver };
   },
 ): EditorSamples {
-  const { recipe, issues } = projectComponentRecipe(record, editor, base);
+  const { recipe, issues, layerParts } = projectComponentRecipe(
+    record,
+    editor,
+    base,
+    request.structures?.lookup,
+  );
   const names = partNames(record);
   const styled = !!request.styles && !!editor.styles?.length;
   // Options a structure layer includes are component properties too (D6).
@@ -190,9 +283,21 @@ export function componentEditorSamples(
     const style = styled
       ? styleBase(editor, selection, request.styles!)
       : undefined;
-    const drawn = style
-      ? withStyles(recipe, names, style.fields)
+    const structured = request.structures
+      ? withStructures(
+          recipe,
+          editor,
+          layerParts,
+          names,
+          request.structures,
+          request.catalog ?? (() => []),
+          selection,
+          size,
+        )
       : { recipe, issues: [] };
+    const drawn = style
+      ? withStyles(structured.recipe, layerParts, names, style.fields)
+      : { recipe: structured.recipe, issues: [] };
     return {
       key,
       column,
@@ -219,6 +324,7 @@ export function componentEditorSamples(
       size,
       issues: [
         ...(style?.issues ?? []),
+        ...structured.issues,
         ...drawn.issues,
         ...(size !== requested
           ? [`The recipe has no size "${requested}"; this preview uses medium.`]

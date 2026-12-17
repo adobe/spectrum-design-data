@@ -15,8 +15,13 @@ import {
   componentEditorData,
   componentEditorSamples,
   GRID_LIMIT,
+  type StructureResolver,
 } from "../src/features/components/editorSamples";
-import { recipeField } from "../src/features/components/recipeProjection";
+import {
+  projectComponentRecipe,
+  recipeField,
+} from "../src/features/components/recipeProjection";
+import type { Structure } from "../src/features/structures/model";
 import { isComponentLayer } from "../src/features/components/editorModel";
 import { isStateAxisProperty } from "../src/features/components/interactionAxes";
 import {
@@ -422,5 +427,147 @@ assert.notEqual(
   true,
 );
 assert.ok(!("styles" in removeStyleLink(linked, "link-1")));
+
+// Structure layers: named Structure elements become recipe parts under the
+// layer's part; each sample draws the resolved Structure values below every
+// authored entry, and elements the Structure hides are not drawn.
+const names = partNames(record);
+const partId = (name: string) =>
+  [...names].find(([, partName]) => partName === name)![0];
+const rootId = rootPath.split("/").pop()!;
+const iconElement = {
+  id: "ic",
+  kind: "workflowIcon",
+  termId: "t",
+  bindings: [],
+  glyph: "Edit",
+};
+const textElement = { id: "tx", kind: "text", termId: "t", bindings: [] };
+const description = { id: "desc", kind: "text", termId: "t", bindings: [] };
+const module = { id: "mod", kind: "structureReference", structureId: "txt" };
+const fakeStructures = {
+  base: { conceptId: "base", elements: [iconElement, module] },
+  txt: { conceptId: "txt", elements: [textElement, description] },
+} as unknown as Record<string, Structure>;
+const lookup = (id: string) => fakeStructures[id];
+const structured = {
+  ...editor,
+  differences: [],
+  styles: undefined,
+  layers: [
+    {
+      id: rootId,
+      kind: "structureReference" as const,
+      structureId: "base",
+      settings: {},
+      parts: { ic: partId("icon"), "mod/tx": partId("label") },
+    },
+  ],
+} as typeof editor;
+const projected = projectComponentRecipe(record, structured, recipe, lookup);
+const projectedParts = projected.recipe.parts as Record<string, JsonObject>;
+assert.deepEqual(projectedParts[rootPart].children, ["icon", "label"]);
+assert.ok(!("hold-icon" in projectedParts), "unnamed parts are removed");
+assert.equal(projected.layerParts.get(`${rootPath}/mod/tx`), "label");
+assert.ok(
+  projectComponentRecipe(record, structured, recipe).issues.some((issue) =>
+    issue.includes("Structure is unavailable"),
+  ),
+);
+const resolve: StructureResolver = (_id, sampleSize) => {
+  const small = sampleSize === "s";
+  return {
+    status: "ready",
+    value: {
+      structure: fakeStructures.base,
+      size: sampleSize,
+      resolved: { styles: { flexDirection: "row", gap: small ? 4 : 8 } },
+      children: [
+        // The small size hides the icon.
+        ...(small ? [] : [{ element: iconElement, styles: { width: 16 } }]),
+        {
+          instance: module,
+          composition: {
+            structure: fakeStructures.txt,
+            size: sampleSize,
+            resolved: { styles: {} },
+            children: [
+              { element: textElement, styles: { fontSize: 14 } },
+              ...(small ? [{ element: description, styles: {} }] : []),
+            ],
+            issues: [],
+            warnings: [],
+          },
+        },
+      ],
+      issues: [],
+      warnings: [],
+    },
+  } as unknown as ReturnType<StructureResolver>;
+};
+const drawn = componentEditorSamples(record, structured, recipe, {
+  view: "design",
+  structures: { lookup, resolve },
+}).samples;
+const mainParts = parts(drawn[0]);
+const prop = (part: string, name: string) =>
+  ((mainParts[part].props as JsonObject)[name] as JsonObject[])[0];
+assert.deepEqual(prop(rootPart, "gap"), { value: 8, priority: -1 });
+assert.deepEqual(prop("label", "fontSize"), { value: 14, priority: -1 });
+assert.deepEqual(prop("icon", "width"), { value: 16, priority: -1 });
+assert.deepEqual(drawn[0].issues, []);
+// An authored edit stays after the Structure value, so it still wins.
+const labelPath = `${rootPath}/mod/tx`;
+const editedStructure = {
+  ...structured,
+  differences: [
+    {
+      id: "label-size",
+      target: { kind: "all" as const },
+      layer: labelPath,
+      field: recipeField("fontSize"),
+      value: { value: 20 },
+    },
+  ],
+};
+const editedLabel = parts(
+  componentEditorSamples(record, editedStructure, recipe, {
+    view: "design",
+    structures: { lookup, resolve },
+  }).samples[0],
+).label.props as JsonObject;
+assert.deepEqual(editedLabel.fontSize, [
+  { value: 14, priority: -1 },
+  { value: 20 },
+]);
+// Unrelated parts match the plain projection.
+for (const [name, part] of Object.entries(projectedParts))
+  if (![rootPart, "icon", "label"].includes(name))
+    assert.deepEqual(mainParts[name], part);
+// Another size resolves differently: a new gap, a hidden icon, and an
+// unnamed element that is shown is reported.
+const smallSample = drawn.find((sample) => sample.size === "s")!;
+const smallParts = parts(smallSample);
+assert.deepEqual(
+  ((smallParts[rootPart].props as JsonObject).gap as JsonObject[])[0],
+  { value: 4, priority: -1 },
+);
+assert.deepEqual(smallParts[rootPart].children, ["label"]);
+assert.ok(smallSample.issues.some((issue) => issue.includes("no part name")));
+assert.ok(
+  isComponentLayer({
+    ...storedLayer({ mode: "include" }),
+    parts: {
+      "0a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d/6f1d2c1e-3a4b-4c5d-8e6f-7a8b9c0d1e2f":
+        "6f1d2c1e-3a4b-4c5d-8e6f-7a8b9c0d1e2f",
+    },
+  }),
+);
+assert.ok(
+  !isComponentLayer({
+    ...storedLayer({ mode: "include" }),
+    parts: { "": "x" },
+  }),
+);
 
 console.log("component-editor-samples passed");

@@ -42,6 +42,12 @@ export interface StructureLayer {
   name?: string;
   /** Keyed by structure property id. A missing key uses the structure default. */
   settings: Record<string, StructureSetting>;
+  /**
+   * Component part id for each Structure element the component names, keyed
+   * by child ids from the Structure root joined by "/". Unnamed elements are
+   * not drawn; an unnamed nested Structure passes its named parts up.
+   */
+  parts?: Record<string, string>;
 }
 /** A wrapper that lays out its children, such as the number field's field. */
 export interface LayoutLayer {
@@ -164,12 +170,24 @@ export function isComponentLayer(value: unknown): value is ComponentLayer {
   if (!object(value)) return false;
   if (value.kind === "structureReference")
     return (
-      exact(value, ["id", "kind", "structureId", "name", "settings"]) &&
+      exact(value, [
+        "id",
+        "kind",
+        "structureId",
+        "name",
+        "settings",
+        "parts",
+      ]) &&
       id(value.id) &&
       id(value.structureId) &&
       (value.name === undefined || text(value.name)) &&
       object(value.settings) &&
-      Object.values(value.settings).every(isSetting)
+      Object.values(value.settings).every(isSetting) &&
+      (value.parts === undefined ||
+        (object(value.parts) &&
+          Object.entries(value.parts).every(
+            ([key, part]) => key.split("/").every(id) && id(part),
+          )))
     );
   if (value.kind === "layout")
     return (

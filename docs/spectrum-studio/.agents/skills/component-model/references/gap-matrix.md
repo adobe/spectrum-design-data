@@ -8,7 +8,7 @@ when a phase of `docs/component-editor-plan.md` changes it.
 
 | Id | Status | Evidence and note |
 |---|---|---|
-| C1 | partial | `features/components/visualModel.ts`: differences target one option or one boolean value, Action button only (DEBT-069). |
+| C1 | not assessed | The Action-button-only editor (`visualModel.ts`) was removed; the editor is now `features/components/editorModel.ts` for any component. Re-score with a test before marking pass. |
 | C2 | missing | No source trail per value; planned in `resolve.ts` (Phase D). |
 | C3 | missing | No exceptions in the current editor (Phase D). |
 | C4 | not assessed | Structures hold layout slots (`features/structures/model.ts`); check for decoration fields before marking pass. |

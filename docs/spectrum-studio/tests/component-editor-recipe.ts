@@ -19,6 +19,7 @@ import {
 } from "../src/features/components/recipeProjection";
 import { isComponentEditorData } from "../src/features/components/editorModel";
 import { removeLayer } from "../src/features/components/composition";
+import type { Structure } from "../src/features/structures/model";
 
 const data = fileURLToPath(
   new URL("../../../packages/design-data/", import.meta.url),
@@ -155,6 +156,80 @@ assert.deepEqual(parts(removed).container.children, [
   "progress",
   "label",
 ]);
+
+// Action button on the shipped Base Structure: Base's icon, text label and
+// hold icon carry the component's parts, and every authored entry is kept.
+// Base has no progress element, so progress leaves the container (a known
+// gap until Base or the component can place it).
+const structures = JSON.parse(
+  readFileSync(
+    fileURLToPath(
+      new URL("../data/studio/structures/structures.json", import.meta.url),
+    ),
+    "utf8",
+  ),
+) as Structure[];
+const lookupStructure = (id: string) =>
+  structures.find((item) => item.conceptId === id);
+const BASE = "308a6950-fb02-4e75-bf54-046a7c5f2fa6";
+const baseParts = {
+  "3698b347-b9ce-4169-971f-65be14613b8d": ids.icon,
+  "c664f132-52a1-4f10-8017-7a6a07e3149a/74d52e1c-4358-4f80-811c-77f5dc57b84e":
+    ids.label,
+  "79fadbc7-c74e-4852-ac7c-dae958ed8419": ids["hold-icon"],
+};
+assert.ok(lookupStructure(BASE), "Base is shipped");
+const progressLayer =
+  container.kind === "layout" &&
+  container.children.find((layer) => layer.id === ids.progress);
+assert.ok(progressLayer);
+const moved = new Map<string, string>([
+  ...Object.entries(baseParts).map(
+    ([key, id]) =>
+      [`${containerPath}/${id}`, `${containerPath}/${key}`] as const,
+  ),
+  [`${containerPath}/${ids.progress}`, `/${ids.progress}`],
+]);
+const onBase = {
+  ...editor,
+  layers: [
+    {
+      id: ids.container,
+      kind: "structureReference" as const,
+      structureId: BASE,
+      settings: {},
+      parts: baseParts,
+    },
+    progressLayer,
+    ...editor.layers.slice(1),
+  ],
+  differences: editor.differences.map((item) => ({
+    ...item,
+    layer: moved.get(item.layer) ?? item.layer,
+  })),
+} as typeof editor;
+assert.ok(isComponentEditorData(onBase), "Base layer: stored shape");
+const based = projectComponentRecipe(record, onBase, recipe, lookupStructure);
+assert.deepEqual(parts(based.recipe).container.children, [
+  "icon",
+  "label",
+  "hold-icon",
+]);
+assert.deepEqual(
+  {
+    ...based.recipe,
+    parts: { ...parts(based.recipe), container: null },
+  },
+  { ...recipe, parts: { ...parts(recipe), container: null } },
+);
+assert.deepEqual(
+  { ...parts(based.recipe).container, children: null },
+  { ...parts(recipe).container, children: null },
+);
+assert.equal(
+  based.layerParts.get(`${containerPath}/${Object.keys(baseParts)[1]}`),
+  "label",
+);
 
 console.log(
   `Component editor recipe round trip passed for ${checked} components.`,

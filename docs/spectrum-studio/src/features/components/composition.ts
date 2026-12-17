@@ -42,6 +42,39 @@ export function layerEntries(
   });
 }
 
+/**
+ * Blocks deleting or resetting a Structure or combined Style that a saved
+ * component still uses, so its layers and Style links never dangle.
+ */
+export function assertComponentEditorSources(
+  components: readonly {
+    declaration: { displayName: string };
+    editor?: ComponentEditorData;
+  }[],
+  structures: readonly { conceptId: string }[],
+  styles: readonly { id: string }[],
+) {
+  const structureIds = new Set(structures.map((source) => source.conceptId));
+  const styleIds = new Set(styles.map((source) => source.id));
+  for (const component of components) {
+    if (!component.editor) continue;
+    const name = component.declaration.displayName;
+    for (const { layer } of layerEntries(component.editor.layers))
+      if (
+        layer.kind === "structureReference" &&
+        !structureIds.has(layer.structureId)
+      )
+        throw new Error(
+          `${name} uses this Structure. Remove its layer before deleting or resetting the source.`,
+        );
+    for (const link of component.editor.styles ?? [])
+      if (!styleIds.has(link.styleId))
+        throw new Error(
+          `${name} uses this Style. Remove its Style link before deleting or resetting the source.`,
+        );
+  }
+}
+
 function mapChildren(
   layers: ComponentLayer[],
   parentPath: string | null,

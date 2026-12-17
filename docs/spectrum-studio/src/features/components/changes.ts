@@ -35,7 +35,6 @@ export function componentChanges(
       ["Option order", original?.optionOrder, latest?.optionOrder],
       ["States", original?.declaration.states, latest?.declaration.states],
       ["Property assignments", original?.assignments, latest?.assignments],
-      ["Visual editor", original?.visual, latest?.visual],
       ["Layers", original?.editor?.layers, latest?.editor?.layers],
       [
         "Component properties",

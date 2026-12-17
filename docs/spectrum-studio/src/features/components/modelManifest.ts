@@ -34,7 +34,7 @@ export const COMPONENTS_SCHEMA_VERSION = 2;
 /** Stored fields of one component record, in `model.ts` ComponentRecord. */
 export const COMPONENT_RECORD_FIELDS = {
   required: ["id", "declaration", "identities", "optionOrder", "assignments"],
-  optional: ["visual", "catalogId", "editor"],
+  optional: ["catalogId", "editor"],
 } as const;
 
 export const MODEL_CONCEPTS: ModelConcept[] = [
