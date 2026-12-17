@@ -1138,6 +1138,13 @@
           "items": {
             "$ref": "#/definitions/StyleColorRole"
           }
+        },
+        "composedStyles": {
+          "description": "Combined Styles; absent in data saved before they existed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComposedStyle"
+          }
         }
       },
       "additionalProperties": false,
@@ -1838,6 +1845,64 @@
         "id",
         "roleTermId",
         "scaleId"
+      ]
+    },
+    "ComposedStyle": {
+      "description": "A named combination of linked parts, such as Role background.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VariantProperty"
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StylePart"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "options",
+        "parts"
+      ]
+    },
+    "StylePart": {
+      "description": "One part of a combined Style. It links to tokens other items or foundations\nalready generate; it never makes a token of its own. Link keys are `default`,\none option entry id, or several entry ids sorted and joined with `|`.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/StyleKind"
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "links"
       ]
     },
     "ComponentsDocument": {
@@ -4439,7 +4504,12 @@
           "$ref": "#/definitions/StructureTarget"
         },
         "when": {
+          "description": "A variant value id, or \"true\"/\"false\" for a Boolean option.",
           "$ref": "#/definitions/StructureCondition"
+        },
+        "priority": {
+          "description": "Higher priority wins when conditional differences overlap.",
+          "type": "number"
         },
         "effect": {
           "$ref": "#/definitions/StructureEffect"
