@@ -36,4 +36,21 @@ Unlisted token and registry detail paths use `public/404.html` to pass the reque
 
 ## Preview and deployment
 
-Pull requests that change the site or its data sources build a downloadable `site-preview` artifact. Production deployment is handled by `.github/workflows/deploy-docs.yml`; merging that workflow change switches GitHub Pages from the previous site to this app.
+Pull requests that change the site or its data sources build a downloadable `site-preview-<pr>` artifact.
+
+To preview a local `site/` build under `/spectrum-design-data/` with the GitHub Pages `404.html` fallback:
+
+```bash
+moon run site:preview
+```
+
+To preview a PR artifact from the **Site preview** workflow:
+
+```bash
+gh run download <run-id> --name site-preview-<pr> --dir ./site-preview
+node docs/site/scripts/preview-site.mjs --dir ./site-preview
+```
+
+Then open `http://localhost:8765/spectrum-design-data/`. Pass `--port <port>` or `--host <host>` to customize the listener.
+
+Production deployment is handled by `.github/workflows/deploy-docs.yml`; merging that workflow change switches GitHub Pages from the previous site to this app.

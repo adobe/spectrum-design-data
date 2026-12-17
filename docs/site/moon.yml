@@ -28,6 +28,7 @@ fileGroups:
     - "scripts/check-explainers.mjs"
     - "scripts/copy-static-contracts.mjs"
     - "scripts/emit-route-shells.mjs"
+    - "scripts/preview-site.mjs"
     - "scripts/route-shell-path.mjs"
     - "scripts/hub-search-feed.d.mts"
     - "scripts/visual-variants-plugin.mjs"
@@ -155,6 +156,14 @@ tasks:
       - "/sdk/wasm-visual/variants/**/*.json"
     toolchain: "system"
     options:
+      runInCI: false
+  preview:
+    command:
+      - node
+      - scripts/preview-site.mjs
+    toolchain: "system"
+    options:
+      cache: false
       runInCI: false
   lint-app:
     command:
