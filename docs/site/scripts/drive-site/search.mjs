@@ -6,13 +6,15 @@ const QB = (scene, colorScheme = "light") =>
   sheetUrl(scene, undefined, colorScheme);
 const mod = process.platform === "darwin" ? "Meta" : "Control";
 
-async function dialogBorder(page) {
+async function dialogChrome(page) {
   return page.locator("[data-site-search]").evaluate((el) => {
     const cs = getComputedStyle(el);
+    const backdrop = getComputedStyle(el, "::backdrop");
     return {
       width: cs.borderTopWidth,
       style: cs.borderTopStyle,
       color: cs.borderTopColor,
+      backdropColor: backdrop.backgroundColor,
     };
   });
 }
@@ -35,23 +37,32 @@ export const scenarios = [
       await page.waitForTimeout(800);
       await page.keyboard.press(`${mod}+k`);
       await page.waitForSelector("[data-site-search] [role=combobox]");
-      const lightBorder = await dialogBorder(page);
+      const lightChrome = await dialogChrome(page);
       expect(
-        lightBorder.style === "solid" &&
-          lightBorder.width === "1px" &&
-          lightBorder.color !== "rgba(0, 0, 0, 0)" &&
-          lightBorder.color !== "transparent",
-        `search dialog has a subtle border in light mode (got ${JSON.stringify(lightBorder)})`,
+        lightChrome.style === "solid" &&
+          lightChrome.width === "1px" &&
+          lightChrome.color !== "rgba(0, 0, 0, 0)" &&
+          lightChrome.color !== "transparent",
+        `search dialog has a subtle border in light mode (got ${JSON.stringify(lightChrome)})`,
+      );
+      expect(
+        lightChrome.backdropColor !== "rgba(0, 0, 0, 0)" &&
+          lightChrome.backdropColor !== "transparent",
+        `search dialog has a subtle scrim in light mode (got ${JSON.stringify(lightChrome)})`,
       );
       await page.keyboard.press("Escape");
       await open(QB("home", "dark"));
       await page.waitForSelector("[data-site-root] main");
       await page.keyboard.press(`${mod}+k`);
       await page.waitForSelector("[data-site-search] [role=combobox]");
-      const darkBorder = await dialogBorder(page);
+      const darkChrome = await dialogChrome(page);
       expect(
-        darkBorder.width === "0px" || darkBorder.color === "rgba(0, 0, 0, 0)",
-        `search dialog has no visible border in dark mode (got ${JSON.stringify(darkBorder)})`,
+        darkChrome.width === "0px" || darkChrome.color === "rgba(0, 0, 0, 0)",
+        `search dialog has no visible border in dark mode (got ${JSON.stringify(darkChrome)})`,
+      );
+      expect(
+        darkChrome.backdropColor === "rgba(0, 0, 0, 0)",
+        `search dialog has no tinted scrim in dark mode (got ${JSON.stringify(darkChrome)})`,
       );
       await page.keyboard.press("Escape");
       await open(QB("home"));

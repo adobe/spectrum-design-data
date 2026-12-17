@@ -33,11 +33,7 @@
 
 /* No Spectrum token covers a backdrop blur; 3px is the SDK's value. */
 .dialog::backdrop {
-  background: color-mix(
-    in srgb,
-    var(--swc-transparent-black-1000) 50%,
-    transparent
-  );
+  background: light-dark(var(--swc-transparent-static-black-200), transparent);
   backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
