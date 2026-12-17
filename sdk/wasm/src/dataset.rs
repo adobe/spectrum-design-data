@@ -278,7 +278,7 @@ impl Dataset {
     // -----------------------------------------------------------------------
 
     /// Check a platform manifest against this dataset and return every finding as structured
-    /// data: `{ code, severity, message, target?, entry? }[]` (MANIFEST-001..006, MANIFEST-008..018, SPEC-082,
+    /// data: `{ code, severity, message, target?, entry? }[]` (MANIFEST-001..006, MANIFEST-008..020, SPEC-082,
     /// SPEC-132, `shadows`). Nothing is thrown for a bad manifest: a manifest that cannot be
     /// applied yields one error entry. The dataset is not modified.
     ///

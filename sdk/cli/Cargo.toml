@@ -1,6 +1,6 @@
 [package]
 name = "design-data-cli"
-version = "0.64.4"
+version = "0.64.5"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

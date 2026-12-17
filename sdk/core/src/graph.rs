@@ -1228,7 +1228,10 @@ impl TokenGraph {
                     };
                     let renames = entry.get("name");
                     let sets_value = entry.get("value").is_some() || entry.get("$ref").is_some();
-                    let mut previous = if !sets_value && renames.is_some() {
+                    let sets_lifecycle = OVERRIDE_LIFECYCLE_FIELDS
+                        .iter()
+                        .any(|f| entry.get(*f).is_some());
+                    let mut previous = if !sets_value && (renames.is_some() || sets_lifecycle) {
                         serde_json::json!({})
                     } else if let Some(v) = synthetic.get("value") {
                         serde_json::json!({ "value": v })
@@ -1282,8 +1285,20 @@ impl TokenGraph {
                     } else if let Some(ref_val) = entry.get("$ref") {
                         synthetic.remove("value");
                         synthetic.insert("$ref".to_string(), ref_val.clone());
-                    } else if renames.is_none() {
+                    } else if renames.is_none() && !sets_lifecycle {
                         continue;
+                    }
+                    if sets_lifecycle {
+                        let mut lifecycle = match synthetic.get("lifecycle") {
+                            Some(Value::Object(m)) => m.clone(),
+                            _ => serde_json::Map::new(),
+                        };
+                        for f in OVERRIDE_LIFECYCLE_FIELDS {
+                            if let Some(v) = entry.get(f) {
+                                lifecycle.insert(f.to_string(), v.clone());
+                            }
+                        }
+                        synthetic.insert("lifecycle".to_string(), Value::Object(lifecycle));
                     }
                     if let Some(u) = &uuid {
                         synthetic.insert("uuid".to_string(), Value::String(u.clone()));
@@ -3337,6 +3352,11 @@ pub struct PlatformManifest {
     /// Mode set name → allowed mode values declared by `modeSetRestrictions`.
     pub mode_set_restrictions: HashMap<String, Vec<String>>,
 }
+
+/// The lifecycle fields a manifest `overrides[]` entry may set on a foundation token
+/// (`spec/manifest.md#overriding-a-tokens-lifecycle`).
+pub const OVERRIDE_LIFECYCLE_FIELDS: [&str; 3] =
+    ["deprecatedIn", "deprecatedComment", "replacedBy"];
 
 /// An `overrides[]` entry that matched no token after include and exclude.
 #[derive(Debug, Clone, PartialEq, Eq)]
