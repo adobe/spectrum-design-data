@@ -26,6 +26,11 @@ design-data primer --format json
 # Query tokens by name or property
 design-data query "property=color*"
 
+# `query` prints a compact result by default: name, resolved value, uuid, component and
+# property, at most 25 matches (a note says when output was truncated). Raise the cap with
+# --limit N. `--detail full` prints the complete record output, unlimited unless --limit is set.
+design-data query --filter "component=button" --detail full
+
 # Get AI-powered token suggestions for a given intent
 design-data suggest "primary background color"
 

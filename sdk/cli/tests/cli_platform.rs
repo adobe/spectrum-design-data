@@ -922,6 +922,47 @@ fn platform_impact_refuses_an_unordered_range_and_a_context_selector() {
     .stderr(contains("must be older"));
 }
 
+/// `platform impact` prints the tokens the manifest deprecates and their replacements, and a
+/// deprecation alone is not a break (exit 0).
+#[test]
+fn platform_impact_lists_the_tokens_the_manifest_deprecates() {
+    let project = tempfile::tempdir().expect("temp project dir");
+    fs::write(
+        project.path().join("manifest.json"),
+        json!({"specVersion": "1.0.0-draft", "foundationVersion": "3.14.0", "platform": "fixture",
+            "overrides": [{"target": "60f6e8c5-35be-4c2f-846d-82ef16550cfb",
+                "deprecatedIn": "3.2.0", "deprecatedComment": "merged for this platform",
+                "replacedBy": "daa213d5-de2d-4738-b324-be4bdd92d937"}]})
+        .to_string(),
+    )
+    .unwrap();
+    fs::write(
+        project.path().join(".design-data.toml"),
+        format!(
+            "manifest = \"manifest.json\"\n[source]\ntype = \"path\"\nroot = \"{}\"\n",
+            repo_root().display()
+        ),
+    )
+    .unwrap();
+    let changelog = repo_root().join("packages/design-data/changelog");
+    design_data(
+        project.path(),
+        &[
+            "platform",
+            "impact",
+            "--to",
+            "3.15.1",
+            "--changelog-dir",
+            changelog.to_str().unwrap(),
+        ],
+    )
+    .success()
+    .stdout(contains("DEPRECATED by this platform (1)"))
+    .stdout(contains("since 3.2.0, replaced by"))
+    .stdout(contains("merged for this platform"))
+    .stdout(contains("(/overrides/0)"));
+}
+
 #[cfg(unix)]
 /// A project whose `[source]` is a github tag, served from a pre-filled cache (a symlink to this
 /// checkout's `packages/`) so no test touches the network, and a manifest with `foundation`.

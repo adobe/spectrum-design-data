@@ -559,6 +559,14 @@ enum Commands {
         /// Output only the match count
         #[arg(long)]
         count: bool,
+        /// `compact` (default): name, resolved value, uuid, component and property per
+        /// match. `full`: the complete record output (large), unlimited unless `--limit` is set
+        #[arg(long, value_enum, default_value_t = QueryDetail::Compact)]
+        detail: QueryDetail,
+        /// Maximum matches to print for `pretty` and `json`, at least 1 (default 25 with
+        /// `--detail compact`, unlimited with `--detail full`)
+        #[arg(long, value_name = "N", value_parser = parse_query_limit)]
+        limit: Option<usize>,
         /// Color scheme mode for `--format dtcg` resolution (e.g. light, dark, wireframe)
         #[arg(long, value_name = "MODE")]
         color_scheme: Option<String>,
@@ -1436,6 +1444,65 @@ enum QueryFormat {
     Pretty,
     Json,
     Dtcg,
+}
+
+/// Detail level for the `query` command, matching the MCP `detail` argument.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, ValueEnum)]
+enum QueryDetail {
+    #[default]
+    Compact,
+    Full,
+}
+
+/// Default match limit for compact `query` output (same as the MCP query tool).
+const DEFAULT_QUERY_LIMIT: usize = 25;
+
+/// Terminal value of a token for compact output: follows `$ref` aliases in the context
+/// of the token's own mode fields, then reads `value`.
+fn compact_value(graph: &TokenGraph, t: &TokenRecord) -> serde_json::Value {
+    let mut ctx: HashMap<String, String> = HashMap::new();
+    if let Some(n) = t.raw.get("name").and_then(|v| v.as_object()) {
+        for (k, v) in n {
+            if let Some(s) = v.as_str() {
+                ctx.insert(k.clone(), s.to_string());
+            }
+        }
+    }
+    let mut current = t;
+    let mut seen = HashSet::new();
+    seen.insert(current.name.clone());
+    while let Some(target) = current.alias_target.as_deref() {
+        let Some(next) = graph.resolve_alias_in_context(target, &ctx) else {
+            break;
+        };
+        if !seen.insert(next.name.clone()) {
+            break;
+        }
+        current = next;
+    }
+    current
+        .raw
+        .get("value")
+        .cloned()
+        .unwrap_or(serde_json::Value::Null)
+}
+
+/// Compact projection of a matched token: what a caller needs, without the record.
+fn compact_token(graph: &TokenGraph, t: &TokenRecord) -> serde_json::Value {
+    let field = |k: &str| {
+        t.raw
+            .get("name")
+            .and_then(|n| n.get(k))
+            .cloned()
+            .unwrap_or(serde_json::Value::Null)
+    };
+    serde_json::json!({
+        "name": display_name(t),
+        "value": compact_value(graph, t),
+        "uuid": t.uuid,
+        "component": field("component"),
+        "property": field("property"),
+    })
 }
 
 /// The `--platform <id>` value from the top-level [`Cli`] flag (h890.27.4), set
@@ -3147,6 +3214,29 @@ fn run_platform_impact(
                     }
                 }
             }
+            if !report.deprecations.is_empty() {
+                println!(
+                    "\nDEPRECATED by this platform ({})",
+                    report.deprecations.len()
+                );
+                for d in &report.deprecations {
+                    let by = d
+                        .replaced_by
+                        .iter()
+                        .map(|r| r.token.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let by = if by.is_empty() {
+                        String::new()
+                    } else {
+                        format!(", replaced by {by}")
+                    };
+                    println!("  {} since {}{by} ({})", d.token, d.deprecated_in, d.at);
+                    if let Some(c) = &d.deprecated_comment {
+                        println!("      {c}");
+                    }
+                }
+            }
             if report.findings.is_empty() {
                 println!(
                     "\nNothing in releases {} to {} touches what this platform binds.",
@@ -4198,11 +4288,14 @@ fn run_diff(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_query(
     explicit_path: Option<&Path>,
     filter_expr: &str,
     format: QueryFormat,
     count_only: bool,
+    detail: QueryDetail,
+    limit: Option<usize>,
     color_scheme: Option<String>,
     scale: Option<String>,
     contrast: Option<String>,
@@ -4272,18 +4365,53 @@ fn run_query(
             println!("{}", serde_json::to_string_pretty(&doc).into_diagnostic()?);
         }
         QueryFormat::Json => {
-            let raw_values: Vec<&serde_json::Value> = results.iter().map(|t| &t.raw).collect();
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&raw_values).into_diagnostic()?
-            );
+            let cap = query_cap(detail, limit, results.len());
+            let shown = &results[..cap];
+            if detail == QueryDetail::Full {
+                let raw_values: Vec<&serde_json::Value> = shown.iter().map(|t| &t.raw).collect();
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&raw_values).into_diagnostic()?
+                );
+            } else {
+                let compact: Vec<serde_json::Value> =
+                    shown.iter().map(|t| compact_token(&graph, t)).collect();
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&compact).into_diagnostic()?
+                );
+            }
+            if cap < results.len() {
+                eprintln!("{}", truncation_note(cap, results.len()));
+            }
         }
         QueryFormat::Pretty => {
+            let cap = query_cap(detail, limit, results.len());
             if results.is_empty() {
                 println!("No matching tokens.");
+            } else if detail == QueryDetail::Compact {
+                println!("{} token(s) matched:\n", results.len());
+                for t in &results[..cap] {
+                    let c = compact_token(&graph, t);
+                    let text = |k: &str| match &c[k] {
+                        serde_json::Value::Null => "-".to_string(),
+                        serde_json::Value::String(s) => s.clone(),
+                        other => other.to_string(),
+                    };
+                    println!("  {} = {}", text("name"), text("value"));
+                    println!(
+                        "    uuid: {}  component: {}  property: {}",
+                        text("uuid"),
+                        text("component"),
+                        text("property")
+                    );
+                }
+                if cap < results.len() {
+                    println!("\n{}", truncation_note(cap, results.len()));
+                }
             } else {
                 println!("{} token(s) matched:\n", results.len());
-                for t in &results {
+                for t in &results[..cap] {
                     let name = display_name(t);
                     let uuid = t.uuid.as_deref().unwrap_or("-");
                     let schema = t.raw.get("$schema").and_then(|v| v.as_str()).unwrap_or("-");
@@ -4310,6 +4438,30 @@ fn run_query(
     } else {
         Ok(ExitCode::SUCCESS)
     }
+}
+
+fn parse_query_limit(s: &str) -> Result<usize, String> {
+    match s.parse::<usize>() {
+        Ok(0) => Err("--limit must be at least 1".to_string()),
+        Ok(n) => Ok(n),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// How many of `total` matches to print: `--limit`, else the compact default, else all.
+fn query_cap(detail: QueryDetail, limit: Option<usize>, total: usize) -> usize {
+    let cap = match (limit, detail) {
+        (Some(n), _) => n,
+        (None, QueryDetail::Compact) => DEFAULT_QUERY_LIMIT,
+        (None, QueryDetail::Full) => usize::MAX,
+    };
+    cap.min(total)
+}
+
+fn truncation_note(shown: usize, total: usize) -> String {
+    format!(
+        "Showing {shown} of {total}. Narrow the filter (state=, property=, colorScheme=, scale=) or raise --limit."
+    )
 }
 
 /// `design-data export [PATH]` — export the whole resolved dataset: every distinct
@@ -6545,6 +6697,8 @@ fn main() -> ExitCode {
             filter,
             format,
             count,
+            detail,
+            limit,
             color_scheme,
             scale,
             contrast,
@@ -6553,6 +6707,8 @@ fn main() -> ExitCode {
             &filter,
             format,
             count,
+            detail,
+            limit,
             color_scheme,
             scale,
             contrast,

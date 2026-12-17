@@ -184,6 +184,38 @@ test("a dataset with a platform applied refuses the diff", (t) => {
   ds.free();
 });
 
+test("a lifecycle override is per-field rows on the platform that sets it", (t) => {
+  const r = diffOf(
+    manifest({
+      overrides: [
+        {
+          target: "u-btn-bg",
+          deprecatedIn: "3.2.0",
+          deprecatedComment: "merged",
+          replacedBy: "u-btn-fg",
+        },
+      ],
+    }),
+  );
+  t.is(r.error, undefined);
+  t.is(r.diff.changes.length, 1);
+  const c = r.diff.changes[0];
+  t.deepEqual(c.fields.map((f) => f.path).sort(), [
+    "lifecycle.deprecatedComment",
+    "lifecycle.deprecatedIn",
+    "lifecycle.replacedBy",
+  ]);
+  const din = c.fields.find((f) => f.path === "lifecycle.deprecatedIn");
+  t.is(din.new_value, "3.2.0");
+  t.is(din.original_value, undefined);
+  t.deepEqual(
+    c.provenance.map((p) => p.entry),
+    ["/overrides/0"],
+  );
+  // a platform that does not deprecate it reports no change
+  t.is(diffOf(manifest({})).diff.changes.length, 0);
+});
+
 const cli = [
   process.env.DESIGN_DATA_CLI,
   process.env.CARGO_TARGET_DIR &&
