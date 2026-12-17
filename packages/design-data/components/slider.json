@@ -8,7 +8,7 @@
   "description": "Sliders allow users to quickly select a value within a range. They should be used when the upper and lower bounds to the range are invariable.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/slider/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/slider"
   },
   "documentBlocks": [
     {

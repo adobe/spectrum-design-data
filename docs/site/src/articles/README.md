@@ -11,12 +11,11 @@ governing permissions and limitations under the License.
 # Articles
 
 Each file here is one post on the [Articles page](/spectrum-design-data/articles/).
-Shared frontmatter (layout, tags, permalink) comes from `articles.11tydata.js` —
-per-post frontmatter only needs `title`, `date`, `author`, `category`, and
-`description`. The Articles page derives its filter pills and badges directly
-from whatever `category` values exist across these files, so using one of the
-categories below (exact spelling) keeps the filter list consistent instead of
-spawning near-duplicate categories.
+The site build reads each file's frontmatter and generates its article index.
+Add `title`, `date`, `author`, `category`, and `description` to each post. The
+Articles page derives its filter pills and badges from the `category` values in
+these files, so use one of the categories below (exact spelling) instead of
+creating near-duplicates.
 
 ## Categories
 

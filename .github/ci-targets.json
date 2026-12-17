@@ -27,7 +27,7 @@
     "figma-spec-plugin:check",
     "platform-capture:test",
     "platform-usage:test",
-    "site:test"
+    "site:test-data"
   ],
   "rust": [
     "sdk:fmt-check",
@@ -61,7 +61,12 @@
     "root:test-react-spectrum-manifest-tokens",
     "figma-spec-plugin:test",
     "sdk-wasm-visual:test",
-    "sdk-wasm-behavior:test"
+    "sdk-wasm-behavior:test",
+    "site:build",
+    "site:lint-app",
+    "site:test",
+    "site:verify-data",
+    "site:verify-output"
   ],
   "excludedFromCI": [
     "sdk-wasm-visual:build",
@@ -92,11 +97,7 @@
     "s2-docs-mcp:version",
     "sdk:codegen",
     "sdk:version",
-    "site:build",
-    "site:copyContent",
-    "site:copySpec",
-    "site:export",
-    "site:generateToolsPage",
+    "site:build-data",
     "token-diff-generator:diff",
     "token-mapping-analyzer:analyze",
     "token-naming-audit:lint",

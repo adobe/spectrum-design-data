@@ -8,7 +8,7 @@
   "description": "Coach marks provide contextual guidance to users by highlighting specific interface elements.",
   "meta": {
     "category": "feedback",
-    "documentationUrl": "https://spectrum.adobe.com/page/coach-mark/"
+    "documentationUrl": "https://spectrum.adobe.com/web/design-only/components/coach-mark"
   },
   "documentBlocks": [
     {

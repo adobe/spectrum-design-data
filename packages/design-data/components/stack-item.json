@@ -7,8 +7,7 @@
   "displayName": "Stack item",
   "description": "A single row primitive used by list-like containers such as list-view and tree-view.",
   "meta": {
-    "category": "containers",
-    "documentationUrl": "https://spectrum.adobe.com/page/stack-item/"
+    "category": "containers"
   },
   "states": [
     {

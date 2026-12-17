@@ -1,0 +1,522 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Vocabulary sheet: a 16rem registry index beside the selected vocabulary's drawing and schedule. */
+
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+}
+
+.sheetTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+}
+
+.indexCell {
+  min-inline-size: 0;
+}
+
+.indexSticky {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-300);
+}
+
+.indexHeading {
+  margin: 0;
+  padding-inline: var(--swc-spacing-200);
+  font-size: var(--swc-detail-size-xs);
+  font-weight: var(--swc-detail-sans-serif-strong-font-weight);
+  line-height: var(--swc-detail-line-height);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--swc-detail-color);
+}
+
+.indexList {
+  display: grid;
+  gap: var(--swc-spacing-50);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indexItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-200);
+  inline-size: 100%;
+  min-block-size: var(--swc-component-height-100);
+  padding: var(--swc-spacing-50) var(--swc-spacing-200);
+  border: 0;
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: transparent;
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-100);
+  text-align: start;
+  cursor: pointer;
+}
+
+.indexItem[aria-current="page"] {
+  background: var(--swc-neutral-background-color-selected-default);
+  color: var(--swc-gray-25);
+}
+
+.indexItem:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+@media (hover: hover) {
+  .indexItem:not([aria-current="page"]):hover {
+    background: var(--swc-gray-100);
+  }
+}
+
+.indexName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.indexCount {
+  flex: none;
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.moreDetails {
+  border-block-start: var(--swc-border-width-100) solid var(--swc-gray-200);
+  padding-block-start: var(--swc-spacing-200);
+}
+
+.moreSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100);
+  min-block-size: var(--swc-component-height-100);
+  padding: var(--swc-spacing-50) var(--swc-spacing-200);
+  border-radius: var(--swc-corner-radius-medium-default);
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-medium-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+  cursor: pointer;
+  list-style: none;
+}
+
+.moreSummary::-webkit-details-marker {
+  display: none;
+}
+
+.moreChevron {
+  flex: none;
+  inline-size: var(--swc-spacing-200);
+  block-size: var(--swc-spacing-200);
+  transition: transform var(--swc-animation-duration-100)
+    var(--swc-animation-ease-in-out);
+}
+
+.moreDetails[open] .moreChevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreChevron {
+    transition: none;
+  }
+}
+
+@media (hover: hover) {
+  .moreSummary:hover {
+    background: var(--swc-gray-100);
+    color: var(--swc-neutral-content-color-default);
+  }
+}
+
+.moreSummary:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.moreListWrap {
+  padding-block-start: var(--swc-spacing-100);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--swc-border-width-100);
+  min-inline-size: 0;
+}
+
+/* Keep the last cell stretched to the sidebar's height so the sheet's gray gap layer never peeks
+   through beneath a short or filtered table. */
+.content > :last-child {
+  flex: 1 0 auto;
+}
+
+.headCell {
+  display: grid;
+  gap: var(--swc-spacing-300);
+}
+
+.fileHeadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100) var(--swc-spacing-400);
+}
+
+.fileTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.fileTitle {
+  margin: 0;
+  font-size: var(--swc-heading-size-xs);
+  font-weight: var(--swc-heading-sans-serif-font-weight);
+  line-height: var(--swc-heading-line-height);
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--swc-spacing-200) var(--swc-spacing-400);
+}
+
+.filterField {
+  flex: 1 1 16rem;
+  max-inline-size: 26rem;
+}
+
+.filterMeta {
+  margin: 0 0 var(--swc-spacing-75);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.drawingCell {
+  min-inline-size: 0;
+}
+
+.drawingWrap {
+  overflow-x: auto;
+  padding: var(--swc-spacing-400);
+}
+
+.scheduleCell {
+  min-inline-size: 0;
+}
+
+.aliasList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-75);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.muted {
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.usedByBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-inline-size: var(--swc-component-height-75);
+  min-block-size: var(--swc-component-height-75);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--swc-spacing-200);
+}
+
+/* Construction-line vocabulary drawings */
+
+.svg {
+  display: block;
+  overflow: visible;
+  color: var(--swc-neutral-content-color-default);
+}
+
+.axisLine {
+  fill: none;
+  stroke: var(--swc-gray-400);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.guideLine {
+  fill: none;
+  stroke: var(--swc-gray-400);
+  stroke-width: var(--swc-border-width-100);
+  stroke-dasharray: var(--swc-spacing-75) var(--swc-spacing-75);
+}
+
+.box {
+  fill: var(--swc-background-base-color);
+  stroke: var(--swc-gray-400);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.boxDashed {
+  stroke-dasharray: var(--swc-spacing-75) var(--swc-spacing-50);
+}
+
+.boxSelected {
+  stroke: var(--swc-accent-content-color-default);
+  stroke-width: var(--swc-border-width-200);
+}
+
+.tickLine {
+  fill: none;
+  stroke: var(--swc-gray-400);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.tickSelected {
+  stroke: var(--swc-accent-content-color-default);
+  stroke-width: var(--swc-border-width-200);
+}
+
+.svgLabel {
+  font-family: var(--swc-font-family);
+  font-size: var(--swc-font-size-75);
+  fill: var(--swc-neutral-content-color-default);
+}
+
+.svgMono {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  fill: var(--swc-neutral-subdued-content-color-default);
+}
+
+.svgMonoSelected {
+  fill: var(--swc-accent-content-color-default);
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.svgTrigger {
+  cursor: pointer;
+}
+
+.svgTrigger:focus {
+  outline: none;
+}
+
+.svgTrigger:focus-visible .box,
+.svgTrigger:focus-visible .tickLine {
+  stroke: var(--swc-focus-indicator-color);
+  stroke-width: var(--swc-focus-indicator-thickness);
+}
+
+.svgTrigger:focus-visible .svgMono {
+  fill: var(--swc-focus-indicator-color);
+}
+
+@media (hover: hover) {
+  .svgTrigger:hover .box,
+  .svgTrigger:hover .tickLine {
+    stroke: var(--swc-accent-content-color-default);
+  }
+
+  .svgTrigger:hover .svgMono {
+    fill: var(--swc-accent-content-color-default);
+  }
+}
+
+/* Used-by peek popover and mobile modal body */
+
+.peekPopoverHost {
+  --swc-popover-content-padding: 0;
+}
+
+.peekBody {
+  display: grid;
+  gap: var(--swc-spacing-300);
+  inline-size: min(26rem, calc(100vw - var(--swc-spacing-400)));
+  max-block-size: min(28rem, calc(100dvh - var(--swc-spacing-800)));
+  overflow-y: auto;
+  padding: var(--swc-spacing-300);
+  color: var(--swc-neutral-content-color-default);
+  font-family: var(--swc-font-family);
+  font-size: var(--swc-body-size-s);
+  line-height: var(--swc-line-height-200);
+}
+
+.peekModalBody {
+  display: grid;
+  gap: var(--swc-spacing-300);
+}
+
+.peekHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--swc-spacing-100);
+}
+
+.peekTitle {
+  margin: 0;
+  font-size: var(--swc-font-size-100);
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.peekSection {
+  display: grid;
+  gap: var(--swc-spacing-100);
+}
+
+.peekSectionTitle {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--swc-spacing-100);
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.peekList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-75);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peekChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  max-inline-size: 100%;
+  min-block-size: var(--swc-component-height-75);
+  padding: var(--swc-spacing-50) var(--swc-spacing-100);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-base-color);
+  color: var(--swc-neutral-content-color-default);
+  font: inherit;
+  font-size: var(--swc-font-size-75);
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .peekChip:hover {
+    border-color: var(--swc-gray-500);
+    background: var(--swc-gray-100);
+  }
+}
+
+.peekChip:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.peekChipName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.peekSwatch {
+  margin-inline-end: 0;
+}
+
+.peekChipValue {
+  flex: none;
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-50);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.peekToggle {
+  justify-self: start;
+  font-size: var(--swc-font-size-75);
+}
+
+@container qb (max-width: 40rem) {
+  .usedByBtn {
+    justify-content: flex-start;
+  }
+}
+
+@container qb (min-width: 64rem) {
+  .layout {
+    grid-template-columns: var(--site-rail-width) minmax(0, 1fr);
+  }
+
+  .indexSticky {
+    position: sticky;
+    inset-block-start: var(--swc-spacing-400);
+    max-block-size: calc(100dvh - var(--swc-spacing-400) * 2);
+    overflow-y: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .indexItem[aria-current="page"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .indexItem:focus-visible,
+  .moreSummary:focus-visible,
+  .peekChip:focus-visible {
+    outline: var(--swc-focus-indicator-thickness) solid Highlight;
+  }
+
+  .axisLine,
+  .guideLine,
+  .box,
+  .tickLine {
+    stroke: CanvasText;
+  }
+
+  .boxSelected,
+  .tickSelected {
+    stroke: Highlight;
+  }
+
+  .svgLabel,
+  .svgMono {
+    fill: CanvasText;
+  }
+
+  .svgMonoSelected {
+    fill: Highlight;
+  }
+
+  .peekBody {
+    border: var(--swc-border-width-100) solid CanvasText;
+  }
+
+  .peekChip {
+    border-color: ButtonText;
+  }
+}

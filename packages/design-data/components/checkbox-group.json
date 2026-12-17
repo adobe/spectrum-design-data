@@ -8,7 +8,7 @@
   "description": "A checkbox group is a grouping of checkboxes that are related to each other.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/checkbox-group/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/checkbox-group"
   },
   "documentBlocks": [
     {

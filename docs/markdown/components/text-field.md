@@ -2,7 +2,7 @@
 title: Text field
 description: "Text fields allow users to input custom text entries with a keyboard. Various options can be shown with the field to communicate the input requirements."
 category: inputs
-documentationUrl: https://spectrum.adobe.com/page/text-field/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/text-field
 source_url: https://opensource.adobe.com/spectrum-design-data/components/text-field/
 tags:
   - component
@@ -24,7 +24,12 @@ Text fields allow users to input custom text entries with a keyboard. Various op
 | isRequired | boolean | - | false | No | - |
 | hasCharacterCount | boolean | - | false | No | - |
 | showValidIcon | boolean | - | false | No | - |
+| placeholder | string | - | - | No | - |
 | isError | boolean | - | false | No | If there is an error, this property overrides show valid icon. |
 | isDisabled | boolean | - | false | No | - |
 | helpText | string | - | - | No | - |
 | errorMessage | string | - | - | No | - |
+| minLength | integer | - | - | No | Minimum number of characters the value must have. |
+| maxLength | integer | - | - | No | Maximum number of characters the value may have. |
+| pattern | string | - | - | No | Regular expression the value must match. |
+| inputType | string | text, url, phone, email, password | text | No | - |

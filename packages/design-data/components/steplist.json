@@ -8,7 +8,7 @@
   "description": "Step lists display progress through a sequence of steps, with each step marked as completed, current, or incomplete.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/steplist/"
+    "documentationUrl": "https://spectrum.adobe.com/web/design-only/components/steplist"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "Thumbnails are small representations of images or content used for previews and navigation in galleries, lists, and media collections.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/thumbnail/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/thumbnail"
   },
   "documentBlocks": [
     {

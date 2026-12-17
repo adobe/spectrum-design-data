@@ -1,0 +1,70 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+
+@layer reset {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+  }
+}
+
+.app-product-shell {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  background-color: var(--swc-background-base-color);
+  color: var(--swc-body-color);
+}
+
+.app-loading {
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: var(--swc-spacing-400);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+/* Beta 7 still defaults button padding to base scale tokens, so keep the pill spacing override. */
+swc-button,
+.swc-Button {
+  --swc-button-edge-to-text: var(--swc-spacing-300);
+  --swc-button-edge-to-visual: var(--swc-base-padding-horizontal-large);
+}
+
+swc-button[size="s"],
+.swc-Button--sizeS {
+  --swc-button-edge-to-text: var(--swc-spacing-200);
+  --swc-button-edge-to-visual: var(--swc-base-padding-horizontal-small);
+}
+
+swc-button[size="l"],
+.swc-Button--sizeL {
+  --swc-button-edge-to-text: var(--swc-spacing-350);
+  --swc-button-edge-to-visual: calc(
+    var(--swc-spacing-350) - var(--swc-spacing-50)
+  );
+}
+
+swc-button[size="xl"],
+.swc-Button--sizeXl {
+  --swc-button-edge-to-text: var(--swc-spacing-400);
+  --swc-button-edge-to-visual: calc(
+    var(--swc-spacing-400) - var(--swc-spacing-50) - var(--swc-spacing-25)
+  );
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--swc-animation-duration-100, 150ms);
+  animation-timing-function: var(--swc-animation-ease-out, ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

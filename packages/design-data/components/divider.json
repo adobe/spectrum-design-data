@@ -8,7 +8,7 @@
   "description": "Dividers bring clarity to a layout by grouping and dividing content in close proximity. They can also be used to establish rhythm and hierarchy.",
   "meta": {
     "category": "containers",
-    "documentationUrl": "https://spectrum.adobe.com/page/divider/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/divider"
   },
   "documentBlocks": [
     {

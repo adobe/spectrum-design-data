@@ -2,7 +2,7 @@
 title: Popover
 description: "Popovers are containers used to display transient content such as menus, options, additional actions, and more. They visually stand out through stroke and drop "
 category: containers
-documentationUrl: https://spectrum.adobe.com/page/popover/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/popover
 source_url: https://opensource.adobe.com/spectrum-design-data/components/popover/
 tags:
   - component
@@ -14,6 +14,7 @@ Popovers are containers used to display transient content such as menus, options
 
 | Property | Type | Values | Default | Required | Description |
 | --- | --- | --- | --- | --- | --- |
+| isOpen | boolean | - | false | No | Whether the popover is showing. Dismiss and a press outside close it. Placement, flipping and offset are the adapter's. |
 | width | number | - | - | No | - |
 | height | number | - | - | No | - |
 | hideTip | boolean | - | false | No | - |

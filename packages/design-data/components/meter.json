@@ -8,7 +8,7 @@
   "description": "Meters are visual representations of a quantity or an achievement. Their progress is determined by user actions, rather than system actions.",
   "meta": {
     "category": "status",
-    "documentationUrl": "https://spectrum.adobe.com/page/meter/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/meter"
   },
   "documentBlocks": [
     {

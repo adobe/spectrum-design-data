@@ -8,7 +8,7 @@
   "description": "Tags allow users to categorize content. They can represent keywords or people, and are grouped to describe an item or a search request.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/tag/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/tag"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "Takeover dialogs are larger, flexible dialogs that contain other components to support complex workflows.",
   "meta": {
     "category": "feedback",
-    "documentationUrl": "https://spectrum.adobe.com/page/takeover-dialog/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/takeover-dialog"
   },
   "documentBlocks": [
     {

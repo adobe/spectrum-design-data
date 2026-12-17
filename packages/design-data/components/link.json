@@ -8,7 +8,7 @@
   "description": "Links allow users to navigate to a different location. They can be presented inside a paragraph or as standalone text.",
   "meta": {
     "category": "actions",
-    "documentationUrl": "https://spectrum.adobe.com/page/link/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/link"
   },
   "documentBlocks": [
     {

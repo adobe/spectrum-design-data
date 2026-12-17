@@ -8,7 +8,7 @@
   "description": "An avatar is a thumbnail representation of an entity, such as a user or an organization.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/avatar/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/avatar"
   },
   "documentBlocks": [
     {

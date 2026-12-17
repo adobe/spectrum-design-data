@@ -2,7 +2,7 @@
 title: Checkbox
 description: "Checkboxes allow users to select multiple items from a list of individual items, or to mark one individual item as selected."
 category: inputs
-documentationUrl: https://spectrum.adobe.com/page/checkbox/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/checkbox
 source_url: https://opensource.adobe.com/spectrum-design-data/components/checkbox/
 tags:
   - component
@@ -20,4 +20,6 @@ Checkboxes allow users to select multiple items from a list of individual items,
 | size | string | s, m, l, xl | m | No | - |
 | isEmphasized | boolean | - | false | No | - |
 | isDisabled | boolean | - | false | No | - |
+| isReadOnly | boolean | - | false | No | Behavior only: the checkbox stays focusable and shows hover and press feedback but does not change value, and exposes aria-readonly. No distinct read-only visual is defined in react-spectrum S2. |
+| isRequired | boolean | - | false | No | Whether the checkbox must be selected. |
 | isError | boolean | - | false | No | - |

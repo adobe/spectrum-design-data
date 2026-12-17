@@ -1,0 +1,98 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* The i button sits inline after its label and wraps with it. It reads quieter than a link: subdued
+   ink at rest, full ink on hover and while its popover is open. */
+
+.anchor {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: var(--swc-spacing-75);
+  line-height: 0;
+}
+
+.button {
+  --swc-action-button-min-block-size: var(--swc-component-height-75);
+  --swc-action-button-content-color-default: var(
+    --swc-neutral-subdued-content-color-default
+  );
+  --swc-action-button-content-color-hover: var(
+    --swc-neutral-content-color-default
+  );
+  --swc-action-button-content-color-down: var(
+    --swc-neutral-content-color-default
+  );
+  --swc-action-button-content-color-focus: var(
+    --swc-neutral-content-color-default
+  );
+
+  min-inline-size: var(--swc-component-height-75);
+}
+
+.buttonS {
+  --swc-action-button-min-block-size: var(--swc-component-height-100);
+
+  min-inline-size: var(--swc-component-height-100);
+}
+
+/* The popover sits inside whatever label it explains (a heading, a table header, a bold label),
+   so reset every inherited text property to body text instead of trusting the parent. */
+.body {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  max-inline-size: min(18rem, calc(100vw - 2 * var(--swc-spacing-300)));
+  padding: var(--swc-spacing-300);
+  color: var(--swc-neutral-content-color-default);
+  font-family: var(--swc-font-family);
+  font-size: var(--swc-font-size-100);
+  font-style: normal;
+  font-weight: var(--swc-regular-font-weight);
+  line-height: var(--swc-line-height-200);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+}
+
+.title {
+  margin: 0;
+}
+
+.text {
+  display: block;
+}
+
+.link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--swc-accent-content-color-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--swc-accent-content-color-hover);
+    text-decoration: underline;
+  }
+}
+
+.link:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+  border-radius: var(--swc-corner-radius-small-default);
+  text-decoration: underline;
+}
+
+@media (forced-colors: active) {
+  .body {
+    border: var(--swc-border-width-100) solid CanvasText;
+  }
+
+  .link {
+    color: LinkText;
+    text-decoration: underline;
+  }
+}

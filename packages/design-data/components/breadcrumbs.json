@@ -8,7 +8,7 @@
   "description": "Breadcrumbs show hierarchy and navigational context for a user’s location within an app.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/breadcrumbs/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/breadcrumbs"
   },
   "documentBlocks": [
     {

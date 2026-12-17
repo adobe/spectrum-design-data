@@ -1,0 +1,185 @@
+<!-- Copyright 2026 Adobe. All rights reserved. -->
+<!doctype html>
+<html lang="en" class="swc-theme swc-theme--light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/spectrum-design-data/favicon.svg"
+    />
+    <title>Page not found | Spectrum Design Data</title>
+  </head>
+  <body>
+    <main>
+      <h1>Page not found</h1>
+      <p>The page may have moved.</p>
+      <a href="/spectrum-design-data/">Go to Spectrum Design Data</a>
+    </main>
+    <script>
+      (() => {
+        const basePath = "/spectrum-design-data/";
+        const relativePath = window.location.pathname.startsWith(basePath)
+          ? window.location.pathname.slice(basePath.length)
+          : "";
+        if (!relativePath) return;
+
+        const segments = relativePath.split("/").filter(Boolean);
+
+        // Pages from the Eleventy site that moved. Query strings are kept.
+        const tokenCategories = {
+          "color-palette": "tier=palette",
+          "semantic-color-palette": "tier=semantic",
+          "color-aliases": "tier=alias",
+          icons: "tier=icons",
+          typography: "tier=typography",
+          layout: "tier=layout",
+          "color-component": "tier=component&kind=color",
+          "layout-component": "tier=component&kind=dimension",
+        };
+        const foldedComponents = {
+          "single-calendar": "calendar",
+          "double-calendar": "calendar",
+          "triple-calendar": "calendar",
+          "card-horizontal": "card",
+          "collection-card": "card",
+          "user-card": "card",
+        };
+        // Deprecated and archive-only components that have no page any more.
+        const droppedComponents = [
+          "floating-action-button",
+          "tray",
+          "form-item",
+          "bottom-navigation-android",
+          "scroll-zoom-bar",
+        ];
+        const componentNames = new Set([
+          "accordion",
+          "action-bar",
+          "action-button",
+          "alert-banner",
+          "alert-dialog",
+          "avatar",
+          "avatar-group",
+          "bar-panel",
+          "body",
+          "breadcrumbs",
+          "button",
+          "card",
+          "checkbox",
+          "coach-indicator",
+          "coach-mark",
+          "code",
+          "color-area",
+          "color-control",
+          "color-handle",
+          "color-loupe",
+          "color-slider",
+          "color-wheel",
+          "combo-box",
+          "contextual-help",
+          "date-field",
+          "date-picker",
+          "detail",
+          "divider",
+          "drop-zone",
+          "field",
+          "field-label",
+          "heading",
+          "help-text",
+          "illustrated-message",
+          "in-field-button",
+          "in-field-progress-circle",
+          "in-line-alert",
+          "list-view",
+          "menu",
+          "meter",
+          "number-field",
+          "opacity-checkerboard",
+          "picker",
+          "popover",
+          "progress-bar",
+          "progress-circle",
+          "radio-button",
+          "rating",
+          "search-field",
+          "segmented-control",
+          "segmented-text-field",
+          "select-box",
+          "side-navigation",
+          "slider",
+          "stack-item",
+          "standard-dialog",
+          "standard-panel",
+          "status-light",
+          "steplist",
+          "swatch",
+          "swatch-group",
+          "switch",
+          "table",
+          "tabs",
+          "tag",
+          "tag-field",
+          "takeover-dialog",
+          "text-area",
+          "text-field",
+          "thumbnail",
+          "time-field",
+          "title",
+          "toast",
+          "tooltip",
+          "tree-view",
+        ]);
+        const moved = (() => {
+          const [section, name] = segments;
+          if (
+            segments.length === 1 &&
+            (section === "articles" || section === "tools")
+          )
+            return `${basePath}guides/`;
+          if (segments.length !== 2) return "";
+          if (section === "tokens" && tokenCategories[name])
+            return `${basePath}tokens/?${tokenCategories[name]}`;
+          if (section !== "tokens" && section !== "components") return "";
+          if (foldedComponents[name])
+            return `${basePath}components/${foldedComponents[name]}/`;
+          if (droppedComponents.includes(name)) return `${basePath}components/`;
+          if (section === "tokens" && componentNames.has(name))
+            return `${basePath}components/${name}/`;
+          return "";
+        })();
+        // A #token-name hash on an old category page goes to that token (below).
+        const tokenHash =
+          segments[0] === "tokens" &&
+          /^[a-z0-9][a-z0-9-]*$/.test(window.location.hash.slice(1));
+        if (moved && !tokenHash) {
+          const search = moved.includes("?") ? "" : window.location.search;
+          window.location.replace(`${moved}${search}`);
+          return;
+        }
+        const hashToken = window.location.hash.replace(/^#/, "");
+        const validTokenHash = /^[a-z0-9][a-z0-9-]*$/.test(hashToken);
+        const unlistedToken =
+          segments[0] === "tokens" &&
+          segments.length >= 2 &&
+          segments.every((segment) => /^[a-z0-9][a-z0-9-]*$/.test(segment));
+        const unlistedRegistryTerm =
+          segments[0] === "registry" &&
+          segments.length >= 2 &&
+          segments.every((segment) => /^[a-z0-9][a-z0-9-]*$/.test(segment));
+        if (!unlistedToken && !unlistedRegistryTerm) return;
+
+        let originalPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        if (segments[0] === "tokens" && validTokenHash) {
+          const query = window.location.search;
+          originalPath = `${basePath}tokens/${encodeURIComponent(hashToken)}/${query}`;
+        }
+
+        const destination = new URL(basePath, window.location.origin);
+        destination.searchParams.set("__p", originalPath);
+        window.location.replace(`${destination.pathname}${destination.search}`);
+      })();
+    </script>
+  </body>
+</html>

@@ -19,4 +19,5 @@ tags:
 | xl | Extra Large | - | extra-large |
 | xxl | 2X Large | - | 2x-large |
 | xxxl | 3X Large | - | 3x-large |
+| xxxxl | 4X Large | - | 4x-large |
 

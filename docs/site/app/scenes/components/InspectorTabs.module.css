@@ -1,0 +1,82 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Tabbed Inspector Deck: underline swc-tabs bar over zero-gap light-DOM tab panels.
+   Per hidden="until-found" rules, the panel element carries zero padding, border, margin,
+   or background; all visual spacing lives on .panelInner. */
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  background: var(--swc-background-base-color);
+  min-inline-size: 0;
+}
+
+.tabBar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--swc-background-base-color);
+  border-block-end: var(--swc-border-width-100) solid var(--swc-gray-200);
+}
+
+.tabScroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabScroll swc-tabs {
+  inline-size: max-content;
+  min-inline-size: 100%;
+  /* Room for swc-tab's focus ring (2px offset + 2px outline) inside the horizontal scroller. */
+  padding: var(--swc-spacing-75) var(--swc-spacing-400);
+}
+
+.tabScroll swc-tab {
+  white-space: nowrap;
+}
+
+.count {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.panels {
+  display: block;
+  min-inline-size: 0;
+}
+
+.panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.panelInner {
+  display: grid;
+  gap: var(--swc-spacing-300);
+  padding: var(--swc-spacing-300) var(--swc-spacing-400) var(--swc-spacing-400);
+  min-inline-size: 0;
+}
+
+.printHeading {
+  display: none;
+}
+
+@media print {
+  .tabBar {
+    display: none;
+  }
+
+  .panel[hidden] {
+    display: block !important;
+    content-visibility: visible !important;
+  }
+
+  .printHeading {
+    display: block;
+    margin: 0;
+    font-size: var(--swc-heading-size-xs);
+    font-weight: var(--swc-heading-sans-serif-font-weight);
+  }
+}

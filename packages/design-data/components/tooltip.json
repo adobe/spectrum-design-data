@@ -8,7 +8,7 @@
   "description": "Tooltips show contextual help or information about specific components when a user hovers or focuses on them.",
   "meta": {
     "category": "feedback",
-    "documentationUrl": "https://spectrum.adobe.com/page/tooltip/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/tooltip"
   },
   "documentBlocks": [
     {

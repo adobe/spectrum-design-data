@@ -8,7 +8,7 @@
   "description": "Switches allow users to turn an individual option on or off. They are usually used to activate or deactivate a specific setting.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/switch/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/switch"
   },
   "documentBlocks": [
     {

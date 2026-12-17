@@ -13,52 +13,206 @@ layer: application
 fileGroups:
   sources:
     - "src/**/*"
-    - "config/**/*"
-    - "eleventy.config.js"
+    - "app/**/*"
+    - "eslint.config.mjs"
+    - "index.html"
+    - "tsconfig*.json"
+    - "vite.config.ts"
     - "package.json"
+  app:
+    - "app/**/*"
+    - "eslint.config.mjs"
+    - "index.html"
+    - "tsconfig*.json"
+    - "vite.config.ts"
+    - "scripts/check-explainers.mjs"
+    - "scripts/copy-static-contracts.mjs"
+    - "scripts/data-contract.mjs"
+    - "scripts/emit-route-shells.mjs"
+    - "scripts/preview-site.mjs"
+    - "scripts/route-shell-path.mjs"
+    - "scripts/site-config.mjs"
+    - "scripts/site-config.d.mts"
+    - "scripts/static-contracts.mjs"
+    - "scripts/unresolved-refs-baseline.json"
+    - "scripts/hub-search-feed.d.mts"
+    - "scripts/visual-variants-plugin.mjs"
+    - "scripts/visual-variants-plugin.d.mts"
+    - "scripts/verify-site-output.mjs"
+    - "scripts/drive-site.mjs"
+    - "scripts/drive-site/**/*.mjs"
+    - "public/.nojekyll"
+    - "public/404.html"
+    - "public/adobe_logo.svg"
+    - "public/favicon.svg"
+    - "public/schemas/**/*.json"
+    - "/docs/markdown/**/*.md"
+    - "test/*.test.mjs"
+  siteData:
+    - "scripts/**/*.mjs"
+    - "test/**/*.mjs"
+    - "package.json"
+    - "/.ai/inventory.json"
+    - "/docs/scenarios.md"
+    - "/docs/release-timeline/public/data/releases.json"
+    - "/package.json"
+    - "/pnpm-lock.yaml"
+    - "/docs/site/src/articles/*.md"
+    - "/docs/site/src/pages/ai.md"
+    - "/packages/design-data/behaviors/**/*.json"
+    - "/packages/design-data/components/*.json"
+    - "/packages/design-data/icons/*.json"
+    - "/packages/design-data/registry/*.json"
+    - "/packages/design-data/relationships/*.json"
+    - "/packages/design-data/tokens/*.tokens.json"
+    - "/packages/design-data/visuals/*.json"
+    - "/packages/design-data-spec/rules/rules.yaml"
+    - "/packages/design-data-spec/schemas/**/*.json"
+    - "/packages/design-data-spec/spec/*.md"
+    - "/packages/tokens/package.json"
+    - "/platforms/metrics/history.jsonl"
+    - "/sdk/wasm-visual/catalog.json"
+    - "/sdk/wasm-visual/variants/**/*.json"
+    - "/tools/markdown-generator/src/token-source.js"
 tasks:
-  generateToolsPage:
-    command:
-      - pnpm
-      - run
-      - generate:tools
-    outputs:
-      - "src/tools.md"
-  copyContent:
+  build-data:
     command:
       - node
-      - scripts/copy-content.js
-    toolchain: "system"
+      - scripts/build-site-data.mjs
+      - --require-visuals
     deps:
-      - "markdown-generator:generate"
-      - "~:generateToolsPage"
-  copySpec:
+      - "sdk:build"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(siteData)"
+    outputs:
+      - "generated/**/*"
+    toolchain: "system"
+    options:
+      cache: false
+  verify-data:
     command:
       - node
-      - scripts/copy-spec.js
+      - scripts/verify-site-data.mjs
+    deps:
+      - "~:build-data"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(siteData)"
+      - "generated/**/*.json"
     toolchain: "system"
-  test:
+    options:
+      cache: false
+      runInCI: true
+  test-data:
     command:
       - node
       - --test
-      - "config/platform-alignment.test.js"
-      - "config/spectrum-tables.test.js"
-    toolchain: "system"
+      - "test/data.test.mjs"
+      - "test/hub-search.test.mjs"
     inputs:
-      - "config/**/*"
-      - "/platforms/metrics/history.jsonl"
-      - "/platforms/metrics/history.schema.json"
-      - "/tools/platform-usage/lib/history.mjs"
-      - "/tools/platform-usage/lib/validate-history.mjs"
-      - "eleventy.config.js"
+      - "@globs(siteData)"
+    toolchain: "system"
+    options:
+      runInCI: true
   build:
     command:
       - pnpm
       - run
       - build
     deps:
-      - "~:copyContent"
-      - "~:copySpec"
+      - "~:build-data"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+      - "/sdk/wasm-visual/catalog.json"
+      - "/sdk/wasm-visual/variants/**/*.json"
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: true
+  verify-output:
+    command:
+      - node
+      - scripts/verify-site-output.mjs
+      - --dir
+      - ../../site
+    deps:
+      - "~:build"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: true
+  dev-app:
+    command:
+      - pnpm
+      - run
+      - dev:app
+    deps:
+      - "~:build-data"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+      - "/sdk/wasm-visual/catalog.json"
+      - "/sdk/wasm-visual/variants/**/*.json"
+    toolchain: "system"
+    options:
+      runInCI: false
+  preview:
+    command:
+      - node
+      - scripts/preview-site.mjs
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: false
+  drive:
+    command:
+      - node
+      - scripts/drive-site.mjs
+    deps:
+      - "~:build"
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: false
+  lint-app:
+    command:
+      - pnpm
+      - run
+      - lint:app
+    deps:
+      - "~:build-data"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+      - "generated/**/*.json"
+      - "/sdk/wasm-visual/pkg/web/**/*"
+    toolchain: "system"
+    options:
+      runInCI: true
+  test:
+    command:
+      - pnpm
+      - run
+      - test
+    deps:
+      - "~:build-data"
+      - "sdk-wasm-visual:build-package"
+    inputs:
+      - "@globs(app)"
+      - "@globs(siteData)"
+      - "generated/**/*.json"
+      - "/sdk/wasm-visual/pkg/node/**/*"
+      - "/sdk/wasm-visual/variants/**/*.json"
+    toolchain: "system"
+    options:
+      runInCI: true
   clean:
     command:
       - pnpm
@@ -69,3 +223,5 @@ tasks:
   export:
     deps:
       - "~:build"
+    options:
+      runInCI: false

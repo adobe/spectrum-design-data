@@ -235,7 +235,7 @@ export async function generateTokenMarkdown(outputDir) {
       );
     }
 
-    const table = `\n| Token | Type | Value | Resolved | Deprecated | Deprecated comment | Replaced by |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}\n`;
+    const table = `\n| Token | Type | Value | Resolved | Deprecated | Deprecated comment | Replaced by |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}`;
 
     const safeDesc = description.replace(/"/g, '\\"');
     const frontmatter = `---

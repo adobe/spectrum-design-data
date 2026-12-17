@@ -1,0 +1,116 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.stack {
+  display: grid;
+  gap: var(--swc-spacing-300);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+}
+
+.contextNote {
+  margin: 0;
+  padding: var(--swc-spacing-200) var(--swc-spacing-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+  color: var(--swc-neutral-content-color-default);
+  font-size: var(--swc-font-size-75);
+}
+
+.drawingBox {
+  display: grid;
+  gap: var(--swc-spacing-100);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+  overflow: hidden;
+}
+
+.frame {
+  display: grid;
+  place-items: center;
+  min-block-size: calc(var(--swc-spacing-1000) * 2);
+  padding: var(--swc-spacing-400) var(--swc-spacing-300);
+  overflow-x: auto;
+  transition: opacity var(--swc-animation-duration-100)
+    var(--swc-animation-ease-out);
+}
+
+.frame[data-updating] {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--swc-spacing-100) var(--swc-spacing-300);
+  padding: var(--swc-spacing-100) var(--swc-spacing-300);
+  background: var(--swc-background-layer-2-color);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--swc-spacing-100);
+  font-size: var(--swc-title-size-s);
+  font-weight: var(--swc-title-sans-serif-font-weight);
+}
+
+.partsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swc-spacing-75);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  min-block-size: var(--swc-component-height-75);
+  padding: var(--swc-spacing-50) var(--swc-spacing-200);
+  border: var(--swc-border-width-100) solid var(--swc-gray-300);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-base-color);
+  color: var(--swc-neutral-content-color-default);
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  cursor: pointer;
+}
+
+.partChip[aria-pressed="true"] {
+  border-color: var(--swc-accent-content-color-default);
+  background: var(--swc-gray-100);
+  color: var(--swc-accent-content-color-default);
+}
+
+.partChip:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.partNum {
+  font-family: var(--swc-font-family);
+  font-size: var(--swc-font-size-50);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.partDesc {
+  margin: var(--swc-spacing-100) 0 0;
+  min-block-size: 2lh;
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}

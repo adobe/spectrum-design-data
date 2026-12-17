@@ -2,7 +2,7 @@
 title: Color area
 description: "A color area allows users to visually select two properties of a color simultaneously. It's commonly used together with a color slider or color wheel."
 category: inputs
-documentationUrl: https://spectrum.adobe.com/page/color-area/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/color-area
 source_url: https://opensource.adobe.com/spectrum-design-data/components/color-area/
 tags:
   - component
@@ -14,7 +14,6 @@ A color area allows users to visually select two properties of a color simultane
 
 | Property | Type | Values | Default | Required | Description |
 | --- | --- | --- | --- | --- | --- |
-| background | string | - | - | No | This will vary depending on implementation. |
 | x-value | number | - | - | No | Number (from x-minValue to x-maxValue) |
 | x-minValue | number | - | 0 | No | - |
 | x-maxValue | number | - | 100 | No | - |
@@ -25,3 +24,7 @@ A color area allows users to visually select two properties of a color simultane
 | width | number | - | 192 | No | units: px |
 | height | number | - | 192 | No | units: px |
 | isDisabled | boolean | - | false | No | - |
+| color | string | - | #ff0000 | No | The color whose two channels the area adjusts (S2 value). The gradient is computed from it and the channels. Accepts a CSS color string: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), hsl(), hsla(), hsb(), hsba() or transparent (the forms the ramp engine parses). |
+| colorSpace | string | rgb, hsl, hsb | hsb | No | The color space of the two channels (S2 colorSpace). Defaults to hsb. |
+| xChannel | string | hue, saturation, lightness, brightness, red, green, blue | saturation | No | The color channel on the horizontal axis (S2 xChannel). Must differ from yChannel. |
+| yChannel | string | hue, saturation, lightness, brightness, red, green, blue | brightness | No | The color channel on the vertical axis (S2 yChannel). Must differ from xChannel. |

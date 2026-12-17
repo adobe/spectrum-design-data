@@ -8,7 +8,7 @@
   "description": "Standard Panels provide a flexible container for grouping related content and actions.",
   "meta": {
     "category": "containers",
-    "documentationUrl": "https://spectrum.adobe.com/page/standard-panel/"
+    "documentationUrl": "https://spectrum.adobe.com/web/design-only/components/standard-panel"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "Standard dialogs display important information that users need to acknowledge. They appear over the interface and block further interactions until an action is selected.",
   "meta": {
     "category": "feedback",
-    "documentationUrl": "https://spectrum.adobe.com/page/standard-dialog/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/standard-dialog"
   },
   "documentBlocks": [
     {

@@ -7,8 +7,7 @@
   "displayName": "Time field",
   "description": "A field for entering a time value.",
   "meta": {
-    "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/time-field/"
+    "category": "inputs"
   },
   "implementations": [
     {

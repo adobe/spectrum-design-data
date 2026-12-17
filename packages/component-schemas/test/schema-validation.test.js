@@ -90,7 +90,7 @@ test("all component files should validate against component.schema.json", async 
   );
 });
 
-test("all component files should have required metadata", async (t) => {
+test("all component files should have required identity metadata", async (t) => {
   const componentFiles = (await glob(`${componentsDir}/*.json`)).sort();
   const missing = [];
 
@@ -101,8 +101,6 @@ test("all component files should have required metadata", async (t) => {
     if (!data.displayName) missing.push(`${filePath}: missing displayName`);
     if (!data.meta?.category)
       missing.push(`${filePath}: missing meta.category`);
-    if (!data.meta?.documentationUrl)
-      missing.push(`${filePath}: missing meta.documentationUrl`);
   }
 
   t.is(missing.length, 0, `Missing required metadata:\n${missing.join("\n")}`);

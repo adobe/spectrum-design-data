@@ -8,7 +8,7 @@
   "description": "Select boxes allow users to choose options in a workflow.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/select-box/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/select-box"
   },
   "documentBlocks": [
     {

@@ -8,7 +8,7 @@
   "description": "A swatch group is a grouping of swatches that are related to each other.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/swatch-group/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/swatch-group"
   },
   "documentBlocks": [
     {

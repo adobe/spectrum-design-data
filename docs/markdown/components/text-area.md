@@ -2,7 +2,7 @@
 title: Text area
 description: "A text area lets a user input a longer amount of text than a standard text field. It can include all of the standard validation options supported by the text fi"
 category: inputs
-documentationUrl: https://spectrum.adobe.com/page/text-area/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/text-area
 source_url: https://opensource.adobe.com/spectrum-design-data/components/text-area/
 tags:
   - component
@@ -24,10 +24,13 @@ A text area lets a user input a longer amount of text than a standard text field
 | isRequired | boolean | - | false | No | - |
 | hasCharacterCount | boolean | - | false | No | - |
 | showValidIcon | boolean | - | false | No | - |
+| placeholder | string | - | - | No | - |
 | isError | boolean | - | false | No | - |
 | isDisabled | boolean | - | false | No | - |
 | hideDragIcon | boolean | - | false | No | - |
 | height | number | - | - | No | If undefined, height is dynamic and grows with input text. |
 | helpText | string | - | - | No | - |
 | errorMessage | string | - | - | No | - |
+| minLength | integer | - | - | No | Minimum number of characters the value must have. |
+| maxLength | integer | - | - | No | Maximum number of characters the value may have. |
 | inputType | string | text, url, phone, email, password | text | No | - |

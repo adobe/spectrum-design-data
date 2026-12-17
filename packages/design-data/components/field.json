@@ -7,8 +7,7 @@
   "displayName": "Field",
   "description": "Shared layout primitive underlying labeled form fields (text field, picker, etc.).",
   "meta": {
-    "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/field/"
+    "category": "inputs"
   },
   "anatomy": [
     {

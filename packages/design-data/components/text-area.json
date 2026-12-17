@@ -8,7 +8,7 @@
   "description": "A text area lets a user input a longer amount of text than a standard text field. It can include all of the standard validation options supported by the text field component.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/text-area/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/text-area"
   },
   "documentBlocks": [
     {

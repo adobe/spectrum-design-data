@@ -8,7 +8,7 @@
   "description": "An action group is a grouping of action buttons that are related to each other.",
   "meta": {
     "category": "actions",
-    "documentationUrl": "https://spectrum.adobe.com/page/action-group/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/action-group"
   },
   "documentBlocks": [
     {

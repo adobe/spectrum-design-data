@@ -8,7 +8,7 @@
   "description": "Calendars display days, weeks, and months, allowing users to select dates or ranges. One to three months are shown side by side (option visibleMonths). Also called RangeCalendar when selectionMode is range.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/calendar/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/calendar"
   },
   "documentBlocks": [
     {

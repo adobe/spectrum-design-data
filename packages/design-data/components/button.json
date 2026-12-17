@@ -8,7 +8,7 @@
   "description": "Buttons allow users to perform an action or to navigate to another page.",
   "meta": {
     "category": "actions",
-    "documentationUrl": "https://spectrum.adobe.com/page/button/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/button"
   },
   "documentBlocks": [
     {

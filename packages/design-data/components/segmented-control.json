@@ -8,7 +8,7 @@
   "description": "Segmented controls allow users to select one option from a set of mutually exclusive options.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/segmented-control/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/segmented-control"
   },
   "documentBlocks": [
     {

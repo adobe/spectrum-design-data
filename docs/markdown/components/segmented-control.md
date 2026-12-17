@@ -2,7 +2,7 @@
 title: Segmented Control
 description: "Segmented controls allow users to select one option from a set of mutually exclusive options."
 category: navigation
-documentationUrl: https://spectrum.adobe.com/page/segmented-control/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/segmented-control
 source_url: https://opensource.adobe.com/spectrum-design-data/components/segmented-control/
 tags:
   - component
@@ -21,3 +21,7 @@ Segmented controls allow users to select one option from a set of mutually exclu
 | selectedItem | string | - | - | No | The identifier of the currently selected item. |
 | keyboardActivation | string | manual, automatic | manual | No | - |
 | items | array | - | - | No | An array of segmented control items. |
+| size | string | s, m, l, xl | m | No | The size of the segmented control. |
+| isSelected | boolean | - | false | No | Whether the rendered item is the selected one. Drives the selection indicator and the item colors. Per-item in a data-driven component is items[].isSelected. |
+| isDisabled | boolean | - | false | No | Whether the rendered item is disabled. Per-item in a data-driven component is items[].isDisabled. |
+| isFocusVisible | boolean | - | false | No | Whether the item shows the keyboard focus ring. Per item it is items[].state set to keyboard-focus. |

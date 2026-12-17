@@ -8,7 +8,7 @@
   "description": "Alert dialogs display important information that users need to acknowledge. They appear over the interface and block further interactions until an action is selected.",
   "meta": {
     "category": "feedback",
-    "documentationUrl": "https://spectrum.adobe.com/page/alert-dialog/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/alert-dialog"
   },
   "documentBlocks": [
     {

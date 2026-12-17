@@ -8,7 +8,7 @@
   "description": "Avatar groups display a collection of avatars representing people or entities.",
   "meta": {
     "category": "actions",
-    "documentationUrl": "https://spectrum.adobe.com/page/avatar-group/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/avatar-group"
   },
   "documentBlocks": [
     {

@@ -1,0 +1,397 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Token dependency graph: index list beside an interactive left-to-right blueprint DAG. */
+
+.graphSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-border-width-100);
+  min-inline-size: 0;
+}
+
+.listPane {
+  min-inline-size: 0;
+}
+
+@container qb not (min-width: 64rem) {
+  .listPaneClosed {
+    display: none;
+  }
+}
+
+.graphCell {
+  min-inline-size: 0;
+}
+
+.body {
+  display: grid;
+  gap: var(--swc-spacing-300);
+  padding: var(--swc-spacing-400);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swc-spacing-200) var(--swc-spacing-300);
+}
+
+.headerTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--swc-spacing-75) var(--swc-spacing-200);
+}
+
+.title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  font-size: var(--swc-heading-size-xs);
+  font-weight: var(--swc-heading-sans-serif-font-weight);
+  line-height: var(--swc-heading-line-height);
+}
+
+.summary {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-200);
+}
+
+.zoomTag {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.emptyPrompt {
+  margin: 0;
+  padding: var(--swc-spacing-400);
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.viewport {
+  position: relative;
+  inline-size: 100%;
+  block-size: clamp(16rem, 42dvh, 24rem);
+  overflow: hidden;
+  border-radius: var(--swc-corner-radius-medium-default);
+  background: var(--swc-background-layer-1-color);
+  cursor: grab;
+  touch-action: none;
+}
+
+.viewport[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.viewport:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  user-select: none;
+}
+
+.colHeader {
+  font-family: var(--swc-font-family);
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-medium-font-weight);
+  fill: var(--swc-neutral-subdued-content-color-default);
+}
+
+.colRule {
+  fill: none;
+  stroke: var(--swc-gray-300);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--swc-gray-400);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.edgeAccent {
+  fill: none;
+  stroke: var(--swc-gray-600);
+  stroke-width: 1.5px;
+}
+
+.dotMuted {
+  fill: var(--swc-gray-400);
+  stroke: none;
+}
+
+.dotAccent {
+  fill: var(--swc-gray-600);
+  stroke: none;
+}
+
+.arrowMuted {
+  fill: var(--swc-gray-400);
+  stroke: none;
+}
+
+.arrowAccent {
+  fill: var(--swc-gray-600);
+  stroke: none;
+}
+
+.hatchStroke {
+  stroke: var(--swc-accent-content-color-default);
+  stroke-width: var(--swc-border-width-100);
+  opacity: 0.26;
+}
+
+.nodeBox {
+  fill: var(--swc-background-layer-2-color);
+  stroke: none;
+  filter: drop-shadow(
+      0 var(--swc-drop-shadow-y-100) var(--swc-spacing-50)
+        var(--swc-drop-shadow-color-100)
+    )
+    drop-shadow(
+      0 0 var(--swc-border-width-100)
+        var(--swc-drop-shadow-emphasized-key-color)
+    );
+  transition: filter var(--swc-animation-duration-100)
+    var(--swc-animation-ease-out);
+}
+
+.nodeBoxSelected {
+  fill: var(--swc-background-layer-2-color);
+  stroke: var(--swc-accent-content-color-default);
+  stroke-width: var(--swc-border-width-200);
+  filter: drop-shadow(
+    0 var(--swc-drop-shadow-y-200) var(--swc-spacing-75)
+      var(--swc-drop-shadow-color-100)
+  );
+}
+
+.nodeHatchOverlay {
+  stroke: none;
+  pointer-events: none;
+}
+
+.nodeBoxOverflow {
+  fill: var(--swc-background-layer-1-color);
+  stroke: var(--swc-gray-300);
+  stroke-width: var(--swc-border-width-100);
+  stroke-dasharray: var(--swc-spacing-75) var(--swc-spacing-75);
+}
+
+.nodeInteractive {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .nodeInteractive:hover .nodeBox {
+    filter: drop-shadow(
+        0 var(--swc-drop-shadow-y-200) var(--swc-spacing-75)
+          var(--swc-drop-shadow-color-200)
+      )
+      drop-shadow(
+        0 0 var(--swc-border-width-100)
+          var(--swc-drop-shadow-emphasized-key-color)
+      );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nodeBox {
+    transition: none;
+  }
+}
+
+.nodeInteractive:focus-visible {
+  outline: var(--swc-focus-indicator-thickness) solid
+    var(--swc-focus-indicator-color);
+  outline-offset: var(--swc-focus-ring-gap);
+}
+
+.nodeInteractive:focus-visible .nodeBox,
+.nodeInteractive:focus-visible .nodeBoxSelected {
+  stroke: var(--swc-focus-indicator-color);
+  stroke-width: var(--swc-border-width-200);
+}
+
+.nodeLabel {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  fill: var(--swc-neutral-content-color-default);
+  paint-order: stroke;
+  stroke: var(--swc-background-layer-2-color);
+  stroke-width: var(--swc-border-width-400);
+  stroke-linejoin: round;
+}
+
+.nodeLabelSelected {
+  font-weight: var(--swc-bold-font-weight);
+}
+
+.nodeLabelOverflow {
+  font-family: var(--swc-code-font-family-stack);
+  font-size: var(--swc-font-size-75);
+  fill: var(--swc-neutral-subdued-content-color-default);
+}
+
+.swatch {
+  stroke: var(--swc-gray-400);
+  stroke-width: var(--swc-border-width-100);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.disclosure {
+  display: block;
+}
+
+.listColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swc-spacing-300);
+  padding-block-start: var(--swc-spacing-200);
+}
+
+.listGroup {
+  display: grid;
+  align-content: start;
+  gap: var(--swc-spacing-100);
+  min-inline-size: 0;
+}
+
+.listHeading {
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  font-weight: var(--swc-bold-font-weight);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+.listItems {
+  display: grid;
+  gap: var(--swc-spacing-50);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--swc-font-size-75);
+}
+
+.listItemButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--swc-spacing-75);
+  min-block-size: var(--swc-component-height-75);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.listNone {
+  margin: 0;
+  font-size: var(--swc-font-size-75);
+  color: var(--swc-neutral-subdued-content-color-default);
+}
+
+@container qb (min-width: 40rem) {
+  .viewport {
+    block-size: clamp(22rem, 56dvh, 38rem);
+  }
+
+  .listColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container qb (min-width: 64rem) {
+  .graphSplit {
+    grid-template-columns: minmax(22rem, 26rem) minmax(0, 1fr);
+  }
+
+  .listColumns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .viewport {
+    border: var(--swc-border-width-100) solid CanvasText;
+    background: Canvas;
+  }
+
+  .viewport:focus-visible,
+  .nodeInteractive:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .nodeBox,
+  .nodeBoxOverflow {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: var(--swc-border-width-100);
+    filter: none;
+  }
+
+  .nodeBoxSelected {
+    fill: Canvas;
+    stroke: Highlight;
+    filter: none;
+  }
+
+  .hatchStroke {
+    stroke: Highlight;
+    opacity: 0.45;
+  }
+
+  .nodeInteractive:focus-visible .nodeBox,
+  .nodeInteractive:focus-visible .nodeBoxSelected {
+    stroke: Highlight;
+  }
+
+  .edge {
+    stroke: CanvasText;
+  }
+
+  .dotMuted,
+  .arrowMuted {
+    fill: CanvasText;
+  }
+
+  .edgeAccent {
+    stroke: Highlight;
+  }
+
+  .dotAccent,
+  .arrowAccent {
+    fill: Highlight;
+  }
+
+  .nodeLabel,
+  .nodeLabelOverflow,
+  .colHeader {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .swatch {
+    forced-color-adjust: none;
+    stroke: CanvasText;
+  }
+}

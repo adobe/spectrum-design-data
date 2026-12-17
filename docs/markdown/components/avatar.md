@@ -2,7 +2,7 @@
 title: Avatar
 description: "An avatar is a thumbnail representation of an entity, such as a user or an organization."
 category: navigation
-documentationUrl: https://spectrum.adobe.com/page/avatar/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/avatar
 source_url: https://opensource.adobe.com/spectrum-design-data/components/avatar/
 tags:
   - component
@@ -15,6 +15,7 @@ An avatar is a thumbnail representation of an entity, such as a user or an organ
 | Property | Type | Values | Default | Required | Description |
 | --- | --- | --- | --- | --- | --- |
 | size | number | 50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500 | 500 | No | - |
-| image | string | user image, gradient image, gradient, guest image, initials | user image | No | - |
+| image | string | user image, gradient image, initials, guest | user image | No | - |
+| src | string | - | - | No | - |
 | isDisabled | boolean | - | false | No | - |
 | showStroke | boolean | - | false | No | - |

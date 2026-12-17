@@ -2,7 +2,7 @@
 title: Checkbox group
 description: "A checkbox group is a grouping of checkboxes that are related to each other."
 category: inputs
-documentationUrl: https://spectrum.adobe.com/page/checkbox-group/
+documentationUrl: https://spectrum.adobe.com/web/rsp/components/checkbox-group
 source_url: https://opensource.adobe.com/spectrum-design-data/components/checkbox-group/
 tags:
   - component

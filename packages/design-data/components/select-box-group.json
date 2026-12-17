@@ -8,7 +8,7 @@
   "description": "A select box group is a set of select boxes from which the user chooses one or several options in a workflow.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/select-box-group/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/select-box"
   },
   "documentBlocks": [
     {

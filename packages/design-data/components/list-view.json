@@ -8,7 +8,7 @@
   "description": "List views display rows of data or options that users can browse, select, and interact with.",
   "meta": {
     "category": "navigation",
-    "documentationUrl": "https://spectrum.adobe.com/page/list-view/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/list-view"
   },
   "documentBlocks": [
     {

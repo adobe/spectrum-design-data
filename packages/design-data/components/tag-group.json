@@ -8,7 +8,7 @@
   "description": "A tag group is a collection of tags that represent a set of related items.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/tag-group/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/tag-group"
   },
   "documentBlocks": [
     {

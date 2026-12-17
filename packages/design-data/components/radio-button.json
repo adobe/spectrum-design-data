@@ -8,7 +8,7 @@
   "description": "Radio buttons allow users to select a single option from a list of mutually exclusive options.",
   "meta": {
     "category": "inputs",
-    "documentationUrl": "https://spectrum.adobe.com/page/radio-button/"
+    "documentationUrl": "https://spectrum.adobe.com/web/rsp/components/radio-button"
   },
   "documentBlocks": [
     {
