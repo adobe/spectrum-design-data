@@ -66,7 +66,7 @@ jobs:
       - run: moon run release-timeline:updateData
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
-      - run: moon run site:export
+      - run: moon run site:build
       - run: moon run visualizer:build
       - run: moon run s2-visualizer:build
       - run: moon run viewer:export

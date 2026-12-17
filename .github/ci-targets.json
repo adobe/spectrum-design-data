@@ -62,8 +62,10 @@
     "figma-spec-plugin:test",
     "sdk-wasm-visual:test",
     "sdk-wasm-behavior:test",
+    "site:build",
     "site:lint-app",
-    "site:test"
+    "site:test",
+    "site:verify-output"
   ],
   "excludedFromCI": [
     "sdk-wasm-visual:build",

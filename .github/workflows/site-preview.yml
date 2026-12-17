@@ -45,7 +45,6 @@ jobs:
       - run: moon setup
       - run: rm -rf site && mkdir -p site
       - run: moon run markdown-generator:generate
-      - run: moon run site:build
       - run: moon run site:verify-output
       - name: Upload preview artifact
         uses: actions/upload-artifact@v4

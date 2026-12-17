@@ -124,20 +124,22 @@ tasks:
     toolchain: "system"
     options:
       cache: false
-      runInCI: false
+      runInCI: true
   verify-output:
     command:
       - node
       - scripts/verify-site-output.mjs
       - --dir
       - ../../site
+    deps:
+      - "~:build"
     inputs:
       - "@globs(app)"
       - "@globs(siteData)"
     toolchain: "system"
     options:
       cache: false
-      runInCI: false
+      runInCI: true
   dev-app:
     command:
       - pnpm
