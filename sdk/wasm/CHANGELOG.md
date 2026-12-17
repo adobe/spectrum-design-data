@@ -1,5 +1,25 @@
 # @adobe/design-data-wasm
 
+## 0.51.1
+
+### Patch Changes
+
+- [#2636](https://github.com/adobe/spectrum-design-data/pull/2636) [`f1b4f5e`](https://github.com/adobe/spectrum-design-data/commit/f1b4f5ec17a232369a1b993f366a14902e5ce082) Thanks [@GarthDB](https://github.com/GarthDB)! - Check the tokens a manifest adds against the field catalog in the manifest diagnostics.
+
+  `diagnoseManifest`, `applyPlatformChecked`, `design-data validate-manifest` and `platform doctor`
+  now judge the name object of each `extensions/tokens` token against the catalog with the manifest's
+  own `extensions/fields` merged in. A wrong-typed value (text for an integer field) is `SPEC-137`,
+  with the message `validate` gives. A name key the catalog does not declare, such as a field a
+  caller's catalog lacks, is the new warning `MANIFEST-019` (`manifest-token-name-field-declared`).
+  `validate` on a dataset is unchanged for a valid manifest.
+
+- [#2638](https://github.com/adobe/spectrum-design-data/pull/2638) [`37f9fc0`](https://github.com/adobe/spectrum-design-data/commit/37f9fc08c9d4cd5c2a51bd42e501782ab1967573) Thanks [@GarthDB](https://github.com/GarthDB)! - `design-data validate --platform <id>` now reads the registry with the terms that platform's
+  manifest adds under `extensions/registry/`, as `validate-dataset --platform` does. Registry-backed
+  rules such as SPEC-118 no longer report a term a manifest adds as unknown.
+
+  `MANIFEST-015` now compares a manifest's terms against the foundation registry. A new term is not
+  reported as skipped, and a duplicate of a foundation term still is.
+
 ## 0.51.0
 
 ### Minor Changes
