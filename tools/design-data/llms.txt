@@ -17,6 +17,7 @@ Token writes and authoring sessions were removed in 3.0.0. Use the
 ## Documentation
 
 - [README](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data/README.md): usage and API overview
+- [Which surface to use](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data/README.md#which-surface-to-use)
 - [Repository index](https://github.com/adobe/spectrum-design-data/blob/main/docs/repo-index.md): how this package fits in the repository
 
 ## Optional

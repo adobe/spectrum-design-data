@@ -17,6 +17,7 @@ MCP server and Claude Code skill for the [Spectrum Design Data](../../packages/d
 - [Tools exposed](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-agent-mcp/README.md#tools-exposed)
 - [Skill](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-agent-mcp/README.md#skill)
 - [License](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-agent-mcp/README.md#license)
+- [Which surface to use](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-agent-mcp/README.md#which-surface-to-use)
 - [Repository index](https://github.com/adobe/spectrum-design-data/blob/main/docs/repo-index.md): how this package fits in the repository
 
 ## Optional
