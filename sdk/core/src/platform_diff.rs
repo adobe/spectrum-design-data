@@ -89,6 +89,11 @@ pub fn diff_platform(base: PlatformSide, head: PlatformSide) -> DatasetDiff {
         }
         true
     });
+    for c in &mut diff.changes {
+        if c.layer == Layer::Token && c.kind == "token" && c.change == Change::Added {
+            c.fields = added_fields(head.graph, c);
+        }
+    }
     let mut entries = Vec::new();
     for (side, s) in [(Side::Base, base), (Side::Head, head)] {
         if let Some(m) = s.manifest {
@@ -105,6 +110,24 @@ pub fn diff_platform(base: PlatformSide, head: PlatformSide) -> DatasetDiff {
         c.provenance = prov;
     }
     diff
+}
+
+/// One row per leaf field an added token sets (before absent, after the value), the same
+/// shape an override's rows have. Bookkeeping markers and the uuid are not fields.
+fn added_fields(graph: &TokenGraph, c: &RecordChange) -> Vec<crate::diff::PropertyChange> {
+    let Some(t) = graph.tokens.values().find(|t| match &t.uuid {
+        Some(u) => *u == c.id,
+        None => display_name(t) == c.id,
+    }) else {
+        return Vec::new();
+    };
+    let mut rows = crate::diff::diff_properties(&Value::Object(Default::default()), &t.raw);
+    rows.retain(|f| {
+        f.path != "uuid"
+            && !f.path.starts_with("overriddenBy")
+            && !f.path.starts_with("overriddenFrom")
+    });
+    rows
 }
 
 /// Field group a changed token field belongs to.
@@ -578,6 +601,33 @@ mod tests {
         let c = find(&d, "u-new");
         assert_eq!(c.change, Change::Added);
         assert_eq!(entries(c), vec![(Side::Head, "/extensions/tokens/0")]);
+    }
+
+    #[test]
+    fn added_token_has_a_row_per_field_it_sets() {
+        let t = json!({"name": {"property": "color", "component": "toast"}, "value": "#000", "description": "d", "uuid": "u-new"});
+        let d = run(None, &man(json!({"extensions": {"tokens": [t]}})));
+        let c = find(&d, "u-new");
+        let rows: Vec<_> = c
+            .fields
+            .iter()
+            .map(|f| {
+                (
+                    f.path.as_str(),
+                    f.original_value.is_none(),
+                    f.new_value.clone(),
+                )
+            })
+            .collect();
+        assert!(
+            rows.contains(&("value", true, Some(json!("#000")))),
+            "{rows:?}"
+        );
+        assert!(
+            rows.contains(&("description", true, Some(json!("d")))),
+            "{rows:?}"
+        );
+        assert!(c.fields.iter().all(|f| f.path != "uuid"));
     }
 
     #[test]

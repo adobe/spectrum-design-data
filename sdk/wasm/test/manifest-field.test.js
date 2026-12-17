@@ -76,8 +76,10 @@ test("renderingBehavior: transparent passes diagnose, applyPlatformChecked and s
     c.name,
     "background-color[component=button,renderingBehavior=transparent]",
   );
-  // The field value lives in the name; an added token has no per-field rows.
-  t.deepEqual(c.fields, []);
+  // An added token has one row per field it sets, the name keys included.
+  const row = c.fields.find((f) => f.path === "name.renderingBehavior");
+  t.is(row.new_value, "transparent");
+  t.is(row.original_value, undefined);
 });
 
 test("an integer-valued manifest field is accepted and shown as digits", (t) => {

@@ -65,6 +65,40 @@ test("an override is a change attributed to its manifest entry", (t) => {
   );
 });
 
+test("an added token has one row per field it sets, before absent", (t) => {
+  const r = diffOf(
+    manifest({
+      extensions: {
+        tokens: [
+          {
+            name: { property: "color", component: "toast" },
+            value: "#000",
+            description: "toast text",
+            uuid: "u-new",
+          },
+        ],
+      },
+    }),
+  );
+  t.is(r.error, undefined);
+  const c = r.diff.changes.find((x) => x.id === "u-new");
+  t.is(c.change, "added");
+  const row = (p) => c.fields.find((f) => f.path === p);
+  t.is(row("value").new_value, "#000");
+  t.is(row("value").original_value, undefined);
+  t.is(row("description").new_value, "toast text");
+  t.is(row("uuid"), undefined);
+});
+
+test("an override still has before and after rows", (t) => {
+  const r = diffOf(
+    manifest({ overrides: [{ target: "u-btn-bg", value: "#bbb" }] }),
+  );
+  const f = r.diff.changes[0].fields.find((x) => x.path === "value");
+  t.is(f.original_value, "#aaa");
+  t.is(f.new_value, "#bbb");
+});
+
 test("an exclude removes the token and names the exclude entry", (t) => {
   const r = diffOf(manifest({ exclude: ["property=color"] }));
   t.is(r.error, undefined);

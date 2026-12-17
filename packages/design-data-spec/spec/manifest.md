@@ -39,6 +39,8 @@ When a sentence says "platform" without a layer or an id, read it as meaning 1.
 
 No name in this table acts on a product context document.
 
+A platform diff reports a token the manifest adds as one `added` row whose `fields` list one row per leaf field the token sets (`value`, `$ref`, `name.<key>` and the rest, never `uuid`), each with no original value and the new value as `new_value`, the shape an override's rows have. A removed token keeps an empty `fields` list.
+
 Published names stay. If a name is renamed later, the old name remains as a deprecated alias for two minor releases.
 
 ## Capability matrix
