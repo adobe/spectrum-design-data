@@ -77,6 +77,8 @@ export interface StyleTypePage {
 
 /** The Styles card that opens the color roles list instead of a style editor. */
 export const COLOR_ROLES_TYPE_ID = "color-roles";
+/** The card that opens Styles made of parts, such as Role background. */
+export const COMPOSED_STYLES_TYPE_ID = "composed-styles";
 
 export const STYLE_TYPE_PAGES: readonly StyleTypePage[] = [
   {
@@ -84,6 +86,12 @@ export const STYLE_TYPE_PAGES: readonly StyleTypePage[] = [
     label: "Color roles",
     description:
       "Named roles, such as accent or negative, and the color scale each one uses.",
+  },
+  {
+    id: COMPOSED_STYLES_TYPE_ID,
+    label: "Styles",
+    description:
+      "Combinations of parts, such as a background and its text, linked to existing tokens.",
   },
   {
     id: "backgrounds",

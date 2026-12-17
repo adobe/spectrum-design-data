@@ -81,12 +81,14 @@ flowchart LR
 - **Layer.** One piece of a component: a structure use, an element (text,
   icon, visual) or a layout that groups other layers.
 - **Slot.** A named place in a structure for one kind of content.
-- **Role.** The appearance job of an element (container surface, label text,
-  UI icon). Rules find what to style through roles.
-- **Style.** A reusable appearance: accent background, disabled, neutral border.
+- **Item.** A single-part appearance that generates tokens: a Text or Icon
+  element, or a Background, Border, Shadow or Color attribute.
+- **Style.** A reusable combination of parts ("Field", "Role background").
+  Each part links, per option, to existing tokens; a Style makes no tokens of
+  its own.
 - **Meaning.** A shared idea a component turns on: selectable, emphasized,
   quiet, disabled, invalid. Meanings use Registry terms, never local labels.
-- **Rule.** "When these meanings or states match, this role gets this style."
+- **Rule.** "When these meanings or states match, this layer gets this style."
   Appearance only.
 - **Named condition.** A reusable "when": *icon only* = icon shown AND label
   hidden.
@@ -105,7 +107,7 @@ flowchart LR
 | D4 | When two edits change the same thing: **most specific wins; explicit priority breaks ties**, matching the design-data spec. |
 | D5 | A component opts out of or adjusts a system rule only **visibly, with a reason**. |
 | D6 | A component handles each structure option by **include (optionally a subset), fix, or follow a component property**. Open to additions. |
-| D7 | Structures **declare roles**; they never hold styles. |
+| D7 | Structures declare layout only; they never hold styles or a functional purpose. **Components pick Styles or items**; each part styles the component's layers of the same kind (background, border and shadow style the container; text styles text layers; icon styles icon layers). |
 | D8 | Components **declare meanings**; declaring one attaches the matching rules. |
 | D9 | Rule adjustment has three steps (section 7). |
 | D10 | The editor is **one persistent workspace, not a wizard**. |
@@ -165,9 +167,10 @@ several; rule priority maps to `priority`.
 ## 6. Slots
 
 The structure owns where a slot is and how big it is. The component (or the
-structure's own conditions) decides what fills it. The role decides how it
-looks. Three questions stay separate: shown or hidden (structure and
-component), what fills it (slot fill), how it looks (role, styled by rules).
+structure's own conditions) decides what fills it. The component's Style
+decides how it looks. Three questions stay separate: shown or hidden
+(structure and component), what fills it (slot fill), how it looks (the
+layer's kind, styled by the component's Style and rules).
 Exposing a slot creates a component property. Align slot typing with RFC
 [#1801](https://github.com/adobe/spectrum-design-data/issues/1801).
 
@@ -175,7 +178,7 @@ Exposing a slot creates a component property. Align slot typing with RFC
 
 1. **Leave the meaning off.** The rule never applies.
 2. **Adjust it here.** Pick another rule option, swap the style for this
-   role, or turn it off. A reason is required; it can be reset.
+   layer, or turn it off. A reason is required; it can be reset.
 3. **Change it for everyone.** Edit the rule, with an Impact preview.
 
 ## 8. The editor
@@ -228,8 +231,8 @@ From general Spectrum 2 knowledge; not yet checked against the data.
 | Component editor (`features/components/visualModel.ts`) | Action button only. Differences target one option or one boolean value. | Any component; layers; structure settings; exceptions; Not allowed. |
 | Structure options (`features/structures/variants.ts`) | Two options changing the same thing is a conflict. Booleans control visibility only. | Most specific wins, then priority; booleans drive any difference. |
 | Structure ↔ component options | No mapping. | Include, fix, follow. |
-| Slots and roles | Untyped elements; no roles. | Typed slots (RFC #1801); structures declare roles. |
-| Rules (`features/logic/model.ts`) | Work on tokens and styles. | Match meanings and states; style roles. |
+| Slots | Untyped elements. | Typed slots (RFC #1801). |
+| Rules (`features/logic/model.ts`) | Work on tokens and styles. | Match meanings and states; style layers by kind. |
 | Rule pages (`features/logic/rulePresentation.ts`) | Each rule type maps to one page: Rules (generators, conditions) or Formatting (rounding, naming). Saved data is one rule list. | New rule kinds (appearance, scale, named conditions) go on the Rules page; new output-shaping kinds go on Formatting. Add the page in `RULE_SECTIONS`, not in the views. |
 | Canvas | Edits happen on selected grid cells. | One editable sample; Grid for review. |
 

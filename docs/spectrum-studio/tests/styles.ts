@@ -18,6 +18,20 @@ import { styleNameParts } from "../src/features/styles/nameParts";
 import { measureOutputContrast } from "../src/features/color-system/outputContrast";
 import { switchStyleColor } from "../src/features/styles/variants";
 import { createLocalVariantProperty } from "../src/features/option-groups/model";
+import {
+  addComposedOptionGroup,
+  addComposedPart,
+  composedLinkChoices,
+  composedStyleIssues,
+  contrastMinimum,
+  createComposedStyle,
+  linkedContrast,
+  linkedToken,
+  removeComposedOptionGroup,
+  resolveStyleLinks,
+  setComposedLink,
+  type LinkableToken,
+} from "../src/features/styles/composed";
 
 const ids = new Map<string, string>();
 function registryId(value: string) {
@@ -440,6 +454,16 @@ const borderPreview = stylePreview(
 );
 assert.equal(borderPreview.appearance.background, "transparent");
 assert.equal(borderPreview.appearance.borderWidth, "2px");
+// Shipped border Styles author only a color; they must still preview.
+const colorOnlyBorder = generate({ ...recipe, kind: "border" });
+const colorOnlyPreview = stylePreview(
+  { ...recipe, kind: "border" },
+  colorOnlyBorder.result.rows,
+  "#ffffff",
+  "srgb",
+);
+assert.equal(colorOnlyPreview.preview.kind, "border-color");
+assert.equal(colorOnlyPreview.appearance.borderWidth, undefined);
 const textPreview = stylePreview(
   { ...recipe, kind: "text" },
   text.result.rows,
@@ -700,6 +724,159 @@ assert.equal(
   false,
   "Color Styles still require a color and reject a shadow.",
 );
+// Combined Styles: links only, no tokens of their own.
+{
+  const visibility: TaxonomyDocument["categories"][number] = {
+    id: registryId("category:visibility"),
+    key: "visibility",
+    name: "Visibility",
+    description: "",
+    valueType: "string",
+    cardinality: "one",
+    scopes: ["styles"],
+    required: false,
+    includeInProjections: true,
+  };
+  const subtleId = registryId("term:subtle");
+  const combinedTaxonomy: TaxonomyDocument = {
+    ...taxonomy,
+    categories: [...taxonomy.categories, visibility],
+    terms: [
+      ...taxonomy.terms,
+      {
+        id: subtleId,
+        categoryId: visibility.id,
+        value: "subtle",
+        description: "",
+      },
+    ],
+  };
+  let combined = addComposedOptionGroup(
+    addComposedPart(createComposedStyle("Role background"), "text"),
+    combinedTaxonomy,
+    visibility.id,
+    [subtleId],
+  );
+  assert.throws(() => addComposedPart(combined, "text"), /already has/);
+  assert.throws(
+    () => addComposedOptionGroup(combined, combinedTaxonomy, visibility.id, []),
+    /already has/,
+  );
+  const [background, text] = combined.parts;
+  const group = combined.options[0];
+  const subtle = group.options.find((entry) => entry.name !== "Default")!;
+  combined = setComposedLink(combined, background.id, "default", "strong");
+  combined = setComposedLink(combined, background.id, subtle.id, "soft");
+  combined = setComposedLink(combined, text.id, "default", "white");
+  const subtleSelection = { [group.id]: subtle.id };
+  assert.deepEqual(resolveStyleLinks(combined, subtleSelection), {
+    [background.id]: "soft",
+    [text.id]: "white",
+  });
+  assert.deepEqual(resolveStyleLinks(combined, {}), {
+    [background.id]: "strong",
+    [text.id]: "white",
+  });
+  assert.deepEqual(
+    composedStyleIssues(combined, () => true),
+    [],
+  );
+  assert.deepEqual(
+    composedStyleIssues(
+      setComposedLink(combined, text.id, "default", null),
+      () => true,
+    ),
+    ["Text: some options have no link."],
+  );
+
+  const withCombined = {
+    ...basic.document,
+    composedStyles: [combined],
+  };
+  assert(isStylesDocument(withCombined));
+  assert(isStylesDocument(basic.document), "composedStyles stays optional.");
+  const rebuilt = buildStyleArtifacts(
+    withCombined,
+    taxonomy,
+    [],
+    [],
+    [context],
+  );
+  assert.deepEqual(
+    JSON.stringify(rebuilt),
+    JSON.stringify(basic.result),
+    "Combined Styles make no tokens or publications.",
+  );
+  const broken = (change: (style: typeof combined) => unknown) => {
+    const style = structuredClone(combined);
+    change(style);
+    return isStylesDocument({ ...basic.document, composedStyles: [style] });
+  };
+  assert.equal(
+    broken((style) => style.parts.push({ ...style.parts[1], id: "copy" })),
+    false,
+    "A kind appears once.",
+  );
+  assert.equal(
+    broken((style) => style.parts.splice(0)),
+    false,
+  );
+  assert.equal(
+    broken((style) => (style.parts[0].links["missing-entry"] = "strong")),
+    false,
+    "Link keys name option entries.",
+  );
+
+  const removed = removeComposedOptionGroup(combined, group.id);
+  assert.deepEqual(removed.options, []);
+  assert.deepEqual(removed.parts[0].links, { default: "strong" });
+
+  const publication = basic.document.publications[0];
+  const [modeKey, row] = Object.entries(publication.rows)[0];
+  const tokens: LinkableToken[] = [
+    {
+      id: row,
+      name: "accent-background-color",
+      displayValue: "#123456",
+      ownerId: recipe.id,
+      kind: "semantic",
+    },
+    {
+      id: "white",
+      name: "white",
+      displayValue: "#ffffff",
+      ownerId: "foundation",
+      kind: "primitive",
+    },
+  ];
+  const backgroundChoices = composedLinkChoices(
+    tokens,
+    basic.document,
+    modeKey,
+    "background",
+  );
+  assert.deepEqual(
+    backgroundChoices.map(({ id, allowed }) => [id, allowed]),
+    [
+      [publication.id, true],
+      ["white", true],
+    ],
+    "Item tokens are offered by publication.",
+  );
+  assert.equal(
+    composedLinkChoices(tokens, basic.document, modeKey, "text")[0].allowed,
+    false,
+    "A text part cannot link to a background item.",
+  );
+  assert.equal(
+    linkedToken(publication.id, tokens, basic.document.publications, modeKey)
+      ?.name,
+    "accent-background-color",
+  );
+  assert.equal(contrastMinimum("text"), 4.5);
+  assert.equal(contrastMinimum("background"), undefined);
+  assert(linkedContrast("#ffffff", "#000000")! > 20);
+}
 console.log(
   "Styles recipes, Registry naming, shared rule outputs, strict steps, stable publications, property counts, shadow Elevation references and upstream propagation passed.",
 );

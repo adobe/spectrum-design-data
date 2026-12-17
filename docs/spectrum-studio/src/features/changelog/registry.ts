@@ -399,7 +399,13 @@ export function compareAuthoring(
         );
       const styleMembers =
         definition.category === "styles" &&
-        ["options", "applications", "colorRoles"].includes(names.at(-1) ?? "");
+        [
+          "options",
+          "applications",
+          "colorRoles",
+          "composedStyles",
+          "parts",
+        ].includes(names.at(-1) ?? "");
       if (
         (definition.category === "rules" ||
           (definition.category === "color" &&

@@ -24,6 +24,7 @@ import { registerStyleName, releaseStyleName } from "./vocabulary";
 import {
   EMPTY_STYLES,
   isStylesDocument,
+  type ComposedStyle,
   type StyleAppearance,
   type StyleColorRole,
   type StyleKind,
@@ -732,6 +733,58 @@ export const restoreStyleAtom = atom(
       },
       get(taxonomyDocumentAtom),
     );
+  },
+);
+
+/** Adds a combined Style or replaces one with the same id, in place. */
+export const saveComposedStyleAtom = atom(
+  null,
+  (get, set, style: ComposedStyle, index?: number) => {
+    const document = get(stylesDocumentAtom);
+    const list = [...(document.composedStyles ?? [])];
+    const existing = list.findIndex((item) => item.id === style.id);
+    list.splice(
+      existing >= 0 ? existing : (index ?? list.length),
+      existing >= 0 ? 1 : 0,
+      style,
+    );
+    writeStylesDocument(
+      get,
+      set,
+      { ...document, composedStyles: list },
+      get(taxonomyDocumentAtom),
+    );
+  },
+);
+export const removeComposedStyleAtom = atom(
+  null,
+  (get, set, id: string): { style: ComposedStyle; index: number } => {
+    const document = get(stylesDocumentAtom);
+    const list = document.composedStyles ?? [];
+    const index = list.findIndex((item) => item.id === id);
+    if (index < 0) throw new Error("This Style is no longer available.");
+    const { composedStyles: _previous, ...rest } = document;
+    const remaining = list.filter((item) => item.id !== id);
+    // Leaving the field out keeps an emptied list identical to data without one.
+    writeStylesDocument(
+      get,
+      set,
+      remaining.length ? { ...rest, composedStyles: remaining } : rest,
+      get(taxonomyDocumentAtom),
+    );
+    return { style: list[index], index };
+  },
+);
+export const restoreComposedStyleAtom = atom(
+  null,
+  (get, set, removed: { style: ComposedStyle; index: number }) => {
+    if (
+      get(stylesDocumentAtom).composedStyles?.some(
+        (item) => item.id === removed.style.id,
+      )
+    )
+      throw new Error("This Style already exists.");
+    set(saveComposedStyleAtom, removed.style, removed.index);
   },
 );
 

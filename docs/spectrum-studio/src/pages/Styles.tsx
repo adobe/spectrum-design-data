@@ -26,6 +26,7 @@ import { elementsSurfaceStyleAtom } from "../state/view/elementsSurface";
 import { selectedStyleTypeAtom } from "../state/view/authoringPages";
 import {
   COLOR_ROLES_TYPE_ID,
+  COMPOSED_STYLES_TYPE_ID,
   defaultStyleRows,
   STYLE_TYPE_PAGES,
   stylesInType,
@@ -42,6 +43,7 @@ import {
 import { buildScaleData } from "../features/color-system/scaleGeneration";
 import { termLabel } from "../features/taxonomy/termPresentation";
 import { ColorRolesView } from "../panels/styles/ColorRoles";
+import { ComposedStyleEditor } from "../views/styles/ComposedStyleEditor";
 import Design from "./Design";
 import "./AuthoringPages.css";
 
@@ -124,7 +126,7 @@ export default function Styles() {
   );
   const back = current && (
     <AuthoringBreadcrumbs
-      root="Styles"
+      root="Appearance"
       current={current.label}
       onBack={() => {
         setReturnFocus(current.id);
@@ -137,6 +139,16 @@ export default function Styles() {
       <div className="authoringPage">
         <div className="authoringDetailBar">{back}</div>
         <ColorRolesView
+          title={current.label}
+          description={current.description}
+        />
+      </div>
+    );
+  if (current?.id === COMPOSED_STYLES_TYPE_ID)
+    return (
+      <div className="authoringPage">
+        <div className="authoringDetailBar">{back}</div>
+        <ComposedStyleEditor
           title={current.label}
           description={current.description}
         />
@@ -166,16 +178,18 @@ export default function Styles() {
   return (
     <div className={`authoringPage authoringLanding ${PAGE_BODY_CLASS}`}>
       <PageHeader
-        title="Styles"
-        description={<EditablePageDescription page="styles" title="Styles" />}
+        title="Appearance"
+        description={
+          <EditablePageDescription page="styles" title="Appearance" />
+        }
       />
       <AuthoringCardView
-        label="Style types"
+        label="Appearance types"
         cards={cards}
         focusId={returnFocus}
         onFocused={clearFocus}
         onOpen={(id) => {
-          if (id !== COLOR_ROLES_TYPE_ID)
+          if (id !== COLOR_ROLES_TYPE_ID && id !== COMPOSED_STYLES_TYPE_ID)
             selectStyle(stylesInType(document.recipes, id)[0]?.id ?? null);
           select(id);
         }}

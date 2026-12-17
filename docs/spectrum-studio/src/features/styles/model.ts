@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { taxonomyIdPattern, type Classification } from "../taxonomy/model";
 import type { TaxonomyNameReference } from "../taxonomy/naming";
-import type { OptionProperty } from "../option-groups/model";
+import type { OptionProperty, VariantProperty } from "../option-groups/model";
 
 export const STYLE_KINDS = [
   "text",
@@ -90,12 +90,32 @@ export interface StyleColorRole {
   roleTermId: string;
   scaleId: string;
 }
+/**
+ * One part of a combined Style. It links to tokens other items or foundations
+ * already generate; it never makes a token of its own. Link keys are `default`,
+ * one option entry id, or several entry ids sorted and joined with `|`.
+ */
+export interface StylePart {
+  id: string;
+  kind: StyleKind;
+  links: { [key: string]: string };
+}
+/** A named combination of linked parts, such as Role background. */
+export interface ComposedStyle {
+  id: string;
+  label: string;
+  description?: string;
+  options: VariantProperty[];
+  parts: StylePart[];
+}
 export interface StylesDocument {
   schemaVersion: 1;
   recipes: StyleRecipe[];
   publications: StylePublication[];
   examples: { [recipeId: string]: { icon: string | null } };
   colorRoles: StyleColorRole[];
+  /** Combined Styles; absent in data saved before they existed. */
+  composedStyles?: ComposedStyle[];
 }
 export const EMPTY_STYLES: StylesDocument = {
   schemaVersion: 1,
@@ -339,6 +359,71 @@ export function isStylesDocument(value: unknown): value is StylesDocument {
         return false;
       roleTermIds.add(entry.roleTermId);
       return true;
-    })
+    }) &&
+    (value.composedStyles === undefined ||
+      (Array.isArray(value.composedStyles) &&
+        value.composedStyles.every((style) => {
+          if (
+            !record(style) ||
+            !claim(style.id) ||
+            typeof style.label !== "string" ||
+            !style.label.trim() ||
+            (style.description !== undefined &&
+              typeof style.description !== "string") ||
+            !Array.isArray(style.options) ||
+            !Array.isArray(style.parts) ||
+            !style.parts.length
+          )
+            return false;
+          const entryIds = new Set<string>();
+          const optionsValid = style.options.every(
+            (option) =>
+              record(option) &&
+              claim(option.id) &&
+              option.kind === "variant" &&
+              typeof option.name === "string" &&
+              !!option.name.trim() &&
+              classification(option.classification) &&
+              Array.isArray(option.options) &&
+              option.options.length > 0 &&
+              option.options.some(
+                (entry) => record(entry) && entry.id === option.defaultOptionId,
+              ) &&
+              option.options.every((entry) => {
+                if (
+                  !record(entry) ||
+                  !claim(entry.id) ||
+                  typeof entry.name !== "string" ||
+                  !entry.name.trim() ||
+                  !classification(entry.classification)
+                )
+                  return false;
+                entryIds.add(entry.id as string);
+                return true;
+              }),
+          );
+          const kinds = new Set<string>();
+          return (
+            optionsValid &&
+            style.parts.every((part) => {
+              if (
+                !record(part) ||
+                !claim(part.id) ||
+                !STYLE_KINDS.some((kind) => kind === part.kind) ||
+                kinds.has(part.kind as string) ||
+                !record(part.links)
+              )
+                return false;
+              kinds.add(part.kind as string);
+              return Object.entries(part.links).every(
+                ([key, target]) =>
+                  typeof target === "string" &&
+                  !!target &&
+                  (key === "default" ||
+                    key.split("|").every((id) => entryIds.has(id))),
+              );
+            })
+          );
+        })))
   );
 }

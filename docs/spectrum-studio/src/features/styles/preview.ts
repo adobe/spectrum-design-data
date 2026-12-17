@@ -92,16 +92,9 @@ export function stylePreview(
       appearance.lineHeight = value("lineHeight");
   }
   if (recipe.kind === "border") {
+    // Width is optional: a color-only border keeps the preview's display width.
     const width = rows.find((row) => row.property === "borderWidth");
-    if (!width)
-      return {
-        preview: {
-          kind: "unavailable",
-          message: "The border width is unavailable.",
-        },
-        appearance: {},
-      };
-    appearance.borderWidth = `${width.value}${width.unit}`;
+    if (width) appearance.borderWidth = `${width.value}${width.unit}`;
     appearance.background = "transparent";
   }
   if (

@@ -72,7 +72,7 @@ const navItems: readonly (NavSidebarItem | NavSidebarSection)[] = [
       },
       {
         id: "styles",
-        label: "Styles",
+        label: "Appearance",
         Icon: getCategoryIcon("styles"),
         status: "WIP",
         statusVariant: "informative",
