@@ -7,19 +7,24 @@ import {
   componentTokenCatalog,
   type ComponentToken,
 } from "../components/references";
+import { exportComponentRecipe } from "../components/recipeExport";
 import { canonicalJson } from "../design-data/canonicalJson";
-import type { EditSessionSnapshot } from "../edit-session/state";
+import {
+  createNumericValidationStore,
+  type EditSessionSnapshot,
+} from "../edit-session/state";
+import { componentEditorRequest } from "../edit-session/editorPreviewWork";
 import type { Ratio } from "./model";
 import { ratio } from "./summaries";
 
 export interface ComponentImpactRow {
   id: string;
   name: string;
-  /** Assignments in this component whose effective value changed, out of all of its assignments. */
+  /** Values in this component whose effective value changed, out of all of its values. */
   affected: Ratio;
 }
 export interface ComponentImpactSummary {
-  /** Assignments whose effective value changed, out of all assignments in all components. */
+  /** Values whose effective value changed, out of all values in all components. */
   affected: Ratio;
   components: ComponentImpactRow[];
 }
@@ -49,27 +54,79 @@ interface Entry {
   name: string;
   value: string;
 }
+/** Exported values for one editor-built component, keyed by part, property and condition. */
+export type EditorValues = ReadonlyMap<string, string>;
+
 function entries(
   document: ComponentsDocument | undefined,
   tokens: ReadonlyMap<string, ComponentToken>,
+  editorValues: ReadonlyMap<string, EditorValues> = new Map(),
 ) {
   const result = new Map<string, Entry>();
   for (const component of document?.components ?? []) {
+    const name = component.declaration.displayName;
     for (const row of component.assignments) {
       result.set(`${component.id}/${row.id}`, {
         component: component.id,
-        name: component.declaration.displayName,
+        name,
         value: effectiveValue(row, tokens),
       });
     }
+    for (const [key, value] of editorValues.get(component.id) ?? [])
+      result.set(`${component.id}/editor/${key}`, {
+        component: component.id,
+        name,
+        value,
+      });
   }
   return result;
 }
 
 /**
- * Component impact counts assignments, not components. Every assignment counts once, so twenty references to one
- * token in one component weigh twenty. The denominator is every assignment in every component, in either the
- * shipped or the working data (additions and removals use the union). An assignment is affected when it exists on
+ * The values each editor-built component exports: every recipe property
+ * entry and every Style token link, so Structure, Style and token edits
+ * reach Impact through the same export the output uses.
+ */
+export function componentEditorValues(
+  snapshot: EditSessionSnapshot,
+): Map<string, EditorValues> {
+  const result = new Map<string, EditorValues>();
+  const built = (snapshot.components?.components ?? []).filter(
+    (component) => component.editor,
+  );
+  if (!built.length) return result;
+  const store = createNumericValidationStore(snapshot);
+  for (const component of built) {
+    const editor = component.editor!;
+    const exported = exportComponentRecipe(
+      component,
+      editor,
+      undefined,
+      componentEditorRequest(store, editor),
+    );
+    const values = new Map<string, string>();
+    const parts = (exported.recipe.parts ?? {}) as Record<
+      string,
+      { props?: Record<string, unknown> }
+    >;
+    for (const [part, record] of Object.entries(parts))
+      for (const [prop, value] of Object.entries(record?.props ?? {}))
+        values.set(`recipe/${part}/${prop}`, canonicalJson(value));
+    for (const row of exported.styleRows)
+      values.set(
+        `style/${row.part}/${row.prop}/${canonicalJson(row.when ?? null)}`,
+        row.tokenId,
+      );
+    result.set(component.id, values);
+  }
+  return result;
+}
+
+/**
+ * Component impact counts values, not components. Every assignment counts once, so twenty references to one
+ * token in one component weigh twenty. A component built in the editor also counts each exported recipe
+ * property entry and each Style token link. The denominator is every value in every component, in either the
+ * shipped or the working data (additions and removals use the union). A value is affected when it exists on
  * only one side or its effective value differs. Literal values are included in the denominator.
  */
 export function summarizeComponentImpact(
@@ -77,9 +134,11 @@ export function summarizeComponentImpact(
   working: ComponentsDocument | undefined,
   shippedTokens: ReadonlyMap<string, ComponentToken>,
   workingTokens: ReadonlyMap<string, ComponentToken>,
+  shippedEditors?: ReadonlyMap<string, EditorValues>,
+  workingEditors?: ReadonlyMap<string, EditorValues>,
 ): ComponentImpactSummary {
-  const before = entries(shipped, shippedTokens),
-    after = entries(working, workingTokens);
+  const before = entries(shipped, shippedTokens, shippedEditors),
+    after = entries(working, workingTokens, workingEditors);
   const rows = new Map<
     string,
     { name: string; affected: number; total: number }
@@ -139,6 +198,8 @@ export function componentImpactForSnapshots(
         working.components,
         catalog(shipped, shipped.components),
         catalog(working, working.components),
+        componentEditorValues(shipped),
+        componentEditorValues(working),
       ),
     };
   } catch (failure) {

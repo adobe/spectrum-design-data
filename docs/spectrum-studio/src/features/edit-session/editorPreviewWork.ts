@@ -64,7 +64,7 @@ import {
 import type { StructureLookup } from "../components/structureParts";
 import { EMPTY_STRUCTURE_PREVIEW } from "../structures/variants";
 import { structureCatalog } from "../components/settings";
-import type { Selection } from "../components/editorModel";
+import type { ComponentEditorData, Selection } from "../components/editorModel";
 import type { JsonObject } from "../components/model";
 import { resolveCompositionResult } from "../structures/composition";
 import { stylesDocumentAtom } from "../styles/state";
@@ -122,36 +122,13 @@ export function computeEditorPreview(
     if (!input.componentEditor)
       throw new Error("The component preview needs an editor view.");
     const data = componentEditorData(component, extras.componentRecipe);
-    const stylesDocument = data.editor.styles?.length
-      ? store.get(stylesDocumentAtom)
-      : undefined;
-    const structureList = store.get(structuresDocumentAtom).structures;
-    const hasStructure = data.editor.layers.some(
-      function visit(layer): boolean {
-        return (
-          layer.kind === "structureReference" ||
-          (layer.kind === "layout" && layer.children.some(visit))
-        );
-      },
-    );
-    const structures = hasStructure
-      ? structureResolver(store, structureList)
-      : undefined;
     const result = componentEditorSamples(
       component,
       data.editor,
       extras.componentRecipe,
       {
         ...input.componentEditor,
-        catalog: structureCatalog(structureList),
-        ...(structures && { structures }),
-        ...(stylesDocument && {
-          styles: styleLinkContext(
-            stylesDocument,
-            store.get(componentTokensAtom),
-            store.get(browserModeContextAtom).key,
-          ),
-        }),
+        ...componentEditorRequest(store, data.editor),
       },
     );
     return {
@@ -303,6 +280,38 @@ export function computeEditorPreview(
 export type EditorPreviewOutput = ReturnType<typeof computeEditorPreview>;
 
 /** Resolves a component's Structure layers through the Structures resolver. */
+/**
+ * The Structures, Styles and catalog a component editor draws and exports
+ * with, read from one snapshot store. The preview and Impact share it.
+ */
+export function componentEditorRequest(
+  store: ReturnType<typeof createNumericValidationStore>,
+  editor: ComponentEditorData,
+) {
+  const structureList = store.get(structuresDocumentAtom).structures;
+  const hasStructure = editor.layers.some(function visit(layer): boolean {
+    return (
+      layer.kind === "structureReference" ||
+      (layer.kind === "layout" && layer.children.some(visit))
+    );
+  });
+  return {
+    catalog: structureCatalog(structureList),
+    ...(hasStructure
+      ? { structures: structureResolver(store, structureList) }
+      : {}),
+    ...(editor.styles?.length
+      ? {
+          styles: styleLinkContext(
+            store.get(stylesDocumentAtom),
+            store.get(componentTokensAtom),
+            store.get(browserModeContextAtom).key,
+          ),
+        }
+      : {}),
+  };
+}
+
 function structureResolver(
   store: ReturnType<typeof createNumericValidationStore>,
   catalog: ExtractAtomValue<typeof structuresDocumentAtom>["structures"],
