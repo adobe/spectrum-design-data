@@ -6,8 +6,16 @@ import {
   type StaticExplainerId,
 } from "../content/explainers";
 import { useOverlays } from "../overlays/OverlayContext";
+import site from "../site.module.css";
 import { ExternalLink } from "./ExternalLink";
 import s from "./InfoTip.module.css";
+
+function isPopoverRegistered(): boolean {
+  return (
+    typeof customElements !== "undefined" &&
+    Boolean(customElements.get("swc-popover"))
+  );
+}
 
 type InfoTipProps = {
   // The visible label it explains, for "About <label>" on the button.
@@ -69,7 +77,7 @@ export function InfoTip({
   const [isOpen, setIsOpen] = useState(false);
   const [popoverState, setPopoverState] = useState<
     "idle" | "loading" | "ready" | "error"
-  >("idle");
+  >(() => (isPopoverRegistered() ? "ready" : "idle"));
   const { navigate } = useOverlays();
   const close = () => {
     if (popoverRef.current) popoverRef.current.open = false;
@@ -77,6 +85,10 @@ export function InfoTip({
   };
   useEffect(() => {
     if (!isOpen || popoverState !== "idle") return;
+    if (isPopoverRegistered()) {
+      setPopoverState("ready");
+      return;
+    }
     setPopoverState("loading");
     void import("../swc-popover").then(
       () => setPopoverState("ready"),
@@ -119,10 +131,14 @@ export function InfoTip({
         </swc-icon>
       </swc-action-button>
       {isOpen && popoverState === "loading" ? (
-        <span role="status">Loading explanation</span>
+        <span className={site.srOnly} role="status">
+          Loading explanation
+        </span>
       ) : null}
       {isOpen && popoverState === "error" ? (
-        <span role="alert">This explanation could not be loaded.</span>
+        <span className={site.srOnly} role="alert">
+          This explanation could not be loaded.
+        </span>
       ) : null}
       {isOpen && popoverState === "ready" ? (
         <swc-popover

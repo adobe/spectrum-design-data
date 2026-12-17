@@ -196,13 +196,56 @@ export const scenarios = [
         .waitFor();
       await page.keyboard.press("Escape");
       await open(QB("component", "c/button"));
-      await page.locator("[data-site-details-trigger]").click();
+      const detailsTrigger = page.locator("[data-site-details-trigger]");
+      await detailsTrigger.waitFor();
+      const headerHeightBefore = await detailsTrigger.evaluate(
+        (el) => el.closest("header")?.getBoundingClientRect().height ?? 0,
+      );
+      await page.evaluate(() => {
+        window.__headerHeightMax = 0;
+        const header = document
+          .querySelector("[data-site-details-trigger]")
+          ?.closest("header");
+        const sample = () => {
+          const h = header?.getBoundingClientRect().height ?? 0;
+          if (h > window.__headerHeightMax) window.__headerHeightMax = h;
+          if (window.__headerSampleActive) requestAnimationFrame(sample);
+        };
+        window.__headerSampleActive = true;
+        requestAnimationFrame(sample);
+      });
+      await detailsTrigger.click();
       await page
         .locator(
           '[data-site-root] main a[target="_blank"][rel*="noopener"]:visible',
         )
         .first()
         .waitFor();
+      const headerHeightMax = await page.evaluate(() => {
+        window.__headerSampleActive = false;
+        return window.__headerHeightMax;
+      });
+      expect(
+        headerHeightMax <= headerHeightBefore + 0.5,
+        `Details popover does not shift header height (${headerHeightBefore}px -> ${headerHeightMax}px)`,
+      );
+      await detailsTrigger.click();
+      await page.waitForSelector("swc-popover", { state: "detached" });
+      expect(
+        (await detailsTrigger.getAttribute("aria-expanded")) === "false" &&
+          (await detailsTrigger.getAttribute("aria-haspopup")) === "dialog",
+        "Clicking Details again closes the popover and preserves trigger ARIA",
+      );
+      await detailsTrigger.click();
+      await page.waitForSelector("swc-popover[open]");
+      await page.locator("[data-site-summary-facts] button").first().click();
+      await page.waitForSelector("swc-popover[open]");
+      expect(
+        (await detailsTrigger.getAttribute("aria-expanded")) === "false",
+        "Clicking a Shape fact button switches from Details in one click",
+      );
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("swc-popover", { state: "detached" });
       await open(QB("ai", "ai/github-copilot-app?install=plugin"));
       await page.waitForSelector("[data-site-install-compare]");
       const aiExternalCount = await page

@@ -356,7 +356,13 @@ export function OverviewScene({
           }
         />
         {activeEco ? (
-          <Suspense fallback={<span role="status">Loading details</span>}>
+          <Suspense
+            fallback={
+              <span className={s.srOnly} role="status">
+                Loading details
+              </span>
+            }
+          >
             <EcosystemPopover
               active={activeEco}
               title={ecoDetails[activeEco.id].title}

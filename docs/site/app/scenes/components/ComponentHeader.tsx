@@ -408,7 +408,8 @@ export function ComponentHeader({
               className={`swc-ActionButton swc-ActionButton--quiet ${h.detailsTrigger}`}
               aria-expanded={popover?.kind === "details"}
               aria-haspopup="dialog"
-              onClick={(event) =>
+              onClick={(event) => {
+                const anchor = event.currentTarget;
                 setPopover((prev) =>
                   prev?.kind === "details" &&
                   prev.componentName === component.name
@@ -416,10 +417,10 @@ export function ComponentHeader({
                     : {
                         kind: "details",
                         componentName: component.name,
-                        anchor: event.currentTarget,
+                        anchor,
                       },
-                )
-              }
+                );
+              }}
             >
               Details
             </button>
@@ -484,7 +485,8 @@ export function ComponentHeader({
             aria-expanded={popover?.kind === "details"}
             aria-haspopup="dialog"
             data-site-details-trigger=""
-            onClick={(event) =>
+            onClick={(event) => {
+              const anchor = event.currentTarget;
               setPopover((prev) =>
                 prev?.kind === "details" &&
                 prev.componentName === component.name
@@ -492,10 +494,10 @@ export function ComponentHeader({
                   : {
                       kind: "details",
                       componentName: component.name,
-                      anchor: event.currentTarget,
+                      anchor,
                     },
-              )
-            }
+              );
+            }}
           >
             Details
           </button>
@@ -543,7 +545,8 @@ export function ComponentHeader({
                           popover?.kind === "fact" &&
                           popover.fact.id === fact.id
                         }
-                        onClick={(event) =>
+                        onClick={(event) => {
+                          const anchor = event.currentTarget;
                           setPopover((prev) =>
                             prev?.kind === "fact" &&
                             prev.fact.id === fact.id &&
@@ -553,10 +556,10 @@ export function ComponentHeader({
                                   kind: "fact",
                                   componentName: component.name,
                                   fact,
-                                  anchor: event.currentTarget,
+                                  anchor,
                                 },
-                          )
-                        }
+                          );
+                        }}
                       >
                         {fact.label}
                       </button>
@@ -586,7 +589,8 @@ export function ComponentHeader({
                           popover?.kind === "package" &&
                           popover.pkg.importPath === pkg.importPath
                         }
-                        onClick={(event) =>
+                        onClick={(event) => {
+                          const anchor = event.currentTarget;
                           setPopover((prev) =>
                             prev?.kind === "package" &&
                             prev.pkg.importPath === pkg.importPath &&
@@ -596,10 +600,10 @@ export function ComponentHeader({
                                   kind: "package",
                                   componentName: component.name,
                                   pkg,
-                                  anchor: event.currentTarget,
+                                  anchor,
                                 },
-                          )
-                        }
+                          );
+                        }}
                       >
                         {pkg.label}
                       </button>
@@ -639,7 +643,8 @@ export function ComponentHeader({
                       aria-haspopup="dialog"
                       aria-expanded={popover?.kind === "usedIn"}
                       data-site-used-in-more=""
-                      onClick={(event) =>
+                      onClick={(event) => {
+                        const anchor = event.currentTarget;
                         setPopover((prev) =>
                           prev?.kind === "usedIn" &&
                           prev.componentName === component.name
@@ -647,10 +652,10 @@ export function ComponentHeader({
                             : {
                                 kind: "usedIn",
                                 componentName: component.name,
-                                anchor: event.currentTarget,
+                                anchor,
                               },
-                        )
-                      }
+                        );
+                      }}
                     >
                       +{overflowUsedIn.length} more
                     </button>

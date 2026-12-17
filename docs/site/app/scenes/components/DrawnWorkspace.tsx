@@ -386,11 +386,10 @@ export function DrawnWorkspace({
                   aria-haspopup="dialog"
                   aria-expanded={Boolean(configAnchor)}
                   data-site-configure-btn=""
-                  onClick={(event) =>
-                    setConfigAnchor((prev) =>
-                      prev ? null : event.currentTarget,
-                    )
-                  }
+                  onClick={(event) => {
+                    const anchor = event.currentTarget;
+                    setConfigAnchor((prev) => (prev ? null : anchor));
+                  }}
                 >
                   Configure
                   {activeOptionEntries.length > 0

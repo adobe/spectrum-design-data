@@ -1,10 +1,38 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import s from "../site.module.css";
 import { ModalDialog } from "./ModalDialog";
 import type { OverlayAnchor } from "./types";
 import { useIsWideViewport } from "./useIsWideViewport";
 
 export type PopoverCloseSource = "escape" | "outside" | "programmatic";
+
+function isPopoverRegistered(): boolean {
+  return (
+    typeof customElements !== "undefined" &&
+    Boolean(customElements.get("swc-popover"))
+  );
+}
+
+// Native `popover="auto"` light-dismisses on `pointerup`, firing `swc-close` before the
+// trigger's `click` event arrives. Suppress that single trailing click on the same trigger so
+// clicking an open trigger closes the popover instead of immediately reopening it.
+function suppressTrailingTriggerClick(triggerNode: Element | null) {
+  if (!triggerNode || typeof window === "undefined") return;
+  const cleanup = () => {
+    window.removeEventListener("click", onClick, true);
+    window.clearTimeout(timer);
+  };
+  const onClick = (event: MouseEvent) => {
+    cleanup();
+    if (triggerNode.isConnected && event.composedPath().includes(triggerNode)) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  };
+  const timer = window.setTimeout(cleanup, 250);
+  window.addEventListener("click", onClick, true);
+}
 
 export interface ResponsivePopoverProps {
   anchor: OverlayAnchor;
@@ -47,7 +75,7 @@ export function ResponsivePopover({
   const isWide = useIsWideViewport();
   const [popoverState, setPopoverState] = useState<
     "idle" | "loading" | "ready" | "error"
-  >("idle");
+  >(() => (isPopoverRegistered() ? "ready" : "idle"));
   const popoverRef = useRef<HTMLElementTagNameMap["swc-popover"]>(null);
   const openerRef = useRef<Element | null>(null);
   const onCloseRef = useRef(onClose);
@@ -56,6 +84,10 @@ export function ResponsivePopover({
   useEffect(() => {
     if (!isWide || popoverState === "ready" || popoverState === "loading")
       return;
+    if (isPopoverRegistered()) {
+      setPopoverState("ready");
+      return;
+    }
     setPopoverState("loading");
     void import("../swc-popover").then(
       () => setPopoverState("ready"),
@@ -72,11 +104,16 @@ export function ResponsivePopover({
   });
 
   useEffect(() => {
-    openerRef.current = restoreFocusTo ?? document.activeElement;
+    openerRef.current =
+      restoreFocusTo ??
+      (anchor instanceof Element ? anchor : document.activeElement);
   }, [anchor, anchorKey, restoreFocusTo]);
 
   const focusTrigger = () => {
-    const target = restoreRef.current ?? openerRef.current;
+    const target =
+      restoreRef.current ??
+      (anchorRef.current instanceof Element ? anchorRef.current : null) ??
+      openerRef.current;
     if (
       target &&
       target.isConnected &&
@@ -96,10 +133,13 @@ export function ResponsivePopover({
       const source = (event as CustomEvent<{ source?: PopoverCloseSource }>)
         .detail?.source;
       if (source === "programmatic") return;
-      if (
-        source === "escape" &&
-        (restoreRef.current || !(anchorRef.current instanceof HTMLElement))
-      ) {
+      if (source === "outside") {
+        const triggerNode =
+          restoreRef.current ??
+          (anchorRef.current instanceof Element ? anchorRef.current : null);
+        suppressTrailingTriggerClick(triggerNode);
+      }
+      if (source === "escape") {
         focusTrigger();
       }
       onCloseRef.current(source);
@@ -116,11 +156,16 @@ export function ResponsivePopover({
     const el = popoverRef.current;
     if (!el) return;
 
+    // Pass a virtual anchor wrapper rather than the raw HTMLElement so swc-popover positions
+    // live against the trigger without stripping React's aria-expanded/aria-haspopup on unmount.
+    const virtualAnchor = {
+      getBoundingClientRect: () => anchor.getBoundingClientRect(),
+    };
     let cancelled = false;
-    el.triggerElement = anchor as HTMLElement;
+    el.triggerElement = virtualAnchor as unknown as HTMLElement;
     void el.updateComplete.then(() => {
       if (cancelled) return;
-      el.triggerElement = anchor as HTMLElement;
+      el.triggerElement = virtualAnchor as unknown as HTMLElement;
       if (!el.open) el.open = true;
     });
 
@@ -151,10 +196,18 @@ export function ResponsivePopover({
   }
 
   if (popoverState === "error") {
-    return <div role="alert">This panel could not be loaded.</div>;
+    return (
+      <span className={s.srOnly} role="alert">
+        This panel could not be loaded.
+      </span>
+    );
   }
   if (popoverState !== "ready") {
-    return <div role="status">Loading details</div>;
+    return (
+      <span className={s.srOnly} role="status">
+        Loading details
+      </span>
+    );
   }
 
   return (
