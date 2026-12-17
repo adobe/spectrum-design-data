@@ -198,10 +198,20 @@ export async function bootstrapCascade(config, { run = runCli } = {}) {
       // resolution and this file's manifest-path regex potentially disagree.
       queryArgs.push("--platform", activePlatformId);
     }
-    const { exitCode, stdout, stderr } = await run(queryArgs, {
-      timeout: 60_000,
-      cwd: configDir,
-    });
+    // Newer CLIs default `query` to a compact, limited shape; `--detail full`
+    // restores every record. An older CLI rejects the flag, so retry without it
+    // (that CLI's output is already full and unlimited).
+    const queryOpts = { timeout: 60_000, cwd: configDir };
+    let result;
+    try {
+      result = await run([...queryArgs, "--detail", "full"], queryOpts);
+    } catch {
+      result = { exitCode: 1, stdout: "", stderr: "" };
+    }
+    if (result.exitCode !== 0) {
+      result = await run(queryArgs, queryOpts);
+    }
+    const { exitCode, stdout, stderr } = result;
     if (exitCode !== 0) {
       throw new Error(stderr || `design-data exited with code ${exitCode}`);
     }
