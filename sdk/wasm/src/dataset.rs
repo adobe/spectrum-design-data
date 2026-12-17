@@ -292,6 +292,8 @@ impl Dataset {
     /// A dataset built with `fromTokens` holds no components, mode sets or fields, so MANIFEST-016
     /// cannot judge those categories: it reports no "foundation has no record of that name"
     /// warning for an `op: "replace"` entry there, and it cannot flag a replace without `op`.
+    ///
+    /// @deprecated Use `diagnosePlatformManifest`. Removal not before two minor releases.
     #[wasm_bindgen(js_name = "diagnoseManifest")]
     pub fn diagnose_manifest(
         &self,
@@ -313,6 +315,8 @@ impl Dataset {
     /// Like `applyPlatform`, but a failure is returned instead of thrown:
     /// `{ modeSetRestrictions, diagnostics, error? }`. `diagnostics` is what `diagnoseManifest`
     /// reports; when the manifest cannot be applied `error` is set and the dataset is unchanged.
+    ///
+    /// @deprecated Use `applyPlatformManifestChecked`. Removal not before two minor releases.
     #[wasm_bindgen(js_name = "applyPlatformChecked")]
     pub fn apply_platform_checked(
         &mut self,
@@ -360,6 +364,8 @@ impl Dataset {
     /// applies, as in `applyPlatformChecked`.
     ///
     /// `manifest` and `pin` are as for `diagnoseManifest`.
+    ///
+    /// @deprecated Use `diffPlatformManifest`. Removal not before two minor releases.
     #[wasm_bindgen(js_name = "diffPlatform")]
     pub fn diff_platform(
         &self,
@@ -441,12 +447,54 @@ impl Dataset {
     /// modeSets; the shape `design-data` builds natively). The embedded dataset carries
     /// no manifests, so the caller supplies it. Returns the mode-set restrictions
     /// (`{ modeSet: [allowedModes] }`). Throws on a malformed manifest.
+    ///
+    /// @deprecated Use `applyPlatformManifest`. Removal not before two minor releases.
     #[wasm_bindgen(js_name = "applyPlatform")]
     pub fn apply_platform(&mut self, manifest: JsValue) -> Result<JsValue, JsValue> {
         let manifest: serde_json::Value =
             serde_wasm_bindgen::from_value(manifest).map_err(js_err)?;
         let outcome = self.apply_manifest(&manifest).map_err(to_js_error)?;
         serde_wasm_bindgen::to_value(&outcome.mode_set_restrictions).map_err(js_err)
+    }
+
+    /// Apply a platform manifest (the Layer 2 manifest kind; kinds are foundation, platform,
+    /// product) to this dataset. Same behavior as `applyPlatform`, named for the manifest kind.
+    #[wasm_bindgen(js_name = "applyPlatformManifest")]
+    pub fn apply_platform_manifest(&mut self, manifest: JsValue) -> Result<JsValue, JsValue> {
+        self.apply_platform(manifest)
+    }
+
+    /// Apply a platform manifest and return a failure instead of throwing. Same behavior as
+    /// `applyPlatformChecked`, named for the manifest kind.
+    #[wasm_bindgen(js_name = "applyPlatformManifestChecked")]
+    pub fn apply_platform_manifest_checked(
+        &mut self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<PlatformApplyResult, JsValue> {
+        self.apply_platform_checked(manifest, pin)
+    }
+
+    /// Diff the foundation against the foundation with a platform manifest applied. Same
+    /// behavior as `diffPlatform`, named for the manifest kind.
+    #[wasm_bindgen(js_name = "diffPlatformManifest")]
+    pub fn diff_platform_manifest(
+        &self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<PlatformDiffResult, JsValue> {
+        self.diff_platform(manifest, pin)
+    }
+
+    /// Check a platform manifest against this dataset and return every finding. Same behavior
+    /// as `diagnoseManifest`, named for the manifest kind.
+    #[wasm_bindgen(js_name = "diagnosePlatformManifest")]
+    pub fn diagnose_platform_manifest(
+        &self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<ManifestDiagnosticArray, JsValue> {
+        self.diagnose_manifest(manifest, pin)
     }
 
     /// Resolve a component visual recipe into a scene graph, returned as a JSON string.
