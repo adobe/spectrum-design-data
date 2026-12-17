@@ -2,8 +2,20 @@
 // QB-7: one shortcut, a few letters, and Enter reach any sheet; Back returns; compare opens one dialog.
 import { sheetUrl } from "./urls.mjs";
 
-const QB = (scene) => sheetUrl(scene);
+const QB = (scene, colorScheme = "light") =>
+  sheetUrl(scene, undefined, colorScheme);
 const mod = process.platform === "darwin" ? "Meta" : "Control";
+
+async function dialogBorder(page) {
+  return page.locator("[data-site-search]").evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      width: cs.borderTopWidth,
+      style: cs.borderTopStyle,
+      color: cs.borderTopColor,
+    };
+  });
+}
 
 async function search(page, query) {
   await page.keyboard.press(`${mod}+k`);
@@ -21,6 +33,29 @@ export const scenarios = [
       await open(QB("home"));
       await page.waitForSelector("[data-site-root] main");
       await page.waitForTimeout(800);
+      await page.keyboard.press(`${mod}+k`);
+      await page.waitForSelector("[data-site-search] [role=combobox]");
+      const lightBorder = await dialogBorder(page);
+      expect(
+        lightBorder.style === "solid" &&
+          lightBorder.width === "1px" &&
+          lightBorder.color !== "rgba(0, 0, 0, 0)" &&
+          lightBorder.color !== "transparent",
+        `search dialog has a subtle border in light mode (got ${JSON.stringify(lightBorder)})`,
+      );
+      await page.keyboard.press("Escape");
+      await open(QB("home", "dark"));
+      await page.waitForSelector("[data-site-root] main");
+      await page.keyboard.press(`${mod}+k`);
+      await page.waitForSelector("[data-site-search] [role=combobox]");
+      const darkBorder = await dialogBorder(page);
+      expect(
+        darkBorder.width === "0px" || darkBorder.color === "rgba(0, 0, 0, 0)",
+        `search dialog has no visible border in dark mode (got ${JSON.stringify(darkBorder)})`,
+      );
+      await page.keyboard.press("Escape");
+      await open(QB("home"));
+      await page.waitForSelector("[data-site-root] main");
       await search(page, "slider");
       expect(
         (await page.locator("[data-site-root] main h1").innerText()).trim() ===

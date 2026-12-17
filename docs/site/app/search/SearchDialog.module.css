@@ -9,7 +9,8 @@
   max-block-size: calc(88dvh - var(--swc-spacing-400));
   margin: 12vh auto auto;
   padding: 0;
-  border: 0;
+  border: var(--swc-border-width-100) solid
+    light-dark(var(--swc-gray-200), transparent);
   border-radius: var(--swc-corner-radius-800);
   background: var(--swc-background-layer-2-color);
   color: var(--swc-gray-900);
