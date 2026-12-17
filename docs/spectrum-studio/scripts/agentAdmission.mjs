@@ -128,6 +128,14 @@ export function admitTool(input) {
       );
     return {};
   }
+  // Git operands can name tools or .tsx files without launching those tools.
+  if (
+    !/[;&|`$<>]|\n/.test(command) &&
+    /^git (?:(?:status|diff|log|show|rev-parse|add|commit)(?:\s|$)|restore --staged -- )/.test(
+      command.trim(),
+    )
+  )
+    return {};
   if (
     /\b(?:pnpm|moon|tsx|tsc|vite|playwright|storybook|node|npm|npx|yarn|bun|cargo|python|python3|rg|grep|find|xargs|parallel|sh|bash|zsh|powershell|pwsh)\b/.test(
       command,

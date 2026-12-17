@@ -35,6 +35,26 @@ denied(
 );
 denied(call("glob", { paths: ".", pattern: "**/{node_modules,.pnpm}/**" }));
 denied(call("bash", { command: "pnpm check:focused --profile ci --all" }));
+for (const command of [
+  "git add -- src/components/ModeSetCard.tsx",
+  "git add -- tests/e2e/storybook-modes-view.spec.ts",
+  "git diff -- src/components/ModeSetPreview.tsx tests/modes-view.ts",
+  'git commit -m "fix(studio): describe node and storybook changes"',
+  "git restore --staged -- data/analysis-report.json",
+])
+  assert.deepEqual(call("bash", { command }), {});
+for (const command of [
+  "git status && pnpm build",
+  "git diff; node scripts/build.mjs",
+  "git show | sh",
+  "git diff > output.txt",
+  "git add $(node scripts/files.mjs)",
+  "git status\npnpm build",
+  "git add-all src/components/ModeSetCard.tsx",
+  "git restore --worktree -- src/components/ModeSetCard.tsx",
+  "git restore --staged --worktree -- src/components/ModeSetCard.tsx",
+])
+  denied(call("bash", { command }));
 denied(
   call("parallel", {
     tool_uses: [
