@@ -1,30 +1,39 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Drives the site in a real browser and checks what a reviewer would check.
 //
-//   node scripts/drive-site.mjs                       # every scenario
+//   node scripts/drive-site.mjs                       # every scenario against <repo>/site
+//   node scripts/drive-site.mjs --dir ./site-preview  # drive a specific built directory
 //   node scripts/drive-site.mjs --scenario tokens,search
 //   node scripts/drive-site.mjs --scenario components --perf
-//   node scripts/drive-site.mjs --url https://localhost:5173/
+//   node scripts/drive-site.mjs --dev                 # drive Vite's dev server instead
+//   node scripts/drive-site.mjs --url http://127.0.0.1:8765/spectrum-design-data/
 //
 // Scenarios live in scripts/drive-site/*.mjs, one file per sheet. Each prints PASS or FAIL with the
 // failed predicate; console and network errors fail except the expected Pages 404 for unlisted
 // token and registry paths. --perf throttles the typing and stepping probes by 4x.
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
-import { createServer } from "vite";
+import { createServer as createViteServer } from "vite";
+import { createPreviewServer } from "./preview-site.mjs";
+import { SITE_BASE_PATH } from "./site-config.mjs";
 import { isUnlistedFallbackRoute } from "./static-contracts.mjs";
 
 const { values } = parseArgs({
   options: {
     scenario: { type: "string", default: "all" },
+    dir: { type: "string" },
     url: { type: "string" },
+    dev: { type: "boolean", default: false },
     perf: { type: "boolean", default: false },
   },
 });
 const rootDir = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const targetDir = values.dir
+  ? path.resolve(values.dir)
+  : path.resolve(rootDir, "../../site");
 process.chdir(rootDir);
 const dir = path.join(rootDir, "scripts/drive-site");
 
@@ -46,17 +55,34 @@ if (wanted.length === 0) {
   process.exit(1);
 }
 
-let server = null;
+let viteServer = null;
+let previewServer = null;
 let base = values.url;
-if (!base) {
-  server = await createServer({
+if (!base && values.dev) {
+  viteServer = await createViteServer({
     root: rootDir,
     server: { port: 0, strictPort: false, open: false },
     logLevel: "error",
   });
-  await server.listen();
-  base = server.resolvedUrls?.local[0];
+  await viteServer.listen();
+  base = viteServer.resolvedUrls?.local[0];
   if (!base) throw new Error("Vite did not provide a local URL.");
+} else if (!base) {
+  if (!existsSync(path.join(targetDir, "index.html"))) {
+    console.error(
+      `No built site found at ${targetDir} (missing index.html).\n` +
+        "Run `moon run site:build` first, or pass `--dir <path>`, `--url <url>`, or `--dev`.",
+    );
+    process.exit(1);
+  }
+  previewServer = createPreviewServer({
+    dir: targetDir,
+    basePath: SITE_BASE_PATH,
+  });
+  await new Promise((resolve) => previewServer.listen(0, "127.0.0.1", resolve));
+  const address = previewServer.address();
+  const port = typeof address === "object" && address !== null ? address.port : 0;
+  base = `http://127.0.0.1:${port}${SITE_BASE_PATH}`;
 }
 base = base.endsWith("/") ? base : `${base}/`;
 const isExpectedFallback404 = (url) =>
@@ -198,5 +224,8 @@ for (const scenario of wanted) {
 }
 
 await browser.close();
-await server?.close();
+await viteServer?.close();
+if (previewServer) {
+  await new Promise((resolve) => previewServer.close(resolve));
+}
 process.exit(failed ? 1 : 0);

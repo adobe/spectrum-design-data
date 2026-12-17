@@ -38,4 +38,4 @@ Do not add literal color values or introduce a second component library. Do not 
 
 Use native links for navigation, preserve canonical paths and browser history, and provide keyboard access to component stepping, search, tabs, and overlays. Respect `prefers-reduced-motion`; keep focus visible and restore it when dialogs and popovers close.
 
-Heavy scenes and overlays load on demand. Keep route shells and the initial home view small, and verify any bundle change against the complete default-route JavaScript graph rather than only the entry chunk.
+Heavy scenes and overlays load on demand. Keep route shells and the initial home view small; `scripts/verify-site-output.mjs` enforces the default-route JS gzip budgets declared in `scripts/site-config.mjs`. See [MAINTAINABILITY.md](MAINTAINABILITY.md) for the `@adobe/spectrum-wc` upgrade checklist.

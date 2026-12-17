@@ -65,6 +65,7 @@
     "site:build",
     "site:lint-app",
     "site:test",
+    "site:verify-data",
     "site:verify-output"
   ],
   "excludedFromCI": [
@@ -97,7 +98,6 @@
     "sdk:codegen",
     "sdk:version",
     "site:build-data",
-    "site:verify-data",
     "token-diff-generator:diff",
     "token-mapping-analyzer:analyze",
     "token-naming-audit:lint",

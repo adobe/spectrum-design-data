@@ -45,7 +45,12 @@ jobs:
       - run: moon setup
       - run: rm -rf site && mkdir -p site
       - run: moon run markdown-generator:generate
+      - run: moon run site:verify-data
       - run: moon run site:verify-output
+      - name: Install Playwright Chromium
+        run: pnpm --filter site exec playwright install --with-deps chromium
+      - name: Run browser verification scenarios
+        run: node docs/site/scripts/drive-site.mjs
       - name: Upload preview artifact
         uses: actions/upload-artifact@v4
         with:
@@ -53,3 +58,16 @@ jobs:
           path: site
           if-no-files-found: error
           retention-days: 7
+      - name: Write local preview instructions
+        run: |
+          {
+            echo "## Preview this build locally"
+            echo ""
+            echo "Download the \`site-preview-${{ github.event.pull_request.number }}\` artifact and serve it under \`/spectrum-design-data/\` with the GitHub Pages \`404.html\` fallback:"
+            echo ""
+            echo '```bash'
+            echo "gh run download ${{ github.run_id }} --name site-preview-${{ github.event.pull_request.number }} --dir ./site-preview && node docs/site/scripts/preview-site.mjs --dir ./site-preview"
+            echo '```'
+            echo ""
+            echo "Then open \`http://localhost:8765/spectrum-design-data/\`."
+          } >> "$GITHUB_STEP_SUMMARY"

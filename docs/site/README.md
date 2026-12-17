@@ -21,10 +21,12 @@ The development server uses the production base path. To build and verify the pr
 ```bash
 moon run markdown-generator:generate
 moon run site:build
+moon run site:verify-data
 moon run site:verify-output
+moon run site:drive
 ```
 
-`site:build` writes the standalone app and static contracts to the repository's `site/` directory. The deployment workflow cleans that directory once before building the site and its sibling applications.
+`site:build` writes the standalone app and static contracts to the repository's `site/` directory, clearing only the subdirectories owned by `docs/site` (`assets`, `schemas`, `md`, `visual-variants`) so sibling applications remain intact. See [MAINTAINABILITY.md](MAINTAINABILITY.md) for site configuration, data contracts, bundle budgets, and the SWC upgrade checklist.
 
 The full `site:test` suite consumes generated site indexes and the renderer WASM package, so CI runs it in Rust integration. `site:test-data` covers the pure Node data-builder tests.
 

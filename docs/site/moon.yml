@@ -103,6 +103,7 @@ tasks:
     toolchain: "system"
     options:
       cache: false
+      runInCI: true
   test-data:
     command:
       - node
@@ -169,6 +170,16 @@ tasks:
     options:
       cache: false
       runInCI: false
+  drive:
+    command:
+      - node
+      - scripts/drive-site.mjs
+    deps:
+      - "~:build"
+    toolchain: "system"
+    options:
+      cache: false
+      runInCI: false
   lint-app:
     command:
       - pnpm
@@ -180,10 +191,10 @@ tasks:
     inputs:
       - "@globs(app)"
       - "@globs(siteData)"
+      - "generated/**/*.json"
       - "/sdk/wasm-visual/pkg/web/**/*"
     toolchain: "system"
     options:
-      cache: false
       runInCI: true
   test:
     command:
@@ -196,11 +207,11 @@ tasks:
     inputs:
       - "@globs(app)"
       - "@globs(siteData)"
+      - "generated/**/*.json"
       - "/sdk/wasm-visual/pkg/node/**/*"
       - "/sdk/wasm-visual/variants/**/*.json"
     toolchain: "system"
     options:
-      cache: false
       runInCI: true
   clean:
     command:
