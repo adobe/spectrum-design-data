@@ -9,6 +9,7 @@ import {
   renameVariantOption,
 } from "../src/features/option-groups/naming";
 import {
+  describeColorExceptions,
   stylePropertiesEditor,
   stylePropertyOperations,
 } from "../src/features/styles/variants";
@@ -259,6 +260,53 @@ assert.deepEqual(
     differences: {},
   },
   "Styles retains property removal through the shared row menu.",
+);
+assert(
+  !readFileSync(
+    new URL("../src/panels/styles/StyleAppearanceFields.tsx", import.meta.url),
+    "utf8",
+  ).includes("Add color exception"),
+  "Color exceptions are edited as Style rules, not in the Appearance panel.",
+);
+assert.equal(
+  elements(styles, "StyleColorExceptions").length,
+  1,
+  "The Style's Rules section shows the color exceptions.",
+);
+assert.deepEqual(
+  describeColorExceptions(
+    {
+      kind: "families",
+      familyIds: ["blue", "yellow"],
+      scaleIndex: 900,
+      indexModes: {
+        modeSetId: "scheme",
+        values: { light: 900, dark: 700 },
+        familyValues: { yellow: { light: 400, dark: 600 }, gone: {} },
+      },
+    },
+    [
+      { id: "blue", name: "Blue" },
+      { id: "yellow", name: "Yellow" },
+    ],
+    [
+      { id: "light", name: "Light" },
+      { id: "dark", name: "Dark" },
+    ],
+  ),
+  [
+    { familyId: "yellow", text: "Yellow uses step 400 in Light, 600 in Dark" },
+    { familyId: "gone", text: "A removed color uses the usual steps" },
+  ],
+  "Color exceptions read as plain sentences.",
+);
+assert.deepEqual(
+  describeColorExceptions(
+    { kind: "single", binding: { value: "#000" } },
+    [],
+    [],
+  ),
+  [],
 );
 console.log(
   "Shared Design panels, capability-specific controls, inline naming and Style option differences passed.",

@@ -75,6 +75,14 @@
   gap: 8px;
 }
 
+.cedRuleHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+
 .cedHint {
   color: var(--spectrum-gray-700);
   font-size: 12px;

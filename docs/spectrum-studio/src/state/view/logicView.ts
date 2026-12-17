@@ -2,6 +2,7 @@
 import { atom } from "jotai";
 import type { ScaleTypeKind } from "../../features/scales/scaleType";
 import {
+  LOCAL_RULES_TAB,
   rulePresentation,
   type RulePage,
   type RuleSection,
@@ -19,7 +20,9 @@ export const NEW_SCALE_TYPE_ID = "__new__";
 export const newScaleTypeKindAtom = atom<ScaleTypeKind>("geometric");
 
 export type FormulasTab = "progressions" | "interpolations";
-export type RulesTab = Extract<RuleSection, { page: "rules" }>["type"];
+export type RulesTab =
+  | Extract<RuleSection, { page: "rules" }>["type"]
+  | (typeof LOCAL_RULES_TAB)["type"];
 export type FormattingTab = Extract<
   RuleSection,
   { page: "formatting" }

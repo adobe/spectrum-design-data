@@ -17,6 +17,26 @@ import {
   GRID_LIMIT,
 } from "../src/features/components/editorSamples";
 import { recipeField } from "../src/features/components/recipeProjection";
+import { isComponentLayer } from "../src/features/components/editorModel";
+import { isStateAxisProperty } from "../src/features/components/interactionAxes";
+import {
+  allProperties,
+  followSetting,
+  includedPropertyId,
+  structureCatalog,
+  structureSelection,
+} from "../src/features/components/settings";
+import { layerEntries } from "../src/features/components/composition";
+import { partNames } from "../src/features/components/recipeProjection";
+import { fieldReader } from "../src/features/components/editorFields";
+import { removeProperty } from "../src/features/components/propertyOperations";
+import {
+  addStyleLink,
+  removeStyleLink,
+  setStyleLinkSetting,
+  styleBase,
+} from "../src/features/components/styleLinks";
+import type { ComposedStyle } from "../src/features/styles/model";
 
 const data = fileURLToPath(
   new URL("../../../packages/design-data/", import.meta.url),
@@ -113,11 +133,13 @@ const grid = componentEditorSamples(
   recipe,
   { view: "grid" },
 );
-const total = editor.properties.reduce(
-  (count, property) =>
-    count * (property.kind === "boolean" ? 2 : property.options.length),
-  1,
-);
+const total = editor.properties
+  .filter((property) => !isStateAxisProperty(property))
+  .reduce(
+    (count, property) =>
+      count * (property.kind === "boolean" ? 2 : property.options.length),
+    1,
+  );
 assert.equal(grid.samples.length, Math.min(total, GRID_LIMIT));
 const blocked = grid.samples.find((sample) => sample.blocked)!;
 assert.equal(blocked.selection[quiet.id], true);
@@ -145,5 +167,260 @@ const many = {
 const capped = componentEditorSamples(record, many, recipe, { view: "grid" });
 assert.equal(capped.samples.length, GRID_LIMIT);
 assert.ok(capped.issues.some((issue) => issue.includes(`first ${GRID_LIMIT}`)));
+
+// Structure layers: an included option becomes a property of every sample;
+// a fixed one does not; a broken setting is reported (D6).
+const density = {
+  id: "density",
+  kind: "variant" as const,
+  name: "Density",
+  defaultOptionId: "regular",
+  options: [
+    { id: "compact", name: "Compact" },
+    { id: "regular", name: "Regular" },
+  ],
+};
+const catalog = structureCatalog([
+  { conceptId: "base", editor: { properties: [density] } },
+  { conceptId: "bare" },
+]);
+assert.deepEqual(catalog("bare"), []);
+assert.equal(catalog("missing"), undefined);
+const withLayer = (settings: Record<string, unknown>) =>
+  ({
+    ...editor,
+    layers: [
+      ...editor.layers,
+      {
+        id: "shell",
+        kind: "structureReference",
+        structureId: "base",
+        settings,
+      },
+    ],
+  }) as typeof editor;
+const includedId = includedPropertyId("shell", density.id);
+const including = componentEditorSamples(
+  record,
+  withLayer({ [density.id]: { mode: "include" } }),
+  recipe,
+  { view: "design", catalog },
+);
+assert.equal(
+  including.samples.filter((sample) => sample.column === "Density").length,
+  2,
+);
+assert.equal(including.samples[0].selection[includedId], "regular");
+assert.ok(!including.issues.some((issue) => issue.includes("Density")));
+const fixed = componentEditorSamples(
+  record,
+  withLayer({ [density.id]: { mode: "fix", value: "compact" } }),
+  recipe,
+  { view: "grid", catalog },
+);
+assert.equal(grid.samples.length, fixed.samples.length);
+assert.ok(fixed.samples.every((sample) => !(includedId in sample.selection)));
+const broken = componentEditorSamples(
+  record,
+  withLayer({ [density.id]: { mode: "fix", value: "gone" } }),
+  recipe,
+  { view: "design", catalog },
+);
+assert.ok(broken.issues.some((issue) => issue.includes("fixes Density")));
+
+// A local name renames the included property; its id stays the same.
+const renamed = allProperties(
+  withLayer({ [density.id]: { mode: "include", name: "Spacing" } }),
+  catalog,
+).find((property) => property.id === includedId);
+assert.equal(renamed?.name, "Spacing");
+const storedLayer = (setting: unknown) => ({
+  id: "6f1d2c1e-3a4b-4c5d-8e6f-7a8b9c0d1e2f",
+  kind: "structureReference",
+  structureId: "0a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d",
+  settings: { density: setting },
+});
+assert.ok(isComponentLayer(storedLayer({ mode: "include", name: "Spacing" })));
+assert.ok(!isComponentLayer(storedLayer({ mode: "include", name: "" })));
+
+// Follow: values are matched by name, then the choice reaches the structure.
+const spacing = {
+  id: "spacing",
+  kind: "variant" as const,
+  name: "spacing",
+  defaultOptionId: "loose",
+  options: [
+    { id: "tight", name: "compact" },
+    { id: "loose", name: "regular" },
+  ],
+};
+const follow = followSetting(spacing, density);
+assert.deepEqual(follow, {
+  mode: "follow",
+  propertyId: "spacing",
+  map: { tight: "compact", loose: "regular" },
+});
+const followLayer = withLayer({ [density.id]: follow }).layers.at(-1)!;
+assert.equal(followLayer.kind, "structureReference");
+if (followLayer.kind === "structureReference") {
+  assert.deepEqual(
+    structureSelection(followLayer, catalog, { spacing: "tight" }),
+    { density: "compact" },
+  );
+  assert.deepEqual(structureSelection(followLayer, catalog, {}), {
+    density: "regular",
+  });
+}
+// A value with no match uses the structure default.
+assert.deepEqual(
+  followSetting({ ...spacing, options: [{ id: "x", name: "other" }] }, density),
+  { mode: "follow", propertyId: "spacing", map: { x: "regular" } },
+);
+
+// Whole combined Styles: a link paints its parts as the lowest-priority base,
+// picks entries fixed or by following a property, and never beats an edit.
+const rootPath = layerEntries(editor.layers)[0].path;
+const rootPart = partNames(record).get(rootPath.split("/").pop()!)!;
+const fill = recipeField("fill");
+const unstyled = {
+  ...editor,
+  differences: editor.differences.filter(
+    (item) => !(item.layer === rootPath && item.field === fill),
+  ),
+};
+const roleBackground = {
+  id: "role-background",
+  label: "Role background",
+  options: [
+    {
+      id: "emphasis",
+      kind: "variant",
+      name: "Emphasis",
+      classification: {},
+      defaultOptionId: "subtle",
+      options: [
+        { id: "subtle", name: "Subtle" },
+        { id: "strong", name: "Strong" },
+      ],
+    },
+  ],
+  parts: [
+    {
+      id: "background",
+      kind: "background",
+      links: { default: "subtle-publication", strong: "strong-token" },
+    },
+  ],
+} as ComposedStyle;
+const token = (id: string, value: string) => ({
+  id,
+  name: id,
+  displayValue: value,
+  value,
+  ownerId: "styles",
+  kind: "semantic" as const,
+});
+const styleContext = {
+  styles: [roleBackground],
+  publications: [
+    {
+      id: "subtle-publication",
+      recipeId: "recipe",
+      key: "subtle",
+      rows: { light: "subtle-token" },
+    },
+  ],
+  tokens: [token("subtle-token", "#eeeeee"), token("strong-token", "#0000ff")],
+  modeKey: "light",
+};
+const linked = addStyleLink(unstyled, roleBackground.id, "link-1");
+const styled = (data: typeof editor, selection = {}) =>
+  componentEditorSamples(record, data, recipe, {
+    view: "design",
+    selection,
+    styles: styleContext,
+  }).samples[0];
+const parts = (sample: { recipe: JsonObject }) =>
+  sample.recipe.parts as Record<string, JsonObject>;
+const firstFill = (sample: { recipe: JsonObject }) =>
+  (parts(sample)[rootPart].props as JsonObject).fill as JsonObject[];
+
+// No context, or no links: the recipe is the plain projection.
+const plain = componentEditorSamples(record, linked, recipe, {
+  view: "design",
+}).samples[0];
+assert.deepEqual(
+  styled(unstyled).recipe,
+  componentEditorSamples(record, unstyled, recipe, { view: "design" })
+    .samples[0].recipe,
+);
+// The Style default paints the root fill below every authored entry.
+const byDefault = styled(linked);
+assert.deepEqual(firstFill(byDefault)[0], { value: "#eeeeee", priority: -1 });
+assert.deepEqual(byDefault.issues, []);
+// Unrelated parts are unchanged.
+for (const [name, part] of Object.entries(parts(plain)))
+  if (name !== rootPart) assert.deepEqual(parts(byDefault)[name], part);
+// Fixing the option changes the painted value.
+const strong = setStyleLinkSetting(linked, "link-1", "emphasis", {
+  mode: "fix",
+  value: "strong",
+});
+assert.deepEqual(firstFill(styled(strong))[0], {
+  value: "#0000ff",
+  priority: -1,
+});
+// Following a component property picks per variation.
+const following = setStyleLinkSetting(linked, "link-1", "emphasis", {
+  mode: "follow",
+  propertyId: quiet.id,
+  map: { true: "subtle", false: "strong" },
+});
+assert.equal(
+  firstFill(styled(following, { [quiet.id]: true }))[0].value,
+  "#eeeeee",
+);
+assert.equal(
+  firstFill(styled(following, { [quiet.id]: false }))[0].value,
+  "#0000ff",
+);
+// Removing the followed property clears the follow setting.
+assert.deepEqual(removeProperty(following, quiet.id).styles?.[0].settings, {});
+// Settings show the Style as the source; an authored edit still wins.
+const base = styleBase(linked, {}, styleContext).fields;
+const fromStyle = fieldReader(
+  linked,
+  rootPath,
+  { kind: "all" },
+  {},
+  base,
+)(fill);
+assert.equal(fromStyle.source, "Role background");
+assert.deepEqual(fromStyle.value, { value: "#eeeeee" });
+const overridden = {
+  ...linked,
+  differences: [
+    ...linked.differences,
+    {
+      id: "edit-fill",
+      target: { kind: "all" as const },
+      layer: rootPath,
+      field: fill,
+      value: { value: "#ff0000" },
+    },
+  ],
+};
+assert.deepEqual(
+  fieldReader(overridden, rootPath, { kind: "all" }, {}, base)(fill).value,
+  { value: "#ff0000" },
+);
+// A missing Style is reported, not drawn; removing the last link drops the key.
+const missing = addStyleLink(unstyled, "gone", "link-2");
+assert.ok(styled(missing).issues.includes("A linked Style no longer exists."));
+assert.notEqual(
+  JSON.stringify(styled(missing).recipe).includes('"priority":-1'),
+  true,
+);
+assert.ok(!("styles" in removeStyleLink(linked, "link-1")));
 
 console.log("component-editor-samples passed");

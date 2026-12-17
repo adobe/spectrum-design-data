@@ -71,6 +71,7 @@ import type {
   Selection,
   StructureLayer,
   StructureSetting,
+  StyleSetting,
 } from "../../features/components/editorModel";
 import {
   componentEditorData,
@@ -79,7 +80,24 @@ import {
   type ComponentEditorView,
   type EditorSample,
 } from "../../features/components/editorSamples";
-import { setStructureSetting } from "../../features/components/settings";
+import {
+  allProperties,
+  followSetting,
+  setStructureSetting,
+  settingValues,
+  structureCatalog,
+} from "../../features/components/settings";
+import {
+  addStyleLink,
+  removeStyleLink,
+  setStyleLinkSetting,
+  styleBase,
+  styleLinkContext,
+} from "../../features/components/styleLinks";
+import { componentTokensAtom } from "../../features/components/state";
+import type { ComposedStyle } from "../../features/styles/model";
+import { stylesDocumentAtom } from "../../features/styles/state";
+import { browserModeContextAtom } from "../../features/tokens/browserState";
 import { TokenComboBox } from "../../components/fields/TokenComboBox";
 import { AppearanceControls } from "../../panels/design/AppearanceControls";
 import {
@@ -95,6 +113,7 @@ import {
 } from "../../features/components/editorState";
 import { componentPropertyOperations } from "../../features/components/propertyOperations";
 import type { TaxonomyDocument } from "../../features/taxonomy/model";
+import type { OptionProperty } from "../../features/option-groups/model";
 import { EditableTextField } from "../../components/editable";
 import { DesignProperties } from "../../panels/design/DesignProperties";
 import { ComponentRules } from "./ComponentRules";
@@ -176,7 +195,13 @@ export function ComponentEditor({
   const [picked, setPicked] = useState<Selection>({});
   const [layer, setLayer] = useState<string | null>(null);
   const [target, setTarget] = useState<DifferenceTarget>(ALL);
-  const selection = { ...defaultSelection(editor.properties), ...picked };
+  const structures = useAtomValue(structuresDocumentAtom).structures;
+  const catalog = useMemo(() => structureCatalog(structures), [structures]);
+  const properties = useMemo(
+    () => allProperties(editor, catalog),
+    [editor, catalog],
+  );
+  const selection = { ...defaultSelection(properties), ...picked };
   const work = useEditorPreview("components", component.id, {
     view,
     selection,
@@ -247,6 +272,7 @@ export function ComponentEditor({
   const context = {
     component,
     editor,
+    included: properties.slice(editor.properties.length),
     readOnly,
     layerPath,
     onLayer: setLayer,
@@ -285,7 +311,7 @@ export function ComponentEditor({
                 </SegmentedControlItem>
               </SegmentedControl>
               <PreviewChoices
-                editor={editor}
+                editor={{ ...editor, properties }}
                 selection={selection}
                 onSelection={setPicked}
               />
@@ -320,6 +346,8 @@ export function ComponentEditor({
 interface EditorContext {
   component: ComponentRecord;
   editor: ComponentEditorData;
+  /** Properties that structure layers include; owned by those structures. */
+  included: readonly OptionProperty[];
   readOnly: boolean;
   layerPath: string | null;
   onLayer: (path: string | null) => void;
@@ -496,6 +524,11 @@ function ComponentPanel(props: EditorContext) {
         }}
         report={report}
       />
+      {props.included.length > 0 && (
+        <Text UNSAFE_className="cedHint">
+          {`From structures: ${props.included.map((property) => property.name).join(", ")}. Change these in each structure layer's options.`}
+        </Text>
+      )}
       <ComponentRules
         editor={editor}
         readOnly={readOnly}
@@ -1181,9 +1214,24 @@ function GridView({
 function Settings(props: EditorContext) {
   const { editor, layerPath, target, onTarget, selection, readOnly, save } =
     props;
+  const stylesDocument = useAtomValue(stylesDocumentAtom);
+  const tokens = useAtomValue(componentTokensAtom);
+  const modeKey = useAtomValue(browserModeContextAtom).key;
+  const context = useMemo(
+    () => styleLinkContext(stylesDocument, tokens, modeKey),
+    [stylesDocument, tokens, modeKey],
+  );
+  const base = useMemo(
+    () =>
+      editor.styles?.length
+        ? styleBase(editor, selection, context).fields
+        : new Map(),
+    [editor, selection, context],
+  );
   const chosen = layerPath ? findLayer(editor.layers, layerPath) : undefined;
   const targets = editorTargets(editor.properties, editor);
   const newId = () => crypto.randomUUID();
+  const styles = <ComponentStyles {...props} styles={context.styles} />;
   const targetPicker = (
     <Picker
       size="S"
@@ -1204,6 +1252,7 @@ function Settings(props: EditorContext) {
   if (!chosen || !layerPath)
     return (
       <div className="cedStack">
+        {styles}
         {targetPicker}
         <EditorEmptyState heading="Choose a layer to see its settings" />
       </div>
@@ -1215,9 +1264,11 @@ function Settings(props: EditorContext) {
     layerPath,
     target,
     selection,
+    base,
   ).filter((row) => !CONTROLLED_FIELDS.has(row.field));
   return (
     <div className="cedStack">
+      {styles}
       {chosen.kind === "structureReference" && (
         <StructureOptions {...props} layer={chosen} layerPath={layerPath} />
       )}
@@ -1353,12 +1404,189 @@ function FieldSetting({
 
 const INCLUDE = "include";
 const fixKey = (value: OptionValue) => `fix:${JSON.stringify(value)}`;
+const followKey = (propertyId: string) => `follow:${propertyId}`;
+
+/**
+ * Whole combined Styles this component uses. Each Style option group is the
+ * Style default, always one entry, or follows a component property.
+ */
+function ComponentStyles({
+  editor,
+  readOnly,
+  save,
+  styles,
+}: EditorContext & { styles: readonly ComposedStyle[] }) {
+  const links = editor.styles ?? [];
+  const sources = editor.properties.filter(
+    (property) => !isStateAxisProperty(property),
+  );
+  if (!links.length && (readOnly || !styles.length)) return null;
+  return (
+    <Accordion
+      size="S"
+      density="spacious"
+      defaultExpandedKeys={links.length ? ["styles"] : []}
+    >
+      <AccordionItem id="styles">
+        <AccordionItemTitle>Styles</AccordionItemTitle>
+        <AccordionItemPanel>
+          <div className="cedStack">
+            {links.map((link) => {
+              const style = styles.find((item) => item.id === link.styleId);
+              const remove = !readOnly && (
+                <ActionButton
+                  size="S"
+                  isQuiet
+                  onPress={() =>
+                    save((current) => removeStyleLink(current, link.id))
+                  }
+                >
+                  Remove
+                </ActionButton>
+              );
+              if (!style)
+                return (
+                  <div key={link.id} className="cedRow cedEnd">
+                    <EditorIssues
+                      heading="Style"
+                      issues={["This Style no longer exists."]}
+                    />
+                    {remove}
+                  </div>
+                );
+              return (
+                <div key={link.id} className="cedStack">
+                  <div className="cedRow cedEnd">
+                    <Text>{style.label}</Text>
+                    {remove}
+                  </div>
+                  {style.options.map((group) => {
+                    const setting = link.settings[group.id];
+                    const selected =
+                      setting?.mode === "fix"
+                        ? fixKey(setting.value)
+                        : setting?.mode === "follow"
+                          ? followKey(setting.propertyId)
+                          : STYLE_DEFAULT;
+                    return (
+                      <Picker
+                        key={group.id}
+                        size="S"
+                        label={group.name}
+                        isDisabled={readOnly}
+                        selectedKey={selected}
+                        onSelectionChange={(key) => {
+                          if (key === null || key === selected) return;
+                          const followed = sources.find(
+                            (item) => followKey(item.id) === key,
+                          );
+                          const fixed = settingValues(group).find(
+                            (value) => fixKey(value) === key,
+                          );
+                          save((current) =>
+                            setStyleLinkSetting(
+                              current,
+                              link.id,
+                              group.id,
+                              followed
+                                ? (followSetting(
+                                    followed,
+                                    group,
+                                  ) as StyleSetting)
+                                : fixed !== undefined
+                                  ? { mode: "fix", value: fixed }
+                                  : undefined,
+                            ),
+                          );
+                        }}
+                      >
+                        {[
+                          <PickerItem key={STYLE_DEFAULT} id={STYLE_DEFAULT}>
+                            {`Style default (${valueLabel(group, group.defaultOptionId)})`}
+                          </PickerItem>,
+                          ...settingValues(group).map((value) => (
+                            <PickerItem key={fixKey(value)} id={fixKey(value)}>
+                              {`Always ${valueLabel(group, value)}`}
+                            </PickerItem>
+                          )),
+                          ...sources.map((item) => (
+                            <PickerItem
+                              key={followKey(item.id)}
+                              id={followKey(item.id)}
+                            >
+                              {`Follow ${item.name}`}
+                            </PickerItem>
+                          )),
+                        ]}
+                      </Picker>
+                    );
+                  })}
+                </div>
+              );
+            })}
+            {!readOnly && styles.length > 0 && (
+              <Picker
+                size="S"
+                label="Add a Style"
+                placeholder="Choose a combined Style"
+                selectedKey={null}
+                onSelectionChange={(key) => {
+                  if (key !== null)
+                    save((current) =>
+                      addStyleLink(current, String(key), crypto.randomUUID()),
+                    );
+                }}
+              >
+                {styles.map((style) => (
+                  <PickerItem key={style.id} id={style.id}>
+                    {style.label}
+                  </PickerItem>
+                ))}
+              </Picker>
+            )}
+          </div>
+        </AccordionItemPanel>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
+const STYLE_DEFAULT = "default";
+
+/** The name an included option shows in this component; empty uses the default. */
+function IncludedName({
+  initial,
+  placeholder,
+  readOnly,
+  onSave,
+}: {
+  initial: string;
+  placeholder: string;
+  readOnly: boolean;
+  onSave: (name: string) => void;
+}) {
+  const [name, setName] = useState(initial);
+  return (
+    <EditableTextField
+      size="S"
+      label="Name in this component"
+      value={name}
+      placeholder={placeholder}
+      onChange={setName}
+      isReadOnly={readOnly}
+      onBlur={() => {
+        if (!readOnly && name.trim() !== initial) onSave(name.trim());
+      }}
+    />
+  );
+}
 
 /**
  * How this component uses each option of the structure a layer references:
  * each variation chooses it, or it is always one value.
  */
 function StructureOptions({
+  editor,
   layer,
   layerPath,
   readOnly,
@@ -1368,6 +1596,9 @@ function StructureOptions({
     (item) => item.conceptId === layer.structureId,
   );
   const properties = structure?.editor?.properties ?? [];
+  const sources = editor.properties.filter(
+    (property) => !isStateAxisProperty(property),
+  );
   if (!structure)
     return (
       <EditorIssues
@@ -1376,6 +1607,10 @@ function StructureOptions({
       />
     );
   if (!properties.length) return null;
+  const store = (propertyId: string, next: StructureSetting) =>
+    save((current) =>
+      setStructureSetting(current, layerPath, propertyId, next),
+    );
   return (
     <Accordion size="S" density="spacious" defaultExpandedKeys={["options"]}>
       <AccordionItem id="options">
@@ -1384,65 +1619,115 @@ function StructureOptions({
           <div className="cedStack">
             {properties.map((property) => {
               const setting = layer.settings[property.id];
-              const values: OptionValue[] =
-                property.kind === "boolean"
-                  ? [true, false]
-                  : property.options.map((option) => option.id);
+              const values = settingValues(property);
+              const source =
+                setting?.mode === "follow"
+                  ? sources.find((item) => item.id === setting.propertyId)
+                  : undefined;
               const selected =
                 setting?.mode === "include"
                   ? INCLUDE
                   : setting?.mode === "fix"
                     ? fixKey(setting.value)
                     : setting?.mode === "follow"
-                      ? "follow"
+                      ? followKey(setting.propertyId)
                       : null;
               return (
-                <Picker
-                  key={property.id}
-                  size="S"
-                  label={property.name}
-                  placeholder="Structure default"
-                  isDisabled={readOnly}
-                  selectedKey={selected}
-                  onSelectionChange={(key) => {
-                    if (key === null || key === "follow") return;
-                    const next: StructureSetting =
-                      key === INCLUDE
-                        ? { mode: "include" }
-                        : {
-                            mode: "fix",
-                            value: values.find(
-                              (value) => fixKey(value) === key,
-                            )!,
-                          };
-                    save((current) =>
-                      setStructureSetting(
-                        current,
-                        layerPath,
+                <div key={property.id} className="cedStack">
+                  <Picker
+                    size="S"
+                    label={property.name}
+                    placeholder="Structure default"
+                    isDisabled={readOnly}
+                    selectedKey={selected}
+                    onSelectionChange={(key) => {
+                      if (key === null || key === selected) return;
+                      const followed = sources.find(
+                        (item) => followKey(item.id) === key,
+                      );
+                      store(
                         property.id,
-                        next,
-                      ),
-                    );
-                  }}
-                >
-                  {[
-                    <PickerItem key={INCLUDE} id={INCLUDE}>
-                      Let each variation choose
-                    </PickerItem>,
-                    ...values.map((value) => (
-                      <PickerItem key={fixKey(value)} id={fixKey(value)}>
-                        {`Always ${valueLabel(property, value)}`}
-                      </PickerItem>
-                    )),
-                    ...(setting?.mode === "follow"
-                      ? [
-                          <PickerItem key="follow" id="follow">
-                            Follows a component property
-                          </PickerItem>,
-                        ]
-                      : []),
-                  ]}
-                </Picker>
+                        key === INCLUDE
+                          ? { mode: "include" }
+                          : followed
+                            ? followSetting(followed, property)
+                            : {
+                                mode: "fix",
+                                value: values.find(
+                                  (value) => fixKey(value) === key,
+                                )!,
+                              },
+                      );
+                    }}
+                  >
+                    {[
+                      <PickerItem key={INCLUDE} id={INCLUDE}>
+                        Let each variation choose
+                      </PickerItem>,
+                      ...values.map((value) => (
+                        <PickerItem key={fixKey(value)} id={fixKey(value)}>
+                          {`Always ${valueLabel(property, value)}`}
+                        </PickerItem>
+                      )),
+                      ...sources.map((item) => (
+                        <PickerItem
+                          key={followKey(item.id)}
+                          id={followKey(item.id)}
+                        >
+                          {`Follow ${item.name}`}
+                        </PickerItem>
+                      )),
+                    ]}
+                  </Picker>
+                  {setting?.mode === "include" && (
+                    <IncludedName
+                      key={setting.name ?? ""}
+                      initial={setting.name ?? ""}
+                      placeholder={
+                        layer.name
+                          ? `${layer.name} ${property.name}`
+                          : property.name
+                      }
+                      readOnly={readOnly}
+                      onSave={(name) => {
+                        const { name: _old, ...rest } = setting;
+                        void _old;
+                        store(property.id, name ? { ...rest, name } : rest);
+                      }}
+                    />
+                  )}
+                  {setting?.mode === "follow" &&
+                    source &&
+                    settingValues(source).map((from) => (
+                      <Picker
+                        key={String(from)}
+                        size="S"
+                        label={`When ${source.name} is ${valueLabel(source, from)}`}
+                        isDisabled={readOnly}
+                        selectedKey={
+                          setting.map[String(from)] === undefined
+                            ? null
+                            : fixKey(setting.map[String(from)])
+                        }
+                        onSelectionChange={(key) => {
+                          const value = values.find(
+                            (item) => fixKey(item) === key,
+                          );
+                          if (value === undefined) return;
+                          store(property.id, {
+                            ...setting,
+                            map: { ...setting.map, [String(from)]: value },
+                          });
+                        }}
+                      >
+                        {values.map((value) => (
+                          <PickerItem key={fixKey(value)} id={fixKey(value)}>
+                            {valueLabel(property, value)}
+                          </PickerItem>
+                        ))}
+                      </Picker>
+                    ))}
+                </div>
               );
             })}
           </div>

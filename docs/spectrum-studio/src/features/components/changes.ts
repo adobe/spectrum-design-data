@@ -49,6 +49,7 @@ export function componentChanges(
       ],
       ["Exceptions", original?.editor?.exceptions, latest?.editor?.exceptions],
       ["Not allowed", original?.editor?.notAllowed, latest?.editor?.notAllowed],
+      ["Styles", original?.editor?.styles, latest?.editor?.styles],
     ];
     for (const [key, left, right] of comparisons)
       if (canonicalJson(left) !== canonicalJson(right)) {

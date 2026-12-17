@@ -34,6 +34,7 @@ import {
   normalizeStructureEditorAfterReset,
 } from "../src/features/structures/variants";
 import { STRUCTURE_TERM_IDS } from "../src/features/structures/vocabulary";
+import { localRuleOwners } from "../src/features/logic/rulePresentation";
 import { hasCustomElementTargets } from "../src/features/structures/elementResolution";
 import { primitiveReferenceId } from "../src/features/tokens/primitiveIdentity";
 import {
@@ -984,6 +985,18 @@ assert.equal(
   assert.ok(
     structureRuleFacts(ruled).some((fact) => fact.label === "Hide label is on"),
     "Boolean properties are offered as conditions.",
+  );
+  assert.deepEqual(
+    localRuleOwners(
+      [
+        { ...ruled, name: "Ruled" },
+        { ...ruled, editor: { ...ruled.editor, rules: [] }, name: "Plain" },
+      ],
+      [],
+      () => "",
+    ).structures.map((structure) => structure.name),
+    ["Ruled"],
+    "The Local rules tab lists only Structures that own rules.",
   );
 }
 console.log(

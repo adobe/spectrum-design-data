@@ -16,7 +16,17 @@ import type {
 } from "./editorModel";
 import { importComponent } from "./importer";
 import type { ComponentRecord, JsonObject } from "./model";
-import { projectComponentRecipe } from "./recipeProjection";
+import {
+  partNames,
+  projectComponentRecipe,
+  RECIPE_FIELD_PREFIX,
+} from "./recipeProjection";
+import { styleBase, type StyleLinkContext } from "./styleLinks";
+import {
+  allProperties,
+  settingIssues,
+  type StructureCatalog,
+} from "./settings";
 import type { ComponentVisualSample } from "./visualProjection";
 import {
   isStateAxisProperty,
@@ -76,6 +86,44 @@ const valueName = (property: OptionProperty, value: OptionValue) =>
     : (property.options.find((option) => option.id === value)?.name ??
       String(value));
 
+/**
+ * The recipe with Style values for one selection. Each Style value is the
+ * lowest-priority entry of its prop, so every authored entry still wins.
+ */
+function withStyles(
+  recipe: JsonObject,
+  names: ReadonlyMap<string, string>,
+  fields: ReturnType<typeof styleBase>["fields"],
+): { recipe: JsonObject; issues: string[] } {
+  if (!fields.size) return { recipe, issues: [] };
+  const next = structuredClone(recipe);
+  const parts = next.parts as Record<string, JsonObject>;
+  const issues: string[] = [];
+  for (const [key, entry] of fields) {
+    const [path, field] = key.split("|");
+    const name = names.get(path.split("/").pop()!);
+    const part = name ? parts[name] : undefined;
+    if (!part || typeof part !== "object") {
+      issues.push(
+        `${entry.styleName}: a painted layer is not in the recipe yet, so it is not drawn.`,
+      );
+      continue;
+    }
+    const prop = field.slice(RECIPE_FIELD_PREFIX.length);
+    const props = (part.props ??= {}) as JsonObject;
+    const current = props[prop];
+    props[prop] = [
+      { ...(entry.value as JsonObject), priority: -1 },
+      ...(current === undefined
+        ? []
+        : Array.isArray(current)
+          ? current
+          : [current]),
+    ];
+  }
+  return { recipe: next, issues };
+}
+
 export const valueLabel = (property: OptionProperty, value: OptionValue) =>
   property.kind === "boolean"
     ? value
@@ -99,10 +147,22 @@ export function componentEditorSamples(
   record: Pick<ComponentRecord, "identities" | "declaration">,
   editor: ComponentEditorData,
   base: JsonObject | undefined,
-  request: { view: ComponentEditorView; selection?: Selection },
+  request: {
+    view: ComponentEditorView;
+    selection?: Selection;
+    catalog?: StructureCatalog;
+    /** Combined Styles the editor's links resolve against. */
+    styles?: StyleLinkContext;
+  },
 ): EditorSamples {
   const { recipe, issues } = projectComponentRecipe(record, editor, base);
-  const properties = editor.properties;
+  const names = partNames(record);
+  const styled = !!request.styles && !!editor.styles?.length;
+  // Options a structure layer includes are component properties too (D6).
+  const properties = request.catalog
+    ? allProperties(editor, request.catalog)
+    : editor.properties;
+  if (request.catalog) issues.push(...settingIssues(editor, request.catalog));
   const componentProperties = properties.filter(
     (property) => !isStateAxisProperty(property),
   );
@@ -127,6 +187,12 @@ export function componentEditorSamples(
     const requested = typeof options.size === "string" ? options.size : "m";
     const size = !sizes.length || sizes.includes(requested) ? requested : "m";
     const allowed = isAllowed(editor.notAllowed, selection);
+    const style = styled
+      ? styleBase(editor, selection, request.styles!)
+      : undefined;
+    const drawn = style
+      ? withStyles(recipe, names, style.fields)
+      : { recipe, issues: [] };
     return {
       key,
       column,
@@ -147,11 +213,13 @@ export function componentEditorSamples(
           ),
         ) as Record<string, boolean>,
       },
-      recipe,
+      recipe: drawn.recipe,
       options,
       states: selectionToRenderStates(selection),
       size,
       issues: [
+        ...(style?.issues ?? []),
+        ...drawn.issues,
         ...(size !== requested
           ? [`The recipe has no size "${requested}"; this preview uses medium.`]
           : []),

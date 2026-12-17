@@ -1,8 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Property edits for the component editor, in the shape DesignProperties
 // expects. Removing a property or option also removes everything that names
-// it: differences, exceptions, not-allowed rules and structure `follow` maps,
-// so no stored reference is left pointing at nothing.
+// it: differences, exceptions, not-allowed rules and structure and Style
+// `follow` maps, so no stored reference is left pointing at nothing.
 import type { VariantOption } from "../option-groups/model";
 import type {
   ComponentEditorData,
@@ -56,15 +56,26 @@ function withoutReferences(
     if (!values.length) return [];
     return [{ ...rule, require: { ...rule.require, [propertyId]: values } }];
   });
+  const followChange = (setting: StructureSetting) => {
+    if (setting.mode !== "follow" || setting.propertyId !== propertyId)
+      return setting;
+    if (value === undefined) return undefined;
+    const map = { ...setting.map };
+    delete map[String(value)];
+    return { ...setting, map };
+  };
   return {
     ...editor,
-    layers: mapSettings(editor.layers, (setting) => {
-      if (setting.mode !== "follow" || setting.propertyId !== propertyId)
-        return setting;
-      if (value === undefined) return undefined;
-      const map = { ...setting.map };
-      delete map[String(value)];
-      return { ...setting, map };
+    layers: mapSettings(editor.layers, followChange),
+    ...(editor.styles && {
+      styles: editor.styles.map((link) => {
+        const settings: typeof link.settings = {};
+        for (const [id, setting] of Object.entries(link.settings)) {
+          const next = followChange(setting);
+          if (next) settings[id] = next as typeof setting;
+        }
+        return { ...link, settings };
+      }),
     }),
     differences: editor.differences.filter(({ target }) =>
       target.kind === "option"

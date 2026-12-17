@@ -21,7 +21,12 @@ export type Selection = Record<string, OptionValue>;
 
 /** How a component handles one option of a structure it uses. */ // D6
 export type StructureSetting =
-  | { mode: "include"; optionIds?: string[] }
+  | {
+      mode: "include";
+      optionIds?: string[];
+      /** Local display name; the structure's term identity is unchanged. */
+      name?: string;
+    }
   | { mode: "fix"; value: OptionValue }
   | {
       mode: "follow";
@@ -87,6 +92,23 @@ export interface NotAllowedRule {
   description?: string;
 }
 
+/** How a component picks one option group of a combined Style. */
+export type StyleSetting = Exclude<StructureSetting, { mode: "include" }>;
+
+/**
+ * A whole combined Style the component uses (style-model proposal, section 8).
+ * Its parts paint layers by kind; authored differences still win.
+ */
+export interface ComponentStyleLink {
+  id: string;
+  /** A combined Style id. */
+  styleId: string;
+  /** Keyed by Style option group id. A missing key uses the group default. */
+  settings: Record<string, StyleSetting>;
+  /** Layer paths a Style part paints, when its kind matches several layers. */
+  paints?: Record<string, string[]>;
+}
+
 export interface ComponentEditorData {
   layers: ComponentLayer[];
   /** The component's own properties. Included structure properties are derived. */
@@ -94,6 +116,8 @@ export interface ComponentEditorData {
   differences: Difference[];
   exceptions: ComponentException[];
   notAllowed: NotAllowedRule[];
+  /** Combined Styles; absent in data saved before they existed. */
+  styles?: ComponentStyleLink[];
 }
 
 export const EMPTY_COMPONENT_EDITOR: ComponentEditorData = {
@@ -120,7 +144,8 @@ function isSetting(value: unknown): value is StructureSetting {
   if (!object(value)) return false;
   if (value.mode === "include")
     return (
-      exact(value, ["mode", "optionIds"]) &&
+      exact(value, ["mode", "optionIds", "name"]) &&
+      (value.name === undefined || text(value.name)) &&
       (value.optionIds === undefined ||
         (Array.isArray(value.optionIds) && value.optionIds.every(text)))
     );
@@ -206,6 +231,25 @@ const isNotAllowed = (value: unknown): value is NotAllowedRule =>
   (value.severity === "error" || value.severity === "advisory") &&
   (value.description === undefined || typeof value.description === "string");
 
+const isStyleLink = (value: unknown): value is ComponentStyleLink =>
+  object(value) &&
+  exact(value, ["id", "styleId", "settings", "paints"]) &&
+  id(value.id) &&
+  id(value.styleId) &&
+  object(value.settings) &&
+  Object.values(value.settings).every(
+    (setting) => isSetting(setting) && setting.mode !== "include",
+  ) &&
+  (value.paints === undefined ||
+    (object(value.paints) &&
+      Object.values(value.paints).every(
+        (paths) =>
+          Array.isArray(paths) &&
+          paths.every(
+            (path) => typeof path === "string" && path.startsWith("/"),
+          ),
+      )));
+
 /** Checks stored shape only. Meaning problems are reported as issues, not rejected. */
 export function isComponentEditorData(
   value: unknown,
@@ -218,7 +262,10 @@ export function isComponentEditorData(
       "differences",
       "exceptions",
       "notAllowed",
+      "styles",
     ]) &&
+    (value.styles === undefined ||
+      (Array.isArray(value.styles) && value.styles.every(isStyleLink))) &&
     Array.isArray(value.layers) &&
     value.layers.every(isComponentLayer) &&
     Array.isArray(value.properties) &&

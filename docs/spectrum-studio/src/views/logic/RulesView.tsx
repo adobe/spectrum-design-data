@@ -45,9 +45,11 @@ import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
 import { primitiveReferencesAtom } from "../../features/tokens/primitiveReferenceState";
 import {
   groupRulesByType,
+  LOCAL_RULES_TAB,
   ruleSectionsForPage,
   type RulePage,
 } from "../../features/logic/rulePresentation";
+import { LocalRulesPanel } from "./LocalRulesPanel";
 import {
   formattingTabAtom,
   rulesTabAtom,
@@ -94,6 +96,7 @@ const PAGE_LABELS = {
 /** Tabbed rule library for one rule page: Rules (design) or Formatting (output). */
 export function RulesView({ page = "rules" }: { page?: RulePage }) {
   const rulesTab = useAtomValue(rulesTabAtom);
+  const setRulesTab = useSetAtom(rulesTabAtom);
   const formattingTab = useAtomValue(formattingTabAtom);
   const tab = page === "rules" ? rulesTab : formattingTab;
   const sections = ruleSectionsForPage(page);
@@ -123,6 +126,8 @@ export function RulesView({ page = "rules" }: { page?: RulePage }) {
         aria-label={PAGE_LABELS[page].tabs}
         selectedKey={tab}
         onSelectionChange={(key) => {
+          if (page === "rules" && key === LOCAL_RULES_TAB.type)
+            return setRulesTab(LOCAL_RULES_TAB.type);
           const section = sections.find((section) => section.type === key);
           if (section) showRuleType(section.type);
         }}
@@ -133,7 +138,20 @@ export function RulesView({ page = "rules" }: { page?: RulePage }) {
               {section.tabLabel}
             </Tab>
           ))}
+          {page === "rules" ? (
+            <Tab id={LOCAL_RULES_TAB.type}>{LOCAL_RULES_TAB.tabLabel}</Tab>
+          ) : null}
         </TabList>
+        {page === "rules" ? (
+          <TabPanel id={LOCAL_RULES_TAB.type} styles={tabPanelStyles}>
+            <section
+              className={sectionStyles}
+              aria-label={LOCAL_RULES_TAB.label}
+            >
+              <LocalRulesPanel />
+            </section>
+          </TabPanel>
+        ) : null}
         {groupRulesByType(rules, sections).map((section) => (
           <TabPanel
             key={section.type}

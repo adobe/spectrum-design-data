@@ -18,6 +18,22 @@ export type StructureCatalog = (
   structureId: string,
 ) => readonly OptionProperty[] | undefined;
 
+/** A catalog over saved structures; a structure with no options offers none. */
+export function structureCatalog(
+  structures: readonly {
+    conceptId: string;
+    editor?: { properties: readonly OptionProperty[] };
+  }[],
+): StructureCatalog {
+  const byId = new Map(
+    structures.map((structure) => [
+      structure.conceptId,
+      structure.editor?.properties ?? [],
+    ]),
+  );
+  return (structureId) => byId.get(structureId);
+}
+
 export const includedPropertyId = (layerId: string, propertyId: string) =>
   `${layerId}.${propertyId}`;
 
@@ -42,7 +58,9 @@ function includedFrom(
   const setting = layer.settings[property.id];
   if (setting?.mode !== "include") return undefined;
   const id = includedPropertyId(layer.id, property.id);
-  const name = layer.name ? `${layer.name} ${property.name}` : property.name;
+  const name =
+    setting.name?.trim() ||
+    (layer.name ? `${layer.name} ${property.name}` : property.name);
   if (property.kind === "boolean") return { ...property, id, name };
   const options = setting.optionIds
     ? property.options.filter((option) =>
@@ -56,6 +74,44 @@ function includedFrom(
     ? property.defaultOptionId
     : options[0].id;
   return { ...property, id, name, options, defaultOptionId };
+}
+
+/** Values a property can take, in order. */
+export const settingValues = (property: OptionProperty): OptionValue[] =>
+  property.kind === "boolean"
+    ? [true, false]
+    : property.options.map((option) => option.id);
+
+/**
+ * A follow setting for a structure option, pre-filled by matching each
+ * component value to the structure value with the same id or name; the rest
+ * use the structure default.
+ */
+export function followSetting(
+  source: OptionProperty,
+  target: OptionProperty,
+): StructureSetting {
+  const name = (property: OptionProperty, value: OptionValue) =>
+    property.kind === "boolean"
+      ? String(value)
+      : (property.options.find((option) => option.id === value)?.name ?? "");
+  const targets = settingValues(target);
+  return {
+    mode: "follow",
+    propertyId: source.id,
+    map: Object.fromEntries(
+      settingValues(source).map((value) => [
+        String(value),
+        targets.find((candidate) => candidate === value) ??
+          targets.find(
+            (candidate) =>
+              name(target, candidate).toLowerCase() ===
+              name(source, value).toLowerCase(),
+          ) ??
+          defaultValue(target),
+      ]),
+    ),
+  };
 }
 
 /** Sets (or, with undefined, clears) how a structure layer uses one option. */

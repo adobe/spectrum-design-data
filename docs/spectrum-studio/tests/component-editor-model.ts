@@ -140,6 +140,28 @@ assert.equal(
   false,
   "Layers carry no Boolean binding.", // D12, E9: visibility is a difference
 );
+// Style links: fix or follow per Style option group, never include.
+const styleLink = (settings: unknown, paints?: unknown) => ({
+  ...EMPTY_COMPONENT_EDITOR,
+  styles: [
+    {
+      id: uid(),
+      styleId: uid(),
+      settings,
+      ...(paints !== undefined && { paints }),
+    },
+  ],
+});
+assert.ok(
+  isComponentEditorData(
+    styleLink({ emphasis: { mode: "fix", value: "strong" } }, { part: ["/a"] }),
+  ),
+);
+assert.equal(
+  isComponentEditorData(styleLink({ emphasis: { mode: "include" } })),
+  false,
+);
+assert.equal(isComponentEditorData(styleLink({}, { part: ["a"] })), false);
 
 // Layers: number field is a layout wrapping two structures (E9).
 editor = insertLayer(editor, null, 0, field);

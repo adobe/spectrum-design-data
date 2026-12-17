@@ -1,10 +1,9 @@
 // Copyright 2026 Adobe. All rights reserved.
-// Exceptions and Not allowed rules for the component editor's left panel.
-// Both add from the accordion header, like Foundations' Mode sets.
+// Exceptions and Not allowed rules for the component editor's left panel,
+// under one "Rules" heading like the Structure and Style editors.
 import {
   Accordion,
   AccordionItem,
-  AccordionItemHeader,
   AccordionItemPanel,
   AccordionItemTitle,
   ActionButton,
@@ -114,125 +113,125 @@ export function ComponentRules(props: ComponentRulesProps) {
     target.kind === "exception" ? [target.exceptionId] : [];
   return (
     <>
-      <Accordion
-        size="S"
-        density="spacious"
-        allowsMultipleExpanded
-        defaultExpandedKeys={["exceptions", "not-allowed"]}
-      >
-        <AccordionItem id="exceptions">
-          <AccordionItemHeader>
-            <AccordionItemTitle>Exceptions</AccordionItemTitle>
-            {!readOnly && (
-              <TooltipTrigger>
-                <ActionButton
-                  size="S"
-                  isQuiet
-                  aria-label="Add exception for the previewed combination"
-                  onPress={addException}
+      <Accordion size="S" density="spacious" defaultExpandedKeys={["rules"]}>
+        <AccordionItem id="rules">
+          <AccordionItemTitle>Rules</AccordionItemTitle>
+          <AccordionItemPanel>
+            <div className="cedStack">
+              <div className="cedRuleHeading">
+                <Text>Exceptions</Text>
+                {!readOnly && (
+                  <TooltipTrigger>
+                    <ActionButton
+                      size="S"
+                      isQuiet
+                      aria-label="Add exception for the previewed combination"
+                      onPress={addException}
+                    >
+                      <Add />
+                    </ActionButton>
+                    <Tooltip>
+                      Add exception for the previewed combination
+                    </Tooltip>
+                  </TooltipTrigger>
+                )}
+              </div>
+              {editor.exceptions.length === 0 ? (
+                <Text UNSAFE_className="cedHint">
+                  No exceptions. Preview a combination, then add one.
+                </Text>
+              ) : (
+                <ListView
+                  aria-label="Exceptions"
+                  selectionMode="single"
+                  selectionStyle="highlight"
+                  selectedKeys={selectedException}
+                  onSelectionChange={(keys) => {
+                    const [id] = keys === "all" ? [] : [...keys];
+                    if (id !== undefined)
+                      onTarget({ kind: "exception", exceptionId: String(id) });
+                  }}
+                  UNSAFE_style={listStyles}
                 >
-                  <Add />
-                </ActionButton>
-                <Tooltip>Add exception for the previewed combination</Tooltip>
-              </TooltipTrigger>
-            )}
-          </AccordionItemHeader>
-          <AccordionItemPanel>
-            {editor.exceptions.length === 0 ? (
-              <Text UNSAFE_className="cedHint">
-                No exceptions. Preview a combination, then add one.
-              </Text>
-            ) : (
-              <ListView
-                aria-label="Exceptions"
-                selectionMode="single"
-                selectionStyle="highlight"
-                selectedKeys={selectedException}
-                onSelectionChange={(keys) => {
-                  const [id] = keys === "all" ? [] : [...keys];
-                  if (id !== undefined)
-                    onTarget({ kind: "exception", exceptionId: String(id) });
-                }}
-                UNSAFE_style={listStyles}
-              >
-                {editor.exceptions.map((exception) => (
-                  <ListViewItem
-                    key={exception.id}
-                    id={exception.id}
-                    textValue={exception.name}
-                  >
-                    <Text>{exception.name}</Text>
-                    {exception.reason && (
-                      <Text slot="description">{exception.reason}</Text>
-                    )}
-                    {!readOnly && (
-                      <ActionMenu
-                        aria-label={`${exception.name} actions`}
-                        onAction={() => removeException(exception.id)}
-                      >
-                        <MenuItem id="delete">Delete</MenuItem>
-                      </ActionMenu>
-                    )}
-                  </ListViewItem>
-                ))}
-              </ListView>
-            )}
-          </AccordionItemPanel>
-        </AccordionItem>
-        <AccordionItem id="not-allowed">
-          <AccordionItemHeader>
-            <AccordionItemTitle>Not allowed</AccordionItemTitle>
-            {!readOnly && (
-              <ActionButton
-                size="S"
-                isQuiet
-                aria-label="Add not allowed rule"
-                isDisabled={editor.properties.length < 2}
-                onPress={() => setRuleDialog("new")}
-              >
-                <Add />
-              </ActionButton>
-            )}
-          </AccordionItemHeader>
-          <AccordionItemPanel>
-            {editor.notAllowed.length === 0 ? (
-              <Text UNSAFE_className="cedHint">
-                Every combination is allowed.
-              </Text>
-            ) : (
-              <ListView aria-label="Not allowed" UNSAFE_style={listStyles}>
-                {editor.notAllowed.map((rule) => {
-                  const label = ruleLabel(editor, rule);
-                  return (
-                    <ListViewItem key={rule.id} id={rule.id} textValue={label}>
-                      <Text>{label}</Text>
-                      <Text slot="description">
-                        {rule.severity === "error" ? "Blocked" : "Advice"}
-                      </Text>
+                  {editor.exceptions.map((exception) => (
+                    <ListViewItem
+                      key={exception.id}
+                      id={exception.id}
+                      textValue={exception.name}
+                    >
+                      <Text>{exception.name}</Text>
+                      {exception.reason && (
+                        <Text slot="description">{exception.reason}</Text>
+                      )}
                       {!readOnly && (
                         <ActionMenu
-                          aria-label={`${label} actions`}
-                          disabledKeys={isSimpleRule(rule) ? [] : ["edit"]}
-                          onAction={(key) => {
-                            if (key === "edit") setRuleDialog(rule);
-                            else
-                              save((current) => ({
-                                ...current,
-                                notAllowed: current.notAllowed.filter(
-                                  (item) => item.id !== rule.id,
-                                ),
-                              }));
-                          }}
+                          aria-label={`${exception.name} actions`}
+                          onAction={() => removeException(exception.id)}
                         >
-                          <MenuItem id="edit">Edit</MenuItem>
                           <MenuItem id="delete">Delete</MenuItem>
                         </ActionMenu>
                       )}
                     </ListViewItem>
-                  );
-                })}
-              </ListView>
-            )}
+                  ))}
+                </ListView>
+              )}
+              <div className="cedRuleHeading">
+                <Text>Not allowed</Text>
+                {!readOnly && (
+                  <ActionButton
+                    size="S"
+                    isQuiet
+                    aria-label="Add not allowed rule"
+                    isDisabled={editor.properties.length < 2}
+                    onPress={() => setRuleDialog("new")}
+                  >
+                    <Add />
+                  </ActionButton>
+                )}
+              </div>
+              {editor.notAllowed.length === 0 ? (
+                <Text UNSAFE_className="cedHint">
+                  Every combination is allowed.
+                </Text>
+              ) : (
+                <ListView aria-label="Not allowed" UNSAFE_style={listStyles}>
+                  {editor.notAllowed.map((rule) => {
+                    const label = ruleLabel(editor, rule);
+                    return (
+                      <ListViewItem
+                        key={rule.id}
+                        id={rule.id}
+                        textValue={label}
+                      >
+                        <Text>{label}</Text>
+                        <Text slot="description">
+                          {rule.severity === "error" ? "Blocked" : "Advice"}
+                        </Text>
+                        {!readOnly && (
+                          <ActionMenu
+                            aria-label={`${label} actions`}
+                            disabledKeys={isSimpleRule(rule) ? [] : ["edit"]}
+                            onAction={(key) => {
+                              if (key === "edit") setRuleDialog(rule);
+                              else
+                                save((current) => ({
+                                  ...current,
+                                  notAllowed: current.notAllowed.filter(
+                                    (item) => item.id !== rule.id,
+                                  ),
+                                }));
+                            }}
+                          >
+                            <MenuItem id="edit">Edit</MenuItem>
+                            <MenuItem id="delete">Delete</MenuItem>
+                          </ActionMenu>
+                        )}
+                      </ListViewItem>
+                    );
+                  })}
+                </ListView>
+              )}
+            </div>
           </AccordionItemPanel>
         </AccordionItem>
       </Accordion>

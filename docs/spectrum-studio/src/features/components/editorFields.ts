@@ -15,6 +15,7 @@ import { RECIPE_FIELD_PREFIX } from "./recipeProjection";
 import { fieldKey, resolveDifferences } from "./resolve";
 import type { JsonValue } from "./model";
 import { valueLabel } from "./editorSamples";
+import type { StyleBaseValue } from "./styleLinks";
 
 const LAYOUT_FIELDS =
   /^(direction|align|justify|wrap|gap|padding|margin|width|height|min|max|inset|position)/i;
@@ -141,11 +142,17 @@ export function fieldReader(
   layer: string,
   target: DifferenceTarget,
   selection: Selection,
+  base: ReadonlyMap<string, StyleBaseValue> = new Map(),
 ) {
-  const resolved = resolveDifferences(editor, selection).fields;
+  const resolved = resolveDifferences(
+    editor,
+    selection,
+    new Map([...base].map(([key, entry]) => [key, entry.value])),
+  ).fields;
   const byId = new Map(editor.differences.map((item) => [item.id, item]));
   return (field: string) => {
-    const winner = resolved.get(fieldKey(layer, field));
+    const key = fieldKey(layer, field);
+    const winner = resolved.get(key);
     const from = winner?.differenceId
       ? byId.get(winner.differenceId)
       : undefined;
@@ -155,6 +162,7 @@ export function fieldReader(
         item.field === field &&
         sameTarget(item.target, target),
     );
+    const style = base.get(key);
     return {
       value: own?.value ?? winner?.value,
       own: !!own,
@@ -162,7 +170,9 @@ export function fieldReader(
         ? targetLabel(editor, target)
         : from
           ? targetLabel(editor, from.target)
-          : "Not set",
+          : style
+            ? style.styleName
+            : "Not set",
     };
   };
 }
@@ -185,14 +195,19 @@ export function layerFieldRows(
   layer: string,
   target: DifferenceTarget,
   selection: Selection,
+  base: ReadonlyMap<string, StyleBaseValue> = new Map(),
 ): FieldRow[] {
-  const read = fieldReader(editor, layer, target, selection);
+  const read = fieldReader(editor, layer, target, selection, base);
+  const prefix = fieldKey(layer, "");
   const fields = [
-    ...new Set(
-      editor.differences
+    ...new Set([
+      ...editor.differences
         .filter((item) => item.layer === layer)
         .map((item) => item.field),
-    ),
+      ...[...base.keys()]
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => key.slice(prefix.length)),
+    ]),
   ].filter((field) => field.startsWith(RECIPE_FIELD_PREFIX));
   return fields
     .map((field) => {

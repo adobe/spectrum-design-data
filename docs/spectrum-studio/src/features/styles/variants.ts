@@ -12,6 +12,51 @@ import type {
   VariantOption,
   VariantProperty,
 } from "../option-groups/model";
+import type { TaxonomyDocument, TaxonomyTerm } from "../taxonomy/model";
+
+/** Registered scale-index terms, smallest first. */
+export function scaleIndexTerms(taxonomy: TaxonomyDocument) {
+  const category = taxonomy.categories.find(
+    (category) => category.key === "scaleIndex",
+  );
+  return taxonomy.terms
+    .filter(
+      (term): term is TaxonomyTerm & { value: number } =>
+        term.categoryId === category?.id &&
+        typeof term.value === "number" &&
+        Number.isSafeInteger(term.value),
+    )
+    .sort((a, b) => a.value - b.value);
+}
+
+/**
+ * One plain sentence per color exception, for example
+ * "Yellow uses step 400 in Light, 600 in Dark". Modes without their own step
+ * are left out; removed colors read "A removed color".
+ */
+export function describeColorExceptions(
+  color: StyleColor,
+  families: readonly { id: string; name: string }[],
+  modes: readonly { id: string; name: string }[],
+): { familyId: string; text: string }[] {
+  if (color.kind !== "families") return [];
+  return Object.entries(color.indexModes?.familyValues ?? {}).map(
+    ([familyId, values]) => {
+      const name =
+        families.find((family) => family.id === familyId)?.name ??
+        "A removed color";
+      const steps = modes
+        .filter((mode) => values[mode.id] !== undefined)
+        .map((mode) => `${values[mode.id]} in ${mode.name}`);
+      return {
+        familyId,
+        text: steps.length
+          ? `${name} uses step ${steps.join(", ")}`
+          : `${name} uses the usual steps`,
+      };
+    },
+  );
+}
 
 export interface StylePropertiesEditor {
   properties: OptionProperty[];

@@ -28,6 +28,7 @@ import { SideLabelRow } from "../../components/fields/SideLabelRow";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { StyleSample } from "../../components/styles/StyleSample";
 import { StyleAppearanceFields } from "../../panels/styles/StyleAppearanceFields";
+import { StyleColorExceptions } from "../../panels/styles/StyleColorExceptions";
 import { useNotify } from "../../components/notifications/notificationContext";
 import {
   stylesDocumentAtom,
@@ -523,6 +524,28 @@ const StyleDesignContent = memo(function StyleDesignContent({
               );
             })}
           </div>
+        }
+        rules={
+          <StyleColorExceptions
+            key={differenceId ?? "base"}
+            color={appearance.color}
+            optionLabel={
+              variants
+                .map(
+                  (property, index) =>
+                    property.options.find(
+                      (option) => option.id === selectedOptions[index],
+                    )?.name,
+                )
+                .filter(Boolean)
+                .join(", ") || "the base Style"
+            }
+            families={colorSources}
+            modeSets={source.modeSets}
+            taxonomy={taxonomy}
+            isReadOnly={!editing}
+            onChange={(color) => changeAppearance({ color })}
+          />
         }
       />
       <div className="stylesCanvasFrame">

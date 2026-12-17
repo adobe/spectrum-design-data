@@ -67,11 +67,14 @@ import {
   componentEditorSamples,
   type ComponentEditorView,
 } from "../components/editorSamples";
+import { structureCatalog } from "../components/settings";
 import type { Selection } from "../components/editorModel";
 import type { JsonObject } from "../components/model";
 import { structureCanvasGrid } from "../structures/canvasGrid";
 import { resolveCompositionResult } from "../structures/composition";
 import { styleLibraryArtifactsAtom, stylesDocumentAtom } from "../styles/state";
+import { styleLinkContext } from "../components/styleLinks";
+import { componentTokensAtom } from "../components/state";
 import { contextForModes, modeSetDefaultMode } from "../modes/combinations";
 
 export interface EditorPreviewInput {
@@ -123,11 +126,26 @@ export function computeEditorPreview(
     );
     if (input.componentEditor) {
       const data = componentEditorData(component, extras.componentRecipe);
+      const stylesDocument = data.editor.styles?.length
+        ? store.get(stylesDocumentAtom)
+        : undefined;
       const result = componentEditorSamples(
         component,
         data.editor,
         extras.componentRecipe,
-        input.componentEditor,
+        {
+          ...input.componentEditor,
+          catalog: structureCatalog(
+            store.get(structuresDocumentAtom).structures,
+          ),
+          ...(stylesDocument && {
+            styles: styleLinkContext(
+              stylesDocument,
+              store.get(componentTokensAtom),
+              store.get(browserModeContextAtom).key,
+            ),
+          }),
+        },
       );
       return {
         kind: "components" as const,
