@@ -79,10 +79,14 @@ export function menuMeasurementChoices(
       .slice(0, perColumn)
       .map(({ option }) => option);
   const tokens = choices.filter((option) => option.kind === "token");
+  const presets = choices.filter((option) => option.kind === "preset");
   const kept = new Set([
-    ...widest(
-      choices.filter((option) => option.kind === "preset"),
-      (option) => option.name,
+    ...widest(presets, (option) => option.name),
+    ...widest(presets, (option) =>
+      (option.details ?? []).reduce(
+        (longest, line) => (line.length > longest.length ? line : longest),
+        "",
+      ),
     ),
     ...widest(tokens, (option) => option.name),
     ...widest(tokens, tokenOptionDescription),

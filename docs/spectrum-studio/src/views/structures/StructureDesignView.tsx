@@ -45,6 +45,15 @@ import {
 } from "../../features/structures/elementState";
 import { StructureReferenceSettings } from "../../panels/structures/StructureReferenceSettings";
 import { resolveElements } from "../../features/structures/elementResolution";
+import {
+  bindingSizeResults,
+  type BindingSizeResult,
+} from "../../features/structures/bindingSizeResults";
+import {
+  DERIVED_PADDING_SLOTS,
+  structureSlot,
+  type StructureSlot,
+} from "../../features/structures/model";
 import { offeredProperties } from "../../features/structures/passAlong";
 import "./StructureDesignView.css";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
@@ -492,6 +501,33 @@ function StructureDesignContent({
           selectedLayer.path.slice(0, selectedLayer.path.lastIndexOf("/"))
         ] ?? UNMEASURED_LAYOUT)
       : layout;
+  const inspectorSizeResults = useMemo(() => {
+    if (!inspectorStructure || generation.status !== "ready") return undefined;
+    const selection = Object.fromEntries(
+      JSON.parse(mode.key) as [string, string][],
+    );
+    const results: Partial<Record<StructureSlot, BindingSizeResult[]>> = {};
+    for (const binding of inspectorStructure.properties) {
+      const slot = structureSlot(binding);
+      if (!slot || !(DERIVED_PADDING_SLOTS as readonly string[]).includes(slot))
+        continue;
+      results[slot] = bindingSizeResults(
+        generation.bundle,
+        inspectorStructure.conceptId,
+        binding.id,
+        selection,
+        references,
+        inspectorPreview.options,
+      );
+    }
+    return results;
+  }, [
+    inspectorStructure,
+    generation,
+    mode.key,
+    references,
+    inspectorPreview.options,
+  ]);
   const inspectorSettings = useMemo(
     () =>
       inspectorStructure && (
@@ -501,6 +537,7 @@ function StructureDesignContent({
           structure={inspectorStructure}
           references={references}
           layout={inspectorLayout}
+          sizeResults={inspectorSizeResults}
           isReadOnly={!editing}
           report={notify.error}
           onRename={
@@ -578,6 +615,7 @@ function StructureDesignContent({
       inspectorStructure,
       references,
       inspectorLayout,
+      inspectorSizeResults,
       editing,
       notify.error,
       selectedLayer?.layout,

@@ -19,6 +19,10 @@ import {
   type PreviewLayoutContext,
 } from "../../features/structures/resolution";
 import type { PrimitiveReference } from "../../features/tokens/primitiveReferences";
+import {
+  bindingSizeResultLine,
+  type BindingSizeResult,
+} from "../../features/structures/bindingSizeResults";
 import type { TokenComboBoxOption } from "../../components/fields/TokenComboBox";
 import {
   AppearanceControls,
@@ -37,6 +41,8 @@ export interface StructureEditorPanelProps {
   ) => void;
   embedded?: boolean;
   onRename?: (name: string) => void;
+  /** Generated per-size results for Auto paddings, keyed by slot. */
+  sizeResults?: Partial<Record<StructureSlot, readonly BindingSizeResult[]>>;
 }
 const sizingOptions: TokenComboBoxOption[] = [
   { id: "hug", kind: "preset", name: "Hug", displayValue: "Hug" },
@@ -86,6 +92,7 @@ function appearanceFields(
   structure: Structure,
   references: readonly PrimitiveReference[],
   layout: PreviewLayoutContext,
+  sizeResults: StructureEditorPanelProps["sizeResults"] = {},
 ) {
   const resolved = resolveStructure(structure, references, layout);
   const fields: Partial<Record<StructureSlot, AppearanceField>> = {};
@@ -134,6 +141,13 @@ function appearanceFields(
               const content = references.find(
                 (reference) => reference.id === contentRef,
               );
+              const results =
+                selection &&
+                "value" in selection &&
+                selection.value.kind === "derived"
+                  ? (sizeResults[slot] ?? [])
+                  : [];
+              const medium = results.find((result) => result.size === "m");
               return content
                 ? [
                     {
@@ -141,6 +155,10 @@ function appearanceFields(
                       kind: "preset" as const,
                       name: "Auto",
                       displayValue: `(Min height − ${content.name}) ÷ 2`,
+                      ...(results.length && {
+                        details: results.map(bindingSizeResultLine),
+                      }),
+                      ...(medium && { resolvedValue: `${medium.value}px` }),
                     },
                   ]
                 : [];
@@ -185,6 +203,7 @@ export function StructureEditorPanel({
   onChange,
   embedded = false,
   onRename,
+  sizeResults,
 }: StructureEditorPanelProps) {
   const [commitError, setCommitError] = useState<string>();
   const [name, setName] = useState(structure.name);
@@ -194,8 +213,8 @@ export function StructureEditorPanel({
   );
   // Picker options and availability checks are rebuilt only when the structure, tokens or layout change.
   const fields = useMemo(
-    () => appearanceFields(structure, references, layout),
-    [structure, references, layout],
+    () => appearanceFields(structure, references, layout, sizeResults),
+    [structure, references, layout, sizeResults],
   );
   const commit = (action: () => void) => {
     try {

@@ -52,6 +52,11 @@
   min-width: 20px;
 }
 
+.tokenComboBoxDetail {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
 .tokenComboBoxAnnouncement {
   position: absolute;
   width: 1px;

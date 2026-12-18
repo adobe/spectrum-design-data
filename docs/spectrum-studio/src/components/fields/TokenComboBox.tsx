@@ -61,6 +61,10 @@ export interface TokenComboBoxOption {
   error?: string;
   /** A CSS color drawn beside the option, and beside the field value when selected. */
   swatch?: string;
+  /** A preset's computed value, shown in the field instead of its name when values are shown. */
+  resolvedValue?: string;
+  /** Extra description lines under a preset menu row (for example one result per size). */
+  details?: readonly string[];
 }
 export type TokenDisplayMode = "tokens" | "values";
 export interface TokenComboBoxProps {
@@ -147,6 +151,15 @@ const tokenMenuItem = (option: TokenComboBoxOption) => (
     {option.kind === "token" && (
       <Text slot="description">{tokenOptionDescription(option)}</Text>
     )}
+    {option.kind === "preset" && option.details?.length ? (
+      <Text slot="description">
+        {option.details.map((line) => (
+          <span key={line} className="tokenComboBoxDetail">
+            {line}
+          </span>
+        ))}
+      </Text>
+    ) : null}
   </ComboBoxItem>
 );
 
@@ -321,7 +334,9 @@ export function TokenComboBox({
   const inputValue = editing
     ? query
     : selected?.kind === "preset"
-      ? selected.name
+      ? displayMode === "values" && selected.resolvedValue !== undefined
+        ? selected.resolvedValue
+        : selected.name
       : selectedKey === null && customValue
         ? (customText ?? "")
         : displayMode === "values"
@@ -663,6 +678,12 @@ export function TokenComboBox({
                   {tokenOptionDescription(option)}
                 </Text>
               )}
+              {option.kind === "preset" &&
+                option.details?.map((line) => (
+                  <Text key={line} styles={menuDescriptionStyles}>
+                    {line}
+                  </Text>
+                ))}
             </div>
           ))}
         </div>
