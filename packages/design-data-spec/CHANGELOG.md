@@ -1,5 +1,47 @@
 # @adobe/design-data-spec
 
+## 10.4.0
+
+### Minor Changes
+
+- [#2649](https://github.com/adobe/spectrum-design-data/pull/2649) [`4938f26`](https://github.com/adobe/spectrum-design-data/commit/4938f26d458c5579b1d12e0083a081ef667a973f) Thanks [@GarthDB](https://github.com/GarthDB)! - The `design-data query` CLI command now prints a compact result by default.
+  - **Default output changed**: `query` prints name, resolved value, uuid, component and property per
+    match, at most 25 matches, with a note when output was truncated. This applies to
+    `--format pretty` and `--format json`.
+  - **`--detail full`**: prints the previous full record output (unlimited unless `--limit N`).
+  - **`--limit N`**: raises or lowers the match cap. `0` is rejected.
+  - **Token names**: a cascade record without a name object is no longer named by its file path; its
+    uuid is shown instead.
+
+- [#2645](https://github.com/adobe/spectrum-design-data/pull/2645) [`a429bad`](https://github.com/adobe/spectrum-design-data/commit/a429badd86a8dad7ccd72f00d1bbb16e21dc6258) Thanks [@GarthDB](https://github.com/GarthDB)! - A manifest override may now deprecate a foundation token on one platform.
+
+  An `overrides[]` entry can set `deprecatedIn`, `deprecatedComment` and `replacedBy` (no other
+  lifecycle field). They land in the applied record's `lifecycle`.
+
+  New rule `MANIFEST-020` reports a lifecycle field without `deprecatedIn`, a `replacedBy` that does
+  not exist or is deprecated, and a lifecycle field on a token the manifest does not override.
+
+### Patch Changes
+
+- [#2644](https://github.com/adobe/spectrum-design-data/pull/2644) [`bb5ada4`](https://github.com/adobe/spectrum-design-data/commit/bb5ada497f885fc36b03d2460f5e4de43568e46b) Thanks [@GarthDB](https://github.com/GarthDB)! - `diffPlatform` and `platform diff` report per-field rows for a token a manifest adds.
+
+  An added token used to report `fields: []`, so its value showed only in the token name. It now
+  reports one row per leaf field it sets (`value`, `$ref`, `name.<key>`, `description` and so on),
+  each with no `original_value` and the value as `new_value`, the shape an override's rows have. This
+  is an output change: consumers that read `fields.length === 0` on an added token must adjust.
+  Removed tokens are unchanged. The spec's manifest page now states the row shape.
+
+- [#2647](https://github.com/adobe/spectrum-design-data/pull/2647) [`dd5db03`](https://github.com/adobe/spectrum-design-data/commit/dd5db03d14db911006ed39af88327e76f4a7374b) Thanks [@GarthDB](https://github.com/GarthDB)! - `diffPlatform`, `platform diff` and `platform impact` show a manifest's token deprecations.
+
+  A platform manifest override that sets `deprecatedIn`, `deprecatedComment` or `replacedBy` now
+  appears in the platform diff as field rows (`lifecycle.<field>`, with `original_value` and
+  `new_value`) on the token, attributed to the `overrides[]` entry. A token that one platform
+  deprecates and another does not shows the rows only for the first. A token that gains or loses its
+  deprecation reports the rows too (also when the foundation itself moved, with no provenance), where
+  it used to report an empty `fields` list. `platform impact` lists each token the manifest
+  deprecates, with its replacement, under `deprecations`. The spec's manifest page describes both
+  outputs.
+
 ## 10.3.0
 
 ### Minor Changes

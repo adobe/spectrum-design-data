@@ -1,5 +1,12 @@
 # @adobe/design-system-registry
 
+## 5.0.117
+
+### Patch Changes
+
+- Updated dependencies [[`9f30589`](https://github.com/adobe/spectrum-design-data/commit/9f3058980a1562b8cf9da111dcffb981471c1274), [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873), [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873)]:
+  - @adobe/spectrum-design-data@4.28.1
+
 ## 5.0.116
 
 ### Patch Changes

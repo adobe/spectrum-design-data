@@ -465,6 +465,22 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.28.1",
+      "version": "3.0.7",
+      "bump": "patch",
+      "date": "2026-12-17",
+      "commit": "288f03298f93e1199ab2d90dbb00986e7f86122d",
+      "commits": [
+        {
+          "commit": "5cd37a5d860b3ba26b12a4e7f206f93e481e7873",
+          "date": "2026-12-17",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2650,"title":"feat(docs-site): migrate production documentation site","url":"https://github.com/adobe/spectrum-design-data/pull/2650"},
+          "entries": [],
+          "metadata": {"count":1,"fields":["meta.documentationUrl"]}
+        }
+      ]
     }
   ]
 }
