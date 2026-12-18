@@ -45,7 +45,9 @@ const reviewedShape =
 const reviewedEditorShape =
   // component-editor-lifecycle covers editor styles and structure-layer parts;
   // parts is an element-key map so the saved Action button editor validates.
-  "12cbff0abee4eca6d9ac7b200ba5a9fbd705feeadaf87fd6b9a25b6c6874212a";
+  // Structure-layer settings and style links (Action button on Base) are
+  // covered by the same whole-field editor Changes and lifecycle checks.
+  "9590271f6e0028de47dbdab7a928b4cd114c832729e0cee062d705d69ba6fd4e";
 const schemaMetadata = new Set([
   "title",
   "description",

@@ -24,7 +24,15 @@ import {
 } from "../src/features/components/settings";
 import { rulesAtom } from "../src/features/logic/library";
 import { primitiveReferencesAtom } from "../src/features/tokens/primitiveReferenceState";
-import type { Structure } from "../src/features/structures/model";
+import type {
+  Structure,
+  StructuresDocument,
+} from "../src/features/structures/model";
+import {
+  structureChanges,
+  structureFields,
+} from "../src/features/structures/changes";
+import { designSystemDefaults } from "../src/data/defaults";
 
 const TEXT = "4a301dd7-5c2c-4406-b47a-2f04cfe90e43";
 const BASE = "308a6950-fb02-4e75-bf54-046a7c5f2fa6";
@@ -191,6 +199,25 @@ for (const setting of [
     referenceSettingFromKey(referenceSettingKey(setting), hasDescription),
     setting,
   );
+
+// Changes and Impact see a settings edit, named by the placed option.
+{
+  const registry = designSystemDefaults.system.taxonomy;
+  const changed = structureChanges(
+    { structures: fixed.catalog } as StructuresDocument,
+    registry,
+    { structures: shipped } as StructuresDocument,
+  );
+  const field = changed
+    .flatMap((item) => item.fields)
+    .find((item) => item.key.endsWith(" - Options"));
+  assert.equal(field?.before, "Has description: passed along");
+  assert.equal(field?.after, "Has description: fixed to On");
+  assert.notEqual(
+    structureFields(fixed.next).get(`element/${REFERENCE}/settings`),
+    structureFields(base).get(`element/${REFERENCE}/settings`),
+  );
+}
 
 // Components that use Base see the passed-along option.
 assert.ok(

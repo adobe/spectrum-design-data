@@ -15,7 +15,11 @@ import { canonicalJson } from "../design-data/canonicalJson";
 import { structureName } from "./generation";
 import { ELEMENT_SLOT_LABELS, elementLabel } from "./elements";
 import { templateTargets } from "./elementResolution";
-import { isLeaf, type StructureChild } from "./children";
+import {
+  isLeaf,
+  type StructureChild,
+  type StructureInstance,
+} from "./children";
 const childLabel = (child: StructureChild) =>
   isLeaf(child) ? elementLabel(child) : "Structure instance";
 
@@ -37,10 +41,13 @@ export function structureFields(structure: Structure): Map<string, string> {
     ],
     ...(structure.elements ?? []).flatMap((element) =>
       !isLeaf(element)
-        ? ([[`element/${element.id}/structureId`, element.structureId]] as [
-            string,
-            string,
-          ][])
+        ? ([
+            [`element/${element.id}/structureId`, element.structureId],
+            [
+              `element/${element.id}/settings`,
+              canonicalJson(element.settings ?? null),
+            ],
+          ] as [string, string][])
         : ([
             [`element/${element.id}/type`, element.termId],
             [`element/${element.id}/name`, canonicalJson(element.name ?? null)],
@@ -94,6 +101,36 @@ export function structureFields(structure: Structure): Map<string, string> {
         ] as [string, string][],
     ),
   ]);
+}
+
+/** Readable pass-along settings, named by the placed Structure's options. */
+function describeSettings(
+  settings: StructureInstance["settings"],
+  placed: Structure | undefined,
+) {
+  const entries = Object.entries(settings ?? {});
+  if (!entries.length) return undefined;
+  return entries
+    .map(([optionId, setting]) => {
+      const property = placed?.editor?.properties.find(
+        (item) => item.id === optionId,
+      );
+      const name = property?.name ?? optionId;
+      if (setting.mode === "fix") {
+        const value =
+          typeof setting.value === "boolean"
+            ? setting.value
+              ? "On"
+              : "Off"
+            : property?.kind === "variant"
+              ? (property.options.find((item) => item.id === setting.value)
+                  ?.name ?? setting.value)
+              : setting.value;
+        return `${name}: fixed to ${value}`;
+      }
+      return `${name}: passed along${setting.name ? ` as ${setting.name}` : ""}`;
+    })
+    .join("; ");
 }
 
 function describe(
@@ -214,6 +251,24 @@ export function structureChanges(
             key: `${label} - Source`,
             before: previous,
             after: next,
+          });
+        const placed = after.get(next ?? "") ?? before.get(previous ?? "");
+        const beforeSettings =
+            beforeElement && !isLeaf(beforeElement)
+              ? beforeElement.settings
+              : undefined,
+          afterSettings =
+            afterElement && !isLeaf(afterElement)
+              ? afterElement.settings
+              : undefined;
+        if (
+          canonicalJson(beforeSettings ?? null) !==
+          canonicalJson(afterSettings ?? null)
+        )
+          fields.push({
+            key: `${label} - Options`,
+            before: describeSettings(beforeSettings, placed),
+            after: describeSettings(afterSettings, placed),
           });
         continue;
       }
