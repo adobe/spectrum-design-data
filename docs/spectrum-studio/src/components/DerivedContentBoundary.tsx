@@ -40,6 +40,8 @@ export interface DerivedContentBoundaryProps {
   presentation?: "overlay" | "skeleton";
   error?: string;
   onRetry?: () => void;
+  /** Shown instead of the progress circle while pending, filling the area. */
+  loader?: ReactNode;
 }
 
 export function DerivedContentBoundary({
@@ -49,6 +51,7 @@ export function DerivedContentBoundary({
   presentation = "overlay",
   error,
   onRetry,
+  loader,
 }: DerivedContentBoundaryProps) {
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
@@ -72,11 +75,13 @@ export function DerivedContentBoundary({
       {pending && presentation === "overlay" && (
         <div className={overlay}>
           <div className={backdrop} />
-          <ProgressCircle
-            styles={style({ position: "relative" })}
-            isIndeterminate
-            aria-label={label}
-          />
+          {loader ?? (
+            <ProgressCircle
+              styles={style({ position: "relative" })}
+              isIndeterminate
+              aria-label={label}
+            />
+          )}
         </div>
       )}
       {state === "unavailable" && (

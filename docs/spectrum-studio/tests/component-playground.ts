@@ -46,6 +46,11 @@ import {
   playgroundProperties,
   playgroundSelection,
 } from "../src/views/components/componentPlayground";
+import {
+  loaderLayout,
+  playgroundLoaderKind,
+} from "../src/views/components/playgroundLoader";
+import type { Structure } from "../src/features/structures/model";
 
 const data = fileURLToPath(
   new URL("../../../packages/design-data/", import.meta.url),
@@ -319,6 +324,127 @@ const capped = componentEditorSamples(
 assert.deepEqual(
   capped.samples.map((item) => item.key),
   [selectionKey({ emphasis: true, wide: "o7" })],
+);
+
+// Loader: chosen from the root of the first structure the component uses.
+const LIST_TERM = "8de84d9d-f5b9-41fb-a714-1a64e970aca1";
+const structure = (
+  conceptId: string,
+  extra: Partial<Structure> = {},
+): Structure => ({ conceptId, name: conceptId, properties: [], ...extra });
+const usesStructure = (structureId: string): StructureLayer => ({
+  id: `layer-${structureId}`,
+  kind: "structureReference",
+  structureId,
+  settings: {},
+});
+const loaderStructures = [
+  structure("list-root", {
+    nameRef: { categoryId: "structure", termId: LIST_TERM },
+  }),
+  structure("list-row", { parentStructureId: "list-root" }),
+  structure("plain"),
+  structure("loop-a", { parentStructureId: "loop-b" }),
+  structure("loop-b", { parentStructureId: "loop-a" }),
+];
+assert.equal(playgroundLoaderKind(undefined, loaderStructures), "base");
+assert.equal(playgroundLoaderKind({ layers: [] }, loaderStructures), "base");
+assert.equal(
+  playgroundLoaderKind(
+    { layers: [usesStructure("list-root")] },
+    loaderStructures,
+  ),
+  "list",
+);
+// A nested structure walks up to its root.
+assert.equal(
+  playgroundLoaderKind(
+    { layers: [usesStructure("list-row")] },
+    loaderStructures,
+  ),
+  "list",
+);
+assert.equal(
+  playgroundLoaderKind({ layers: [usesStructure("plain")] }, loaderStructures),
+  "base",
+);
+assert.equal(
+  playgroundLoaderKind({ layers: [usesStructure("loop-a")] }, loaderStructures),
+  "base",
+);
+assert.equal(
+  playgroundLoaderKind(
+    { layers: [usesStructure("missing")] },
+    loaderStructures,
+  ),
+  "base",
+);
+// Top-level structures win over ones inside layouts.
+assert.equal(
+  playgroundLoaderKind(
+    {
+      layers: [
+        {
+          id: "wrap",
+          kind: "layout",
+          name: "Wrap",
+          direction: "vertical",
+          children: [usesStructure("list-root")],
+        },
+        usesStructure("plain"),
+      ],
+    },
+    loaderStructures,
+  ),
+  "base",
+);
+assert.equal(
+  playgroundLoaderKind(
+    {
+      layers: [
+        {
+          id: "wrap",
+          kind: "layout",
+          name: "Wrap",
+          direction: "vertical",
+          children: [usesStructure("list-root")],
+        },
+      ],
+    },
+    loaderStructures,
+  ),
+  "list",
+);
+
+// Sweep order: horizontal edges top to bottom, then vertical edges, then type
+// guides, then parts, all before the loop fades out.
+for (const kind of ["base", "list"] as const) {
+  const layout = loaderLayout(kind);
+  const edges = layout.lines.filter((line) => line.role === "edge");
+  const firstV = edges.findIndex((line) => line.axis === "v");
+  assert.ok(firstV > 0);
+  assert.ok(edges.slice(firstV).every((line) => line.axis === "v"));
+  for (const group of [edges.slice(0, firstV), edges.slice(firstV)]) {
+    assert.deepEqual(
+      group.map((line) => line.pos),
+      [...group.map((line) => line.pos)].sort((a, b) => a - b),
+    );
+  }
+  const keys = new Set(layout.lines.map((line) => line.key));
+  assert.equal(keys.size, layout.lines.length);
+  const lastLine = Math.max(...layout.lines.map((line) => line.start));
+  const firstShape = Math.min(...layout.shapes.map((shape) => shape.start));
+  assert.ok(firstShape > lastLine);
+  const lastShape = Math.max(...layout.shapes.map((shape) => shape.start));
+  assert.ok(lastShape + layout.draw < layout.fadeStart);
+  assert.ok(layout.fadeStart < layout.fadeEnd && layout.fadeEnd < layout.total);
+  // Edge lines stay close to the layout.
+  for (const line of edges) {
+    assert.equal(line.from, -layout.overshoot);
+  }
+}
+assert.ok(
+  loaderLayout("list").shapes.length > loaderLayout("base").shapes.length,
 );
 
 console.log("component-playground: ok");

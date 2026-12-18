@@ -28,6 +28,7 @@ import {
   type LiveInteraction,
 } from "./componentPlayground";
 import { ComponentPropertiesTable } from "./ComponentPropertiesTable";
+import { ComponentStructureLoader } from "./StructureLoader";
 import { PartDetail, PartList, PartOverlay } from "./ComponentPlaygroundParts";
 import {
   LivePreviewTarget,
@@ -93,6 +94,14 @@ export function PlaygroundStage({
         label={`Drawing ${name}`}
         error={work.error}
         onRetry={work.retry}
+        loader={
+          main ? undefined : (
+            <ComponentStructureLoader
+              editor={playground.editor}
+              label={`Drawing ${name}`}
+            />
+          )
+        }
       >
         {main ? (
           <div className="componentViewSample" style={size}>

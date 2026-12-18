@@ -125,6 +125,7 @@ import type { OptionProperty } from "../../features/option-groups/model";
 import { EditableTextField } from "../../components/editable";
 import { DesignProperties } from "../../panels/design/DesignProperties";
 import { ComponentRules } from "./ComponentRules";
+import { ComponentStructureLoader } from "./StructureLoader";
 import {
   INTERACTION_PROPERTY_ID,
   INTERACTIVE_CONTEXT_PROPERTY_ID,
@@ -932,6 +933,14 @@ function Stage(
         label="Drawing component"
         error={work.error}
         onRetry={work.retry}
+        loader={
+          renders.length ? undefined : (
+            <ComponentStructureLoader
+              editor={props.editor}
+              label="Drawing component"
+            />
+          )
+        }
       >
         {work.status === "ready" && !renders.length && (
           <EditorEmptyState heading="No component preview is available" />

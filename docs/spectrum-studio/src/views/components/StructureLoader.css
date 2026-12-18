@@ -1,0 +1,117 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+
+/*
+ * Playground loader. Guide lines use the View mode guide color
+ * (ViewGuides.css); the dot grid matches SystemLoader.
+ */
+.structureLoader {
+  --structure-loader-skeleton: rgb(0 0 0 / 10%);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: structure-loader-in 200ms ease-out 500ms both;
+}
+
+body.spectrum--dark .structureLoader {
+  --structure-loader-skeleton: rgb(255 255 255 / 12%);
+}
+
+.structureLoaderDots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    currentColor 1.1px,
+    transparent 1.7px
+  );
+  background-size: 16px 16px;
+  opacity: 0.07;
+}
+
+.structureLoaderLayout {
+  position: absolute;
+}
+
+.structureLoaderLine {
+  position: absolute;
+  background: var(--studio-guide-color, rgb(72 110 194));
+  opacity: 0;
+}
+
+.structureLoaderLine[data-axis="h"] {
+  height: 1px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--structure-loader-fade),
+    #000 calc(100% - var(--structure-loader-fade)),
+    transparent
+  );
+}
+
+.structureLoaderLine[data-axis="v"] {
+  width: 1px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--structure-loader-fade),
+    #000 calc(100% - var(--structure-loader-fade)),
+    transparent
+  );
+}
+
+/* Type guides stay on the text. */
+.structureLoaderLine[data-role="text"] {
+  mask-image: none;
+}
+
+.structureLoaderShapes {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.structureLoader-outline {
+  fill: none;
+  stroke: var(--studio-guide-color, rgb(72 110 194));
+  stroke-width: 1px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.structureLoader-fill {
+  fill: var(--structure-loader-skeleton);
+  opacity: 0;
+}
+
+.structureLoader-stroke {
+  fill: none;
+  stroke: var(--structure-loader-skeleton);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+@keyframes structure-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: hold the finished layout still. */
+@media (prefers-reduced-motion: reduce) {
+  .structureLoader {
+    animation: none;
+  }
+  .structureLoaderLine {
+    opacity: 0.4;
+  }
+  .structureLoader-outline {
+    stroke-dashoffset: 0;
+  }
+  .structureLoader-fill,
+  .structureLoader-stroke {
+    opacity: 1;
+  }
+}
