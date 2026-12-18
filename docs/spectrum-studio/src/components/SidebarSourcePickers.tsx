@@ -156,7 +156,7 @@ function CollapsedPresetMenu() {
   const activeId = useAtomValue(activePresetIdAtom);
   const setActive = useSetAtom(setActivePresetAtom);
   const active = presets.find((preset) => preset.id === activeId);
-  const label = active?.name ?? "No preset";
+  const label = active?.name ?? "Default";
   return (
     <MenuTrigger>
       <ActionButton isQuiet aria-label={`Preset: ${label}`}>
@@ -174,7 +174,7 @@ function CollapsedPresetMenu() {
       >
         {[
           <MenuItem key={NO_PRESET} id={NO_PRESET}>
-            <Text slot="label">No preset</Text>
+            <Text slot="label">Default</Text>
           </MenuItem>,
           ...presets.map((preset) => (
             <MenuItem key={preset.id} id={preset.id}>

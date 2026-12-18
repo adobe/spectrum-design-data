@@ -3,7 +3,7 @@ import { designSystemDefaults } from "../../data/defaults";
 import { isSnapshot, type EditSessionSnapshot } from "./state";
 import { assertTaxonomy, taxonomyValueKey } from "../taxonomy/model";
 import { resolveDimensionSourceNames } from "../taxonomy/naming";
-import { scaleStepName } from "../scales/stepNames";
+import { scaleStepNameFor } from "../scales/stepNames";
 
 export function upgradeRadiusSnapshot(input: unknown): EditSessionSnapshot {
   if (
@@ -45,7 +45,8 @@ export function upgradeRadiusSnapshot(input: unknown): EditSessionSnapshot {
   const scale = radius.scales[0];
   const steps = Array.from(
     { length: scale.below + scale.above + 1 },
-    (_, index) => scaleStepName(index - scale.below, scale.below),
+    (_, index) =>
+      scaleStepNameFor(index - scale.below, scale.below, scale.stepNames),
   );
   const terms = defaults.taxonomy.terms.filter(
     (term) =>

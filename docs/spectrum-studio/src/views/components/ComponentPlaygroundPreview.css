@@ -1,0 +1,18 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.componentPreviewControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+/* The drawing shows the focus state, so the browser's own ring is not needed. */
+.componentLiveTarget {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+  outline: none;
+  touch-action: manipulation;
+}
+.componentLiveTarget[aria-disabled] {
+  cursor: not-allowed;
+}

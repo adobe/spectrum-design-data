@@ -659,6 +659,23 @@ assert.equal(
   ).length,
   0,
 );
+{
+  const base = resolveBrowserTokens(browserSources, {}, lightKey)[0];
+  const tiered = [
+    { ...base, id: "p", tier: "primitive" as const },
+    { ...base, id: "s", tier: "semantic" as const },
+    { ...base, id: "c", tier: "component" as const },
+    { ...base, id: "u", tier: undefined },
+  ];
+  const idsFor = (tier: Parameters<typeof filterBrowserTokens>[3]) =>
+    filterBrowserTokens(tiered, "all", "", tier).map((token) => token.id);
+  assert.deepEqual(idsFor(undefined), ["p", "s", "c", "u"]);
+  assert.deepEqual(idsFor("all"), ["p", "s", "c", "u"]);
+  assert.deepEqual(idsFor("primitive"), ["p"]);
+  assert.deepEqual(idsFor("semantic"), ["s"]);
+  assert.deepEqual(idsFor("component"), ["c"]);
+  assert.deepEqual(idsFor("unclassified"), ["u"]);
+}
 const unresolvedCards = groupBrowserCards(
   resolveBrowserTokens(browserSources, browserEdits, lightKey),
 );

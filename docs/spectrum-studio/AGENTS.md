@@ -264,7 +264,7 @@ Run these from `docs/spectrum-studio`, or from the repo root with `pnpm --filter
 ## Architecture
 
 - **Client-only application** - No backend/server code; hosted on an internal deployment platform
-- Entry: src/main.tsx → src/App.tsx
+- Entry: index.html → src/main.tsx → src/App.tsx. index.html holds the boot loader's markup and CSS, and the build writes src/bootNetwork.ts into it as an inline script (scripts/boot-network-vite.ts), so the loader animates from the first frame. Keep bootNetwork.ts self-contained (no imports). src/bootLoader.ts dismisses it and plays the shell entrance on elements marked `data-boot-enter`.
 - UI: React Spectrum S2 only (import from @react-spectrum/s2)
 
 ## Source organization

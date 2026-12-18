@@ -71,7 +71,14 @@ export interface StyleRow {
   scaleIndex?: number;
   metricId?: string;
   context: Record<string, string | number>;
+  /** The mode combination this row was evaluated in. */
   modeKey: string;
+  /**
+   * Mode key of the emitted row this evaluation belongs to, when that row
+   * covers more modes than `modeKey` (`[]` is one row for every mode).
+   * Absent means the row is emitted once per `modeKey`.
+   */
+  rowKey?: string;
   token: { uuid: string; name: Record<string, string | number> } & (
     | { $ref: string; value?: never }
     | { value: string | number; $ref?: never }
@@ -882,16 +889,19 @@ export function colorRolePublicationKey(index: number) {
   return JSON.stringify(["colorRole", index]);
 }
 
+/** Row key of a color-role step: one row for every mode, as an alias has. */
+export const COLOR_ROLE_ROW_KEY = canonicalTokenModeKey({});
+
 /**
  * A color-role step's token IDs. A stored Style publication (for example one
- * holding design-data's IDs) wins; otherwise the IDs derive from the role, step
- * and mode, so they stay stable without stored data.
+ * holding design-data's IDs) wins; otherwise the IDs derive from the role and
+ * step, so they stay stable without stored data. A role aliases one scale in
+ * every mode, so each step is one row; its value follows the scale per mode.
  */
 function colorRoleIdentity(
   publications: ReadonlyMap<string, ReadonlyMap<string, StylePublication>>,
   roleId: string,
   index: number,
-  modeKey: string,
 ) {
   const publication = publications
     .get(roleId)
@@ -899,8 +909,8 @@ function colorRoleIdentity(
   return {
     conceptId: publication?.id ?? tokenUuid(`color-role:v1:${roleId}:${index}`),
     uuid:
-      publication?.rows[modeKey] ??
-      tokenUuid(`color-role-row:v1:${roleId}:${index}:${modeKey}`),
+      publication?.rows[COLOR_ROLE_ROW_KEY] ??
+      tokenUuid(`color-role-row:v1:${roleId}:${index}`),
   };
 }
 
@@ -908,13 +918,16 @@ function colorRoleIdentity(
  * Style publications that store the current IDs of every row whose role or
  * recipe is in `sourceIds`, with `links` (Studio concept ID -> design-data IDs)
  * replacing them where a design-data token matches. The design-data concept ID
- * covers every mode; its row ID goes to the default-mode row only, and other
- * modes keep their own.
+ * covers every mode; each Studio row listed in the link's `rows` (Studio row
+ * ID -> design-data row ID) takes that row ID, and unlisted rows keep their own.
  */
 export function colorRolePublications(
   rows: readonly StyleRow[],
   sourceIds: ReadonlySet<string>,
-  links: ReadonlyMap<string, { conceptId: string; defaultRowId?: string }>,
+  links: ReadonlyMap<
+    string,
+    { conceptId: string; rows?: Readonly<Record<string, string>> }
+  >,
 ): StylePublication[] {
   const publications = new Map<string, StylePublication>();
   for (const row of rows) {
@@ -928,10 +941,8 @@ export function colorRolePublications(
       rows: {},
     };
     publications.set(key, publication);
-    publication.rows[row.modeKey] =
-      link?.defaultRowId && !Object.keys(row.context).length
-        ? link.defaultRowId
-        : row.token.uuid;
+    publication.rows[row.rowKey ?? row.modeKey] =
+      link?.rows?.[row.token.uuid] ?? row.token.uuid;
   }
   return [...publications.values()];
 }
@@ -949,7 +960,6 @@ export function withColorRoleReferences(
 ): StyleContext[] {
   if (!document.colorRoles.length) return [...contexts];
   return contexts.map((context) => {
-    const modeKey = canonicalTokenModeKey(context.selection);
     const roleReferences = document.colorRoles.flatMap((role) => {
       const roleTerm = taxonomy.terms.find(
         (term) => term.id === role.roleTermId,
@@ -966,7 +976,6 @@ export function withColorRoleReferences(
           publications,
           role.id,
           reference.index,
-          modeKey,
         );
         return [
           {
@@ -1067,12 +1076,7 @@ function colorRoleRows(
           projection.issues.forEach((issue) => report(role.id, issue));
           continue;
         }
-        const identity = colorRoleIdentity(
-          publications,
-          role.id,
-          index,
-          modeKey,
-        );
+        const identity = colorRoleIdentity(publications, role.id, index);
         rows.push({
           conceptId: identity.conceptId,
           recipeId: role.id,
@@ -1088,18 +1092,15 @@ function colorRoleRows(
           referenceId: reference.browserId ?? reference.id,
           context: context.modes,
           modeKey,
+          rowKey: COLOR_ROLE_ROW_KEY,
           token: {
             uuid: identity.uuid,
-            name: {
-              ...Object.fromEntries(
-                Object.entries(projection.flat).filter(
-                  (entry): entry is [string, string | number] =>
-                    typeof entry[1] === "string" ||
-                    typeof entry[1] === "number",
-                ),
+            name: Object.fromEntries(
+              Object.entries(projection.flat).filter(
+                (entry): entry is [string, string | number] =>
+                  typeof entry[1] === "string" || typeof entry[1] === "number",
               ),
-              ...context.modes,
-            },
+            ),
             $ref: reference.uuid,
           },
         });

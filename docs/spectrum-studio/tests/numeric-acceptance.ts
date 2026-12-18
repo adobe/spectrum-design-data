@@ -43,6 +43,10 @@ import {
 } from "../src/features/edit-session/editorPreviewWork";
 import { createStyleAtom, saveStyleAtom } from "../src/features/styles/state";
 import { updateSpacingScaleAtom } from "../src/features/spacing/state";
+import {
+  generatedSizeAtom,
+  updateSizeScaleAtom,
+} from "../src/features/size/state";
 import { numericInputError } from "../src/components/editable/useNumericDraft";
 import { setImmediate } from "node:timers/promises";
 import { assignStructureAtom } from "../src/features/structures/state";
@@ -400,6 +404,80 @@ assert.notDeepEqual(
 );
 assert.equal(store.get(authoringSourceSnapshotAtom), spacingSource);
 release();
+{
+  const sizeStore = createStore();
+  sizeStore.set(editModeAtom, true);
+  const scale = sizeStore.get(authoringSourceSnapshotAtom).size!.scales[0];
+  sizeStore.set(updateSizeScaleAtom, {
+    id: scale.id,
+    patch: { startStep: 5 },
+  });
+  const errors: string[] = [];
+  const sizeRuntime = createNumericRuntime(
+    sizeStore,
+    async (input, signal) => {
+      signal.throwIfAborted();
+      return prepareNumericWork(input);
+    },
+    (error) => errors.push(error),
+  );
+  const stop = sizeRuntime.start();
+  const baseValue = () =>
+    sizeStore
+      .get(generatedSizeAtom)[0]
+      .values.find((value) => value.step === 100)!.value;
+  assert.equal(baseValue(), 32);
+  const spacingBefore = computeEditorPreview({
+    ...request("spacing"),
+    source: sizeStore.get(authoringSourceSnapshotAtom),
+  });
+  for (const [step, expected] of [
+    [0, 8],
+    [1, 12],
+    [0, 8],
+  ]) {
+    assert.equal(
+      sizeRuntime.capture("size-start-step", () =>
+        sizeStore.set(updateSizeScaleAtom, {
+          id: scale.id,
+          patch: { startStep: step || undefined },
+        }),
+      ),
+      true,
+      errors.at(-1),
+    );
+    const preview = computeEditorPreview({
+      ...request("size"),
+      source: sizeStore.get(numericPreviewSnapshotAtom),
+    });
+    assert(preview.kind === "dimension");
+    assert.equal(
+      preview.scales[0].values.find((value) => value.step === 100)!.value,
+      expected,
+      "The numeric draft uses the edited formula step, including clearing it to zero.",
+    );
+    await sizeRuntime.flush();
+    assert.equal(baseValue(), expected);
+    assert.deepEqual(
+      computeEditorPreview({
+        ...request("size"),
+        source: sizeStore.get(authoringSourceSnapshotAtom),
+      }),
+      preview,
+      "Accepted size output agrees with the formula-step draft preview.",
+    );
+  }
+  assert.deepEqual(
+    computeEditorPreview({
+      ...request("spacing"),
+      source: sizeStore.get(authoringSourceSnapshotAtom),
+    }),
+    spacingBefore,
+    "Editing size's formula step leaves spacing unchanged.",
+  );
+  assert.deepEqual(errors, []);
+  stop();
+}
 const layoutSource = store.get(authoringSourceSnapshotAtom);
 const base = layoutSource.structures!.structures.find(
   (item) => item.name === "Base",

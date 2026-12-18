@@ -34,6 +34,11 @@ import {
   type ScaleSettings,
 } from "../src/features/scales/generate";
 import {
+  isScaleStepNames,
+  renameScaleStep,
+  scaleStepNameOptions,
+} from "../src/features/scales/stepNames";
+import {
   interpolate,
   isParameterBinding,
   resolveBinding,
@@ -115,6 +120,28 @@ assert.equal(scaleStepName(0, 4), 100);
 assert.equal(scaleStepName(3, 4), 400);
 assert.equal(belowStepSize(19), 5);
 assert.equal(belowStepSize(60), 1);
+// Custom step numbers must be whole, positive and ascending through the base.
+assert.ok(isScaleStepNames({ "-4": 25, "-3": 50, "-2": 75, "-1": 85 }, 4, 13));
+assert.ok(!isScaleStepNames({ "-2": 90, "-1": 50 }, 4, 13));
+assert.ok(!isScaleStepNames({ "-1": 100 }, 4, 13), "must stay below the base");
+assert.ok(!isScaleStepNames({ "-1": 2.5 }, 4, 13));
+// The per-step editor renames, lists in-order choices and pins values.
+assert.deepEqual(renameScaleStep({ "3": 350 }, 4, 13, 4, 400), {
+  "3": 350,
+  "4": 400,
+});
+assert.deepEqual(
+  renameScaleStep({ "3": 350 }, 4, 13, 3, 400),
+  {},
+  "the default number clears the custom entry",
+);
+assert.throws(() => renameScaleStep(undefined, 4, 13, 3, 200), /must go up/);
+assert.throws(() => renameScaleStep(undefined, 4, 13, 3, 0), /positive/);
+assert.deepEqual(
+  scaleStepNameOptions([25, 300, 350, 400, 450, 500], 4, 13, 3, { "3": 350 }),
+  [350, 400, 450],
+  "only numbers between the neighboring steps",
+);
 for (let below = 1; below <= 99; below++) {
   const names = Array.from({ length: below }, (_, offset) =>
     scaleStepName(offset - below, below),

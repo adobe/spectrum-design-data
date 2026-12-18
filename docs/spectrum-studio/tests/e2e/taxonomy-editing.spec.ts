@@ -4,6 +4,7 @@ import type { TaxonomyDocument } from "../../src/features/taxonomy/model";
 import type { SpacingDocument } from "../../src/features/spacing/model";
 import type { SizeDocument } from "../../src/features/size/model";
 import { openTaxonomyCell as openCell } from "./taxonomyCell";
+import { selectTokenCategory } from "./tokenCategory";
 
 interface RegistrySnapshot {
   taxonomy: TaxonomyDocument;
@@ -334,7 +335,7 @@ test("Shared rename preserves UUIDs, source identities and generated values", as
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .click();
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   await page
     .getByRole("searchbox", { name: "Search tokens", exact: true })
     .fill("spacing-100");

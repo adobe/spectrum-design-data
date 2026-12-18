@@ -9,6 +9,7 @@ import {
   type AuthoringRecord,
 } from "../../src/features/edit-session/storage";
 import { expectChartColumns, expectFixedChartSizing } from "./chartSizing";
+import { selectTokenCategory } from "./tokenCategory";
 
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
@@ -267,9 +268,7 @@ test("Zero radii are valid, duplicate radii informative, and negative radii erro
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .dispatchEvent("click");
-  await page
-    .getByRole("radio", { name: "Corner radius", exact: true })
-    .dispatchEvent("click");
+  await selectTokenCategory(page, "Corner radius");
   await expect(
     page
       .getByText(
@@ -322,9 +321,7 @@ test("Shared Radius renames propagate without changing UUIDs or generated values
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .dispatchEvent("click");
-  await page
-    .getByRole("radio", { name: "Corner radius", exact: true })
-    .dispatchEvent("click");
+  await selectTokenCategory(page, "Corner radius");
   await page
     .getByRole("searchbox", { name: "Search tokens" })
     .fill("corner-layout-100");

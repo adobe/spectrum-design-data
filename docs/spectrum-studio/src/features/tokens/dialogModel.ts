@@ -16,6 +16,10 @@ import {
 import type { TokenAssignment, TokenAuthoring } from "./browserEditTypes";
 import { tokenClassificationScope } from "./classificationScope";
 import {
+  tokenComponentAssignments,
+  tokenReferenceEdges,
+} from "./dependencyGraph";
+import {
   compatibleTokenTypes,
   literalAssignment,
   modePairs,
@@ -479,41 +483,13 @@ export function tokenComponentUsage(
   }[],
   catalog: readonly { id: string; browserId?: string }[] = [],
 ) {
-  const edges = new Map<string, Set<string>>();
-  const connect = (from: string, to: string) => {
-    const set = edges.get(from) ?? new Set<string>();
-    set.add(to);
-    edges.set(from, set);
-  };
-  for (const row of rows) {
-    connect(row.rowId, row.token.id);
-    connect(row.id, row.token.id);
-    if (row.token.referenceId) connect(row.token.id, row.token.referenceId);
-  }
-  for (const token of catalog)
-    if (token.browserId) connect(token.id, token.browserId);
-  const reaches = (id: string, visited = new Set<string>()): boolean => {
-    if (id === tokenId) return true;
-    if (visited.has(id)) return false;
-    visited.add(id);
-    return [...(edges.get(id) ?? [])].some((target) =>
-      reaches(target, visited),
-    );
-  };
-  return components.flatMap((component) => {
-    const ids = new Set(
-      component.assignments
-        .filter((row) => row.$ref && reaches(row.$ref))
-        .map((row) => row.id),
-    );
-    return ids.size
-      ? [
-          {
-            id: component.id,
-            label: component.declaration.displayName,
-            count: ids.size,
-          },
-        ]
-      : [];
-  });
+  return tokenComponentAssignments(
+    tokenId,
+    tokenReferenceEdges(rows, catalog),
+    components,
+  ).map(({ id, label, assignmentIds }) => ({
+    id,
+    label,
+    count: assignmentIds.length,
+  }));
 }

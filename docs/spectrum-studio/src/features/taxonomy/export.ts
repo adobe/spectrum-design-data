@@ -148,6 +148,20 @@ export function canonicalTaxonomyValue(
         (JSON.parse(candidate.context) as [string, string][]).length ===
         specificity,
     );
+    if (!targets.length) {
+      // A mode-less alias of a moded target aliases the target concept,
+      // which resolves per mode (design-data's convention).
+      const concepts = new Set(
+        rows
+          .filter((candidate) => candidate.token.id === row.token.referenceId)
+          .map((candidate) => candidate.id),
+      );
+      if (
+        !Object.keys({ ...semantic?.selection, ...selection }).length &&
+        concepts.size === 1
+      )
+        return { $ref: [...concepts][0] };
+    }
     if (targets.length !== 1)
       throw new Error(
         `Taxonomy export blocked: ${row.name} needs exactly one emitted primitive target.`,

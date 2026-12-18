@@ -1,5 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { expect, test } from "@playwright/test";
+import { selectTokenCategory } from "./tokenCategory";
 
 test("Token dialog switches from view-only to editing and retains saved values after reload", async ({
   page,
@@ -12,7 +13,7 @@ test("Token dialog switches from view-only to editing and retains saved values a
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: /^Tokens\b/ })
     .click();
-  await page.getByRole("radio", { name: "Colors", exact: true }).click();
+  await selectTokenCategory(page, "Colors");
   const open = page
     .getByRole("treegrid", { name: "Tokens", exact: true })
     .getByRole("button", { name: /^Open / })
@@ -38,7 +39,7 @@ test("Token dialog switches from view-only to editing and retains saved values a
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: /^Tokens\b/ })
     .click();
-  await page.getByRole("radio", { name: "Colors", exact: true }).click();
+  await selectTokenCategory(page, "Colors");
   await page.getByRole("button", { name: openerName!, exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Mode value" })).toHaveValue(
     "#123456",

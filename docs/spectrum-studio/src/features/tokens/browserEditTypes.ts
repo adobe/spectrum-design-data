@@ -36,6 +36,11 @@ export interface TokenAuthoring {
     groupId: string;
     /** Legacy marker for semantic tokens before explicit tiers; no longer written. */
     scope?: "structures";
+    /**
+     * Mode sets this token varies by, chosen when it was created. When present
+     * (even empty), it replaces the type's default mode sets.
+     */
+    modeSetIds?: string[];
   };
   lifecycle?: {
     introduced?: string;

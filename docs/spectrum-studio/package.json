@@ -118,7 +118,7 @@
     "test:tokens": "pnpm test:tokens-functional && pnpm test:tokens-performance",
     "test:tokens-functional": "tsx tests/tokens.ts",
     "test:tokens-performance": "tsx tests/tokens-performance.ts",
-    "test:token-dialog": "tsx tests/token-dialog.ts && tsx tests/token-dialog-integration.ts && tsx tests/token-table-presentation.ts",
+    "test:token-dialog": "tsx tests/token-dialog.ts && tsx tests/token-dialog-integration.ts && tsx tests/token-table-presentation.ts && tsx tests/token-dependency-graph.ts",
     "test:token-creation": "tsx tests/token-creation-flow.ts && tsx tests/token-tiers.ts",
     "test:value-preview": "tsx tests/preview-surface.ts && tsx tests/opacity-preview-modes.ts && tsx tests/value-preview.ts && tsx tests/changelog-preview.ts",
     "test:taxonomy": "tsx tests/taxonomy.ts",

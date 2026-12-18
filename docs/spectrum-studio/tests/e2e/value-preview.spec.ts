@@ -1,6 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { expect, test, type Page } from "@playwright/test";
 import { enableEditMode } from "./editMode";
+import { selectTokenCategory } from "./tokenCategory";
 
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
@@ -40,9 +41,7 @@ for (const { appearance, width } of [
           .getByRole("button", { name: "Dark app appearance", exact: true })
           .click();
       await hideChanges(page);
-      await page
-        .getByRole("radio", { name: "Typography", exact: true })
-        .click();
+      await selectTokenCategory(page, "Typography");
       const table = page.getByRole("treegrid", { name: "Tokens", exact: true });
       const font = table.locator('[data-value-preview="font-size"]').first();
       await font.scrollIntoViewIfNeeded();
@@ -85,7 +84,7 @@ for (const { appearance, width } of [
           .getByRole("button", { name: "Dark app appearance", exact: true })
           .click();
       await hideChanges(page);
-      await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+      await selectTokenCategory(page, "Spacing");
       const table = page.getByRole("treegrid", { name: "Tokens", exact: true });
       const candidate = table
         .locator("[data-token-name]")

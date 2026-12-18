@@ -6,6 +6,23 @@
       "scaleTypeId": "scale-type-spacing",
       "below": 4,
       "above": 13,
+      "stepNames": {
+        "3": 350,
+        "4": 400,
+        "5": 500,
+        "6": 600,
+        "7": 700,
+        "8": 750,
+        "9": 800,
+        "10": 900,
+        "11": 1000,
+        "12": 1100,
+        "13": 1200,
+        "-4": 25,
+        "-3": 50,
+        "-2": 75,
+        "-1": 85
+      },
       "parameters": {},
       "roundingRuleId": "rule-spacing-rounding",
       "name": {

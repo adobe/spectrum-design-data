@@ -13,34 +13,40 @@ import {
 import { componentsDocumentAtom } from "../features/components/documentState";
 import { componentDetailOpenAtom } from "../features/components/visualState";
 import { ComponentEditor } from "../views/components/ComponentEditor";
+import { ComponentViewPage } from "../views/components/ComponentViewPage";
+import { editModeAtom } from "../state/view/editMode";
 import "./AuthoringPages.css";
 
 export default function Components() {
   const document = useAtomValue(componentsDocumentAtom);
   const [detailOpen, setDetailOpen] = useAtom(componentDetailOpenAtom);
   const [returnFocus, setReturnFocus] = useState<string | null>(null);
+  const editMode = useAtomValue(editModeAtom);
   const clearFocus = useCallback(() => setReturnFocus(null), []);
   const component = document.components.find(
     (entry) => entry.declaration.name === "action-button",
   );
-  if (detailOpen && component)
+  if (detailOpen && component) {
+    const header = (
+      <AuthoringBreadcrumbs
+        root="Components"
+        current={component.declaration.displayName}
+        onBack={() => {
+          setReturnFocus(component.id);
+          setDetailOpen(false);
+        }}
+      />
+    );
     return (
       <div className="authoringPage">
-        <ComponentEditor
-          component={component}
-          header={
-            <AuthoringBreadcrumbs
-              root="Components"
-              current={component.declaration.displayName}
-              onBack={() => {
-                setReturnFocus(component.id);
-                setDetailOpen(false);
-              }}
-            />
-          }
-        />
+        {editMode ? (
+          <ComponentEditor component={component} header={header} />
+        ) : (
+          <ComponentViewPage component={component} header={header} />
+        )}
       </div>
     );
+  }
   return (
     <div className={`authoringPage authoringLanding ${PAGE_BODY_CLASS}`}>
       <PageHeader

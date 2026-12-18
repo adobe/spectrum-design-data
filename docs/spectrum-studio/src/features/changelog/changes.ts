@@ -435,6 +435,7 @@ export const SPACING_SCALE_FIELDS = [
   "below",
   "above",
   "startStep",
+  "stepNames",
   "parameters",
   "bindings",
   "roundingRuleId",

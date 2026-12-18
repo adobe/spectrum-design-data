@@ -9,6 +9,7 @@ import {
   designDataAnalysisPlugin,
   packagedAnalysisPlugin,
 } from "./scripts/design-data-vite";
+import { bootNetworkPlugin } from "./scripts/boot-network-vite";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, isPreview, mode }) => {
@@ -32,6 +33,7 @@ export default defineConfig(({ command, isPreview, mode }) => {
       exclude: ["@react-spectrum/s2/style"],
     },
     plugins: [
+      bootNetworkPlugin(),
       react(),
       macros.vite(),
       mkcert(),

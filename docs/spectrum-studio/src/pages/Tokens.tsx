@@ -14,10 +14,13 @@ import { AddTokenDialog } from "../panels/tokens/AddTokenDialog";
 import { DialogContainer } from "@react-spectrum/s2";
 import { TokenInspectorContainer } from "../panels/tokens/TokenInspectorContainer";
 import type { TokenPanelId } from "../features/tokens/view/tokenPanelRegistry";
+import type { TokenTierFilter } from "../features/tokens/tier";
 import {
   TokenBrowserView,
   type TokenBrowserViewProps,
+  type TokenPresentation,
 } from "../views/tokens/TokenBrowserView";
+import { TokenDependencyGraphContainer } from "../panels/tokens/TokenDependencyGraphContainer";
 import { semanticBrowserStateAtom } from "../features/tokens/semanticBrowserState";
 import { tshirtCacheStatusAtom } from "../features/design-data/tshirtCacheState";
 import { deleteAliasAtom, aliasesAtom } from "../features/tokens/aliasState";
@@ -70,7 +73,19 @@ export default function Tokens() {
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
   const [type, setType] = useState<TokenPanelId | "all">("all");
-  const [view, setView] = useState<"list" | "grid">("list");
+  const [tier, setTier] = useState<TokenTierFilter>("all");
+  const [view, setView] = useState<TokenPresentation>("list");
+  const [graphTokenId, setGraphTokenId] = useState<string>();
+  // A centered Structure, Style, color role or rule; the table selection clears while one is shown.
+  const [graphOwnerKey, setGraphOwnerKey] = useState<string>();
+  const selectGraphToken = useCallback((id: string | undefined) => {
+    setGraphTokenId(id);
+    setGraphOwnerKey(undefined);
+  }, []);
+  const selectGraphOwner = useCallback((key: string) => {
+    setGraphOwnerKey(key);
+    setGraphTokenId(undefined);
+  }, []);
   const [modeView, setModeView] = useState<"selected" | "all">("selected");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const openToken = useCallback(
@@ -104,19 +119,37 @@ export default function Tokens() {
         onModeViewChange={(value) => {
           setModeView(value);
           setSelectedIds(new Set());
+          // The graph needs one mode's values, so "All" modes falls back to the list.
+          if (value === "all" && view === "graph") setView("list");
         }}
         tokens={tokens}
         isEditing={isEditing}
         query={query}
         type={type}
+        tier={tier}
         view={view}
         selectedIds={selectedIds}
+        graphTokenId={graphTokenId}
+        onGraphTokenChange={selectGraphToken}
+        graphPane={
+          <TokenDependencyGraphContainer
+            tokenId={graphTokenId}
+            ownerKey={graphOwnerKey}
+            onSelectToken={selectGraphToken}
+            onSelectOwner={selectGraphOwner}
+            onOpenToken={openToken}
+          />
+        }
         onQueryChange={(value) => {
           setQuery(value);
           setSelectedIds((current) => (current.size ? new Set() : current));
         }}
         onTypeChange={(value) => {
           setType(value);
+          setSelectedIds((current) => (current.size ? new Set() : current));
+        }}
+        onTierChange={(value) => {
+          setTier(value);
           setSelectedIds((current) => (current.size ? new Set() : current));
         }}
         onViewChange={setView}

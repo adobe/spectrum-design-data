@@ -57,7 +57,7 @@ const inputs = { base: 8, parameters: { ratio: 1.5, offset: -6, step: 8 } };
 
 // Geometric: filled formula, parts and rounding lines come from the data.
 const g = explainFormula({ scaleType: geometric, inputs, range, rule });
-assert.equal(g.filledLatex, "14 \\cdot 1.5^{i} - 6");
+assert.equal(g.filledLatex, "(8 + 6) \\cdot 1.5^{i} - 6");
 assert.deepEqual(
   g.parts.map((part) => `${part.label} ${part.value}${part.unit}`),
   ["Base 8px", "Ratio 1.5", "Offset -6px"],
@@ -66,7 +66,31 @@ assert.deepEqual(g.roundingLines, ["< 8: nearest 2", "Otherwise: nearest 4"]);
 assert.equal(g.roundingName, "Spacing rounding");
 assert.equal(g.from, -2);
 assert.equal(g.to, 4);
-assert.equal(g.workedLatex(2), "14 \\cdot 1.5^{{2}} - 6");
+assert.equal(g.workedLatex(2), "(8 + 6) \\cdot 1.5^{{2}} - 6");
+
+// Keep the base visible and normalize signs without evaluating the coefficient.
+for (const offset of [-6, 0, 6]) {
+  const explanation = explainFormula({
+    scaleType: geometric,
+    inputs: { base: 8, parameters: { ratio: 1.2025, offset } },
+    range,
+  });
+  const coefficient = offset < 0 ? "(8 + 6)" : `(8 - ${offset})`;
+  const adjustment = offset < 0 ? "- 6" : `+ ${offset}`;
+  assert.equal(
+    explanation.filledLatex,
+    `${coefficient} \\cdot 1.2025^{i} ${adjustment}`,
+  );
+  assert.equal(
+    explanation.workedLatex(-2),
+    `${coefficient} \\cdot 1.2025^{{-2}} ${adjustment}`,
+  );
+  assert.equal(explanation.parts[0].value, 8);
+  assert.equal(explanation.parts[1].value, 1.2025);
+  assert.equal(explanation.parts[2].value, offset);
+  assert.equal(explanation.rawAt(0), 8);
+  assert.equal(explanation.rawAt(1), (8 - offset) * 1.2025 + offset);
+}
 
 // Rounding with depth and no conditions.
 assert.deepEqual(
@@ -96,7 +120,7 @@ const wider = explainFormula({
   range,
   rule,
 });
-assert.equal(wider.filledLatex, "16 \\cdot 2^{i} - 6");
+assert.equal(wider.filledLatex, "(10 + 6) \\cdot 2^{i} - 6");
 assert.equal(wider.parts[0].value, 10);
 assert.equal(wider.rawAt(1), 26);
 
@@ -112,6 +136,47 @@ assert.equal(shifted.from, 1);
 assert.equal(shifted.rawAt(1), (8 + 8) * 1.25);
 assert.equal(shifted.filledLatex, "(8 + i \\cdot 8) \\cdot 1.25");
 assert.equal(shifted.parts.at(-1)?.label, "Multiplier");
+
+// Other built-in formulas show their resolved inputs, not formula defaults.
+for (const [kind, parameters, filled, worked, raw] of [
+  [
+    "type-scale",
+    { ratio: 1.25 },
+    "12 \\cdot 1.25^{i} \\cdot 1.5",
+    "12 \\cdot 1.25^{{2}} \\cdot 1.5",
+    28.125,
+  ],
+  [
+    "linear",
+    { step: 3 },
+    "(12 + i \\cdot 3) \\cdot 1.5",
+    "(12 + {2} \\cdot 3) \\cdot 1.5",
+    27,
+  ],
+  [
+    "geometric",
+    { ratio: 1.25, offset: -4 },
+    "((12 + 4) \\cdot 1.25^{i} - 4) \\cdot 1.5",
+    "((12 + 4) \\cdot 1.25^{{2}} - 4) \\cdot 1.5",
+    31.5,
+  ],
+] as const) {
+  const explanation = explainFormula({
+    scaleType: {
+      ...geometric,
+      kind,
+      parameters: Object.entries(parameters).map(([id, value]) =>
+        parameter(id, id, value + 1),
+      ),
+    },
+    inputs: { base: 12, parameters },
+    range,
+    multiplier: 1.5,
+  });
+  assert.equal(explanation.filledLatex, filled);
+  assert.equal(explanation.workedLatex(2), worked);
+  assert.equal(explanation.rawAt(2), raw);
+}
 
 // Custom formulas have LaTeX but no substituted line.
 const c = explainFormula({ scaleType: custom, inputs, range, rule });

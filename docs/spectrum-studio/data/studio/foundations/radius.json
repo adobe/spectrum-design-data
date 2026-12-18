@@ -5,7 +5,7 @@
       "id": "radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572",
       "scaleTypeId": "scale-type-radius",
       "below": 2,
-      "above": 8,
+      "above": 7,
       "parameters": {},
       "roundingRuleId": "rule-whole-numbers",
       "name": {

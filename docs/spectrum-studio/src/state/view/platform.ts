@@ -3,7 +3,7 @@ import { atom } from "jotai";
 
 /** Placeholder data sources until platform manifests drive this list. */
 export const PLATFORM_OPTIONS = [
-  { id: "platform-0", label: "Core" },
+  { id: "platform-0", label: "Spectrum foundations" },
   { id: "platform-1", label: "React" },
   { id: "platform-2", label: "Web Components" },
   { id: "platform-3", label: "iOS" },

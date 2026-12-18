@@ -91,14 +91,14 @@
       {
         "id": "step",
         "label": "Step",
-        "default": 2,
+        "default": 1,
         "step": 1,
         "adaptable": true,
         "overridable": true
       }
     ],
     "base": {
-      "default": 8,
+      "default": 4,
       "step": 1,
       "adaptable": true,
       "overridable": true

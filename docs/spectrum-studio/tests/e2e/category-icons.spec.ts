@@ -4,6 +4,7 @@ import { resolveCategoryIcon } from "../../src/features/icons/categoryIcons";
 import { selectColorPanelSection } from "./colorPanelSection";
 import { enableEditMode } from "./editMode";
 import { selectMode } from "./modeControl";
+import { tokenCategoryPicker } from "./tokenCategory";
 import { createDefaultSnapshot } from "../../src/features/edit-session/state";
 import {
   AUTHORING_RECORD_VERSION,
@@ -131,6 +132,8 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByRole("heading", { name: "Tokens", exact: true }),
     ).toBeVisible();
+    // Category icons live in the Category picker's menu.
+    await tokenCategoryPicker(page).click();
     for (const category of [
       "color",
       "typography",
@@ -142,11 +145,9 @@ for (const width of [1280, 390]) {
     ])
       await icon(page, category);
     await page
-      .getByRole("radio", { name: "Typography", exact: true })
-      .press("Space");
-    await expect(
-      page.getByRole("radio", { name: "Typography", exact: true }),
-    ).toBeChecked();
+      .getByRole("option", { name: "Typography", exact: true })
+      .press("Enter");
+    await expect(tokenCategoryPicker(page)).toContainText("Typography");
     await page
       .getByRole("radio", { name: "Grid view", exact: true })
       .press("Space");

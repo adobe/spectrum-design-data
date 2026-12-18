@@ -59,6 +59,8 @@ export interface DimensionScaleCardProps {
   formulaField: ReactNode;
   /** Omit when the scale's size source has no variables of its own. */
   variables?: ReactNode;
+  /** Per-step scale index and value editor; omit when the scale has none. */
+  steps?: ReactNode;
   /** Omit when the foundation sets rounding once for every scale. */
   roundingField?: ReactNode;
   preview?: ReactNode;
@@ -78,6 +80,7 @@ export function DimensionScaleCard({
   nameField,
   formulaField,
   variables,
+  steps,
   roundingField,
   preview,
   valuePolicy = "positive",
@@ -127,6 +130,14 @@ export function DimensionScaleCard({
             <AccordionItemPanel>
               <div className={fieldsStyles}>{variables}</div>
             </AccordionItemPanel>
+          </AccordionItem>
+        </NestedPanelAccordion>
+      )}
+      {steps && (
+        <NestedPanelAccordion>
+          <AccordionItem id={`${scale.id}-steps`}>
+            <AccordionItemTitle>Steps</AccordionItemTitle>
+            <AccordionItemPanel>{steps}</AccordionItemPanel>
           </AccordionItem>
         </NestedPanelAccordion>
       )}

@@ -5,6 +5,7 @@ import { aliasBrowserTokens } from "../aliasBrowser";
 import { EMPTY_ALIASES, type AliasDocument } from "../aliases";
 import { filterBrowserTokens, type BrowserToken } from "../browserModel";
 import { modePairs } from "../tokenAssignments";
+import type { TokenTierFilter } from "../tier";
 import type { TokenPanelId } from "./tokenPanelRegistry";
 import type { TokenTablePresentationRow } from "./tokenTablePresentation";
 
@@ -64,6 +65,7 @@ export function filterAllModeTokenTableRows(
   rows: TokenTablePresentationRow[],
   type: TokenPanelId | "all",
   query: string,
+  tier: TokenTierFilter = "all",
 ): TokenTablePresentationRow[] {
   return rows.filter(
     (row) =>
@@ -71,6 +73,7 @@ export function filterAllModeTokenTableRows(
         row.children.flatMap((child) => (child.token ? [child.token] : [])),
         type,
         query,
+        tier,
       ).length > 0,
   );
 }

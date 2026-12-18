@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { enableEditMode } from "./editMode";
+import { selectTokenCategory } from "./tokenCategory";
 
 const EXPECTED: number[] = JSON.parse(
   readFileSync(
@@ -118,9 +119,7 @@ test("editing spacing parameters updates bars, change log, and Tokens", async ({
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens" })
     .dispatchEvent("click");
-  await page
-    .getByRole("radio", { name: "Spacing", exact: true })
-    .dispatchEvent("click");
+  await selectTokenCategory(page, "Spacing");
   await page
     .getByRole("searchbox", { name: "Search tokens" })
     .fill("global-100");

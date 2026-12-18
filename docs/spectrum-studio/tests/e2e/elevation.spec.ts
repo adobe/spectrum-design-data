@@ -11,6 +11,7 @@ import {
 } from "../../src/features/edit-session/storage";
 import { expectFixedChartSizing } from "./chartSizing";
 import { openTaxonomyCell } from "./taxonomyCell";
+import { selectTokenCategory } from "./tokenCategory";
 import { resolveOpacity } from "../../src/features/opacity/generation";
 
 const errors = new WeakMap<Page, string[]>();
@@ -599,9 +600,7 @@ test("Registry renames propagate through Elements and Tokens without changing sh
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .dispatchEvent("click");
-  await page
-    .getByRole("radio", { name: "Elevation", exact: true })
-    .dispatchEvent("click");
+  await selectTokenCategory(page, "Elevation");
   await page
     .getByRole("searchbox", { name: "Search tokens", exact: true })
     .fill("layered-depth-100");

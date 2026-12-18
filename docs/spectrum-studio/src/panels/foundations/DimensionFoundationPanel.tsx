@@ -45,6 +45,7 @@ import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
 import { editDimensionScaleClassificationAtom } from "../../features/taxonomy/sourceState";
 import { dimensionScaleNameCollisions } from "../../features/taxonomy/naming";
 import { DimensionScaleCard } from "./DimensionScaleCard";
+import { DimensionScaleSteps } from "./DimensionScaleSteps";
 
 /** The atoms and wording of one foundation made of dimension scales, such as spacing or size. */
 export interface DimensionFoundationBinding {
@@ -216,6 +217,15 @@ function ScaleEditorContent({
     useAtomValue(foundation.generatedAtom).find(
       (entry) => entry.scale.id === scale.id,
     )?.values ?? [];
+  const taxonomy = useAtomValue(taxonomyDocumentAtom);
+  const indexCategory = taxonomy.categories.find(
+    (category) => category.key === "scaleIndex",
+  );
+  const registeredIndices = taxonomy.terms.flatMap((term) =>
+    term.categoryId === indexCategory?.id && typeof term.value === "number"
+      ? [term.value]
+      : [],
+  );
   const patch = (next: DimensionScalePatch) => {
     try {
       update({ id: scale.id, patch: next });
@@ -349,6 +359,17 @@ function ScaleEditorContent({
           ruleId={scale.roundingRuleId}
           onChange={(roundingRuleId) => patch({ roundingRuleId })}
           showDisabledControl
+        />
+      }
+      steps={
+        <DimensionScaleSteps
+          noun={foundation.noun}
+          scale={scale}
+          values={values}
+          registeredIndices={registeredIndices}
+          isReadOnly={isReadOnly}
+          onChange={patch}
+          onError={(failure) => notify.error(failure)}
         />
       }
     />

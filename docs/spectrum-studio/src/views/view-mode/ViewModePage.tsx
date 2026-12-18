@@ -25,8 +25,9 @@ import "./ViewModePage.css";
 
 export interface ViewModeSection {
   id: string;
-  title: ReactNode;
-  /** Plain text of the title; required when the title is not a string. */
+  /** Left out for a section that shows no heading; give it a `label` instead. */
+  title?: ReactNode;
+  /** Plain text of the title; required when the title is not a string or is left out. */
   label?: string;
   content: ReactNode;
   /** Smaller sections after the content, listed under this one in "On this page". */
@@ -139,7 +140,7 @@ export function ViewModePage({
       <SideNavItemContent>
         {/* One span, so a title made of several parts stays one grid cell. */}
         <SideNavItemLink>
-          <span>{section.title}</span>
+          <span>{section.title ?? sectionLabel(section)}</span>
         </SideNavItemLink>
       </SideNavItemContent>
       {section.subsections?.map(renderTocItem)}
@@ -174,15 +175,24 @@ export function ViewModePage({
             <section
               key={section.id}
               id={sectionAnchor(section.id)}
-              aria-labelledby={`${sectionAnchor(section.id)}-title`}
+              aria-labelledby={
+                section.title === undefined
+                  ? undefined
+                  : `${sectionAnchor(section.id)}-title`
+              }
+              aria-label={
+                section.title === undefined ? sectionLabel(section) : undefined
+              }
               className="viewModePageSection"
             >
-              <h2
-                id={`${sectionAnchor(section.id)}-title`}
-                className={sectionTitleStyles}
-              >
-                {section.title}
-              </h2>
+              {section.title !== undefined && (
+                <h2
+                  id={`${sectionAnchor(section.id)}-title`}
+                  className={sectionTitleStyles}
+                >
+                  {section.title}
+                </h2>
+              )}
               {section.content}
               {section.subsections?.map((subsection) => (
                 <section

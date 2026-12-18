@@ -1,4 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
+// index.html already shows and animates the boot loader with an inline script, so the app's code
+// can load here as usual. BrowsingContext dismisses the loader once the first page paints.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";

@@ -17,6 +17,17 @@ const GENERIC_FAMILIES = new Set([
 ]);
 
 /**
+ * The font a preview shows: the one with `id`, or the first font when `id` is unset or
+ * no longer exists (for example after the font was removed).
+ */
+export function selectPreviewFont<T extends { id: string }>(
+  fonts: readonly T[],
+  id: string | undefined,
+): T | undefined {
+  return fonts.find((font) => font.id === id) ?? fonts[0];
+}
+
+/**
  * CSS `font-family` list that previews an authored family name. Each name is followed by
  * its web-font name (lowercase, hyphenated: "Adobe Clean Spectrum VF" →
  * "adobe-clean-spectrum-vf"), the naming Adobe Fonts and React Spectrum use for loaded

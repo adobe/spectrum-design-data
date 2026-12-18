@@ -58,6 +58,30 @@ export function withTaxonomyTokenTypes(
     ...scopes.filter((scope) => !isTaxonomyTokenType(scope)),
   ];
 }
+/** The kind of value a token takes. Studio-owned for now. */
+export const TOKEN_VALUE_KINDS = [
+  "color",
+  "dimension",
+  "number",
+  "percent",
+  "fontWeight",
+  "fontFamily",
+  "shadow",
+  "duration",
+] as const;
+export type TokenValueKind = (typeof TOKEN_VALUE_KINDS)[number];
+export const TOKEN_VALUE_KIND_LABELS: Record<TokenValueKind, string> = {
+  color: "Color",
+  dimension: "Size (px)",
+  number: "Number",
+  percent: "Percent",
+  fontWeight: "Font weight",
+  fontFamily: "Font family",
+  shadow: "Shadow",
+  duration: "Duration",
+};
+export const isTokenValueKind = (value: unknown): value is TokenValueKind =>
+  (TOKEN_VALUE_KINDS as readonly unknown[]).includes(value);
 export type TaxonomyValue = string | number;
 export interface TaxonomyCategory {
   /** @pattern ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$ */
@@ -86,6 +110,10 @@ export interface TaxonomyTerm {
   includeInProjections?: boolean;
   /** When set, the term appears in names only for these token tiers. Projections without a tier omit it. */
   projectedTokenTiers?: TokenTier[];
+  /** When set, the term applies only to these token types. Must be a subset of its category's scopes. */
+  scopes?: TaxonomyScope[];
+  /** The kind of value a token takes when classified with this term (Property terms). */
+  valueKind?: TokenValueKind;
   /** Set when the term is deprecated; `replacedBy` names a term in the same category. */
   lifecycle?: ItemLifecycle;
 }
@@ -282,6 +310,8 @@ export function taxonomyIssues(value: unknown): string[] {
         "description",
         "includeInProjections",
         "projectedTokenTiers",
+        "scopes",
+        "valueKind",
         "lifecycle",
       ]) ||
       typeof term.id !== "string" ||
@@ -297,6 +327,12 @@ export function taxonomyIssues(value: unknown): string[] {
           term.projectedTokenTiers.some((tier) => !isTokenTier(tier)) ||
           new Set(term.projectedTokenTiers).size !==
             term.projectedTokenTiers.length)) ||
+      (term.scopes !== undefined &&
+        (!Array.isArray(term.scopes) ||
+          !term.scopes.length ||
+          term.scopes.some((scope) => !scopes.includes(scope)) ||
+          new Set(term.scopes).size !== term.scopes.length)) ||
+      (term.valueKind !== undefined && !isTokenValueKind(term.valueKind)) ||
       !["string", "number"].includes(typeof term.value) ||
       (typeof term.value === "number" && !Number.isFinite(term.value)) ||
       !String(term.value).trim()
@@ -310,6 +346,15 @@ export function taxonomyIssues(value: unknown): string[] {
     if (!category || typeof term.value !== category.valueType)
       issues.push(
         `Unresolved category or incompatible type for term ${term.id}.`,
+      );
+    if (
+      category &&
+      Array.isArray(term.scopes) &&
+      Array.isArray(category.scopes) &&
+      term.scopes.some((scope) => !category.scopes.includes(scope))
+    )
+      issues.push(
+        `Term ${String(term.value)} uses token types its category does not cover.`,
       );
     if (
       category &&

@@ -9,7 +9,11 @@ import {
   type AliasAuthoringSource,
   type CanonicalAliasRow,
 } from "./baseAliasRows";
-import { projectBrowserTokens, resolveBrowserTokens } from "./browserModel";
+import {
+  canonicalTokenModeKey,
+  projectBrowserTokens,
+  resolveBrowserTokens,
+} from "./browserModel";
 import { tokenIdentity } from "./canonicalIdentity";
 import { buildCascadeTokenInventory } from "./cascadeExport";
 import { dialogRowsForMode } from "./dialogModel";
@@ -77,7 +81,21 @@ export function canonicalStyleAliasRows(
       .map((axis) => [axis.id, axis.modes.map((mode) => mode.id)]),
   );
   const rows: CanonicalAliasRow[] = [];
-  for (const modeKey of new Set(output.rows.map((row) => row.modeKey))) {
+  // A Style row that covers several modes (a color-role step) is emitted once,
+  // valued in the default modes so pickers show its usual value.
+  const defaultModeKey = canonicalTokenModeKey(
+    Object.fromEntries(
+      source.modeSets
+        .filter((axis) => axis.modes.length)
+        .map((axis) => [axis.id, axis.defaultModeId ?? axis.modes[0].id]),
+    ),
+  );
+  const modeKeys = [...new Set(output.rows.map((row) => row.modeKey))].sort(
+    (left, right) =>
+      Number(right === defaultModeKey) - Number(left === defaultModeKey),
+  );
+  const emitted = new Set<string>();
+  for (const modeKey of modeKeys) {
     const styleRows = output.rows.filter((row) => row.modeKey === modeKey);
     const tokens = projectBrowserTokens(
       resolveBrowserTokens(
@@ -91,11 +109,15 @@ export function canonicalStyleAliasRows(
       source.taxonomy,
     );
     for (const row of styleRows) {
+      if (row.rowKey) {
+        if (emitted.has(row.token.uuid)) continue;
+        emitted.add(row.token.uuid);
+      }
       const token = tokens.find((token) => token.id === row.conceptId)!;
       rows.push({
         id: row.conceptId,
         rowId: row.token.uuid,
-        context: row.modeKey,
+        context: row.rowKey ?? row.modeKey,
         name: token.name,
         token,
         canonicalName: toDesignDataName(

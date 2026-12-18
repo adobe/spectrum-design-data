@@ -1,5 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { TextField } from "@react-spectrum/s2";
+import { Picker, PickerItem, TextField } from "@react-spectrum/s2";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useAtomValue } from "jotai";
 import { useMemo, useState } from "react";
@@ -17,7 +17,10 @@ import {
 } from "../../features/typography/state";
 import { typographyTokenName } from "../../features/typography/typographyTokens";
 import { formatTypographyLength } from "../../features/typography/units";
-import { previewFontStack } from "../../features/typography/fontPreview";
+import {
+  previewFontStack,
+  selectPreviewFont,
+} from "../../features/typography/fontPreview";
 import { GuideScope, TypeGuides } from "../../components/ViewGuideOverlays";
 import { FormulaSection, type FormulaValue } from "./FormulaSection";
 import { ViewModePage, ViewStage } from "../view-mode/ViewModePage";
@@ -44,6 +47,11 @@ export function TypographyView({
   const defaultFont = document.fonts[0];
   const defaultStack = defaultFont
     ? previewFontStack(defaultFont.fontFamily)
+    : undefined;
+  const [scaleFontId, setScaleFontId] = useState<string>();
+  const scaleFont = selectPreviewFont(document.fonts, scaleFontId);
+  const scaleStack = scaleFont
+    ? previewFontStack(scaleFont.fontFamily)
     : undefined;
 
   const rows = useMemo(() => {
@@ -158,6 +166,22 @@ export function TypographyView({
                           onChange={setSampleText}
                           styles={sampleFieldStyles}
                         />
+                        {scaleFont && (
+                          <Picker
+                            label="Font family"
+                            labelPosition="side"
+                            value={scaleFont.id}
+                            onChange={(key) => {
+                              if (key != null) setScaleFontId(String(key));
+                            }}
+                          >
+                            {document.fonts.map((font) => (
+                              <PickerItem key={font.id} id={font.id}>
+                                {font.fontFamily}
+                              </PickerItem>
+                            ))}
+                          </Picker>
+                        )}
                       </div>
                       <ViewStage>
                         <div className="fvTypeRows">
@@ -204,7 +228,7 @@ export function TypographyView({
                                   <TypeGuides
                                     className="fvTypeSample"
                                     style={{
-                                      fontFamily: defaultStack,
+                                      fontFamily: scaleStack,
                                       fontSize: `${token.fontSize}px`,
                                       lineHeight: lineHeight
                                         ? `${lineHeight.length}px`

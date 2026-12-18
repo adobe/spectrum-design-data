@@ -65,6 +65,10 @@ const assignment = (key: string) => {
   assert.ok(term);
   return { [owner.id]: term.id };
 };
+const colorProperty = taxonomy.terms.find(
+  (item) =>
+    item.categoryId === category("property").id && item.value === "color",
+)!.id;
 assert.deepEqual(TOKEN_TIERS, ["primitive", "semantic", "component"]);
 assert.equal(isTokenTier("raw"), false);
 assert.equal(isTokenTier(undefined), false);
@@ -297,7 +301,7 @@ for (const tier of TOKEN_TIERS) {
     tier === "primitive" ? family : assignment("interactiveContext");
   const edits = createNewTokenEdit(
     taxonomy,
-    { tier, type: "colors", terms },
+    { tier, property: colorProperty, terms },
     {},
     [],
   );
@@ -403,7 +407,11 @@ const before = structuredClone(snapshot);
 const after = structuredClone(snapshot);
 const manualEdits = createNewTokenEdit(
   taxonomy,
-  { tier: "semantic", type: "colors", terms: assignment("interactiveContext") },
+  {
+    tier: "semantic",
+    property: colorProperty,
+    terms: assignment("interactiveContext"),
+  },
   {},
   [],
 );

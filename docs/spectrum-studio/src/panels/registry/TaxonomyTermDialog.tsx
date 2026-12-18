@@ -3,19 +3,28 @@ import { useState } from "react";
 import {
   Button,
   Checkbox,
+  CheckboxGroup,
   Content,
   Dialog,
   Footer,
   Heading,
   Link,
+  PickerItem,
   TextArea,
   TextField,
 } from "@react-spectrum/s2";
 import { LoadingIndicator } from "../../components/LoadingIndicator";
-import type {
-  TaxonomyCategory,
-  TaxonomyDocument,
-  TaxonomyTerm,
+import { Picker } from "../../components/fields/Picker";
+import {
+  isTokenValueKind,
+  TAXONOMY_TOKEN_TYPE_LABELS,
+  TAXONOMY_TOKEN_TYPES,
+  TOKEN_VALUE_KIND_LABELS,
+  TOKEN_VALUE_KINDS,
+  withTaxonomyTokenTypes,
+  type TaxonomyCategory,
+  type TaxonomyDocument,
+  type TaxonomyTerm,
 } from "../../features/taxonomy/model";
 import type { ReferencedTaxonomySource } from "../../features/taxonomy/referenceValidation";
 import type { RegistryReference } from "../../features/taxonomy/registryReferences";
@@ -58,6 +67,77 @@ function TermSummary({
     </section>
   );
 }
+
+/** Which token types a term applies to, and for Property terms the kind of value it takes. */
+function TermRuleFields({
+  category,
+  term,
+  onChange,
+}: {
+  category: TaxonomyCategory;
+  term: TaxonomyTerm;
+  onChange: (term: TaxonomyTerm) => void;
+}) {
+  const types = TAXONOMY_TOKEN_TYPES.filter((type) =>
+    category.scopes.includes(type),
+  );
+  const scopes = term.scopes ?? category.scopes;
+  return (
+    <>
+      {types.length > 1 && (
+        <CheckboxGroup
+          label="Applies to token types"
+          description="Leave all checked to follow the category."
+          orientation="horizontal"
+          value={types.filter((type) => scopes.includes(type))}
+          onChange={(ids) => {
+            const next = withTaxonomyTokenTypes(scopes, ids);
+            const { scopes: _previous, ...rest } = term;
+            const followsCategory =
+              next.length === category.scopes.length &&
+              next.every((scope) => category.scopes.includes(scope));
+            onChange(followsCategory ? rest : { ...rest, scopes: next });
+          }}
+        >
+          {types.map((type) => (
+            <Checkbox key={type} value={type}>
+              {TAXONOMY_TOKEN_TYPE_LABELS[type]}
+            </Checkbox>
+          ))}
+        </CheckboxGroup>
+      )}
+      {category.key === "property" && (
+        <Picker
+          label="Value kind"
+          labelPosition="top"
+          description="The kind of value tokens with this property take."
+          selectedKey={term.valueKind ?? NO_VALUE_KIND}
+          styles={registryField}
+          onSelectionChange={(key) => {
+            const { valueKind: _previous, ...rest } = term;
+            onChange(
+              isTokenValueKind(key) ? { ...rest, valueKind: key } : rest,
+            );
+          }}
+        >
+          <PickerItem id={NO_VALUE_KIND} textValue="Not set">
+            Not set
+          </PickerItem>
+          {TOKEN_VALUE_KINDS.map((kind) => (
+            <PickerItem
+              key={kind}
+              id={kind}
+              textValue={TOKEN_VALUE_KIND_LABELS[kind]}
+            >
+              {TOKEN_VALUE_KIND_LABELS[kind]}
+            </PickerItem>
+          ))}
+        </Picker>
+      )}
+    </>
+  );
+}
+const NO_VALUE_KIND = "none";
 
 export function TaxonomyTermDialog({
   document,
@@ -143,6 +223,11 @@ export function TaxonomyTermDialog({
               >
                 Include in names and hierarchy
               </Checkbox>
+              <TermRuleFields
+                category={category}
+                term={draft}
+                onChange={setDraft}
+              />
               <RegistryError message={error || validation.failure} />
               {validation.failure && (
                 <Button variant="secondary" onPress={validation.retry}>

@@ -13,6 +13,7 @@ import {
   selectedTokenTableRows,
   tokenSelectionState,
   tokenTableSelectionIndex,
+  tokenTableRowPath,
   toggleTokenSelection,
   type TokenTablePresentationRow,
 } from "../src/features/tokens/view/tokenTablePresentation";
@@ -132,6 +133,16 @@ assert.deepEqual(
   original,
   "Presentation does not mutate names, paths, values or source metadata.",
 );
+assert.deepEqual(
+  tokenTableRowPath(branching, "red-200")?.map((row) => row.label),
+  ["Red color", "200"],
+  "The graph view expands the groups above the selected token row.",
+);
+assert.deepEqual(
+  tokenTableRowPath(branching, "orange")?.map((row) => row.id),
+  [orange.id],
+);
+assert.equal(tokenTableRowPath(branching, "missing"), undefined);
 
 const properties = display([red, opacity]);
 assert.equal(properties[0].label, "Red");

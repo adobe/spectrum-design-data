@@ -23,6 +23,7 @@ import {
 } from "../../src/features/color-system/data-vis/adapter";
 import { selectMode } from "./modeControl";
 import { selectColorPanelSection as innerTab } from "./colorPanelSection";
+import { selectTokenCategory } from "./tokenCategory";
 import { dataVisMemberId } from "../../src/features/color-system/data-vis/identity";
 import { canonicalTokenModeKey } from "../../src/features/tokens/colorResolution";
 import { buildDataVisSourcePacket } from "../../src/features/color-system/data-vis/export";
@@ -873,7 +874,7 @@ test("Final source and member-token overrides reach Elements, Analyze, panel pre
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .click();
-  await page.getByRole("radio", { name: "Colors", exact: true }).click();
+  await selectTokenCategory(page, "Colors");
   const search = page.getByRole("searchbox", {
     name: "Search tokens",
     exact: true,
@@ -1597,7 +1598,7 @@ test("Static categorical Tokens edits are shared, survive reload and preserve do
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .click();
-  await page.getByRole("radio", { name: "Colors", exact: true }).click();
+  await selectTokenCategory(page, "Colors");
   const search = page.getByRole("searchbox", {
     name: "Search tokens",
     exact: true,

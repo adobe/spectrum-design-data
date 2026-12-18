@@ -41,12 +41,11 @@ import {
   scaleTypeConsumersAtom,
 } from "../src/features/logic/scaleTypeReferences";
 import { ruleConsumersAtom } from "../src/features/logic/state";
-import {
-  createScaleType,
-  SIZE_SCALE_TYPE_ID,
-} from "../src/features/scales/scaleType";
+import { createScaleType } from "../src/features/scales/scaleType";
 import { browserTokensAtom } from "../src/features/tokens/browserState";
 import { componentsDocumentAtom } from "../src/features/components/documentState";
+import { SPACING_DEFAULTS } from "../src/features/spacing/defaults";
+import { generateSpacingScale } from "../src/features/spacing/generate";
 
 const global = SIZE_DEFAULTS.scales[0];
 
@@ -59,31 +58,55 @@ assert.deepEqual(
     base: global.base,
     below: global.below,
     above: global.above,
+    startStep: global.startStep,
     parameters: global.parameters,
   },
   {
     name: "size",
     scaleTypeId: "scale-type-spacing",
     base: undefined,
-    below: 2,
-    above: 12,
+    below: 4,
+    above: 13,
+    startStep: undefined,
     parameters: {},
   },
 );
 assert.ok(isSizeDocument(SIZE_DEFAULTS));
 
-// Generation: the spacing formula, shifted so step 200 is 32px.
+// Generation: the main size scale matches spacing at neutral component size.
 const values = generateSizeScale(global);
 assert.equal(values.length, global.below + 1 + global.above);
 assert.deepEqual(
   values.map((value) => value.value),
-  [16, 20, 24, 32, 40, 48, 56, 64, 80, 96, 120, 144, 168, 216, 256],
+  [1, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80, 96, 120, 144],
+);
+assert.deepEqual(
+  values.map(({ value }) => value),
+  generateSpacingScale(SPACING_DEFAULTS.scales[0]).map(({ value }) => value),
+);
+// Step names match spacing and design-data (20px is 350; 56px is 750).
+assert.deepEqual(
+  values.map(({ step }) => step),
+  generateSpacingScale(SPACING_DEFAULTS.scales[0]).map(({ step }) => step),
+);
+assert.deepEqual(
+  values.map(({ step }) => step),
+  [
+    25, 50, 75, 85, 100, 200, 300, 350, 400, 500, 600, 700, 750, 800, 900, 1000,
+    1100, 1200,
+  ],
 );
 assert.equal(
   values.find((value) => value.index === 0)!.name,
   `size-${global.name}-100`,
 );
-assert.equal(values.find((value) => value.index === 0)!.value, 24);
+assert.equal(values.find((value) => value.index === 0)!.value, 8);
+assert.equal(
+  generateSizeScale(global, undefined, undefined, {
+    "size.componentSize": 2,
+  }).find((value) => value.step === 100)!.value,
+  16,
+);
 assert.ok(
   values.every((value) => value.name.startsWith(`size-${global.name}-`)),
 );
@@ -96,8 +119,7 @@ assert.deepEqual(sizeScaleIssues(values), []);
   assert.equal(
     store.get(generatedSizeAtom)[0].values.find((value) => value.index === 0)!
       .value,
-    // The spacing formula is offset by its start step, so base 16 lands step 100 on 40.
-    40,
+    16,
   );
   assert.ok(
     isSizeScaleNameTaken(
@@ -211,15 +233,16 @@ assert.deepEqual(sizeScaleIssues(values), []);
   assert.equal(store.get(sizeDocumentAtom).scales[0].base, undefined);
 }
 
-// Formulas and rules: size scales are consumers; a formula in use cannot be deleted, and reverting an addition falls back to Size.
+// Formulas and rules: size scales are consumers; a formula in use cannot be deleted, and reverting an addition restores the shipped formula.
 {
   const store = createStore();
+  const initialValues = store.get(generatedSizeAtom)[0].values;
   assert.ok(
     store
       .get(ruleConsumersAtom)
       .some((consumer) => consumer.label === `Size › ${global.name}`),
   );
-  const custom = { ...createScaleType(), name: "Custom grid" };
+  const custom = { ...createScaleType("geometric"), name: "Custom grid" };
   store.set(addScaleTypeAtom, custom);
   store.set(updateSizeScaleAtom, {
     id: global.id,
@@ -237,11 +260,16 @@ assert.deepEqual(sizeScaleIssues(values), []);
     null,
     "a formula in use cannot be deleted",
   );
-  store.set(removeScaleTypeWithFallbackAtom, custom.id);
+  assert.ok(store.set(removeScaleTypeWithFallbackAtom, custom.id));
   assert.equal(
     store.get(sizeDocumentAtom).scales[0].scaleTypeId,
-    SIZE_SCALE_TYPE_ID,
+    global.scaleTypeId,
   );
+  assert.equal(store.get(sizeDocumentAtom).scales[0].below, 4);
+  const fallbackValues = store.get(generatedSizeAtom)[0].values;
+  assert.ok(fallbackValues.every(({ value }) => value >= 0));
+  assert.equal(fallbackValues.find(({ step }) => step === 100)!.value, 8);
+  assert.deepEqual(fallbackValues, initialValues);
 }
 
 console.log(

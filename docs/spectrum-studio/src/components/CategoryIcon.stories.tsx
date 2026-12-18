@@ -156,7 +156,7 @@ function SharedConfigurationFixture() {
             tokens={[]}
             isEditing={false}
             query=""
-            type="all"
+            type="colors"
             view="list"
             selectedIds={new Set()}
             onQueryChange={fn()}
@@ -203,7 +203,9 @@ export const SharedConfiguration: Story = {
       canvas.getByRole("link", { name: "Foundations" }),
     ).toHaveAttribute("aria-current", "page");
     await expect(canvas.getByRole("tab", { name: "Colors" })).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: "Colors" })).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: /Colors.*Category$/ }),
+    ).toBeVisible();
     canvasElement.dataset.playComplete = "true";
   },
 };

@@ -1,5 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { expect, test, type Page } from "@playwright/test";
+import { selectTokenCategory } from "./tokenCategory";
 
 const pageErrors = new WeakMap<Page, string[]>();
 test.beforeEach(async ({ page }) => {
@@ -165,14 +166,14 @@ test("search, type filters, hierarchy, and read-only details share one collectio
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("searchbox", { name: "Search tokens" }).fill("");
   for (const type of ["Corner radius", "Elevation", "Motion"]) {
-    await page.getByRole("radio", { name: type, exact: true }).click();
+    await selectTokenCategory(page, type);
     await expect(table).toContainText("are available yet");
   }
-  await page.getByRole("radio", { name: "Size", exact: true }).click();
+  await selectTokenCategory(page, "Size");
   await expect(table).toContainText("global-100");
-  await page.getByRole("radio", { name: "Typography", exact: true }).click();
+  await selectTokenCategory(page, "Typography");
   await expect(table).toContainText("font-size-100");
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   await expect(table).toContainText("global-100");
   await page
     .getByRole("searchbox", { name: "Search tokens" })
@@ -184,7 +185,7 @@ test("details validate current-page value edits and support Cancel and reload", 
   page,
 }) => {
   await edit(page);
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   await page
     .getByRole("button", { name: "Open global-100", exact: true })
     .click();
@@ -227,7 +228,7 @@ test("details validate current-page value edits and support Cancel and reload", 
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .click();
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   await expect(tokenRow(page, "global-100")).toBeVisible();
 });
 
@@ -235,7 +236,7 @@ test("selection crosses views and bulk deprecation requires confirmation", async
   page,
 }) => {
   await edit(page);
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   const row = tokenRow(page, "global-100");
   await row.locator("label").click();
   await expect(
@@ -305,7 +306,7 @@ test("bulk replacement values validate atomically and mixed selections disable v
     .getByRole("dialog")
     .getByRole("button", { name: "Cancel", exact: true })
     .click();
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   await page.getByRole("searchbox", { name: "Search tokens" }).fill("");
   for (const name of ["global-100", "global-200"])
     await tokenRow(page, name).locator("label").click();
@@ -357,7 +358,7 @@ test("cascading parent selection includes collapsed children and stays mixed acr
   page,
 }) => {
   await edit(page);
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   const parentCheckbox = page.getByRole("checkbox", {
     name: "Select Spacing",
     exact: true,
@@ -414,7 +415,7 @@ test("cascading selection respects matching tokens and preserves details and bul
   page,
 }) => {
   await edit(page);
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   await page.getByRole("searchbox", { name: "Search tokens" }).fill("100");
   const table = page.getByRole("treegrid", { name: "Tokens", exact: true });
   const selectAll = table.getByRole("checkbox", {
@@ -476,7 +477,7 @@ test("native row keyboard selection uses distinct token counts", async ({
   page,
 }) => {
   await edit(page);
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   const first = tokenRow(page, "spacing-100");
   const second = tokenRow(page, "spacing-200");
   const count = Number(

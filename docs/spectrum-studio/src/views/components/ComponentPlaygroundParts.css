@@ -1,0 +1,56 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* Part outlines laid over the playground drawing. */
+.componentParts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.componentPart {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 1px dashed transparent;
+  background: none;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+/* Hovering the drawing faintly reveals every part. */
+.componentParts:has(.componentPart:hover) .componentPart {
+  border-color: color-mix(in srgb, var(--studio-focus, #4b75ff) 30%, transparent);
+}
+.componentParts .componentPart[data-lit] {
+  border-color: var(--studio-focus, #4b75ff);
+  background: color-mix(in srgb, var(--studio-focus, #4b75ff) 8%, transparent);
+}
+.componentPart:focus-visible {
+  outline: 2px solid var(--studio-focus, #4b75ff);
+  outline-offset: 1px;
+}
+.componentPartTag {
+  position: absolute;
+  left: -1px;
+  bottom: 100%;
+  margin-bottom: 2px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--studio-focus, #4b75ff);
+  color: white;
+  font: 11px/1.4 ui-monospace, monospace;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+.componentPart[data-lit] .componentPartTag {
+  opacity: 1;
+}
+/* Fixed height so the page doesn't jump as the text comes and goes. */
+.componentPartDetail {
+  min-height: 1.5em;
+  text-align: start;
+}

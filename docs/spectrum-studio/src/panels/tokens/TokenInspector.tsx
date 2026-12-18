@@ -13,7 +13,6 @@ import {
   Heading,
   Link as TextLink,
   PickerItem,
-  Skeleton,
   Tag,
   TagGroup,
   Text,
@@ -24,6 +23,7 @@ import Briefcase from "@react-spectrum/s2/icons/Briefcase";
 import Add from "@react-spectrum/s2/icons/Add";
 import ArrowRight from "@react-spectrum/s2/icons/ChevronRight";
 import { ValuePreview } from "../../components/value-preview/ValuePreview";
+import { SystemLoader } from "../../components/SystemLoader";
 import { TokenNameTag } from "../../components/tokens/TokenNameTag";
 import { Picker } from "../../components/fields/Picker";
 import { TokenComboBox } from "../../components/fields/TokenComboBox";
@@ -329,18 +329,13 @@ export function TokenInspector(props: TokenInspectorProps) {
           <Dialog size="L">
             <Heading slot="title">{title}</Heading>
             <Content>
-              <Skeleton isLoading>
-                <div
-                  className={styles.root}
-                  data-component="TokenInspectorLoading"
-                  aria-busy="true"
-                >
-                  <Text>Loading token details placeholder text</Text>
-                  <Text>Loading token value and mode details</Text>
-                  <Text>Loading classification terms and aliases</Text>
-                  <Text>Loading component usage</Text>
-                </div>
-              </Skeleton>
+              <div
+                className={styles.root}
+                data-component="TokenInspectorLoading"
+                aria-busy="true"
+              >
+                <SystemLoader variant="dialog" label="Loading token details" />
+              </div>
             </Content>
           </Dialog>
         </DialogContainer>

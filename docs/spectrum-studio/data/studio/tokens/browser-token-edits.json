@@ -1,259 +1,4 @@
 {
-  "bb2c7a8c-f148-42d4-bf17-bbb92baf2755": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "df593e76-98f4-4adb-9b5b-224e5212d6c5",
-        "conceptId": "bb2c7a8c-f148-42d4-bf17-bbb92baf2755",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "18d0a311-d84e-442e-9372-063eafa8b988",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "734f5170-ee85-4430-85ee-30171618f3b2",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "3152aeec-ab1b-4ae5-a36e-d921bee846e0"
-        }
-      }
-    }
-  },
-  "8de4cdd9-7230-43b7-bd49-41da2ba71178": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "8d73cadb-4922-4c19-950c-e332dd36ac13",
-        "conceptId": "8de4cdd9-7230-43b7-bd49-41da2ba71178",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "1beaa20a-b416-4449-8619-c89004c321f6",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "0c01c7e5-ffd7-49c3-bb19-e2105191778b",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "f7824a0a-8695-4611-9241-fabcf676b12e"
-        }
-      }
-    }
-  },
-  "bf476038-b81c-4308-ab06-35fbfa1a6c40": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "ab4b9925-fb8e-4cc4-a657-a62710d0a6e0",
-        "conceptId": "bf476038-b81c-4308-ab06-35fbfa1a6c40",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "aaaf872a-1f00-4695-9c00-63e7e9ce77d9",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "b1d59c91-ff39-45cc-9e77-3ea09de09ad4",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "0fc8d5f3-18a8-45c0-9d54-8c7d317caf5a"
-        }
-      }
-    }
-  },
-  "73c21352-c731-404f-b165-1a785c59b8a8": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "b8ddeefd-cadf-42a7-b282-928c5d4d3e89",
-        "conceptId": "73c21352-c731-404f-b165-1a785c59b8a8",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "4881f65b-8c64-46b6-a89b-1ae1cdbdb0a3",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "9e87983f-03be-4b80-8f38-f6cb196cb681",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "dcb655e1-74f9-4c76-9858-a684e0761493"
-        }
-      }
-    }
-  },
-  "257b90f3-ae10-4744-8d48-7727130c8d7b": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "e2a6b0fc-6b4e-4cc5-b658-c357a2b6fa83",
-        "conceptId": "257b90f3-ae10-4744-8d48-7727130c8d7b",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "f866955f-9b98-4747-be8f-2cf30c95f49c",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "49adac0f-26d8-4c62-8fbf-09c83ada4702",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "40a1a169-bf05-4dbd-90fc-3aa39cc519b5"
-        }
-      }
-    }
-  },
-  "b8a8e26b-cf28-422a-a797-f04703ccb70b": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "7e931f1b-064f-4361-8e9f-c3ee46de3c66",
-        "conceptId": "b8a8e26b-cf28-422a-a797-f04703ccb70b",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "646ac306-b165-477b-b355-d30e4371339b",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "e8129706-2d3b-4a93-a6a7-1007663e382b",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "c42b3a76-22ef-424c-86f1-af5c86374ad3"
-        }
-      }
-    }
-  },
-  "8d355d42-ea18-411c-9d4f-1c70a1e1372d": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "83239b55-3702-484a-8da7-416ac40efacb",
-        "conceptId": "8d355d42-ea18-411c-9d4f-1c70a1e1372d",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "8a706e66-90cf-4ce3-927a-51796cc36862",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "67be1613-5058-4891-8c08-d9b37939cf9b",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "2192fe83-2bd3-495c-b6b7-b4afa787a93f"
-        }
-      }
-    }
-  },
-  "7acd7eaf-784f-4db3-a9aa-e1da99e6a5b5": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "ce890e6f-73d8-4941-8c63-dcbbd11efad9",
-        "conceptId": "7acd7eaf-784f-4db3-a9aa-e1da99e6a5b5",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "e1d37917-af15-4efd-866d-53297785e720",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "6263846e-54a8-4a3d-95c4-efe7b5752918",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "0e7bee70-84ea-4819-98fc-5038f8980cd9"
-        }
-      }
-    }
-  },
-  "a3b167ff-c05e-4768-ba5b-b6ca8ea21b1e": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "29c52c1d-ad93-4146-b78a-45690c482e4c",
-        "conceptId": "a3b167ff-c05e-4768-ba5b-b6ca8ea21b1e",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "da47b368-f692-440c-93ea-c0d2b57e7f15",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "9e817357-0df2-42e0-bc50-080d3b1a007c",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "8aab8483-33fc-4870-b252-b25ce21f461e"
-        }
-      }
-    }
-  },
-  "7ab41844-05b3-475c-8ff7-3aa822105ffa": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "35cfbcb6-1a0e-44fc-afc4-85520d938b31",
-        "conceptId": "7ab41844-05b3-475c-8ff7-3aa822105ffa",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "9ef49cde-2d85-412e-81d4-0a03ba720582",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "a5bba43f-f8e0-4194-908f-ddab59ca5760",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "df51fc29-6ac5-4d03-8dcc-6b9cfbb448fe"
-        }
-      }
-    }
-  },
-  "730235cc-7b6b-4682-9e60-9f4af97523fa": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "401a62eb-69cd-42d8-bd84-01dc109334cb",
-        "conceptId": "730235cc-7b6b-4682-9e60-9f4af97523fa",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "4fa3ceeb-836c-47da-bfe0-59ea196dbb8b",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "222dce00-e251-4814-98d8-c1376d38625d",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "c115a4ed-ccfc-4967-93b2-94a95ca584c2"
-        }
-      }
-    }
-  },
-  "a5923eef-6bd2-4e7d-8dc8-1d9af0b64f4d": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "9d63d492-84cd-499f-ba04-0c876adf3574",
-        "conceptId": "a5923eef-6bd2-4e7d-8dc8-1d9af0b64f4d",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "8a95d7ff-a0ac-4282-9d9a-f405d6932c92",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "074b5dea-a7a8-49ef-9c2c-36eaa1a20ed3",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "88b7c121-0919-456e-be2a-54749cf6efb0"
-        }
-      }
-    }
-  },
-  "6a913019-a2dc-4d6e-9dc6-5c3ea71bc90c": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "b2104d14-8a7c-44e0-90e5-15fd64d47116",
-        "conceptId": "6a913019-a2dc-4d6e-9dc6-5c3ea71bc90c",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "d115b8b7-197e-4607-8ac4-de4482d8038f",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "1824ada5-afb1-4de0-8c45-eec151e6ad22",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "993ece5c-72d7-4582-a3a3-a6bbc3adaad1"
-        }
-      }
-    }
-  },
-  "3905b9ec-0740-4883-85ff-9da882a305e1": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "a5882084-12a9-45bd-ba8e-107f68a23b8c",
-        "conceptId": "3905b9ec-0740-4883-85ff-9da882a305e1",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "06fef9d0-0091-4e47-903e-3af46be88ac9",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "3cf1547a-7ec0-49a4-a117-81955a8a6e5d",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "f65cf2de-49c2-433b-84f5-a4e77f031326"
-        }
-      }
-    }
-  },
-  "11b1f1ca-6ac0-4ca7-a0e1-331b4d2a1bc5": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "4c48219d-c46a-493c-bcef-3f60b408abef",
-        "conceptId": "11b1f1ca-6ac0-4ca7-a0e1-331b4d2a1bc5",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "43772474-f478-47ff-9727-1cdd9295ac2a",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "f4a8f5d8-16bc-4cee-b1a7-630117c6357e",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "320fa5d5-9699-4b03-afac-7e0961e923e3"
-        }
-      }
-    }
-  },
-  "1a451d9f-fd6a-43a3-8277-0bb62be90bb0": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "982854bf-e30e-483c-b209-655c9df5d975",
-        "conceptId": "1a451d9f-fd6a-43a3-8277-0bb62be90bb0",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "9985c1f4-175a-43ae-8e6a-edc41b7d0c8d",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "5f4d137f-e782-4635-bf63-3f0d2cce25db",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "2ff3e8dd-6927-4b4e-bbba-cf98579e035f"
-        }
-      }
-    }
-  },
-  "2c851f5b-64cb-4257-9e00-0b9177592908": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "36289897-b727-4c7e-8b56-6b0640aed0d9",
-        "conceptId": "2c851f5b-64cb-4257-9e00-0b9177592908",
-        "rows": {
-          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "12a26b77-5caf-43b3-a2f4-9c23bb720999",
-          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "edb0fdc4-5f12-4860-b338-7481d167b87e",
-          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "5b3e93a6-1c5c-45e6-9236-231b90bde115"
-        }
-      }
-    }
-  },
   "306be0f2-7644-4480-8c83-3bdb1afed54e": {
     "values": {},
     "authoring": {
@@ -8198,149 +7943,6 @@
       }
     }
   },
-  "a2df542e-ca2a-4d3b-b1e0-8ab5f5d8c5ff": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-20",
-        "conceptId": "a2df542e-ca2a-4d3b-b1e0-8ab5f5d8c5ff",
-        "rows": {
-          "[]": "ae2f5d2b-ca09-489b-9948-832f0d9a95ae"
-        }
-      }
-    }
-  },
-  "d11be9a5-4068-4844-bca3-8de076fa5084": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-40",
-        "conceptId": "d11be9a5-4068-4844-bca3-8de076fa5084",
-        "rows": {
-          "[]": "a90ff02c-d019-4997-ad34-1a3195f6a6da"
-        }
-      }
-    }
-  },
-  "12aa8a8e-eb25-4ff6-aa33-091088327c1d": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-60",
-        "conceptId": "12aa8a8e-eb25-4ff6-aa33-091088327c1d",
-        "rows": {
-          "[]": "ac2bed26-10cc-4379-9c15-7c70f517740c"
-        }
-      }
-    }
-  },
-  "62872a09-7883-433d-9669-eee26c1400fd": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-80",
-        "conceptId": "62872a09-7883-433d-9669-eee26c1400fd",
-        "rows": {
-          "[]": "2d5623d3-281a-4fbe-8da7-dd1cda1d6070"
-        }
-      }
-    }
-  },
-  "ef055028-566e-4de3-aa6c-2c027d563396": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-400",
-        "conceptId": "ef055028-566e-4de3-aa6c-2c027d563396",
-        "rows": {
-          "[]": "cd269836-a3d4-406a-9650-c0dea9da1245"
-        }
-      }
-    }
-  },
-  "4d7fa45a-130b-4981-b469-204456c42436": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-500",
-        "conceptId": "4d7fa45a-130b-4981-b469-204456c42436",
-        "rows": {
-          "[]": "05e28579-e0ed-4bdb-b7eb-55d68bef05e8"
-        }
-      }
-    }
-  },
-  "e2316c41-0b00-4712-b0f4-fd09a85c6ef7": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-600",
-        "conceptId": "e2316c41-0b00-4712-b0f4-fd09a85c6ef7",
-        "rows": {
-          "[]": "de019efc-d5d3-485f-a932-21378e2e875d"
-        }
-      }
-    }
-  },
-  "bf083d66-a459-4a7b-b332-5c17c106f8db": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-700",
-        "conceptId": "bf083d66-a459-4a7b-b332-5c17c106f8db",
-        "rows": {
-          "[]": "9fe4a38e-e268-4c28-a121-f1f095d6d9cd"
-        }
-      }
-    }
-  },
-  "ea731fee-a595-41b5-bca5-2ba0fff1419f": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-800",
-        "conceptId": "ea731fee-a595-41b5-bca5-2ba0fff1419f",
-        "rows": {
-          "[]": "dde350e7-84b4-4914-85f1-e72c9f299876"
-        }
-      }
-    }
-  },
-  "94754ec6-f56a-4c0d-b982-d02bbd5db11d": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-900",
-        "conceptId": "94754ec6-f56a-4c0d-b982-d02bbd5db11d",
-        "rows": {
-          "[]": "2ec2aa44-1e9e-4375-84af-28f5b777c53d"
-        }
-      }
-    }
-  },
-  "e172c43c-5d24-408a-bc1d-87159a14550d": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "spacing-spacing-scale-1-1000",
-        "conceptId": "e172c43c-5d24-408a-bc1d-87159a14550d",
-        "rows": {
-          "[]": "00d48b44-86d8-4d7d-95b6-c0fe5a53333d"
-        }
-      }
-    }
-  },
   "aa2c6367-e358-4d7d-9a1f-5dc160f9f876": {
     "values": {},
     "authoring": {
@@ -8401,7 +8003,7 @@
         "sourceId": "size-size-scale-1-50",
         "conceptId": "e3964d75-fd16-4c37-a3c6-8af2ae99d289",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "972adbfa-8165-479a-b683-c56e26a9e6ba",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "a3dcf01b-ae10-42d3-9d10-582a352d27ca",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "47768a80-f89c-414e-88b4-7aa0f8d341fd"
         }
       }
@@ -8415,7 +8017,7 @@
         "sourceId": "size-size-scale-1-75",
         "conceptId": "bf2a0f09-9cd4-4a1d-8ce2-9e4847839060",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "44e941cb-782e-49c5-9505-78399672e154",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "cd8c0d5f-5796-4d89-9c89-3285abde6930",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "4852d017-8c4b-4160-a996-07c1e991cf29"
         }
       }
@@ -8429,7 +8031,7 @@
         "sourceId": "size-size-scale-1-100",
         "conceptId": "673f19c1-8bcd-467f-a2cd-460b9490a89f",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "e2b76c15-dc76-49b4-aea1-6661cf32c69c",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "d0703b1d-57f0-4601-9353-e1807cd966a3",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "fff4bf54-59d7-43eb-bcea-bba01ad5db8f"
         }
       }
@@ -8443,7 +8045,7 @@
         "sourceId": "size-size-scale-1-200",
         "conceptId": "166ed1f4-6974-46c9-adc8-4e3e89192d61",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "3eec7519-c4cc-4a80-918c-39fa015f2ff4",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "e965de93-70ec-4da2-a674-8f450363cc64",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "9e493ec5-a11b-4813-a9af-90beb5d40d9a"
         }
       }
@@ -8457,7 +8059,7 @@
         "sourceId": "size-size-scale-1-300",
         "conceptId": "bb029bf8-ca08-4dee-966e-c5508663bc13",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "fc85040f-201a-47e5-bdf2-e6efbb28bdbe",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "1d7aaaf6-0a4b-41a7-a510-d3dbcee6996f",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "8e831f4c-0d3d-473b-a813-3b2e92fa3db4"
         }
       }
@@ -8471,7 +8073,7 @@
         "sourceId": "size-size-scale-1-400",
         "conceptId": "f03ff516-b7f9-418f-95f6-f3809ea95c80",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "91ca0289-a1e3-4dd5-b0a7-9494634265a8",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "bb4894cd-5fab-4d17-aea3-7e43c650a1db",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "00d31fa9-dbec-4c9d-914e-baca7d41e172"
         }
       }
@@ -8485,7 +8087,7 @@
         "sourceId": "size-size-scale-1-500",
         "conceptId": "f19594ba-69b8-4a31-8e7d-9ee8aefb89e2",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "fdd67348-c8c5-4ccd-b87e-81a000065ad3",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "9e6c70a8-d921-42b2-9084-7408424124ef",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "2c46758a-e360-45b7-8415-d38d7d7a2ff9"
         }
       }
@@ -8499,7 +8101,7 @@
         "sourceId": "size-size-scale-1-600",
         "conceptId": "127af250-6812-4edc-a34a-8e8fae7260ab",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "2a939051-8b8a-4d84-95b8-65350b67122f",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "c46f0475-b34e-4f08-ae8c-728f23b09ef9",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "27f917f5-768f-4e20-a220-be389851ad5d"
         }
       }
@@ -8513,7 +8115,7 @@
         "sourceId": "size-size-scale-1-700",
         "conceptId": "48e02efc-6abe-44f7-a38b-ca28cb7019ae",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "890f8e35-aa24-403a-9ada-cc8e1e25b698",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "03042116-4c2d-4a29-b17f-47da76f5e103",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "e6e8a5d6-b6c0-4538-a4b3-153e62c0dfcf"
         }
       }
@@ -8527,7 +8129,7 @@
         "sourceId": "size-size-scale-1-800",
         "conceptId": "673561a1-01f7-4e03-a3d0-41617329d1ed",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "c0c75846-b28a-4929-b328-df670529fd7d",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "67cafee2-a871-4689-a2d7-985eabe8c0b3",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "fba3eaa1-23fd-4cd0-8026-29b95a9738b7"
         }
       }
@@ -8541,7 +8143,7 @@
         "sourceId": "size-size-scale-1-900",
         "conceptId": "cb1c7db8-a3e1-43ad-b24b-df851f8baf79",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "39608a4d-90b9-4fdd-b3b4-09716b155f1a",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "35f7c244-75f8-4fc4-bf07-0534f0dbdc87",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "2c412a68-bb68-475d-8af6-96025003a5e6"
         }
       }
@@ -8555,7 +8157,7 @@
         "sourceId": "size-size-scale-1-1000",
         "conceptId": "dbf92d7a-8393-4424-9da9-9a1fbbc237f2",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "1cdb9f32-f15a-44fd-9c6e-70c6187f86ef",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "eade2b64-ec37-4e11-959e-963f7aeade0f",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "1ee8385c-ffce-4260-9d05-a4946646a8d6"
         }
       }
@@ -8569,7 +8171,7 @@
         "sourceId": "size-size-scale-1-1100",
         "conceptId": "f2d5bb94-0ca2-446b-9afb-9e9678d40635",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "304138a5-0444-4eb1-879b-b77a9f7b6308",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "5fc1c687-7181-4c8d-bb76-aba2d742db09",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "8bae9b2b-e8c6-4bda-84f5-7ef19d7eee64"
         }
       }
@@ -8583,7 +8185,7 @@
         "sourceId": "size-size-scale-1-1200",
         "conceptId": "ee817236-bb4b-451e-936d-a9b81221c7b3",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "78a9d720-06da-4ec3-bef2-5a7d3b5168c3",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "db351495-cc43-4fb6-9e36-404e6d7cf375",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "d7673337-854b-4eeb-9ef0-a4e2d6071f30"
         }
       }
@@ -8685,132 +8287,6 @@
         "rows": {
           "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "c6b736bd-6c87-4062-9bc3-3ec395273fb8",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "b02f4ca9-5b6b-4ba0-af78-496f3d322e5e"
-        }
-      }
-    }
-  },
-  "58f19af7-829e-4ae1-9f5b-0ced8c9f7c4c": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-75",
-        "conceptId": "58f19af7-829e-4ae1-9f5b-0ced8c9f7c4c",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "71e4d068-7100-4351-b794-25493fd92e8f",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "d1b76748-2961-46b5-b5f8-2c93b0cb9fb1"
-        }
-      }
-    }
-  },
-  "b0a45ec1-f201-4562-a3bd-7c2731e8ba99": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-100",
-        "conceptId": "b0a45ec1-f201-4562-a3bd-7c2731e8ba99",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "6871650e-19d9-423f-9140-358c7fb007f8",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "fa36c098-b74a-463a-b4b9-9412a017e953"
-        }
-      }
-    }
-  },
-  "43e98cfd-9ca6-4c47-9435-d9b3f0ce3c4a": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-200",
-        "conceptId": "43e98cfd-9ca6-4c47-9435-d9b3f0ce3c4a",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "b94b9abd-672f-4eb0-93e9-e31f6934b5a6",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "1deaf7c6-368b-464d-abb2-a6b11ebb53c8"
-        }
-      }
-    }
-  },
-  "e3a4bbd7-f75c-4b45-b028-6c3e649de6d9": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-300",
-        "conceptId": "e3a4bbd7-f75c-4b45-b028-6c3e649de6d9",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "69902db1-4c47-4032-bf12-f209987add25",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "ffbe275c-b35d-4580-8fe6-1b14b22222bb"
-        }
-      }
-    }
-  },
-  "be36f07d-9fb9-4d59-955c-471f56edcf3a": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-400",
-        "conceptId": "be36f07d-9fb9-4d59-955c-471f56edcf3a",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "5c8ed2d5-0867-4517-b012-89ccddbacdbd",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "a55144a3-4819-49ce-b248-95fe1530f2a0"
-        }
-      }
-    }
-  },
-  "dc182c9f-396c-4b36-87f7-eabf78b0eb82": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-500",
-        "conceptId": "dc182c9f-396c-4b36-87f7-eabf78b0eb82",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "9cc35387-efe0-4cfd-bbc5-621cab25eb60",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "25e84012-2237-4eda-87bb-0908f7b01f9e"
-        }
-      }
-    }
-  },
-  "3a001aed-18d4-4f72-b8e6-8531bdbd558e": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-600",
-        "conceptId": "3a001aed-18d4-4f72-b8e6-8531bdbd558e",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "038c75a5-f52b-4776-af24-2d467011a85b",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "077e8c07-8b32-4f29-8256-db73304f5d32"
-        }
-      }
-    }
-  },
-  "b9fe4e74-933d-472b-a849-6e102ec1f180": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-700",
-        "conceptId": "b9fe4e74-933d-472b-a849-6e102ec1f180",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "2db51bf3-0ff1-496b-83aa-3bf32a3c6402",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "2721367b-3cff-40c4-94c7-0c8e469a47cb"
-        }
-      }
-    }
-  },
-  "89152af1-a3cc-4277-b5f7-d7b895254bfd": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-800",
-        "conceptId": "89152af1-a3cc-4277-b5f7-d7b895254bfd",
-        "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "7c473df4-b44a-410e-9b33-1d13196e7794",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "28827139-ca9a-4c43-9ebf-83486d959320"
         }
       }
     }
@@ -9632,34 +9108,6 @@
         "rows": {
           "[]": "360c3c79-cb7f-4924-b098-c7755b97ff75",
           "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "b8b15d9b-043d-4f23-8738-4b0b0cd53e09"
-        }
-      }
-    }
-  },
-  "0e6c142d-4820-47d7-83bf-82c84a76ea67": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "d9cd45d0-66ab-815e-aac8-22e5bddbbe8e",
-        "conceptId": "0e6c142d-4820-47d7-83bf-82c84a76ea67",
-        "rows": {
-          "[]": "9af302c3-7cf8-4b03-b6d1-4af5e641d67f",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "b753ae6a-9bf9-4823-bb13-d4e76ac7481e"
-        }
-      }
-    }
-  },
-  "8e0e1180-add2-4981-887d-d2f586f9fe96": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "196c7a31-deb1-85c0-93b2-be16863debb5",
-        "conceptId": "8e0e1180-add2-4981-887d-d2f586f9fe96",
-        "rows": {
-          "[]": "c5c94124-c16d-46f1-a22a-acf1378846bc",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "156a1a72-a665-41d0-b89e-fc4e7c158f33"
         }
       }
     }
@@ -11543,34 +10991,6 @@
       }
     }
   },
-  "fa5cef65-7c7a-4cde-afd4-9c1d709d5288": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "ea9649d6-ef74-8bb0-9408-8b78dfe42f8c",
-        "conceptId": "fa5cef65-7c7a-4cde-afd4-9c1d709d5288",
-        "rows": {
-          "[]": "0f5d97f1-5f9d-41c9-b21f-829e87777a28",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "e61e3492-fdc5-4619-9ad2-d64f93c21815"
-        }
-      }
-    }
-  },
-  "9235af3f-467b-4e75-bccb-d8dff5a5142d": {
-    "values": {},
-    "authoring": {
-      "assignments": {},
-      "identity": {
-        "sourceId": "8d0a401e-4a93-8480-979e-871dc329b5a4",
-        "conceptId": "9235af3f-467b-4e75-bccb-d8dff5a5142d",
-        "rows": {
-          "[]": "632fab8c-21c8-4796-964c-9c7b579694aa",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "a0d45b1b-1590-412c-8ba5-e889d9b90a34"
-        }
-      }
-    }
-  },
   "be99fcd9-34a6-4623-8c1a-d189942edbca": {
     "values": {},
     "authoring": {
@@ -11642,6 +11062,654 @@
         "conceptId": "3b3de107-0968-479e-acb4-ae2f434f1c75",
         "rows": {
           "[]": "ba632ede-84a7-4e56-91ef-8143b2499452"
+        }
+      }
+    }
+  },
+  "6c755bba-e8a0-4d7e-b0ea-751c9dc9f320": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "df593e76-98f4-4adb-9b5b-224e5212d6c5",
+        "conceptId": "6c755bba-e8a0-4d7e-b0ea-751c9dc9f320",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "953a3ae4-200e-4021-84cc-7177c0199bb0",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "734f5170-ee85-4430-85ee-30171618f3b2",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "3152aeec-ab1b-4ae5-a36e-d921bee846e0"
+        }
+      }
+    }
+  },
+  "7c266ca6-89d1-40c7-9e6f-eb6ffa1ce28e": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "8d73cadb-4922-4c19-950c-e332dd36ac13",
+        "conceptId": "7c266ca6-89d1-40c7-9e6f-eb6ffa1ce28e",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "e397b1c2-18ad-421d-a16a-91a94a8fb510",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "0c01c7e5-ffd7-49c3-bb19-e2105191778b",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "f7824a0a-8695-4611-9241-fabcf676b12e"
+        }
+      }
+    }
+  },
+  "1450d7f3-fd35-497c-b88c-e26f75c323d5": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "ab4b9925-fb8e-4cc4-a657-a62710d0a6e0",
+        "conceptId": "1450d7f3-fd35-497c-b88c-e26f75c323d5",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "f60d39bb-d6de-472f-92f2-16d376899c7a",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "b1d59c91-ff39-45cc-9e77-3ea09de09ad4",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "0fc8d5f3-18a8-45c0-9d54-8c7d317caf5a"
+        }
+      }
+    }
+  },
+  "9f440834-262a-4f13-8580-db48f102142e": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "b8ddeefd-cadf-42a7-b282-928c5d4d3e89",
+        "conceptId": "9f440834-262a-4f13-8580-db48f102142e",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "88498cf4-9297-45c8-a268-24fa6df45e8f",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "9e87983f-03be-4b80-8f38-f6cb196cb681",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "dcb655e1-74f9-4c76-9858-a684e0761493"
+        }
+      }
+    }
+  },
+  "b978f1c3-7928-4b4d-84b7-46b31737297c": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "e2a6b0fc-6b4e-4cc5-b658-c357a2b6fa83",
+        "conceptId": "b978f1c3-7928-4b4d-84b7-46b31737297c",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "f3a644a5-79e6-4ca8-b928-2769f7fc4976",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "49adac0f-26d8-4c62-8fbf-09c83ada4702",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "40a1a169-bf05-4dbd-90fc-3aa39cc519b5"
+        }
+      }
+    }
+  },
+  "b752b117-8134-4877-8cb1-e08f964d51f2": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "7e931f1b-064f-4361-8e9f-c3ee46de3c66",
+        "conceptId": "b752b117-8134-4877-8cb1-e08f964d51f2",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "4650acd2-32bf-4c59-b73e-90965643392e",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "e8129706-2d3b-4a93-a6a7-1007663e382b",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "c42b3a76-22ef-424c-86f1-af5c86374ad3"
+        }
+      }
+    }
+  },
+  "d5c264d2-46d4-4c97-b22c-0fe2b12b26b4": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "83239b55-3702-484a-8da7-416ac40efacb",
+        "conceptId": "d5c264d2-46d4-4c97-b22c-0fe2b12b26b4",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "dc734505-ee27-4ffa-abdb-7edb9420007d",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "67be1613-5058-4891-8c08-d9b37939cf9b",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "2192fe83-2bd3-495c-b6b7-b4afa787a93f"
+        }
+      }
+    }
+  },
+  "f4ab89f3-f6b9-4c51-8a9b-89bf5c79ba2b": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "ce890e6f-73d8-4941-8c63-dcbbd11efad9",
+        "conceptId": "f4ab89f3-f6b9-4c51-8a9b-89bf5c79ba2b",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "2841d19f-afb3-47a1-92a4-1d37ef7dafb8",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "6263846e-54a8-4a3d-95c4-efe7b5752918",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "0e7bee70-84ea-4819-98fc-5038f8980cd9"
+        }
+      }
+    }
+  },
+  "0b6687b4-2700-4fa1-ba87-bdf78a3bdbbb": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "29c52c1d-ad93-4146-b78a-45690c482e4c",
+        "conceptId": "0b6687b4-2700-4fa1-ba87-bdf78a3bdbbb",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "5065fe2c-135e-41a1-8495-7471e4e185b7",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "9e817357-0df2-42e0-bc50-080d3b1a007c",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "8aab8483-33fc-4870-b252-b25ce21f461e"
+        }
+      }
+    }
+  },
+  "ce706685-70b5-4471-a7a0-475007d11fc4": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "35cfbcb6-1a0e-44fc-afc4-85520d938b31",
+        "conceptId": "ce706685-70b5-4471-a7a0-475007d11fc4",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "cc57bed6-8348-4c30-bfdc-88a34d4d5886",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "a5bba43f-f8e0-4194-908f-ddab59ca5760",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "df51fc29-6ac5-4d03-8dcc-6b9cfbb448fe"
+        }
+      }
+    }
+  },
+  "9a0ddcf9-1e15-4e01-a4bf-eb9b49997e51": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "401a62eb-69cd-42d8-bd84-01dc109334cb",
+        "conceptId": "9a0ddcf9-1e15-4e01-a4bf-eb9b49997e51",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "94faa089-0cd2-44c3-bab6-53a754fe2c56",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "222dce00-e251-4814-98d8-c1376d38625d",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "c115a4ed-ccfc-4967-93b2-94a95ca584c2"
+        }
+      }
+    }
+  },
+  "1f9ccdb2-6eab-48bf-82c7-d2c9cc7c52b4": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "9d63d492-84cd-499f-ba04-0c876adf3574",
+        "conceptId": "1f9ccdb2-6eab-48bf-82c7-d2c9cc7c52b4",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "e0caf147-d392-4eb4-bcc3-b4133176915c",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "074b5dea-a7a8-49ef-9c2c-36eaa1a20ed3",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "88b7c121-0919-456e-be2a-54749cf6efb0"
+        }
+      }
+    }
+  },
+  "e8bf925e-d503-4625-9972-e7c1f73b0ab2": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "b2104d14-8a7c-44e0-90e5-15fd64d47116",
+        "conceptId": "e8bf925e-d503-4625-9972-e7c1f73b0ab2",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "0f26b201-f7d1-4960-ac0c-1cca49aad42a",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "1824ada5-afb1-4de0-8c45-eec151e6ad22",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "993ece5c-72d7-4582-a3a3-a6bbc3adaad1"
+        }
+      }
+    }
+  },
+  "35df307f-6999-456a-b5d9-4482250c7665": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "a5882084-12a9-45bd-ba8e-107f68a23b8c",
+        "conceptId": "35df307f-6999-456a-b5d9-4482250c7665",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "d5f4d0aa-6301-400f-a585-50a815768c19",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "3cf1547a-7ec0-49a4-a117-81955a8a6e5d",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "f65cf2de-49c2-433b-84f5-a4e77f031326"
+        }
+      }
+    }
+  },
+  "65a0804c-3fc0-4944-a5c2-add1d333650e": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "4c48219d-c46a-493c-bcef-3f60b408abef",
+        "conceptId": "65a0804c-3fc0-4944-a5c2-add1d333650e",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "aca4b30c-1352-433a-a372-fbfcd5f73c8d",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "f4a8f5d8-16bc-4cee-b1a7-630117c6357e",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "320fa5d5-9699-4b03-afac-7e0961e923e3"
+        }
+      }
+    }
+  },
+  "1ecc930e-907c-4926-a850-c9742443004b": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "982854bf-e30e-483c-b209-655c9df5d975",
+        "conceptId": "1ecc930e-907c-4926-a850-c9742443004b",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "354bc196-1f32-45d8-ba2f-f6c38346b3f8",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "5f4d137f-e782-4635-bf63-3f0d2cce25db",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "2ff3e8dd-6927-4b4e-bbba-cf98579e035f"
+        }
+      }
+    }
+  },
+  "0d29bf2a-f83c-420b-a3a9-bac5c4c26fef": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "36289897-b727-4c7e-8b56-6b0640aed0d9",
+        "conceptId": "0d29bf2a-f83c-420b-a3a9-bac5c4c26fef",
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "a6f37fff-9050-4b30-b345-bfd67adf6239",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "edb0fdc4-5f12-4860-b338-7481d167b87e",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "5b3e93a6-1c5c-45e6-9236-231b90bde115"
+        }
+      }
+    }
+  },
+  "dfc1b212-90f4-4d31-8684-1ea3870513bb": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-400",
+        "conceptId": "dfc1b212-90f4-4d31-8684-1ea3870513bb",
+        "rows": {
+          "[]": "ec565065-0820-460f-9a1b-b81911c48cb5"
+        }
+      }
+    }
+  },
+  "9e4163d4-6ac5-4cc6-b910-3758e47de00e": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-500",
+        "conceptId": "9e4163d4-6ac5-4cc6-b910-3758e47de00e",
+        "rows": {
+          "[]": "490b4010-1561-4b12-8cbb-cdb4b650ba74"
+        }
+      }
+    }
+  },
+  "abfdd0e9-2e3e-4ec5-95ec-4ee980186e71": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-600",
+        "conceptId": "abfdd0e9-2e3e-4ec5-95ec-4ee980186e71",
+        "rows": {
+          "[]": "b6d0b881-d25e-452c-9069-c18745d21f33"
+        }
+      }
+    }
+  },
+  "f2fe30b5-cb47-4170-b1d8-5b2eade75fed": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-700",
+        "conceptId": "f2fe30b5-cb47-4170-b1d8-5b2eade75fed",
+        "rows": {
+          "[]": "26639049-ec07-430d-983f-4d036758564a"
+        }
+      }
+    }
+  },
+  "0b913881-117b-4fe5-858e-469302167b0f": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-800",
+        "conceptId": "0b913881-117b-4fe5-858e-469302167b0f",
+        "rows": {
+          "[]": "eeb099cb-707f-4e5e-97b9-1fdba35b2314"
+        }
+      }
+    }
+  },
+  "4e5fc74e-a76f-47fc-9009-a2f844cce87d": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-900",
+        "conceptId": "4e5fc74e-a76f-47fc-9009-a2f844cce87d",
+        "rows": {
+          "[]": "d04e5d81-0b6e-48e7-9e47-744753dfcff3"
+        }
+      }
+    }
+  },
+  "92e18efa-b4d7-4c3b-aae1-7b46b39c107e": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-1000",
+        "conceptId": "92e18efa-b4d7-4c3b-aae1-7b46b39c107e",
+        "rows": {
+          "[]": "9d688a67-5ff6-4b72-8398-964c0337dce1"
+        }
+      }
+    }
+  },
+  "7b05ee51-e476-406c-a040-e6f0f901850b": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-75",
+        "conceptId": "7b05ee51-e476-406c-a040-e6f0f901850b",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "ecb9d03a-7340-4b43-8aa7-f89eef9f3a20",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "d1b76748-2961-46b5-b5f8-2c93b0cb9fb1"
+        }
+      }
+    }
+  },
+  "49a14bf4-8ae3-42c9-a379-70308eb95645": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-100",
+        "conceptId": "49a14bf4-8ae3-42c9-a379-70308eb95645",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "fa36c098-b74a-463a-b4b9-9412a017e953"
+        }
+      }
+    }
+  },
+  "dbb55f8a-8728-4008-af99-bcc81af40c06": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-200",
+        "conceptId": "dbb55f8a-8728-4008-af99-bcc81af40c06",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "52ad01be-f512-4fa3-ae67-8c6cef70810c",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "1deaf7c6-368b-464d-abb2-a6b11ebb53c8"
+        }
+      }
+    }
+  },
+  "ef0c3554-9633-40d7-a84c-8d3b115972a5": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-300",
+        "conceptId": "ef0c3554-9633-40d7-a84c-8d3b115972a5",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "154642d7-c23d-44fd-9d79-b719ef32922e",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "ffbe275c-b35d-4580-8fe6-1b14b22222bb"
+        }
+      }
+    }
+  },
+  "2fb8109e-7883-439a-8dc0-c226a93b4468": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-400",
+        "conceptId": "2fb8109e-7883-439a-8dc0-c226a93b4468",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "690db7ae-cae8-49bb-8777-b4f1829b2f0b",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "a55144a3-4819-49ce-b248-95fe1530f2a0"
+        }
+      }
+    }
+  },
+  "8f7af4f5-272c-4a38-b49c-017b6f989370": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-500",
+        "conceptId": "8f7af4f5-272c-4a38-b49c-017b6f989370",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "ada2ea1d-1728-411a-8aae-a198ce390a25",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "25e84012-2237-4eda-87bb-0908f7b01f9e"
+        }
+      }
+    }
+  },
+  "cd038efc-6eb9-43c2-9135-b246091704fa": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-600",
+        "conceptId": "cd038efc-6eb9-43c2-9135-b246091704fa",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "abc0f309-3bd2-4800-af12-b27386e86617",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "077e8c07-8b32-4f29-8256-db73304f5d32"
+        }
+      }
+    }
+  },
+  "3e5af637-4822-4e2b-93d7-925e65b88e6e": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-700",
+        "conceptId": "3e5af637-4822-4e2b-93d7-925e65b88e6e",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "cb6b72ed-a9a1-4113-b147-1ef369fe6269",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "2721367b-3cff-40c4-94c7-0c8e469a47cb"
+        }
+      }
+    }
+  },
+  "1246bf1a-0061-452a-85f5-ec9d114f0199": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "radius-radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572-800",
+        "conceptId": "1246bf1a-0061-452a-85f5-ec9d114f0199",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "8fc023ca-8aec-40fe-9130-087aa035bac7",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "28827139-ca9a-4c43-9ebf-83486d959320"
+        }
+      }
+    }
+  },
+  "0e6c142d-4820-47d7-83bf-82c84a76ea67": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "ea9649d6-ef74-8bb0-9408-8b78dfe42f8c",
+        "conceptId": "0e6c142d-4820-47d7-83bf-82c84a76ea67",
+        "rows": {
+          "[]": "9af302c3-7cf8-4b03-b6d1-4af5e641d67f",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "e61e3492-fdc5-4619-9ad2-d64f93c21815"
+        }
+      }
+    }
+  },
+  "8e0e1180-add2-4981-887d-d2f586f9fe96": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "8d0a401e-4a93-8480-979e-871dc329b5a4",
+        "conceptId": "8e0e1180-add2-4981-887d-d2f586f9fe96",
+        "rows": {
+          "[]": "c5c94124-c16d-46f1-a22a-acf1378846bc",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "a0d45b1b-1590-412c-8ba5-e889d9b90a34"
+        }
+      }
+    }
+  },
+  "96bf738a-6a63-4f0b-8d58-1000a8931cc5": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "size-size-scale-1-25",
+        "conceptId": "96bf738a-6a63-4f0b-8d58-1000a8931cc5",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "1fd0e732-d2be-4b2d-a898-8ed6d7158312",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "4822f344-4ba2-4420-93ea-fe62a22ac255"
+        }
+      }
+    }
+  },
+  "467a61a8-d0af-45f4-9ab0-535b4b1090b3": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "size-size-scale-1-85",
+        "conceptId": "467a61a8-d0af-45f4-9ab0-535b4b1090b3",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "2bd9ee31-adc0-4aa0-a0ea-0cf3b8d138ef",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "41a3ed42-4366-4197-98b7-b63768cbdd75"
+        }
+      }
+    }
+  },
+  "ee07588b-e1bb-4dc8-80e5-dbf916e689bc": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "size-size-scale-1-1400",
+        "conceptId": "ee07588b-e1bb-4dc8-80e5-dbf916e689bc",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "8612dfb8-5c41-4475-8641-41e4984850d5",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "7b4ae311-a7da-4f33-84a5-a662e9f46bf3"
+        }
+      }
+    }
+  },
+  "93ee8922-c60c-4910-99ef-d24296f73b7d": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-25",
+        "conceptId": "93ee8922-c60c-4910-99ef-d24296f73b7d",
+        "rows": {
+          "[]": "e832d8ae-a96c-4770-8cbc-4ca81ecf5a41"
+        }
+      }
+    }
+  },
+  "b3e8bbf5-5064-4694-8c5f-0abbd5b0daec": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-50",
+        "conceptId": "b3e8bbf5-5064-4694-8c5f-0abbd5b0daec",
+        "rows": {
+          "[]": "1b06f6e2-d9be-4934-b3da-bed75986d104"
+        }
+      }
+    }
+  },
+  "682ce1ce-201d-480c-b0a3-147d743ce32c": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-75",
+        "conceptId": "682ce1ce-201d-480c-b0a3-147d743ce32c",
+        "rows": {
+          "[]": "576a60a3-ca80-46c5-a066-ba7b6197decd"
+        }
+      }
+    }
+  },
+  "cb6b96e9-b317-4c7f-aae3-cdae2bedf924": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-85",
+        "conceptId": "cb6b96e9-b317-4c7f-aae3-cdae2bedf924",
+        "rows": {
+          "[]": "4adbd869-2ead-49b8-bed6-950fb14c695d"
+        }
+      }
+    }
+  },
+  "2904d4af-a330-4e1d-97aa-220e53f204eb": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-350",
+        "conceptId": "2904d4af-a330-4e1d-97aa-220e53f204eb",
+        "rows": {
+          "[]": "b352f0f0-5843-4c65-8357-625b938ccaa0"
+        }
+      }
+    }
+  },
+  "83b701f2-03e1-487e-bece-4f76806d8365": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "spacing-spacing-scale-1-750",
+        "conceptId": "83b701f2-03e1-487e-bece-4f76806d8365",
+        "rows": {
+          "[]": "1b842b72-a725-45ce-996b-7597504e20c5"
+        }
+      }
+    }
+  },
+  "63957928-16e8-4d64-ad05-3cf70636b57f": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "size-size-scale-1-350",
+        "conceptId": "63957928-16e8-4d64-ad05-3cf70636b57f",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "0efd036f-4738-4cba-aa6e-c154a68af0fb",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "4ac2dcd1-f806-4b56-81af-16e8894254fd"
+        }
+      }
+    }
+  },
+  "3ca9fb8c-55d3-439f-98e2-f609a7e181f2": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "size-size-scale-1-750",
+        "conceptId": "3ca9fb8c-55d3-439f-98e2-f609a7e181f2",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "859dc7a3-678a-414a-a177-728925480c5d",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "52e635f3-c7c9-438d-9ed2-6e83bda49502"
         }
       }
     }

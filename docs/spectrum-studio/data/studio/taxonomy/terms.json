@@ -51,37 +51,60 @@
     "id": "b07988e3-0510-4bf5-a531-86ea718b1100",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "width",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "size"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "b07988e3-0510-4bf5-a531-86ea718b1101",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "height",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "size"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "b07988e3-0510-4bf5-a531-86ea718b1102",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "gap",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "spacing"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "b07988e3-0510-4bf5-a531-86ea718b1103",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "padding",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "spacing"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "b07988e3-0510-4bf5-a531-86ea718b1104",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "position",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "spacing"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "b07988e3-0510-4bf5-a531-86ea718b1105",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "direction",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "structures"
+    ]
   },
   {
     "id": "b07988e3-0510-4bf5-a531-86ea718b1200",
@@ -171,13 +194,21 @@
     "id": "39b46d90-7157-4a98-9902-723d72646617",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "drop shadow",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "elevation"
+    ],
+    "valueKind": "shadow"
   },
   {
     "id": "e809f072-65ad-4189-927c-5348330fc56c",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "corner radius",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "radius"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "73d1c87a-7ca9-4f40-9404-8ae65dc26833",
@@ -188,13 +219,21 @@
     "projectedTokenTiers": [
       "semantic",
       "component"
-    ]
+    ],
+    "scopes": [
+      "colors"
+    ],
+    "valueKind": "color"
   },
   {
     "id": "273990a0-e71e-4249-9628-7e8fa689747b",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "size",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "size"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "dbadbe74-958a-4279-a3ca-fa701fd68866",
@@ -689,6 +728,12 @@
     "description": ""
   },
   {
+    "id": "952f7226-11a8-4f85-af05-eb75ee8f4463",
+    "categoryId": "fe55c281-7565-40c8-b9d1-3b5f1cfff917",
+    "value": 85,
+    "description": ""
+  },
+  {
     "id": "f4639ad9-fd06-4e5e-8bf9-4c1ad072192b",
     "categoryId": "fe55c281-7565-40c8-b9d1-3b5f1cfff917",
     "value": 1500,
@@ -740,7 +785,11 @@
     "id": "014d018b-da56-4a93-9190-753ad548a4c2",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "spacing",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "spacing"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "d20e0d12-0915-4d33-91f4-ba1b6272326f",
@@ -1136,73 +1185,119 @@
     "id": "995ee216-3c2a-4269-bd5c-a3a9b474ead7",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "indent",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "spacing"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "31d59200-639b-4c93-8fbf-fc7df5f0ce2a",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "opacity",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "opacity"
+    ],
+    "valueKind": "percent"
   },
   {
     "id": "dbabc8b1-acf4-49da-817a-ec82cbb76796",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "length",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "size"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "b44f2c34-0bd1-434a-bbdf-e76ff1faa47d",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "blur",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "elevation"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "c8a9ce12-b5e9-4104-b9a4-cb4324ec80b8",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "offset",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "elevation"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "56f9f8bd-2914-4c71-b4b9-1f1a3eb7c192",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "angle",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "structures"
+    ]
   },
   {
     "id": "9f41e456-c913-40cd-8d21-f70f62c01524",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "step",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "structures"
+    ]
   },
   {
     "id": "571849ff-8090-4cf2-b1ed-6ccae9bf82d1",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "aspect-ratio",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "size"
+    ],
+    "valueKind": "number"
   },
   {
     "id": "766c6a6a-b0b7-4b5a-b6c2-6cad686ddeab",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "thickness",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "size"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "1fd3e56e-f57d-48ab-ba5b-09b6e42c0c0b",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "stop",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "colors"
+    ],
+    "valueKind": "percent"
   },
   {
     "id": "25628e5a-e4d7-4a41-adba-4fc01ab76343",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "line height",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "typography"
+    ],
+    "valueKind": "dimension"
   },
   {
     "id": "845cdc7d-14e9-4e24-a69e-28d4968ec1dd",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "unitless line height",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "typography"
+    ],
+    "valueKind": "number"
   },
   {
     "id": "e0af254c-29c0-4898-8d7d-843831772822",
@@ -1304,7 +1399,11 @@
     "id": "042b4793-1403-4c88-a6e8-e8b993b3c254",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "font-weight",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "typography"
+    ],
+    "valueKind": "fontWeight"
   },
   {
     "id": "956fb6b3-09ac-4436-a28f-1d69e4e85098",
@@ -1352,7 +1451,11 @@
     "id": "7bb75e52-f0dc-41ec-a132-8e249d4f7d47",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "font-family",
-    "description": ""
+    "description": "",
+    "scopes": [
+      "typography"
+    ],
+    "valueKind": "fontFamily"
   },
   {
     "id": "c014ec31-45cb-49f0-b532-3996117b4b91",

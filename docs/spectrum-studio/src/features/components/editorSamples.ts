@@ -52,9 +52,30 @@ import {
   selectionToRenderStates,
 } from "./interactionAxes";
 
-export type ComponentEditorView = "design" | "grid";
+export type ComponentEditorView = "design" | "grid" | "playground";
 /** The Grid draws at most this many combinations. */
 export const GRID_LIMIT = 512;
+/**
+ * The View mode playground draws every combination, states included, up front
+ * when there are at most this many; above it, only the requested selection.
+ */
+export const PLAYGROUND_LIMIT = 2048;
+
+/** A selection's sample key, independent of the order its ids were added in. */
+export const selectionKey = (selection: Selection): string =>
+  JSON.stringify(
+    Object.keys(selection)
+      .filter((id) => selection[id] !== undefined)
+      .sort()
+      .map((id) => [id, selection[id]]),
+  );
+
+/** How many combinations the playground would draw for these properties. */
+export const combinationCount = (properties: readonly OptionProperty[]) =>
+  properties.reduce(
+    (count, property) => count * Math.max(1, propertyValues(property).length),
+    1,
+  );
 
 export interface EditorSample extends ComponentVisualSample {
   selection: Selection;
@@ -423,6 +444,24 @@ export function componentEditorSamples(
           ),
         );
     return { samples, issues };
+  }
+  if (request.view === "playground") {
+    const draw = (selection: Selection) =>
+      sample(
+        selectionKey(selection),
+        "",
+        selectionLabel(properties, selection),
+        selection,
+      );
+    return {
+      samples:
+        combinationCount(properties) <= PLAYGROUND_LIMIT
+          ? combinations(
+              properties.filter((property) => propertyValues(property).length),
+            ).map(draw)
+          : [draw(shown)],
+      issues,
+    };
   }
   const all = combinations(componentProperties);
   if (all.length > GRID_LIMIT)

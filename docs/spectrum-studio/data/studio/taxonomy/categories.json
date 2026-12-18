@@ -401,7 +401,11 @@
       "styles"
     ],
     "required": false,
-    "includeInProjections": true
+    "includeInProjections": true,
+    "allowedTokenTiers": [
+      "semantic",
+      "component"
+    ]
   },
   {
     "id": "8915faa1-1a27-48ce-b4fe-1ba29bf7505b",

@@ -29,7 +29,14 @@ export function tokenOwningModeKey(
   const addOwner = (id: string) => {
     if (owners[id]) axes.add(owners[id]);
   };
-  if (token.dataVis) {
+  const chosenModeSets = tokenEdit(
+    snapshot.browserTokenEdits ?? {},
+    token.sourceId ?? token.id,
+  )?.authoring?.manual?.modeSetIds;
+  if (chosenModeSets) {
+    const known = new Set(snapshot.modeSets.map((set) => set.id));
+    for (const id of chosenModeSets) if (known.has(id)) axes.add(id);
+  } else if (token.dataVis) {
     const scale = snapshot.colorSystem.dataVisScales.find(
       (candidate) => candidate.id === token.dataVis?.scaleId,
     );

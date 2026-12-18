@@ -48,6 +48,7 @@ import {
   type BrowserTokenEdits,
 } from "./browserModel";
 import { browserSourcesFromOutputs } from "./browserSources";
+import { manualTypeModeSetIds } from "./manualModeSets";
 import { tokenUuid } from "./model";
 import { primitiveReferenceId } from "./primitiveIdentity";
 import type { TokenOverrideMap } from "./model";
@@ -429,23 +430,22 @@ function buildCanonicalBaseAliasRows(
         );
       else if (target.manual) {
         const definition = source.browserTokenEdits[id]?.authoring?.manual;
+        if (definition?.modeSetIds) {
+          const known = new Set(source.modeSets.map((set) => set.id));
+          definition.modeSetIds.forEach((axis) => {
+            if (known.has(axis)) result.add(axis);
+          });
+        }
         if (definition?.targetId)
           referenceAxes(definition.targetId, visited).forEach((axis) =>
             result.add(axis),
           );
-        else if (definition?.type === "colors") COLOR_PARAMETERS.forEach(own);
-        else if (definition?.type === "opacity")
-          opacityAxes(source).forEach((axis) => result.add(axis.id));
-        else if (
-          definition?.type === "typography" &&
-          definition.groupId !== "font-family"
-        ) {
-          own("typography.textZoom");
-          own("typography.textSize");
-        } else if (definition?.type === "elevation")
-          elevationOwnerIds(source.modeSets, source, source.elevation).forEach(
-            (axis) => result.add(axis),
-          );
+        else if (definition && !definition.modeSetIds)
+          manualTypeModeSetIds(
+            source,
+            definition.type,
+            definition.groupId,
+          ).forEach((axis) => result.add(axis));
       } else if (target.type === "colors" && !target.paletteColorId) {
         if (target.dataVis) {
           const scale = source.colorSystem.dataVisScales.find(

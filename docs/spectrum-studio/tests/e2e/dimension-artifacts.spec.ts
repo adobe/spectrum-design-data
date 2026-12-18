@@ -1,6 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { expect, test, type Page } from "@playwright/test";
 import { showAnalysisDetails } from "./analysisNavigation";
+import { selectTokenCategory } from "./tokenCategory";
 import { DIMENSION_ARTIFACT_STORAGE_KEY } from "../../src/features/design-data/dimensionArtifactRepository";
 import type { DimensionArtifactBundle } from "../../src/features/design-data/dimensionArtifacts";
 
@@ -37,12 +38,10 @@ for (const domain of ["spacing", "size"] as const) {
         .getByRole("navigation", { name: "Navigation", exact: true })
         .getByRole("link", { name: "Tokens", exact: true })
         .click();
-      await page
-        .getByRole("radio", {
-          name: domain === "spacing" ? "Spacing" : "Size",
-          exact: true,
-        })
-        .click();
+      await selectTokenCategory(
+        page,
+        domain === "spacing" ? "Spacing" : "Size",
+      );
       await page
         .getByRole("button", { name: `Open ${domain}-global-100`, exact: true })
         .click();
@@ -99,12 +98,7 @@ for (const domain of ["spacing", "size"] as const) {
       .getByRole("navigation", { name: "Navigation", exact: true })
       .getByRole("link", { name: "Tokens", exact: true })
       .click();
-    await page
-      .getByRole("radio", {
-        name: domain === "spacing" ? "Spacing" : "Size",
-        exact: true,
-      })
-      .click();
+    await selectTokenCategory(page, domain === "spacing" ? "Spacing" : "Size");
     await expect(
       page.getByRole("row", { name: `${domain}-global-100`, exact: true }),
     ).toContainText("777px");
@@ -190,7 +184,7 @@ test("Quota failure exposes non-durable status and malformed artifact cache rebu
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .click();
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   await page
     .getByRole("button", { name: "Open spacing-global-100", exact: true })
     .click();

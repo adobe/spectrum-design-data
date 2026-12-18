@@ -1,0 +1,38 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.paneResizer {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 8px;
+  margin-inline: -4px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.paneResizer::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 3px;
+  width: 2px;
+  background-color: transparent;
+  transition: background-color 130ms ease-in-out;
+}
+
+.paneResizer:hover::after,
+.paneResizer[data-dragging]::after {
+  background-color: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.3));
+}
+
+.paneResizer:focus-visible::after {
+  background-color: light-dark(rgb(59 99 251), rgb(86 129 255));
+}
+
+@media (forced-colors: active) {
+  .paneResizer:hover::after,
+  .paneResizer[data-dragging]::after,
+  .paneResizer:focus-visible::after {
+    background-color: Highlight;
+  }
+}

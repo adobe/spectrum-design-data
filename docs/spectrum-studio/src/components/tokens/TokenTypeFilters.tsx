@@ -1,5 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { Text, ToggleButton, ToggleButtonGroup } from "@react-spectrum/s2";
+import { Picker, PickerItem, Text } from "@react-spectrum/s2";
 import AppsAll from "@react-spectrum/s2/icons/AppsAll";
 import {
   tokenPanelRegistry,
@@ -14,28 +14,30 @@ export function TokenTypeFilters({
   onChange: (value: TokenPanelId | "all") => void;
 }) {
   return (
-    <ToggleButtonGroup
-      isQuiet
-      aria-label="Token types"
-      selectionMode="single"
-      disallowEmptySelection
-      selectedKeys={[value]}
-      onSelectionChange={(keys) => {
-        const key = String([...keys][0]);
-        if (key === "all" || Object.hasOwn(tokenPanelRegistry, key))
-          onChange(key as TokenPanelId | "all");
+    <Picker
+      label="Category"
+      labelPosition="side"
+      value={value}
+      onChange={(key) => {
+        const next = String(key);
+        if (next === "all" || Object.hasOwn(tokenPanelRegistry, next))
+          onChange(next as TokenPanelId | "all");
       }}
     >
-      <ToggleButton id="all">
+      <PickerItem id="all" textValue="All">
         <AppsAll />
-        <Text>All</Text>
-      </ToggleButton>
+        <Text slot="label">All</Text>
+      </PickerItem>
       {Object.values(tokenPanelRegistry).map((definition) => (
-        <ToggleButton key={definition.id} id={definition.id}>
+        <PickerItem
+          key={definition.id}
+          id={definition.id}
+          textValue={definition.label}
+        >
           {definition.icon}
-          <Text>{definition.label}</Text>
-        </ToggleButton>
+          <Text slot="label">{definition.label}</Text>
+        </PickerItem>
       ))}
-    </ToggleButtonGroup>
+    </Picker>
   );
 }

@@ -2,6 +2,7 @@
 import { isFoundationPublishingMetadata } from "../foundations/types";
 import { isBindingRecord } from "./interpolation";
 import type { DimensionScale } from "./foundation";
+import { clampScaleRange, isScaleStepNames } from "./stepNames";
 
 // Keep this file free of default-data imports: dataset validation loads it while the defaults are still being built.
 
@@ -31,6 +32,12 @@ export function isDimensionScale(value: unknown): value is DimensionScale {
     isFiniteNumber(scale.below) &&
     isFiniteNumber(scale.above) &&
     (scale.startStep === undefined || Number.isSafeInteger(scale.startStep)) &&
+    (scale.stepNames === undefined ||
+      isScaleStepNames(
+        scale.stepNames,
+        clampScaleRange(scale.below!, scale.above!).below,
+        clampScaleRange(scale.below!, scale.above!).above,
+      )) &&
     isNumberRecord(scale.parameters) &&
     (scale.bindings === undefined || isBindingRecord(scale.bindings)) &&
     typeof scale.roundingRuleId === "string"

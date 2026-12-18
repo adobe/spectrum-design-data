@@ -29,6 +29,9 @@ import { normalizedAdjustment } from "../../features/color-system/scaleAdjustmen
 import { Picker } from "../../components/fields/Picker";
 import { useIsReadOnly } from "../../components/editable";
 import { MODE_ICON_OPTIONS } from "../../features/modes/icons";
+import { TAXONOMY_TOKEN_TYPE_LABELS } from "../../features/taxonomy/model";
+import { modeSetTokenTypes } from "../../features/tokens/manualModeSets";
+import { manualModeSourceAtom } from "../../features/tokens/manualModeSetsState";
 import {
   AUTHORING_CAPABILITY_OPTIONS,
   capabilityOwners,
@@ -80,6 +83,22 @@ import {
 } from "../../features/modes/presentation";
 import { FOUNDATION_MODE_ATTACHMENT_DEFAULTS } from "../../state/view/foundationModeAttachments";
 import { foundationModeAttachmentsAtom as attachmentsAtom } from "../../state/view/foundationModeAttachments";
+
+/** Read-only: derived from the foundations it drives and the tokens that chose it. */
+function SupportedTokenTypes({
+  types,
+}: {
+  types: ReturnType<typeof modeSetTokenTypes>;
+}) {
+  return (
+    <Text>
+      Token types that can vary by this mode set:{" "}
+      {types.length
+        ? types.map((type) => TAXONOMY_TOKEN_TYPE_LABELS[type]).join(", ")
+        : "none yet"}
+    </Text>
+  );
+}
 
 const pageStyles = style({
   display: "flex",
@@ -232,6 +251,7 @@ export function ModeSetEditorLayout({ modeSetId }: { modeSetId: string }) {
   const savedSnapshot = useAtomValue(editSessionSnapshotAtom);
   useEffect(() => setRemembered({}), [savedSnapshot]);
   const parameterSettings = useAtomValue(foundationParameterSettingsAtom);
+  const modeSource = useAtomValue(manualModeSourceAtom);
   const clearRemembered = useSetAtom(clearRememberedModeSettingsAtom);
   const documents = useAtomValue(foundationDocumentsAtom);
   const [discardPromptOpen, setDiscardPromptOpen] = useState(false);
@@ -456,6 +476,9 @@ export function ModeSetEditorLayout({ modeSetId }: { modeSetId: string }) {
               >
                 Hidden from preview
               </Switch>
+              <SupportedTokenTypes
+                types={modeSetTokenTypes(modeSource, draft.id)}
+              />
             </section>
             <section
               className={panelStyles}

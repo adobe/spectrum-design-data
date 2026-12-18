@@ -7,8 +7,151 @@
     <meta name="theme-color" content="#ffffff" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Spectrum Studio</title>
+    <!-- The boot loader paints on the very first frame, before any app code or font arrives.
+         Colors match Spectrum's base background, gray-400 and blue-500, kept low-contrast.
+         The build writes src/bootNetwork.ts in place of the studio-boot-network comment. -->
+    <script>
+      try {
+        const saved = JSON.parse(localStorage.getItem("leonardo:preferences:v1"));
+        if (saved && saved.appearance === "dark")
+          document.documentElement.dataset.bootScheme = "dark";
+      } catch {}
+    </script>
+    <style>
+      #studio-boot {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        overflow: hidden;
+        pointer-events: none;
+        background: rgb(255 255 255);
+        color: rgb(198 198 198);
+        --boot-accent: rgb(142 185 252);
+        transition: opacity 320ms ease-out;
+      }
+      :root[data-boot-scheme="dark"],
+      :root[data-boot-scheme="dark"] #studio-boot {
+        background: rgb(17 17 17);
+      }
+      :root[data-boot-scheme="dark"] #studio-boot {
+        color: rgb(64 64 64);
+        --boot-accent: rgb(26 58 195);
+      }
+      #studio-boot > * {
+        animation: 240ms ease-out both studio-boot-in;
+      }
+      #studio-boot[data-done] {
+        opacity: 0;
+      }
+      /* The home hero's 16 px dot grid, offset so its dots sit under the network's nodes. */
+      .bootDots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.7px);
+        background-size: 16px 16px;
+        background-position: var(--boot-x, 0) var(--boot-y, 0);
+        opacity: 0.07;
+      }
+      /* A brighter copy of the grid inside a drifting spotlight; its dots move the opposite way. */
+      .bootSpot {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 920px;
+        height: 920px;
+        mask-image: radial-gradient(
+          circle closest-side,
+          #000 0%,
+          rgb(0 0 0 / 35%) 45%,
+          transparent 100%
+        );
+      }
+      .bootSpot > .bootDots {
+        inset: auto;
+        top: 0;
+        left: 0;
+        width: var(--boot-w, 100vw);
+        height: var(--boot-h, 100vh);
+        opacity: 0.33;
+      }
+      .bootNet,
+      .bootNetGroup {
+        position: absolute;
+        inset: 0;
+      }
+      .bootEdge,
+      .bootSignal {
+        position: absolute;
+        height: 1.5px;
+        margin-top: -0.75px;
+        transform-origin: 0 50%;
+      }
+      .bootEdge {
+        background: currentColor;
+        opacity: 0.55;
+      }
+      .bootEdgeCross {
+        opacity: 0.25;
+      }
+      .bootSignal {
+        height: 2px;
+        margin-top: -1px;
+        overflow: hidden;
+        opacity: 0;
+      }
+      .bootSignal > i {
+        position: absolute;
+        top: 0;
+        left: -28px;
+        width: 28px;
+        height: 100%;
+        background: linear-gradient(to right, transparent, var(--boot-accent));
+      }
+      .bootNode {
+        position: absolute;
+        box-sizing: border-box;
+        border: 1.5px solid currentColor;
+        border-radius: 50%;
+      }
+      .bootNode[data-kind="base"] {
+        border-color: var(--boot-accent);
+        background: var(--boot-accent);
+      }
+      .bootNode > b {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: 0;
+      }
+      .bootHalo {
+        position: absolute;
+        box-sizing: border-box;
+        border: 1px solid var(--boot-accent);
+        border-radius: 50%;
+        opacity: 0;
+      }
+      @keyframes studio-boot-in {
+        from {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #studio-boot,
+        #studio-boot > * {
+          transition: none;
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="studio-boot" role="status" aria-label="Loading Spectrum Studio">
+      <div class="bootDots"></div>
+      <div class="bootSpot"><div class="bootDots"></div></div>
+      <div class="bootNet" aria-hidden="true"></div>
+    </div>
+    <!-- studio-boot-network -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

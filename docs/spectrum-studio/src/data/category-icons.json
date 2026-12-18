@@ -24,7 +24,7 @@
     "presets": "ColorHarmony",
     "registry": "NamingOrder",
     "themes": "Saturation",
-    "platforms": "DeviceAll",
+    "platforms": "Data",
     "skills": "AIMark",
     "model-guide": "Education",
     "color": "Color",

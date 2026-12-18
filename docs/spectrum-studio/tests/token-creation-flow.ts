@@ -20,11 +20,16 @@ import { compareAuthoring } from "../src/features/changelog/registry";
 import {
   createNewTokenEdit,
   newTokenPreview,
+  newTokenProperties,
   newTokenQuestions,
   newTokenSteps,
+  newTokenValueKind,
   type NewTokenAnswers,
 } from "../src/features/tokens/creationFlow";
 import type { TaxonomyDocument } from "../src/features/taxonomy/model";
+import { modeSetsAtom } from "../src/features/modes/state";
+import { modeSetTokenTypes } from "../src/features/tokens/manualModeSets";
+import { manualModeSourceAtom } from "../src/features/tokens/manualModeSetsState";
 
 const store = createStore();
 const before = store.get(authoringSnapshotAtom);
@@ -33,11 +38,19 @@ const key = (id: string) =>
   taxonomy.categories.find((category) => category.id === id)!.key;
 const keys = (
   tier: "primitive" | "semantic" | "component",
-  type: "colors" | "spacing",
+  type: "colors" | "spacing" | "size",
 ) =>
   newTokenQuestions(taxonomy, tier, type).map((question) =>
     key(question.category.id),
   );
+const propertyId = (value: string) => {
+  const category = taxonomy.categories.find((item) => item.key === "property")!;
+  const match = taxonomy.terms.find(
+    (item) => item.categoryId === category.id && item.value === value,
+  );
+  assert.ok(match, `Property has ${value}.`);
+  return match.id;
+};
 
 // Questions follow scope, allowed tiers and the taxonomy's name order.
 const rawColors = keys("primitive", "colors");
@@ -45,24 +58,24 @@ assert.ok(rawColors.includes("colorFamily"));
 assert.ok(rawColors.includes("scaleIndex"));
 assert.ok(
   !rawColors.includes("property"),
-  "Purpose-only categories are hidden.",
+  "Property is asked on its own step.",
 );
 const purposeColors = keys("semantic", "colors");
-assert.ok(purposeColors.includes("property"));
-assert.ok(
-  !purposeColors.includes("colorFamily"),
-  "Raw-only categories are hidden.",
-);
-// Semantic tokens are asked questions for their real type, not a shared "structures" scope.
+for (const category of taxonomy.categories.filter(
+  (item) =>
+    item.scopes.includes("colors") &&
+    item.allowedTokenTiers &&
+    !item.allowedTokenTiers.includes("semantic"),
+))
+  assert.ok(
+    !purposeColors.includes(category.key),
+    `${category.name} is hidden for semantic tokens.`,
+  );
 assert.ok(
   !purposeColors.includes("structure"),
   "Structure does not apply to colors.",
 );
 assert.ok(keys("semantic", "spacing").includes("structure"));
-assert.ok(
-  !purposeColors.includes("number"),
-  "Categories without terms are skipped.",
-);
 const orderIndex = (id: string) => taxonomy.order.indexOf(id);
 const rawIds = newTokenQuestions(taxonomy, "primitive", "colors").map(
   (question) => question.category.id,
@@ -71,6 +84,45 @@ assert.deepEqual(
   rawIds,
   [...rawIds].sort((a, b) => orderIndex(a) - orderIndex(b)),
 );
+
+// The property step offers Property terms by their token type and tier.
+const semanticProperties = newTokenProperties(taxonomy, "semantic").map(
+  (term) => term.value,
+);
+assert.ok(semanticProperties.includes("color"));
+assert.ok(semanticProperties.includes("font-weight"));
+assert.ok(
+  !semanticProperties.includes("direction"),
+  "Terms without a token type are not offered.",
+);
+assert.equal(
+  newTokenValueKind(taxonomy, {
+    tier: "primitive",
+    property: propertyId("size"),
+    terms: {},
+  }),
+  "dimension",
+);
+
+// A term's own scopes narrow where it is offered.
+{
+  const category = taxonomy.categories.find(
+    (item) => item.key !== "property" && item.scopes.includes("size"),
+  )!;
+  const narrowed: TaxonomyDocument = {
+    ...taxonomy,
+    terms: taxonomy.terms.map((term) =>
+      term.categoryId === category.id ? { ...term, scopes: ["colors"] } : term,
+    ),
+  };
+  for (const tier of ["primitive", "semantic", "component"] as const)
+    assert.ok(
+      !newTokenQuestions(narrowed, tier, "size").some(
+        (question) => question.category.id === category.id,
+      ),
+      `${category.name} terms scoped to colors are hidden for size.`,
+    );
+}
 
 // A missing restriction allows every tier.
 const structure = taxonomy.categories.find((item) => item.key === "structure")!;
@@ -89,13 +141,31 @@ assert.ok(
   ),
 );
 
-// Steps: tier, type, one per question, review.
+// Steps: tier, property, then the questions, mode sets and review.
 assert.equal(newTokenSteps(taxonomy, { terms: {} }).length, 3);
-assert.equal(
-  newTokenSteps(taxonomy, { tier: "primitive", type: "colors", terms: {} })
-    .length,
-  rawColors.length + 3,
-);
+
+// Primitive size asks which ordering to use, then only that category.
+{
+  const size: NewTokenAnswers = {
+    tier: "primitive",
+    property: propertyId("size"),
+    terms: {},
+  };
+  const steps = newTokenSteps(taxonomy, size);
+  const ordinal = steps.find((step) => step.kind === "ordinal");
+  assert.ok(ordinal && ordinal.kind === "ordinal", "Size asks for an order.");
+  assert.deepEqual(ordinal.categories.map((category) => category.key).sort(), [
+    "number",
+    "scaleIndex",
+  ]);
+  const scale = ordinal.categories.find((item) => item.key === "scaleIndex")!;
+  const asked = newTokenSteps(taxonomy, { ...size, ordinal: scale.id })
+    .filter((step) => step.kind === "category")
+    .map((step) => step.kind === "category" && step.category.key);
+  assert.ok(asked.includes("scaleIndex"));
+  assert.ok(!asked.includes("number"), "Only the chosen order is asked.");
+  assert.equal(steps.at(-2)?.kind, "modes");
+}
 
 const term = (categoryKey: string, value: string | number) => {
   const category = taxonomy.categories.find(
@@ -107,9 +177,13 @@ const term = (categoryKey: string, value: string | number) => {
   assert.ok(match, `${categoryKey} has ${value}.`);
   return [category.id, match.id] as const;
 };
+const scaleIndex = taxonomy.categories.find(
+  (item) => item.key === "scaleIndex",
+)!;
 const answers: NewTokenAnswers = {
   tier: "primitive",
-  type: "colors",
+  property: propertyId("color"),
+  ordinal: scaleIndex.id,
   terms: Object.fromEntries([
     term("colorFamily", "photoshop blue"),
     term("scaleIndex", 20),
@@ -189,6 +263,23 @@ assert.ok(
   assert.equal(field.after, JSON.stringify(["primitive"]));
 }
 
+// Changes lists a term's token types and value kind.
+{
+  const edited = structuredClone(before);
+  assert.ok(edited.taxonomy);
+  const sizeTerm = edited.taxonomy.terms.find(
+    (item) => item.id === propertyId("size"),
+  )!;
+  sizeTerm.valueKind = "number";
+  sizeTerm.scopes = ["radius"];
+  const paths = compareAuthoring(before, edited)
+    .groups.flatMap((group) => group.items)
+    .flatMap((item) => item.fields)
+    .map((entry) => entry.address?.path.at(-1));
+  assert.ok(paths.includes("valueKind"), "Changes lists the value kind.");
+  assert.ok(paths.includes("scopes"), "Changes lists the term's token types.");
+}
+
 // The new color draft gets the color mode axes and accepts a value in the dialog.
 const catalog = store.get(tokenDialogCatalogAtom);
 if (catalog.status !== "ready") throw new Error(catalog.error);
@@ -205,18 +296,53 @@ assert.ok(valued?.value, "The saved value resolves.");
 // Purpose-based drafts keep their real token type instead of a "structures" scope.
 const purposeAnswers: NewTokenAnswers = {
   tier: "semantic",
-  type: "spacing",
-  terms: Object.fromEntries([
-    term("structure", "list"),
-    term("property", "gap"),
-  ]),
+  property: propertyId("gap"),
+  terms: Object.fromEntries([term("structure", "list")]),
 };
 const purposeId = store.set(createNewTokenAtom, { answers: purposeAnswers });
-assert.equal(
-  store.get(browserTokenEditsAtom)[purposeId].authoring?.manual?.scope,
-  undefined,
-);
+const purposeManual = store.get(browserTokenEditsAtom)[purposeId].authoring
+  ?.manual;
+assert.equal(purposeManual?.scope, undefined);
+assert.equal(purposeManual?.type, "spacing");
+assert.equal(purposeManual?.unit, "px");
 assert.deepEqual(newTokenPreview(taxonomy, purposeAnswers, []).issues, []);
+
+// Chosen mode sets decide the rows: one set gives one row per mode, none gives one row.
+{
+  const modeSet = store.get(modeSetsAtom).find((set) => set.modes.length > 1)!;
+  const question = newTokenQuestions(taxonomy, "semantic", "typography").find(
+    (item) => item.terms.length > 1,
+  )!;
+  const weight = (index: number): NewTokenAnswers => ({
+    tier: "semantic",
+    property: propertyId("font-weight"),
+    terms: { [question.category.id]: question.terms[index].id },
+  });
+  const rowCount = (tokenId: string) => {
+    const current = store.get(tokenDialogCatalogAtom);
+    if (current.status !== "ready") throw new Error(current.error);
+    return current.rows.filter((row) => row.token.id === tokenId).length;
+  };
+  const varying = store.set(createNewTokenAtom, {
+    answers: { ...weight(0), modeSetIds: [modeSet.id, modeSet.id] },
+  });
+  assert.deepEqual(
+    store.get(browserTokenEditsAtom)[varying].authoring?.manual?.modeSetIds,
+    [modeSet.id],
+    "Repeated mode sets are stored once.",
+  );
+  assert.equal(rowCount(varying), modeSet.modes.length);
+  assert.ok(
+    modeSetTokenTypes(store.get(manualModeSourceAtom), modeSet.id).includes(
+      "typography",
+    ),
+    "The mode set lists the token type that chose it.",
+  );
+  const single = store.set(createNewTokenAtom, {
+    answers: { ...weight(1), modeSetIds: [] },
+  });
+  assert.equal(rowCount(single), 1);
+}
 
 // Cancelling the edit session discards the drafts.
 store.set(cancelEditAtom);

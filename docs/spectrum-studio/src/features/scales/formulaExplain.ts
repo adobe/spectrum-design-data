@@ -121,12 +121,12 @@ export function explainFormula({
   const substitute = (index: string): string | null => {
     if (kind === "linear")
       return wrap(`${tex(base)} + ${index} \\cdot ${tex(step)}`) + times;
-    if (kind === "type-scale" || (kind === "geometric" && offset === 0))
+    if (kind === "type-scale")
       return `${tex(base)} \\cdot ${tex(ratio)}^{${index}}${times}`;
     if (kind === "geometric")
       return (
         wrap(
-          `${tex(base - offset)} \\cdot ${tex(ratio)}^{${index}} ${offset < 0 ? "-" : "+"} ${formatNumber(Math.abs(offset))}`,
+          `(${tex(base)} ${offset < 0 ? "+" : "-"} ${formatNumber(Math.abs(offset))}) \\cdot ${tex(ratio)}^{${index}} ${offset < 0 ? "-" : "+"} ${formatNumber(Math.abs(offset))}`,
         ) + times
       );
     return null;

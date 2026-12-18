@@ -99,6 +99,19 @@ export function tokenTableSelectionIndex(
   return { rows, eligibleIds, parents };
 }
 
+/** Rows from the root down to the row that shows a token, or `undefined`. */
+export function tokenTableRowPath(
+  items: readonly TokenTablePresentationRow[],
+  tokenId: string,
+): TokenTablePresentationRow[] | undefined {
+  for (const item of items) {
+    if (item.token?.id === tokenId) return [item];
+    const path = tokenTableRowPath(item.children, tokenId);
+    if (path) return [item, ...path];
+  }
+  return undefined;
+}
+
 export function tokenSelectionState(
   ids: ReadonlySet<string>,
   selected: ReadonlySet<string>,

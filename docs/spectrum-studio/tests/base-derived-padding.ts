@@ -13,8 +13,10 @@ import {
   structureEditor,
 } from "../src/features/structures/variants";
 import { structureGeneration } from "../src/features/structures/model";
+import { primitiveReferenceId } from "../src/features/tokens/primitiveIdentity";
 
 const LEFT = "a6e9b02a-e8c6-8728-8550-80f3ff512e33";
+const RIGHT = "755bfd85-0fc2-84a2-bb81-c0b067a586fc";
 const MIN_HEIGHT = "0d911b7b-0994-8d52-bca7-6abe7b8ba874";
 
 // Centering rounds to whole pixels and never goes below zero.
@@ -50,19 +52,55 @@ function baseValues(snapshot: ReturnType<typeof createDefaultSnapshot>) {
   };
 }
 
+function horizontalRatioFixture(value = 12) {
+  const edited = createDefaultSnapshot();
+  const rule = edited.rules!.find(
+    (candidate) => candidate.id === "279534c2-f430-480b-b408-6d0ed765f97a",
+  )!;
+  assert.ok(rule.type === "generator" || rule.type === "tshirt-sizing");
+  rule.movement = "ratio";
+  rule.roundingRuleId = "rule-whole-numbers";
+  rule.ratio = {
+    kind: "parameter",
+    scaleTypeId: "scale-type-typography",
+    parameterId: "ratio",
+  };
+  const base = edited.structures!.structures.find((s) => s.name === "Base")!;
+  base.properties = base.properties.map((binding) =>
+    binding.id === LEFT || binding.id === RIGHT
+      ? {
+          id: binding.id,
+          classification: binding.classification,
+          value: { kind: "number", value, unit: "px" },
+        }
+      : binding,
+  );
+  return edited;
+}
+
 const snapshot = createDefaultSnapshot();
 const shipped = baseValues(snapshot);
 assert.deepEqual(shipped.minHeight, [20, 24, 32, 40, 48]);
 assert.deepEqual(shipped.vertical, [3, 4, 7, 10, 13]);
 assert.deepEqual(shipped.horizontal, [9, 11, 12, 14, 15]);
 
-// Editing the single Medium horizontal value rescales every size by the Type scale ratio.
+// The saved link follows the old 32 px value, not its former shifted position.
 {
   const edited = structuredClone(snapshot);
   const base = edited.structures!.structures.find((s) => s.name === "Base")!;
-  for (const binding of base.properties)
-    if ("value" in binding && binding.value.kind === "number")
-      binding.value = { ...binding.value, value: 16 };
+  const minHeight = base.properties.find(
+    (binding) => binding.id === MIN_HEIGHT,
+  )!;
+  assert.ok("$ref" in minHeight);
+  assert.equal(minHeight.$ref, primitiveReferenceId("size", "size-scale-1", 5));
+  minHeight.$ref = primitiveReferenceId("size", "size-scale-1", 1);
+  assert.equal(baseValues(edited).minHeight[2], 12);
+  assert.equal(shipped.minHeight[2], 32);
+}
+
+// Editing the single Medium horizontal value rescales every size by the Type scale ratio.
+{
+  const edited = horizontalRatioFixture(16);
   const values = baseValues(edited);
   assert.deepEqual(values.horizontal, [13, 14, 16, 18, 20]);
   assert.deepEqual(values.vertical, shipped.vertical);
@@ -71,7 +109,7 @@ assert.deepEqual(shipped.horizontal, [9, 11, 12, 14, 15]);
 
 // Changing the Type scale ratio only moves the typed horizontal padding.
 {
-  const edited = structuredClone(snapshot);
+  const edited = horizontalRatioFixture();
   const typography = edited.scaleTypes!.find(
     (type) => type.id === "scale-type-typography",
   )!;

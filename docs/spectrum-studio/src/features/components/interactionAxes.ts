@@ -40,6 +40,10 @@ const RECIPE_STATE_TO_INTERACTION = Object.fromEntries(
     .map(([id, state]) => [state!, id]),
 );
 
+/** The Interaction option id for a recipe state such as `hover`. */
+export const interactionForRecipeState = (state: string): string | undefined =>
+  RECIPE_STATE_TO_INTERACTION[state];
+
 export const INTERACTIVE_CONTEXT_PROPERTY: VariantProperty = {
   id: INTERACTIVE_CONTEXT_PROPERTY_ID,
   kind: "variant",

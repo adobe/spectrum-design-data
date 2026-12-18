@@ -16,7 +16,10 @@ import {
 } from "../src/features/structures/vocabulary";
 import { aliasBrowserTokens } from "../src/features/tokens/aliasBrowser";
 import type { BrowserToken } from "../src/features/tokens/browserModel";
-import { previewFontStack } from "../src/features/typography/fontPreview";
+import {
+  previewFontStack,
+  selectPreviewFont,
+} from "../src/features/typography/fontPreview";
 
 assert.deepEqual(
   valuePreviewPresentation(createValuePreview("opacity", 0.125)),
@@ -130,6 +133,12 @@ assert.equal(
   '"Source Code Pro", "source-code-pro", "Menlo", "menlo", monospace',
 );
 assert.equal(previewFontStack("adobe-clean"), '"adobe-clean"');
+// The type scale preview shows the chosen font, or the first when the choice is gone.
+const fonts = [{ id: "sans" }, { id: "serif" }];
+assert.equal(selectPreviewFont(fonts, "serif"), fonts[1]);
+assert.equal(selectPreviewFont(fonts, undefined), fonts[0]);
+assert.equal(selectPreviewFont(fonts, "removed"), fonts[0]);
+assert.equal(selectPreviewFont([], "sans"), undefined);
 assert.deepEqual(styles("shadow-offset-x", -3), {
   boxShadow: "-3px 2px 4px 0px var(--spectrum-gray-600)",
 });

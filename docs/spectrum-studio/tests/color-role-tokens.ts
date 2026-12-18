@@ -146,7 +146,7 @@ const overridden = canonicalAliasRows(
   undefined,
   "preserve-for-review",
   { selections },
-).find((row) => row.id === target.conceptId && row.context === target.modeKey)!;
+).find((row) => row.id === target.conceptId && row.context === target.rowKey)!;
 assert(overridden, "The role token reaches the token catalog.");
 assert.equal(overridden.token.name, "brand-highlight");
 assert.equal(overridden.token.description, "Primary emphasis.");
@@ -173,6 +173,59 @@ rolesOnly.styles!.recipes = [];
 rolesOnly.styles!.publications = [];
 assert.equal(roleRows(build(rolesOnly)).length, before.length);
 
+// A role step is one alias row for every mode, as in design-data: its value
+// follows the scale in each mode, but it has one ID, no mode in its name, and
+// exports one row whose $ref is the scale step's concept.
+const twoSelections = modeSelections(snapshot.modeSets).slice(0, 2);
+assert.equal(twoSelections.length, 2, "The default system has two modes.");
+const twoContexts = styleContexts(rolesOnly, twoSelections);
+const moded = roleRows(buildStylesForSource(rolesOnly, twoSelections));
+for (const step of blueSteps) {
+  const evaluations = moded.filter((row) => row.scaleIndex === step.index);
+  assert.equal(evaluations.length, 2, "Each mode evaluates the step.");
+  assert.equal(new Set(evaluations.map((row) => row.token.uuid)).size, 1);
+  for (const row of evaluations) {
+    assert.equal(row.rowKey, "[]");
+    assert.deepEqual(
+      Object.keys(row.token.name).filter((key) => key in row.context),
+      [],
+    );
+    const context = twoContexts.find(
+      (context) =>
+        JSON.stringify(context.modes) === JSON.stringify(row.context),
+    )!;
+    const scaleStep = context.references.find(
+      (reference) =>
+        reference.property === "color" &&
+        reference.familyId === accent.scaleId &&
+        reference.index === step.index,
+    )!;
+    assert.equal(row.value, scaleStep.value, "Previews follow each mode.");
+  }
+}
+const modedCatalog = canonicalAliasRows(
+  completeAliasSource(rolesOnly),
+  undefined,
+  "preserve-for-review",
+  { selections: twoSelections },
+);
+const roleCatalog = modedCatalog.filter((row) =>
+  moded.some((role) => role.conceptId === row.id),
+);
+assert.equal(roleCatalog.length, blueSteps.length, "One row per step.");
+for (const row of roleCatalog) {
+  assert.equal(row.context, "[]");
+  const targetConcepts = new Set(
+    modedCatalog
+      .filter((entry) => entry.token.id === row.token.referenceId)
+      .map((entry) => entry.id),
+  );
+  assert.equal(targetConcepts.size, 1);
+  assert.deepEqual(canonicalTaxonomyValue(row, modedCatalog), {
+    $ref: [...targetConcepts][0],
+  });
+}
+
 // Saving every role step's current IDs changes no output.
 const roleIds = new Set(styles.colorRoles.map((role) => role.id));
 assert(isStylesDocument(snapshot.styles), "Shipped role IDs are valid.");
@@ -191,16 +244,29 @@ resaved.styles!.publications.push(
 assert(isStylesDocument(resaved.styles));
 assert.deepEqual(build(resaved), original);
 
-// A design-data link replaces the step's concept ID and its default-mode row
-// ID; Styles that use the step alias the new row, and other steps keep theirs.
+// A design-data link replaces the step's concept ID and its single row ID.
+// Styles that use the step alias the new row, and other steps keep theirs.
 const aliasedIds = new Set(original.rows.map((row) => row.token.$ref));
 const linked = before.find((row) => aliasedIds.has(row.token.uuid))!;
 assert(linked, "A Style uses an Accent step.");
-assert.deepEqual(linked.context, {}, "The first mode is the default mode.");
+const defaultRowId = "5d2e8f1a-3c4b-4a6d-8e9f-1a2b3c4d5e6f";
 const designData = {
   conceptId: "0b6a7c2e-6f1d-4d8e-9a3b-2c5e7f9a1b4d",
-  defaultRowId: "5d2e8f1a-3c4b-4a6d-8e9f-1a2b3c4d5e6f",
+  rows: { [linked.token.uuid]: defaultRowId },
 };
+// Every mode's evaluation shares the row, so the publication has one key.
+const otherMode = {
+  ...linked,
+  context: { colorScheme: "dark" },
+  modeKey: "dark",
+};
+const modePublication = colorRolePublications(
+  [linked, otherMode],
+  roleIds,
+  new Map([[linked.conceptId, designData]]),
+).find((publication) => publication.key === linked.key)!;
+assert.equal(modePublication.id, designData.conceptId);
+assert.deepEqual(modePublication.rows, { "[]": defaultRowId });
 const adopted = withoutRoleIds();
 adopted.styles!.publications.push(
   ...colorRolePublications(
@@ -217,7 +283,7 @@ const adoptedStep = adoptedRoles.find(
   (row) => row.scaleIndex === linked.scaleIndex,
 )!;
 assert.equal(adoptedStep.conceptId, designData.conceptId);
-assert.equal(adoptedStep.token.uuid, designData.defaultRowId);
+assert.equal(adoptedStep.token.uuid, defaultRowId);
 assert.deepEqual(
   adoptedRoles
     .filter((row) => row !== adoptedStep)
@@ -234,7 +300,7 @@ for (const row of aliasing)
   assert.equal(
     adoptedOutput.rows.find((entry) => entry.token.uuid === row.token.uuid)
       ?.token.$ref,
-    designData.defaultRowId,
+    defaultRowId,
   );
 
 // Recipe Styles (such as accent-background-color) link the same way.
@@ -247,7 +313,15 @@ const recipeLinked = structuredClone(snapshot);
 const recipeFresh = colorRolePublications(
   original.rows,
   recipeIds,
-  new Map([[recipeRow.conceptId, designData]]),
+  new Map([
+    [
+      recipeRow.conceptId,
+      {
+        conceptId: designData.conceptId,
+        rows: { [recipeRow.token.uuid]: defaultRowId },
+      },
+    ],
+  ]),
 );
 recipeLinked.styles!.publications = recipeLinked.styles!.publications.map(
   (publication) =>
@@ -263,7 +337,7 @@ const recipeAdopted = recipeOutput.rows.find(
   (row) => row.recipeId === recipeRow.recipeId && row.key === recipeRow.key,
 )!;
 assert.equal(recipeAdopted.conceptId, designData.conceptId);
-assert.equal(recipeAdopted.token.uuid, designData.defaultRowId);
+assert.equal(recipeAdopted.token.uuid, defaultRowId);
 assert.equal(
   recipeOutput.rows.filter((row) => row.conceptId === designData.conceptId)
     .length,

@@ -1,5 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { expect, test, type Locator } from "@playwright/test";
+import { selectTokenCategory } from "./tokenCategory";
 
 async function selectMode(controls: Locator, name: string) {
   const radio = controls.getByRole("radio", { name, exact: true });
@@ -44,7 +45,7 @@ for (const width of [1280, 390]) {
       );
     });
     expect(rightInset).toBeCloseTo(16, 0);
-    await page.getByRole("radio", { name: "Colors", exact: true }).click();
+    await selectTokenCategory(page, "Colors");
     await page.getByRole("searchbox", { name: "Search tokens" }).fill("red");
     const color = page.locator("[data-token-name] .tokenValue").first();
     await expect(color).not.toBeEmpty();
@@ -54,12 +55,7 @@ for (const width of [1280, 390]) {
     await selectMode(controls, "Light");
     await expect(color).toHaveText(light!);
 
-    const typography = page.getByRole("radio", {
-      name: "Typography",
-      exact: true,
-    });
-    await typography.press("Space");
-    await expect(typography).toBeChecked();
+    await selectTokenCategory(page, "Typography");
     await page
       .getByRole("searchbox", { name: "Search tokens" })
       .fill("text-size-100");

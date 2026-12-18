@@ -8,6 +8,7 @@ import type { SpacingDocument } from "../spacing/model";
 import { spacingDocumentAtom } from "../spacing/state";
 import type { SizeDocument } from "../size/model";
 import { sizeDocumentAtom } from "../size/state";
+import { SIZE_DEFAULTS } from "../size/defaults";
 import { radiusDocumentAtom } from "../radius/state";
 import type { RadiusDocument } from "../radius/model";
 import { RADIUS_SCALE_TYPE_ID } from "../scales/scaleType";
@@ -15,7 +16,6 @@ import type { DimensionScope } from "../taxonomy/model";
 import type { DimensionScale } from "../scales/foundation";
 import {
   GEOMETRIC_SCALE_TYPE_ID,
-  SIZE_SCALE_TYPE_ID,
   SPACING_SCALE_TYPE_ID,
   TYPOGRAPHY_SCALE_TYPE_ID,
   type ScaleType,
@@ -176,7 +176,7 @@ const SHIPPED_FORMULA: Readonly<Record<Foundation, string>> = {
   typography: TYPOGRAPHY_SCALE_TYPE_ID,
   icons: TYPOGRAPHY_SCALE_TYPE_ID,
   spacing: SPACING_SCALE_TYPE_ID,
-  size: SIZE_SCALE_TYPE_ID,
+  size: SIZE_DEFAULTS.scales[0].scaleTypeId,
   radius: RADIUS_SCALE_TYPE_ID,
 };
 

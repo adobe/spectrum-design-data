@@ -16,6 +16,7 @@ import { resolveModeParameterValues } from "../../src/features/modes/parameterRe
 import { generateSpacingScale } from "../../src/features/spacing/generate";
 import { dimensionExampleInput } from "../fixtures/dimension-foundations";
 import { expectChartColumns, expectFixedChartSizing } from "./chartSizing";
+import { selectTokenCategory } from "./tokenCategory";
 
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
@@ -414,9 +415,7 @@ test("Shared Registry-backed renames update Spacing and Size while UUIDs and gen
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .dispatchEvent("click");
-  await page
-    .getByRole("radio", { name: "Size", exact: true })
-    .dispatchEvent("click");
+  await selectTokenCategory(page, "Size");
   await page
     .getByRole("searchbox", { name: "Search tokens" })
     .fill("shared-layout-100");
@@ -510,6 +509,40 @@ test("All shipped spacing examples stay visible, keep exact lengths and switch c
   await page.screenshot({
     path: info.outputPath("spacing-elements-narrow-dark.png"),
   });
+});
+
+test("A single size scale fills the whole preview width", async ({ page }) => {
+  await seed(page, createDefaultSnapshot(), false);
+  await foundation(page, "Size");
+  const grid = page.locator(
+    '[data-component="SizeElements"] [data-scale-grid]',
+  );
+  await expect(grid.locator(":scope > section")).toHaveCount(1);
+  await page.setViewportSize({ width: 2400, height: 900 });
+  await page
+    .locator('section[data-component="Foundations"]')
+    .evaluate((element) => {
+      element.style.flex = "0 0 auto";
+      element.style.width = "1400px";
+    });
+  await expect
+    .poll(() =>
+      grid.evaluate(
+        (element) =>
+          getComputedStyle(element).gridTemplateColumns.split(" ").length,
+      ),
+    )
+    .toBe(1);
+  const [gridWidth, sectionWidth] = await grid.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return [
+      element.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight),
+      element.querySelector(":scope > section")!.getBoundingClientRect().width,
+    ];
+  });
+  expect(Math.abs(gridWidth - sectionWidth)).toBeLessThanOrEqual(1);
 });
 
 test("Adaptive Spacing and Size compare one variable at a time without changing authoring, previews or counts", async ({

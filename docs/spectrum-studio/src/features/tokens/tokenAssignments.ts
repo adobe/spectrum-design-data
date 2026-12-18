@@ -136,7 +136,13 @@ export function isTokenAuthoring(value: unknown): value is TokenAuthoring {
       (value.manual.tier !== undefined && !isTokenTier(value.manual.tier)) ||
       (value.manual.targetId !== undefined && !text(value.manual.targetId)) ||
       !text(value.manual.groupId) ||
-      (value.manual.scope !== undefined && value.manual.scope !== "structures"))
+      (value.manual.scope !== undefined &&
+        value.manual.scope !== "structures") ||
+      (value.manual.modeSetIds !== undefined &&
+        (!Array.isArray(value.manual.modeSetIds) ||
+          !value.manual.modeSetIds.every(text) ||
+          new Set(value.manual.modeSetIds).size !==
+            value.manual.modeSetIds.length)))
   )
     return false;
   const lifecycle = value.lifecycle;

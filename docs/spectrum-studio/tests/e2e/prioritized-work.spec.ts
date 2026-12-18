@@ -18,6 +18,7 @@ import {
   AUTHORING_RECORD_VERSION,
 } from "../../src/features/edit-session/storage";
 import { selectColorPanelSection } from "./colorPanelSection";
+import { selectTokenCategory, tokenCategoryPicker } from "./tokenCategory";
 import { buildColorLibrary } from "../../src/features/color-system/cssLibrary";
 import {
   colorSchemeDocumentsAtom,
@@ -1147,7 +1148,7 @@ test("Navigation and token search retain current scope, focus and dialog cleanup
   );
   await expect(search).toBeFocused();
   await search.fill("");
-  await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+  await selectTokenCategory(page, "Spacing");
   await table
     .getByRole("checkbox", { name: "Select all", exact: true })
     .press("Space");
@@ -1250,7 +1251,7 @@ for (const trigger of ["keyboard", "pointer"])
     });
     const expected = captureSnapshot(store.get);
     await navigate(page, "tokens");
-    await page.getByRole("radio", { name: "Spacing", exact: true }).click();
+    await selectTokenCategory(page, "Spacing");
     const search = page.getByRole("searchbox", {
       name: "Search tokens",
       exact: true,
@@ -1581,16 +1582,12 @@ for (const scope of ["filtered", "all"])
     const row = page.locator(`[data-token-id="${target.id}"]`);
     const value = row.locator(".tokenValue");
     if (scope === "filtered") {
-      await page
-        .getByRole("radio", { name: "Typography", exact: true })
-        .click();
+      await selectTokenCategory(page, "Typography");
       await page
         .getByRole("searchbox", { name: "Search tokens", exact: true })
         .fill(target.name);
     } else {
-      await expect(
-        page.getByRole("radio", { name: "All", exact: true }),
-      ).toBeChecked();
+      await expect(tokenCategoryPicker(page)).toContainText("All");
       await expect(
         page.getByRole("searchbox", { name: "Search tokens", exact: true }),
       ).toHaveValue("");
@@ -1676,7 +1673,7 @@ for (const scope of ["filtered", "all"])
       "data-token-collection-unsafe-pending",
       "true",
     );
-    await page.getByRole("radio", { name: "Typography", exact: true }).click();
+    await selectTokenCategory(page, "Typography");
     await page
       .getByRole("searchbox", { name: "Search tokens", exact: true })
       .fill(target.name);
@@ -1699,7 +1696,7 @@ for (const scope of ["filtered", "all"])
     ).toBe(stored);
     await page.reload();
     await navigate(page, "tokens");
-    await page.getByRole("radio", { name: "Typography", exact: true }).click();
+    await selectTokenCategory(page, "Typography");
     await page
       .getByRole("searchbox", { name: "Search tokens", exact: true })
       .fill(target.name);

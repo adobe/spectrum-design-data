@@ -101,7 +101,7 @@ function DimensionElementsContent({
     >
       <FoundationsElementsHeader title={title} />
       <div
-        className={`${gridStyle} ${elementsSurfaceStyles} chartComparisonGrid`}
+        className={`${gridStyle} ${elementsSurfaceStyles} ${scales.length > 1 ? "chartComparisonGrid" : "chartSingleGrid"}`}
         style={surfaceStyle}
         data-scale-grid
         data-elements-surface

@@ -32,7 +32,12 @@ import { isTokenAuthoring } from "./tokenAssignments";
 import { tokenClassificationScope } from "./classificationScope";
 import type { UiSwatchSource } from "../color-system/data-vis/model";
 import type { ValuePreviewDescriptor } from "./valuePreview";
-import { UNCLASSIFIED_TIER_MESSAGE, type TokenTier } from "./tier";
+import {
+  UNCLASSIFIED_TIER_MESSAGE,
+  matchesTierFilter,
+  type TokenTier,
+  type TokenTierFilter,
+} from "./tier";
 import type { ColorOverrideContrast, ColorOverrideSource } from "./model";
 import {
   parseBrowserTokenValue,
@@ -161,9 +166,12 @@ export function filterBrowserTokens(
   tokens: BrowserToken[],
   type: TokenPanelId | "all",
   query: string,
+  tier: TokenTierFilter = "all",
 ) {
   const candidates = tokens.filter(
-    (token) => type === "all" || token.type === type,
+    (token) =>
+      (type === "all" || token.type === type) &&
+      matchesTierFilter(token.tier, tier),
   );
   if (query.trim() && candidates.some((token) => token.projection)) {
     const terms = query.trim().toLowerCase().split(/\s+/);

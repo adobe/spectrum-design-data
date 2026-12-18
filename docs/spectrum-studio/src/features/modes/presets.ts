@@ -27,11 +27,23 @@ export const PRESETS_SCHEMA_VERSION = 1;
 export const DEFAULT_PRESET_ID = "spectrum-default";
 export const DEFAULT_PRESET: Preset = {
   id: DEFAULT_PRESET_ID,
-  name: "Spectrum default",
-  sizeTermId: SIZE_TERM_IDS.m,
-  defaultModeIds: {},
-  supportedModeIds: {},
-  excludedModeSetIds: [],
+  name: "DVA",
+  sizeTermId: SIZE_TERM_IDS.s,
+  defaultModeIds: {
+    "mode-set-color-scheme": "mode-dark",
+    "mode-set-contrast": "mode-contrast-regular",
+    "mode-set-text-scaling": "mode-text-scaling-default",
+  },
+  supportedModeIds: {
+    "mode-set-color-scheme": ["mode-light", "mode-dark"],
+    "mode-set-contrast": ["mode-contrast-regular", "mode-contrast-high"],
+    "mode-set-text-scaling": [
+      "mode-text-scaling-default",
+      "mode-text-scaling-larger",
+      "mode-text-scaling-largest",
+    ],
+  },
+  excludedModeSetIds: ["mode-set-platform-scale"],
 };
 export const PRESETS_DEFAULTS: PresetsDocument = {
   schemaVersion: PRESETS_SCHEMA_VERSION,

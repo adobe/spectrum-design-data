@@ -7,22 +7,25 @@ const FADE_IN: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
 /**
  * Swaps top-level pages smoothly. While the next page loads, the current page fades out behind a
- * page-shaped skeleton (after a short delay, so quick loads skip it); when `pageKey` changes the
- * new page fades in. A `viewKey` change (a drill-in opening or closing) replays the same fade-in
- * without remounting the page, so its own state, such as focus return, is kept. The content sits
- * in its own stacking layer, so nothing on the old page can show through the skeleton.
+ * page-shaped skeleton, or `loader` when given (after a short delay, so quick loads skip it);
+ * when `pageKey` changes the new page fades in. A `viewKey` change (a drill-in opening or closing)
+ * replays the same fade-in without remounting the page, so its own state, such as focus return,
+ * is kept. The content sits in its own stacking layer, so nothing on the old page can show
+ * through the skeleton.
  */
 export function PageTransition({
   pageKey,
   viewKey = "",
   isPending,
   label = "Loading page",
+  loader,
   children,
 }: {
   pageKey: string;
   viewKey?: string;
   isPending: boolean;
   label?: string;
+  loader?: ReactNode;
   children?: ReactNode;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -54,7 +57,7 @@ export function PageTransition({
       </div>
       {isPending && (
         <div className="pageTransitionSkeleton">
-          <PageSkeleton label={label} />
+          {loader ?? <PageSkeleton label={label} />}
         </div>
       )}
     </div>

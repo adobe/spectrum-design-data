@@ -1,9 +1,15 @@
-.tokenBrowser { width: 100%; height: 100%; min-height: 0; min-width: 0; max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; position: relative; }
+.tokenBrowser { width: 100%; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; position: relative; }
 .tokenBrowserToolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--spectrum-gray-200); }
-.tokenTypeFilters { flex: 1 1 480px; min-width: 0; overflow-x: auto; }
+.tokenBrowserFilters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; flex: 1 1 auto; min-width: 0; }
 .tokenBrowserSummary { padding: 8px 16px; font-size: 12px; }
 .tokenCollectionScroll { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
 .tokenCollectionWork { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.tokenCollectionList { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.tokenCollectionWork.isGraphView { flex-direction: row; gap: 8px; padding-inline-end: 16px; padding-bottom: 16px; }
+/* max-width matches usePaneResize's minRemaining (GRAPH_PANE_MIN_WIDTH, 320). */
+.tokenCollectionWork.isGraphView .tokenCollectionList { flex: 0 0 var(--token-list-width, 360px); min-width: 280px; max-width: calc(100% - 320px); }
+.tokenCollectionWork.isGraphView .tokenCollectionScroll { padding-bottom: 0; }
+.tokenCollectionWork.isGraphView > :last-child:not(.tokenCollectionList) { flex: 1; min-width: 0; min-height: 0; }
 .tokenCollectionScroll.hasTokenSelection { padding-bottom: 88px; }
 .tokenBrowserTable { height: 100%; }
 .tokenBrowserTable [data-token-selection] { padding-inline: 16px 8px; }
@@ -23,8 +29,11 @@
 .tokenEditScope { font-size: 12px; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .tokenBrowserToolbar { padding: 12px; gap: 8px; }
-  .tokenTypeFilters { order: 3; flex-basis: 100%; }
+  .tokenBrowserFilters { order: 3; flex-basis: 100%; }
   .tokenCollectionScroll { padding-left: 12px; padding-right: 12px; }
+  .tokenCollectionWork.isGraphView { flex-direction: column; padding-inline-start: 12px; }
+  .tokenCollectionWork.isGraphView .tokenCollectionList { flex: 0 0 40%; min-width: 0; }
+  .tokenCollectionWork.isGraphView > .paneResizer { display: none; }
   .tokenDetailsFacts { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr); }
 }
 .tokenBrowserHeader {
@@ -36,3 +45,4 @@
   padding: 32px 16px 0 16px;
   margin: 0;
 }
+.tokenBrowserHeaderActions { margin-inline-start: auto; }

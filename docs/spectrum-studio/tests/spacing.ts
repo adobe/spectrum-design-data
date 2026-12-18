@@ -101,6 +101,9 @@ function isolatedSpacingStore() {
       SPACING_DEFAULTS.scales.some((scale) => scale.id === target.ownerId),
   );
   snapshot.structures = structuredClone(EMPTY_STRUCTURES);
+  snapshot.components.components = snapshot.components.components.map(
+    ({ editor, ...component }) => (void editor, component),
+  );
   store.set(restoreAuthoringSnapshotAtom, snapshot);
   return store;
 }
@@ -137,12 +140,23 @@ assert.deepEqual(
 );
 assert.equal(
   values[0].name,
-  `spacing-${global.name}-20`,
-  "the smallest of four smaller values",
+  `spacing-${global.name}-25`,
+  "the smallest of four smaller values uses its custom step number",
 );
 assert.deepEqual(
   values.slice(0, 4).map((value) => value.step),
+  [25, 50, 75, 85],
+);
+// Custom step numbers rename steps only: values and positions are unchanged,
+// and without them the formula's own numbers return.
+const formulaNamed = generateSpacingScale({ ...global, stepNames: undefined });
+assert.deepEqual(
+  formulaNamed.slice(0, 4).map((value) => value.step),
   [20, 40, 60, 80],
+);
+assert.deepEqual(
+  formulaNamed.map((value) => [value.index, value.value]),
+  values.map((value) => [value.index, value.value]),
 );
 assert.equal(
   values.find((value) => value.index === 0)!.name,
@@ -150,7 +164,24 @@ assert.equal(
   "the base is step 100",
 );
 assert.equal(values.find((value) => value.index === 0)!.value, 8);
-assert.equal(values.at(-1)!.name, `spacing-${global.name}-1400`);
+assert.equal(values.at(-1)!.name, `spacing-${global.name}-1200`);
+assert.deepEqual(
+  values.slice(7).map((value) => [value.step, value.value]),
+  [
+    [350, 20],
+    [400, 24],
+    [500, 32],
+    [600, 40],
+    [700, 48],
+    [750, 56],
+    [800, 64],
+    [900, 80],
+    [1000, 96],
+    [1100, 120],
+    [1200, 144],
+  ],
+  "larger steps use design-data's step numbers for the same values",
+);
 assert.deepEqual(spacingScaleIssues(values), []);
 
 const extended = generateSpacingScale({ ...global, above: 22 }).map(
@@ -224,6 +255,14 @@ assert.ok(
     store.set(updateSpacingScaleAtom, { id, patch: { name: "Layout" } }),
     true,
   );
+  assert.equal(
+    store.set(updateSpacingScaleAtom, {
+      id,
+      patch: { stepNames: { "-2": 90, "-1": 50 } },
+    }),
+    false,
+    "custom step numbers must stay in ascending order",
+  );
   const generatedNames = (scaleId: string) =>
     store
       .get(generatedSpacingAtom)
@@ -234,6 +273,27 @@ assert.ok(
       (name) => !generatedNames(global.id).includes(name),
     ),
     "a new scale never publishes the default scale's token names",
+  );
+  assert.equal(
+    store.get(spacingDocumentAtom).scales.find((scale) => scale.id === id)!
+      .stepNames,
+    undefined,
+    "a new scale starts with automatic step numbers",
+  );
+  assert.ok(global.stepNames, "the default scale has custom step numbers");
+  assert.equal(
+    store.set(updateSpacingScaleAtom, { id: global.id, patch: { below: 9 } }),
+    true,
+    "a count change that no longer fits custom numbers is allowed",
+  );
+  const widened = store
+    .get(spacingDocumentAtom)
+    .scales.find((scale) => scale.id === global.id)!;
+  assert.equal(widened.below, 9);
+  assert.equal(
+    widened.stepNames,
+    undefined,
+    "and the scale falls back to automatic step numbers",
   );
   store.set(updateSpacingScaleAtom, { id, patch: { above: 999, below: 99 } });
   assert.equal(
@@ -323,8 +383,8 @@ assert.ok(
       .get(foundationImpactSummaryAtom)
       .categories.find((category) => category.category === "spacing")!.affected
       .count,
-    11,
-    "a new scale counts all eleven tracked fields, including component-size scaling",
+    13,
+    "a new scale counts all thirteen tracked fields, including component-size scaling, step numbers and pinned values",
   );
   store.set(resetAllChangeDataAtom);
   assert.equal(
@@ -380,6 +440,7 @@ assert.ok(
       .map((consumer) => [consumer.scaleTypeId, consumer.label]),
     [
       [TYPOGRAPHY_SCALE_TYPE_ID, "Typography › Font sizes"],
+      [SIZE_SCALE_TYPE_ID, "Icons › ui-icon size"],
       ...SPACING_DEFAULTS.scales.map((scale) => [
         scale.id === global.id ? custom.id : scale.scaleTypeId,
         `Spacing › ${scale.name}`,

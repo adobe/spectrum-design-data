@@ -9,7 +9,12 @@ import type {
 import type { ColorSystemDocument } from "../color-system/model";
 import type { TypographyDocument } from "../typography/model";
 import type { DimensionDocument } from "../scales/foundation";
-import { clampScaleRange, scaleStepName } from "../scales/stepNames";
+import {
+  clampScaleRange,
+  scaleStepName,
+  scaleStepNameFor,
+  type ScaleStepNames,
+} from "../scales/stepNames";
 import { assertColorGovernance } from "./colorGovernance";
 import type { DimensionScope } from "./model";
 import { DIMENSION_SCOPES } from "./model";
@@ -104,7 +109,7 @@ function dimensionScales(
 ): {
   id: string;
   nameRef?: TaxonomyNameReference;
-  range: { below: number; above: number };
+  range: { below: number; above: number; stepNames?: ScaleStepNames };
 }[] {
   if (scope === "icons")
     return foundations.icons
@@ -156,7 +161,7 @@ export function assertFoundationGovernance(
         scale.range.above,
       );
       for (let position = -below; position <= above; position++) {
-        const step = scaleStepName(position, below);
+        const step = scaleStepNameFor(position, below, scale.range.stepNames);
         assertStep(
           scope,
           scale.nameRef,

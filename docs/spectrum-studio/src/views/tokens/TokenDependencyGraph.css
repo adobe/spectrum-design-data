@@ -1,0 +1,214 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.tokenGraphPane {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-inline-start: 1px solid var(--spectrum-gray-200);
+}
+
+.tokenGraphHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.tokenGraphTitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.tokenGraphCanvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--spectrum-gray-50);
+}
+
+.tokenGraphStage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  outline: none;
+}
+
+.tokenGraphStage[data-panning] {
+  cursor: grabbing;
+}
+
+.tokenGraphStage:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--spectrum-focus-indicator-color, var(--spectrum-blue-800));
+}
+
+.tokenGraphContent {
+  position: relative;
+}
+
+.tokenGraphEdges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tokenGraphEdges path {
+  fill: none;
+  stroke: var(--spectrum-gray-400);
+  stroke-width: 1.5;
+}
+
+.tokenGraphEdges path[data-on-path] {
+  stroke: var(--spectrum-accent-color-900, var(--spectrum-blue-900));
+  stroke-width: 2;
+}
+
+.tokenGraphColumnLabel {
+  position: absolute;
+  top: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--spectrum-gray-700);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tokenGraphNode {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--spectrum-gray-300);
+  border-radius: 8px;
+  background: var(--spectrum-gray-25, white);
+  color: var(--spectrum-gray-900);
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tokenGraphNode:hover {
+  border-color: var(--spectrum-gray-500);
+}
+
+.tokenGraphNode:focus-visible {
+  outline: 2px solid var(--spectrum-focus-indicator-color, var(--spectrum-blue-800));
+  outline-offset: 2px;
+}
+
+.tokenGraphNode[data-selected] {
+  border: 2px solid var(--spectrum-accent-color-900, var(--spectrum-blue-900));
+  cursor: default;
+}
+
+.tokenGraphNode[data-kind="component"] {
+  border-style: dashed;
+}
+
+.tokenGraphNode[data-kind="more"] {
+  justify-content: center;
+  color: var(--spectrum-gray-700);
+}
+
+.tokenGraphNode[data-kind="owner"] {
+  background: var(--spectrum-indigo-100, #edeeff);
+  border-color: var(--spectrum-indigo-700, #5258e4);
+  border-radius: 4px;
+}
+
+.tokenGraphNode[data-kind="rule"] {
+  background: var(--spectrum-purple-100, #f6ebff);
+  border: 1px dashed var(--spectrum-purple-700, #9256d9);
+  border-radius: 4px;
+}
+
+.tokenGraphNode[data-kind="owner"]:hover {
+  border-color: var(--spectrum-indigo-900, #3d3ec6);
+}
+
+/* Color roles alias a scale; they are not Styles, so they get their own tint. */
+.tokenGraphNode[data-owner-kind="color-role"] {
+  background: var(--spectrum-seafoam-100, #e0f6f0);
+  border-color: var(--spectrum-seafoam-700, #1a8270);
+}
+
+.tokenGraphNode[data-owner-kind="color-role"]:hover {
+  border-color: var(--spectrum-seafoam-900, #0f5f52);
+}
+
+.tokenGraphNode[data-kind="rule"]:hover {
+  border-color: var(--spectrum-purple-900, #7326d3);
+}
+
+.tokenGraphNode[data-kind="owner"][data-selected],
+.tokenGraphNode[data-kind="rule"][data-selected] {
+  border-width: 2px;
+  border-color: var(--spectrum-accent-color-900, var(--spectrum-blue-900));
+}
+
+.tokenGraphNodeIcon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.tokenGraphNode[data-kind="owner"] .tokenGraphNodeText,
+.tokenGraphNode[data-kind="rule"] .tokenGraphNodeText {
+  flex: 1 1 auto;
+}
+
+.tokenGraphNode .tokenNameTag {
+  flex: 1 1 auto;
+}
+
+.tokenGraphNodeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tokenGraphSwatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 20%);
+}
+
+.tokenGraphLists {
+  flex: none;
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--spectrum-gray-200);
+  padding: 0 8px;
+}
+
+.tokenGraphList {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.tokenGraphLive {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

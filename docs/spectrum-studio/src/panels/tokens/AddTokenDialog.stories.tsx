@@ -23,26 +23,32 @@ function editingStore(seed?: NewTokenAnswers) {
 /** Answers built from term values so stories follow the shipped Registry. */
 function answersFor(
   tier: NewTokenAnswers["tier"],
-  type: NewTokenAnswers["type"],
+  property: string,
   picks: [categoryKey: string, value: string | number][],
 ): NewTokenAnswers {
   const taxonomy = createStore().get(authoringSnapshotAtom).taxonomy!;
+  const find = (key: string, value: string | number) => {
+    const category = taxonomy.categories.find((item) => item.key === key)!;
+    const term = taxonomy.terms.find(
+      (item) => item.categoryId === category.id && item.value === value,
+    )!;
+    return [category, term] as const;
+  };
+  const ordinal = picks.find(([key]) => ["number", "scaleIndex"].includes(key));
   return {
     tier,
-    type,
+    property: find("property", property)[1].id,
+    ...(ordinal && { ordinal: find(...ordinal)[0].id }),
     terms: Object.fromEntries(
       picks.map(([key, value]) => {
-        const category = taxonomy.categories.find((item) => item.key === key)!;
-        const term = taxonomy.terms.find(
-          (item) => item.categoryId === category.id && item.value === value,
-        )!;
+        const [category, term] = find(key, value);
         return [category.id, term.id];
       }),
     ),
   };
 }
 
-const rawColor = answersFor("primitive", "colors", [
+const rawColor = answersFor("primitive", "color", [
   ["colorFamily", "photoshop blue"],
   ["scaleIndex", 20],
 ]);
@@ -84,10 +90,15 @@ export const WalkThrough: Story = {
     await expect(next).toBeDisabled();
     await userEvent.click(body.getByRole("option", { name: /Primitive/ }));
     await userEvent.click(next);
-    await userEvent.click(body.getByRole("option", { name: /Colors/ }));
-    await waitFor(() =>
-      expect(body.getByText(/^Step 2 of \d+$/)).toBeVisible(),
+    await userEvent.click(
+      body.getByRole("button", { name: /Choose a property/ }),
     );
+    await userEvent.click(body.getByRole("option", { name: /^size$/i }));
+    await userEvent.click(body.getByRole("button", { name: "Next" }));
+    await expect(
+      body.getByText("How should these tokens be ordered?"),
+    ).toBeVisible();
+    await userEvent.click(body.getByRole("option", { name: /Flexible scale/ }));
     await userEvent.click(body.getByRole("button", { name: "Next" }));
     await expect(body.getByRole("button", { name: "Skip" })).toBeVisible();
   },
@@ -107,10 +118,7 @@ export const RawColorReview: Story = {
 
 export const PurposeBasedSpacing: Story = {
   args: {
-    initialAnswers: answersFor("semantic", "spacing", [
-      ["structure", "list"],
-      ["property", "gap"],
-    ]),
+    initialAnswers: answersFor("semantic", "gap", [["structure", "list"]]),
   },
 };
 

@@ -12,7 +12,11 @@ import {
   type DimensionDocument,
   type DimensionScale,
 } from "./foundation";
-import { clampScaleRange, scaleStepName } from "./generate";
+import {
+  clampScaleRange,
+  isScaleStepNames,
+  scaleStepNameFor,
+} from "./stepNames";
 import {
   taxonomyContributionsEnabledAtom,
   withTaxonomyContributions,
@@ -48,6 +52,7 @@ export type DimensionScalePatch = Partial<
     | "below"
     | "above"
     | "startStep"
+    | "stepNames"
     | "parameters"
     | "bindings"
     | "roundingRuleId"
@@ -128,7 +133,11 @@ export function createDimensionFoundationState<Version extends number>(
         Array.from({ length: scale.below + scale.above + 1 }, (_, index) => ({
           sourceId: taxonomyDimensionSourceId(scope, scale.id),
           field: "scaleIndex",
-          value: scaleStepName(index - scale.below, scale.below),
+          value: scaleStepNameFor(
+            index - scale.below,
+            scale.below,
+            scale.stepNames,
+          ),
         })),
       ),
     (value): value is DimensionDocument<Version> =>
@@ -246,8 +255,10 @@ export function createDimensionFoundationState<Version extends number>(
       document,
       scope,
     );
+    const { stepNames, ...seed } = structuredClone(defaults.scales[0]);
+    void stepNames;
     const scale: DimensionScale = {
-      ...structuredClone(defaults.scales[0]),
+      ...seed,
       id: `${customIdPrefix}-${crypto.randomUUID()}`,
       name: nextScaleName(document),
       nameRef: dimensionNameReference(
@@ -288,6 +299,17 @@ export function createDimensionFoundationState<Version extends number>(
       const changesType =
         clean.scaleTypeId !== undefined &&
         clean.scaleTypeId !== current.scaleTypeId;
+      const merged = { ...current, ...clean };
+      if (merged.stepNames && !Object.keys(merged.stepNames).length)
+        clean.stepNames = undefined;
+      else if (
+        merged.stepNames &&
+        !isScaleStepNames(merged.stepNames, merged.below, merged.above)
+      ) {
+        // A count change that no longer fits the custom numbers falls back to automatic numbers; invalid custom numbers themselves are refused.
+        if ("stepNames" in patch) return false;
+        clean.stepNames = undefined;
+      }
       set(documentAtom, {
         ...document,
         scales: document.scales.map((scale) => {
@@ -295,6 +317,7 @@ export function createDimensionFoundationState<Version extends number>(
           const next = { ...scale, ...clean };
           if (clean.bindings && Object.keys(clean.bindings).length === 0)
             delete next.bindings;
+          if (next.stepNames === undefined) delete next.stepNames;
           if (!changesType) return next;
           const { bindings, base, ...rest } = next;
           void bindings;

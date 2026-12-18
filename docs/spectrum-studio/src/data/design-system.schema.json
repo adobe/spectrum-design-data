@@ -3590,6 +3590,13 @@
               "description": "Legacy marker for semantic tokens before explicit tiers; no longer written.",
               "const": "structures",
               "type": "string"
+            },
+            "modeSetIds": {
+              "description": "Mode sets this token varies by, chosen when it was created. When present\n(even empty), it replaces the type's default mode sets.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false,
@@ -4022,6 +4029,27 @@
             ],
             "type": "string"
           }
+        },
+        "scopes": {
+          "description": "When set, the term applies only to these token types. Must be a subset of its category's scopes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TaxonomyScope"
+          }
+        },
+        "valueKind": {
+          "description": "The kind of value a token takes when classified with this term (Property terms).",
+          "enum": [
+            "color",
+            "dimension",
+            "duration",
+            "fontFamily",
+            "fontWeight",
+            "number",
+            "percent",
+            "shadow"
+          ],
+          "type": "string"
         },
         "lifecycle": {
           "description": "Set when the term is deprecated; `replacedBy` names a term in the same category.",
@@ -5086,11 +5114,11 @@
             "$ref": "#/definitions/CanonicalDataVisScale"
           }
         },
-        "backgroundLightness": {
-          "type": "number"
-        },
         "background": {
           "type": "string"
+        },
+        "backgroundLightness": {
+          "type": "number"
         },
         "schemaVersion": {
           "type": "number",
@@ -6072,6 +6100,13 @@
         "hideFromPublishing": {
           "type": "boolean"
         },
+        "stepNames": {
+          "description": "Custom step numbers keyed by position relative to the base (for example `\"-1\": 85`); unlisted positions keep the default names.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
         "bindings": {
           "description": "Keyed by parameter id, or `base`.",
           "type": "object",
@@ -6192,6 +6227,13 @@
         "hideFromPublishing": {
           "type": "boolean"
         },
+        "stepNames": {
+          "description": "Custom step numbers keyed by position relative to the base (for example `\"-1\": 85`); unlisted positions keep the default names.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
         "name": {
           "type": "string"
         },
@@ -6282,6 +6324,13 @@
         },
         "hideFromPublishing": {
           "type": "boolean"
+        },
+        "stepNames": {
+          "description": "Custom step numbers keyed by position relative to the base (for example `\"-1\": 85`); unlisted positions keep the default names.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
         },
         "bindings": {
           "description": "Keyed by parameter id, or `base`.",

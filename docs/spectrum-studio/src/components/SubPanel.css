@@ -5,7 +5,7 @@
   flex-direction: column;
   flex: 0 0 var(--sub-panel-width);
   width: var(--sub-panel-width);
-  /* Guards first paint and window resizes before the container is measured. */
+  /* Clamps window resizes in CSS; matches usePaneResize's minRemaining (300). */
   min-width: 300px;
   max-width: calc(100% - 300px);
   height: 100%;
@@ -19,44 +19,6 @@
   flex: none;
   min-width: 0;
   padding: 12px 16px 4px;
-}
-
-.subPanelResizer {
-  position: relative;
-  z-index: 1;
-  flex: 0 0 8px;
-  margin-inline: -4px;
-  cursor: col-resize;
-  touch-action: none;
-  user-select: none;
-  outline: none;
-}
-
-.subPanelResizer::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 3px;
-  width: 2px;
-  background-color: transparent;
-  transition: background-color 130ms ease-in-out;
-}
-
-.subPanelResizer:hover::after,
-.subPanelResizer[data-dragging]::after {
-  background-color: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.3));
-}
-
-.subPanelResizer:focus-visible::after {
-  background-color: light-dark(rgb(59 99 251), rgb(86 129 255));
-}
-
-@media (forced-colors: active) {
-  .subPanelResizer:hover::after,
-  .subPanelResizer[data-dragging]::after,
-  .subPanelResizer:focus-visible::after {
-    background-color: Highlight;
-  }
 }
 
 /* Fill the parent whether it is a block or a flex row; the viewer is an

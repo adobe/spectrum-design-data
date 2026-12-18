@@ -22,13 +22,19 @@ import {
   type ScaleType,
 } from "./scaleType";
 
-import { clampScaleRange, scaleStepName } from "./stepNames";
+import {
+  clampScaleRange,
+  scaleStepNameFor,
+  type ScaleStepNames,
+} from "./stepNames";
 export {
   SCALE_BELOW_MAX,
   SCALE_ABOVE_MAX,
   belowStepSize,
   clampScaleRange,
   scaleStepName,
+  scaleStepNameFor,
+  type ScaleStepNames,
 } from "./stepNames";
 
 /** Binding key for the scale's own base value. */
@@ -42,6 +48,8 @@ export interface ScaleSettings {
   above: number;
   /** Formula step that is named 100 (default 0, the base). Lets a scale start partway along its curve. */
   startStep?: number;
+  /** Custom step numbers keyed by position relative to the base (for example `"-1": 85`); unlisted positions keep the default names. */
+  stepNames?: ScaleStepNames;
   /** Per-scale overrides of the formula's parameters; only parts the formula allows take effect. */
   parameters: { [parameterId: string]: number };
   /** Keyed by parameter id, or `base`. */
@@ -124,7 +132,7 @@ export function generateScale(
       ) * (library.rawValueMultiplier ?? 1);
     values.push({
       index,
-      step: scaleStepName(index, below),
+      step: scaleStepNameFor(index, below, settings.stepNames),
       raw,
       factor: roundingFactorFor(rule, raw, library.valueType),
       value: applyRoundingRule(rule, raw, library.valueType),

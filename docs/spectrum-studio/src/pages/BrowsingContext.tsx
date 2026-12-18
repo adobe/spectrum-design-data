@@ -30,6 +30,15 @@ import Home from "../views/home/Home";
 import Accessibility from "./Accessibility";
 import { CurrentColorOutputBoundary } from "../components/ColorOutputBoundary";
 import { PageTransition } from "../components/PageTransition";
+import { SystemLoader } from "../components/SystemLoader";
+import { dismissBootLoader } from "../bootLoader";
+
+/** The tokens page loads behind its own token-flow loader; other pages use the skeleton. */
+function pageLoader(page: string) {
+  return page === "tokens" ? (
+    <SystemLoader label="Loading tokens" />
+  ) : undefined;
+}
 
 // Each page's code loads on its first visit, so a refresh only loads Home's code.
 const pages: Record<string, ComponentType> = {
@@ -58,6 +67,8 @@ const pages: Record<string, ComponentType> = {
 
 const PageContent = memo(function PageContent({ page }: { page: string }) {
   const Page = pages[page] ?? ContentArea;
+  // The first page to render hands over from the boot loader in index.html.
+  useEffect(() => dismissBootLoader(), []);
   return (
     <CurrentColorOutputBoundary key={page}>
       <Page />
@@ -120,6 +131,7 @@ export default function BrowsingContext() {
         }}
       >
         <div
+          data-boot-enter="header"
           className={`${chromeClassName} ${style({
             gridColumnStart: "[1]",
             gridColumnEnd: "[span 11]",
@@ -131,6 +143,7 @@ export default function BrowsingContext() {
         </div>
 
         <div
+          data-boot-enter="nav"
           className={`${chromeClassName} ${style({
             gridColumnStart: "[1]",
             gridColumnEnd: "[span 1]",
@@ -148,6 +161,7 @@ export default function BrowsingContext() {
 
         <main
           data-component="BrowsingContext-main"
+          data-boot-enter="main"
           inert={isPagePending}
           aria-busy={isPagePending || undefined}
           className={style({
@@ -167,10 +181,16 @@ export default function BrowsingContext() {
           style={{ gridColumn: mainGridColumn }}
         >
           {/* While the next page loads, the current page fades behind a
-              skeleton; the fallback appears only before any page has been shown. */}
+              skeleton (the tokens page has its own loader); the fallback
+              appears only before any page has been shown. */}
           <Suspense
             fallback={
-              <PageTransition pageKey="" isPending label="Page content" />
+              <PageTransition
+                pageKey=""
+                isPending
+                label="Page content"
+                loader={pageLoader(page)}
+              />
             }
           >
             <PageTransition
@@ -178,6 +198,7 @@ export default function BrowsingContext() {
               viewKey={pageViewKeys[displayedPage]}
               isPending={isPagePending}
               label="Page content"
+              loader={pageLoader(page)}
             >
               <PageContent page={displayedPage} />
             </PageTransition>

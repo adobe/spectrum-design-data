@@ -45,15 +45,30 @@ const diagnosticTokens: BrowserToken[] = [
 function ControlledBrowser(args: TokenBrowserViewProps) {
   const [query, setQuery] = useState(args.query);
   const [type, setType] = useState(args.type);
+  const [tier, setTier] = useState(args.tier ?? "all");
   const [view, setView] = useState(args.view);
   const [selectedIds, setSelectedIds] = useState(args.selectedIds);
+  const [graphTokenId, setGraphTokenId] = useState(args.graphTokenId);
   return (
     <TokenBrowserView
       {...args}
       query={query}
       type={type}
+      tier={tier}
       view={view}
       selectedIds={selectedIds}
+      graphTokenId={graphTokenId}
+      onGraphTokenChange={(value) => {
+        setGraphTokenId(value);
+        args.onGraphTokenChange?.(value);
+      }}
+      graphPane={
+        args.graphPane && (
+          <section aria-label="Dependency graph" style={{ flex: 1 }}>
+            {graphTokenId ?? "No token selected"}
+          </section>
+        )
+      }
       onQueryChange={(value) => {
         setQuery(value);
         setSelectedIds(new Set());
@@ -63,6 +78,11 @@ function ControlledBrowser(args: TokenBrowserViewProps) {
         setType(value);
         setSelectedIds(new Set());
         args.onTypeChange(value);
+      }}
+      onTierChange={(value) => {
+        setTier(value);
+        setSelectedIds(new Set());
+        args.onTierChange?.(value);
       }}
       onViewChange={(value) => {
         setView(value);
@@ -97,6 +117,7 @@ const meta = {
     selectedIds: new Set<string>(),
     onQueryChange: fn(),
     onTypeChange: fn(),
+    onTierChange: fn(),
     onViewChange: fn(),
     onSelectionChange: fn(),
     onOpen: fn(),
@@ -105,6 +126,39 @@ const meta = {
 } satisfies Meta<typeof TokenBrowserView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const ToolbarPickers: Story = {
+  args: {
+    tokens: [
+      {
+        ...singletonStoryTokens[0],
+        id: "blue-100",
+        name: "blue-100",
+        tier: "primitive",
+      },
+      {
+        ...singletonStoryTokens[0],
+        id: "accent-background",
+        name: "accent-background",
+        tier: "semantic",
+      },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      canvas.getByRole("button", { name: /Category$/ }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /Tier$/ }));
+    await userEvent.click(body.getByRole("option", { name: "Semantic" }));
+    await expect(args.onTierChange).toHaveBeenCalledWith("semantic");
+    await waitFor(() =>
+      expect(canvas.queryByText("blue-100")).not.toBeInTheDocument(),
+    );
+    await expect(canvas.getByText("accent-background")).toBeVisible();
+  },
+};
 
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -166,6 +220,65 @@ export const Editing: Story = {
   },
 };
 export const Grid: Story = { args: { view: "grid" } };
+export const Graph: Story = {
+  args: {
+    tokens: hierarchyStoryTokens,
+    isEditing: true,
+    graphPane: true,
+    onGraphTokenChange: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: "Graph view" }));
+    const row = await canvas.findByRole("row", { name: "100" });
+    // Graph view is a name-only list: no bulk-edit checkboxes or extra columns.
+    await expect(canvas.queryAllByRole("checkbox")).toHaveLength(0);
+    await expect(canvas.getAllByRole("columnheader")).toHaveLength(1);
+    await userEvent.click(row);
+    await waitFor(() => expect(row).toHaveAttribute("aria-selected", "true"));
+    await expect(args.onGraphTokenChange).toHaveBeenCalled();
+    const pane = canvas.getByRole("region", { name: "Dependency graph" });
+    await expect(pane).not.toHaveTextContent("No token selected");
+    canvasElement.dataset.playComplete = "true";
+  },
+};
+export const GraphListResize: Story = {
+  args: {
+    tokens: hierarchyStoryTokens,
+    graphPane: true,
+    onGraphTokenChange: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: "Graph view" }));
+    const resizer = await canvas.findByRole("separator", {
+      name: "Resize token list",
+    });
+    await expect(resizer).toHaveAttribute("aria-valuemin", "280");
+    await expect(resizer).toHaveAttribute("aria-valuenow", "360");
+    resizer.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() =>
+      expect(resizer).toHaveAttribute("aria-valuenow", "344"),
+    );
+    await userEvent.keyboard("{Home}");
+    await waitFor(() =>
+      expect(resizer).toHaveAttribute("aria-valuenow", "280"),
+    );
+    // The minimum is enforced: shrinking further leaves the list at 280px.
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(resizer).toHaveAttribute("aria-valuenow", "280");
+    const list = document.getElementById(
+      resizer.getAttribute("aria-controls") ?? "",
+    );
+    await waitFor(() => expect(list?.getBoundingClientRect().width).toBe(280));
+    await userEvent.dblClick(resizer);
+    await waitFor(() =>
+      expect(resizer).toHaveAttribute("aria-valuenow", "360"),
+    );
+    canvasElement.dataset.playComplete = "true";
+  },
+};
 export const Empty: Story = { args: { tokens: [] } };
 export const NoMatches: Story = { args: { query: "unknown token" } };
 export const Dark: Story = {

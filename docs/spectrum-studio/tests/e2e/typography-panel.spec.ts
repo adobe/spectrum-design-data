@@ -9,6 +9,7 @@ import {
   type ClassificationReviewExport,
 } from "../../src/features/taxonomy/reviewedExport";
 import { geometry } from "./fieldLayout";
+import { selectTokenCategory } from "./tokenCategory";
 
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(async ({ page }) => {
@@ -498,7 +499,7 @@ test("units, icon alignment and publishing visibility preserve authoring preview
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Tokens", exact: true })
     .click();
-  await page.getByRole("radio", { name: "Typography", exact: true }).click();
+  await selectTokenCategory(page, "Typography");
   await page
     .getByRole("searchbox", { name: "Search tokens", exact: true })
     .fill("text-size-100");

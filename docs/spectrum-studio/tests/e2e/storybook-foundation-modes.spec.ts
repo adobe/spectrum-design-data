@@ -40,6 +40,19 @@ for (const id of [
   });
 }
 
+test("preview toolbar switches layout in the same frame as a resize", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(
+    "/iframe.html?id=components-preview-toolbar--same-frame-resize&viewMode=story",
+  );
+  await expect(page.locator('[data-play-complete="true"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("short and long mode lists fit their content on desktop and narrow layouts", async ({
   page,
 }, info) => {

@@ -15,6 +15,7 @@ import {
   DimensionScaleCard,
   type DimensionScaleCardProps,
 } from "./DimensionScaleCard";
+import { DimensionScaleSteps } from "./DimensionScaleSteps";
 
 function CardFixture({
   fixedValues,
@@ -50,6 +51,12 @@ function CardFixture({
   const patch = (next: Partial<typeof scale>) =>
     setScale((scale) => ({ ...scale, ...next }));
   const disabled = args.isReadOnly;
+  const generated = generateDimensionScale(
+    args.noun,
+    scale,
+    initial.rules,
+    initial.scaleTypes,
+  );
   return (
     <div
       style={{
@@ -61,13 +68,18 @@ function CardFixture({
       <DimensionScaleCard
         {...args}
         scale={scale}
-        values={
-          fixedValues ??
-          generateDimensionScale(
-            args.noun,
-            scale,
-            initial.rules,
-            initial.scaleTypes,
+        values={fixedValues ?? generated}
+        steps={
+          !fixedValues && (
+            <DimensionScaleSteps
+              noun={args.noun}
+              scale={scale}
+              values={generated}
+              registeredIndices={[25, 50, 75, 100, 200, 300, 350, 400, 450]}
+              isReadOnly={disabled}
+              onChange={patch}
+              onError={fn()}
+            />
           )
         }
         onPublishingChange={(hideFromPublishing) => {
@@ -219,6 +231,24 @@ export const Default: Story = {
 export const ReadOnly: Story = {
   name: "Read-only",
   args: { isReadOnly: true },
+};
+export const Steps: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const accordion = canvas.getByRole("button", { name: "Steps" });
+    if (accordion.getAttribute("aria-expanded") !== "true")
+      await userEvent.click(accordion);
+    const step = canvas.getByRole("combobox", {
+      name: "Scale index for spacing 200",
+    });
+    await userEvent.clear(step);
+    await userEvent.type(step, "250");
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole("combobox", { name: "Scale index for spacing 250" }),
+    ).toBeInTheDocument();
+    canvasElement.dataset.playComplete = "true";
+  },
 };
 export const Size: Story = {
   args: {

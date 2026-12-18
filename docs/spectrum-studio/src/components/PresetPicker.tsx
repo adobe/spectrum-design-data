@@ -20,7 +20,7 @@ export function PresetPicker() {
     ? activeId!
     : NONE;
   const selectedLabel =
-    presets.find((preset) => preset.id === selected)?.name ?? "No preset";
+    presets.find((preset) => preset.id === selected)?.name ?? "Default";
   return (
     <Picker
       size="S"
@@ -38,7 +38,7 @@ export function PresetPicker() {
     >
       {[
         <PickerItem key={NONE} id={NONE}>
-          No preset
+          Default
         </PickerItem>,
         ...presets.map((preset) => (
           <PickerItem key={preset.id} id={preset.id}>

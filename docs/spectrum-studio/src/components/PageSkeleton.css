@@ -28,14 +28,43 @@
   gap: 24px;
 }
 
+/* Plain blocks sit outside Spectrum's Skeleton, so they carry their own shimmer. It moves by
+   transform so it keeps playing while a load blocks the page. */
 .pageSkeletonBlock {
+  position: relative;
+  overflow: hidden;
   height: 160px;
   border-radius: 10px;
   background: var(--spectrum-gray-100);
 }
 
+.pageSkeletonBlock::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    var(--spectrum-gray-200) 50%,
+    transparent 80%
+  );
+  content: "";
+  transform: translateX(-100%);
+  animation: 2s linear infinite page-skeleton-shimmer;
+}
+
+@keyframes page-skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pageSkeleton {
     animation-duration: 1ms;
+  }
+
+  .pageSkeletonBlock::after {
+    animation: none;
+    opacity: 0;
   }
 }

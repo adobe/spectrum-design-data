@@ -23,6 +23,7 @@ import { structureSlotDefinition } from "../src/features/structures/model";
 import type { Structure } from "../src/features/structures/model";
 import { SIZE_TERM_IDS } from "../src/features/taxonomy/variantVocabulary";
 import type { EditSessionSnapshot } from "../src/features/edit-session/state";
+import shippedModeSets from "../data/studio/modes/mode-sets.json";
 
 const scheme = {
   id: "scheme",
@@ -284,5 +285,50 @@ assert.deepEqual(exported.presets?.presets, [product]);
 assert.equal(exported.presets?.sizeReferenceStructureId, "button");
 assert.equal(snapshot.componentSizing?.componentSize, 1);
 assert.equal(snapshot.modeSets[0].modes.length, 3);
+
+// DVA uses the shared mode definitions without changing their defaults or support.
+const dvaSnapshot = {
+  ...snapshot,
+  modeSets: structuredClone(shippedModeSets),
+} as EditSessionSnapshot;
+assert.deepEqual(presetModeSelection(DEFAULT_PRESET, dvaSnapshot.modeSets), {
+  colorScheme: "mode-dark",
+  contrast: "mode-contrast-regular",
+  textScaling: "mode-text-scaling-default",
+  scale: "mode-platform-scale-default",
+});
+assert.deepEqual(
+  dvaSnapshot.modeSets
+    .filter((set) => !DEFAULT_PRESET.excludedModeSetIds.includes(set.id))
+    .map((set) => [
+      set.key,
+      supportedModes(DEFAULT_PRESET, set).map((mode) => mode.key),
+    ]),
+  [
+    ["colorScheme", ["light", "dark"]],
+    ["contrast", ["regular", "high"]],
+    ["textScaling", ["default", "larger", "largest"]],
+  ],
+);
+const dvaExport = applyPresetToSnapshot(
+  dvaSnapshot,
+  DEFAULT_PRESET,
+  presetSizing(steps, DEFAULT_PRESET.sizeTermId).sizing,
+);
+assert.equal(dvaExport.componentSizing?.componentSize, 24 / 32);
+assert.equal(dvaExport.typography.textSize, 12 / 14);
+assert.deepEqual(
+  dvaExport.modeSets.map((set) => [
+    set.defaultModeId,
+    set.modes.map((mode) => mode.key),
+  ]),
+  [
+    ["mode-dark", ["light", "dark"]],
+    ["mode-contrast-regular", ["regular", "high"]],
+    ["mode-text-scaling-default", ["default", "larger", "largest"]],
+    ["mode-platform-scale-default", ["desktop"]],
+  ],
+);
+assert.deepEqual(dvaSnapshot.modeSets, shippedModeSets);
 
 console.log("presets: ok");

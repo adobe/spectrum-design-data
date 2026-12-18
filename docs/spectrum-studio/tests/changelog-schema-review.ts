@@ -316,10 +316,22 @@ const family = manual.taxonomy!.categories.find(
 const familyTerm = manual.taxonomy!.terms.find(
   (term) => term.categoryId === family.id,
 )!;
+const colorProperty = manual.taxonomy!.terms.find(
+  (term) =>
+    term.value === "color" &&
+    manual.taxonomy!.categories.some(
+      (category) =>
+        category.id === term.categoryId && category.key === "property",
+    ),
+)!;
 const draftId = crypto.randomUUID();
 const draft = createNewTokenEdit(
   manual.taxonomy!,
-  { tier: "primitive", type: "colors", terms: { [family.id]: familyTerm.id } },
+  {
+    tier: "primitive",
+    property: colorProperty.id,
+    terms: { [family.id]: familyTerm.id },
+  },
   manual.browserTokenEdits ?? {},
   [],
   draftId,

@@ -1,0 +1,46 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+/* View mode component page: preview on the left, its properties table on the right. */
+.componentViewDescription {
+  max-width: 64ch;
+  margin-top: 8px !important;
+}
+.componentViewPlaygroundArea {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.componentViewPlayground {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 440px);
+  gap: 24px;
+  align-items: start;
+}
+@container (max-width: 800px) {
+  .componentViewPlayground {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.componentViewPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.componentViewStage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+/* The loading boundary fills the stage; center the drawing inside it. */
+.componentViewStage > [data-derived-state] {
+  align-items: center;
+  justify-content: center;
+}
+.componentViewSample {
+  position: relative;
+  flex: none;
+}
+.componentViewSample > img {
+  display: block;
+}

@@ -163,8 +163,8 @@ export const SCALE_TYPE_DEFAULTS: readonly ScaleType[] = [
     description:
       "Each corner radius adds a fixed increment to the previous one.",
     kind: "linear",
-    parameters: allowAll(LINEAR_TEMPLATE, { step: 2 }),
-    base: { default: 8, step: 1, adaptable: true, overridable: true },
+    parameters: allowAll(LINEAR_TEMPLATE, { step: 1 }),
+    base: { default: 4, step: 1, adaptable: true, overridable: true },
   },
   ...ELEVATION_FORMULAS,
 ];

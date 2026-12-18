@@ -95,6 +95,9 @@ const snapshot = inlineFixtureReferences(
       RADIUS_DEFAULTS.scales.some((scale) => scale.id === target.ownerId)),
 );
 snapshot.structures = structuredClone(EMPTY_STRUCTURES);
+snapshot.components.components = snapshot.components.components.map(
+  ({ editor, ...component }) => (void editor, component),
+);
 function radiusStore() {
   const store = createStore();
   store.set(restoreAuthoringSnapshotAtom, structuredClone(snapshot));
@@ -104,11 +107,11 @@ const scale = RADIUS_DEFAULTS.scales[0];
 const values = generateRadiusScale(scale);
 assert.deepEqual(
   values.map((value) => value.value),
-  [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24],
+  [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 );
 assert.deepEqual(
   values.map((value) => value.step),
-  [50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900],
+  [50, 75, 100, 200, 300, 400, 500, 600, 700, 800],
 );
 assert.deepEqual(scale.parameters, {});
 assert.equal(scale.base, undefined);
@@ -190,6 +193,9 @@ const legacy = inlineFixtureReferences(
   (target) => target.kind === "semantic" || removedOwners.has(target.ownerId),
 );
 legacy.structures = structuredClone(EMPTY_STRUCTURES);
+legacy.components.components = legacy.components.components.map(
+  ({ editor, ...component }) => (void editor, component),
+);
 delete legacy.radius;
 legacy.scaleTypes = legacy.scaleTypes!.filter(
   (formula) => formula.id !== RADIUS_SCALE_TYPE_ID,
@@ -307,20 +313,20 @@ try {
   assert.equal(
     store.get(browserTokensAtom).filter((token) => token.type === "radius")
       .length,
-    11,
+    10,
   );
   assert.equal(
     store
       .get(browserTokenImpactRecordsAtom)
       .filter((token) => token.category === "radius").length,
-    11,
+    10,
   );
   assert.equal(
     store
       .get(browserTokenImpactRecordsAtom)
       .filter((token) => token.category === "radius")
       .flatMap((token) => token.modeValues).length,
-    11 * sizingAxis.modes.length,
+    10 * sizingAxis.modes.length,
     "Radius rows retain every owned component-size context.",
   );
   assert.deepEqual(
@@ -396,8 +402,8 @@ try {
           base: {
             ...bound.bindings.base,
             points: [
-              { at: -4, value: 8 },
-              { at: 8, value: 8 },
+              { at: -4, value: 4 },
+              { at: 8, value: 4 },
             ],
           },
         },
@@ -409,7 +415,7 @@ try {
     .filter((token) => token.category === "radius");
   assert.equal(
     boundCounts.flatMap((token) => token.modeValues).length,
-    11 * textAxis.modes.length * sizingAxis.modes.length,
+    10 * textAxis.modes.length * sizingAxis.modes.length,
     "bindings count only owner-axis identities, even when outputs are equal",
   );
   assert(
@@ -648,7 +654,7 @@ try {
   assert.equal(
     store.get(browserTokensAtom).filter((token) => token.type === "radius")
       .length,
-    11,
+    10,
   );
   assert.equal(store.set(deleteScaleTypeAtom, RADIUS_SCALE_TYPE_ID), null);
   assertStoredSnapshot(captureSnapshot(store.get));
@@ -692,6 +698,14 @@ const radiusAxis = snapshot.modeSets.find((set) =>
   set.authoringCapabilities?.includes("size.componentSize"),
 )!;
 const radiusLineage = bundle.lineage.filter((row) => row.domain === "radius");
+assert.deepEqual(
+  radiusLineage
+    .filter((row) => row.step === 800)
+    .map((row) => row.generatedValue)
+    .sort((a, b) => a - b),
+  [11, 14],
+  "the 800 step follows the formula in every mode, scaled by the larger platform",
+);
 assert.equal(
   radiusLineage.length,
   values.length * radiusAxis.modes.length,

@@ -2,6 +2,7 @@
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useAtomValue, useSetAtom } from "jotai";
 import { useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { presetVisibleModeSetsAtom } from "../features/modes/presetState";
 import { displayedModeIdsAtom, resetModeAtom } from "../features/modes/preview";
 import { AdaptiveControlsMenu } from "./AdaptiveControlsMenu";
@@ -39,7 +40,7 @@ export function PreviewToolbar({
       modeMeasure = modes.current,
       adaptiveMeasure = adaptive.current;
     if (!area || !modeMeasure) return;
-    const measure = () => {
+    const measure = (): typeof layout => {
       const available = area.clientWidth - (placement === "overlay" ? 24 : 0);
       const modeWidth = modeMeasure.getBoundingClientRect().width;
       const adaptiveWidth = adaptiveMeasure?.getBoundingClientRect().width ?? 0;
@@ -47,19 +48,25 @@ export function PreviewToolbar({
         adaptiveMeasure?.querySelector("button")?.getBoundingClientRect()
           .height ?? 0;
       const gap = modeWidth && adaptiveWidth ? 16 : 0;
-      setLayout(
-        available >= modeWidth + adaptiveWidth + gap
-          ? "full"
-          : available >= modeWidth + iconWidth + gap
-            ? "icon"
-            : "combined",
-      );
+      return available >= modeWidth + adaptiveWidth + gap
+        ? "full"
+        : available >= modeWidth + iconWidth + gap
+          ? "icon"
+          : "combined";
     };
-    const observer = new ResizeObserver(measure);
+    let current = measure();
+    // Resize callbacks run before paint; committing here keeps the toolbar in
+    // step with the window instead of drawing one frame with the old layout.
+    const observer = new ResizeObserver(() => {
+      const next = measure();
+      if (next === current) return;
+      current = next;
+      flushSync(() => setLayout(next));
+    });
     [area, modeMeasure, adaptiveMeasure].forEach((element) => {
       if (element) observer.observe(element);
     });
-    measure();
+    setLayout(current);
     return () => observer.disconnect();
   }, [placement, showAdaptiveControls]);
   return (

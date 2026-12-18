@@ -1,0 +1,142 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+
+/* Loads block the page while this shows, so everything here moves only by opacity and transform,
+   which the browser keeps animating on its own. Hidden for the first 500 ms, then fades in. */
+.systemLoader {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: 200ms ease-out 500ms both system-loader-fade-in;
+}
+
+.systemLoader[data-variant="dialog"] {
+  flex: none;
+  height: 240px;
+}
+
+/* The home hero's 16 px dot grid, offset so its dots sit under the chain's nodes. */
+.systemLoaderDots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    currentColor 1.1px,
+    transparent 1.7px
+  );
+  background-size: 16px 16px;
+  background-position: var(--system-loader-x, 0) var(--system-loader-y, 0);
+  opacity: 0.07;
+}
+
+/* A brighter copy of the grid shows only inside a soft spotlight. The spotlight drifts while the
+   dots inside it move the opposite way, so they stay put on the grid. */
+.systemLoaderSpot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 920px;
+  height: 920px;
+  mask-image: radial-gradient(
+    circle closest-side,
+    #000 0%,
+    rgb(0 0 0 / 35%) 45%,
+    transparent 100%
+  );
+}
+
+.systemLoaderSpot > .systemLoaderDots {
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: var(--system-loader-w, 100%);
+  height: var(--system-loader-h, 100%);
+  opacity: 0.33;
+}
+
+.systemLoaderChains {
+  position: absolute;
+  inset: 0;
+}
+
+/* A window over one line; the line inside is moved the opposite way to reveal it in place. */
+.systemLoaderEdge,
+.systemLoaderSignal {
+  position: absolute;
+  overflow: hidden;
+}
+
+.systemLoaderSignal {
+  overflow: visible;
+  opacity: 0;
+}
+
+.systemLoaderCurve {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.systemLoaderCurve path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.systemLoaderSignal .systemLoaderCurve path {
+  stroke: var(--system-loader-accent);
+  stroke-width: 2;
+  opacity: 1;
+}
+
+.systemLoaderNode {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.systemLoaderNode[data-kind="output"] {
+  border-radius: 2.5px;
+}
+
+.systemLoaderNode[data-kind="base"] {
+  border-color: var(--system-loader-accent);
+  background: var(--system-loader-accent);
+}
+
+/* An alias fills in once its value has resolved. */
+.systemLoaderFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+}
+
+.systemLoaderHalo {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--system-loader-accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+@keyframes system-loader-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .systemLoader {
+    animation-duration: 1ms;
+  }
+}

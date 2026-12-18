@@ -75,3 +75,35 @@ export const Narrow: Story = {
   name: "Narrow viewport",
   parameters: { viewport: { defaultViewport: "narrow" } },
 };
+
+const nextResize = (element: Element, onResize?: () => void) =>
+  new Promise<void>((resolve) => {
+    const observer = new ResizeObserver(() => {
+      onResize?.();
+      observer.disconnect();
+      resolve();
+    });
+    observer.observe(element);
+  });
+
+// Fails if the layout switch waits for a later React render, which shows a
+// frame of the old layout while the window resizes.
+export const SameFrameResize: Story = {
+  name: "Layout follows resize in the same frame",
+  play: async ({ canvasElement }) => {
+    const toolbar = within(canvasElement).getByRole("group", {
+      name: "Design-system preview controls",
+    });
+    const host = toolbar.parentElement!.parentElement!;
+    await waitFor(() => expect(toolbar).toHaveAttribute("data-layout", "full"));
+    await nextResize(toolbar.parentElement!);
+    let layoutWhenResized: string | null = null;
+    const resized = nextResize(toolbar.parentElement!, () => {
+      layoutWhenResized = toolbar.getAttribute("data-layout");
+    });
+    host.style.width = "120px";
+    await resized;
+    await expect(layoutWhenResized).not.toBe("full");
+    canvasElement.dataset.playComplete = "true";
+  },
+};
