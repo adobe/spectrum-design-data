@@ -4283,6 +4283,13 @@
         },
         "structureId": {
           "type": "string"
+        },
+        "settings": {
+          "description": "Keyed by the placed Structure's option id. A missing key uses its default.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/StructureReferenceSetting"
+          }
         }
       },
       "additionalProperties": false,
@@ -4290,6 +4297,54 @@
         "id",
         "kind",
         "structureId"
+      ]
+    },
+    "StructureReferenceSetting": {
+      "description": "How a Structure handles one option of a Structure it places: pass it along\nas its own option, or fix its value.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "include"
+            },
+            "name": {
+              "description": "Local display name; the option's identity is unchanged.",
+              "type": "string"
+            },
+            "optionIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "fix"
+            },
+            "value": {
+              "type": [
+                "string",
+                "boolean"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "value"
+          ]
+        }
       ]
     },
     "PortableElement": {

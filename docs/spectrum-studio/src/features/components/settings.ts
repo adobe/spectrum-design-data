@@ -10,6 +10,8 @@ import {
   VARIANT_CATEGORY_IDS,
 } from "../taxonomy/variantVocabulary";
 import { findLayer, layerEntries } from "./composition";
+import type { StructureChild } from "../structures/children";
+import { offeredProperties } from "../structures/passAlong";
 import type {
   ComponentEditorData,
   OptionValue,
@@ -32,15 +34,24 @@ export const STRUCTURE_SIZE_PROPERTY_ID = "size";
 
 interface CatalogStructure {
   conceptId: string;
+  parentStructureId?: string;
+  elements?: readonly StructureChild[];
   editor?: { properties: readonly OptionProperty[] };
   generation?: { sizeTermIds: readonly string[] };
 }
 
-/** Every option a structure offers: its own, then Size when it lists sizes. */
+/**
+ * Every option a structure offers: its own, then those it passes along from
+ * the structures it places (when `catalog` is given), then Size when it
+ * lists sizes.
+ */
 export function structureOptions(
-  structure: Omit<CatalogStructure, "conceptId">,
+  structure: CatalogStructure,
+  catalog?: readonly CatalogStructure[],
 ): OptionProperty[] {
-  const own = [...(structure.editor?.properties ?? [])];
+  const own = catalog
+    ? offeredProperties(structure, catalog)
+    : [...(structure.editor?.properties ?? [])];
   const sizes = structure.generation?.sizeTermIds ?? [];
   if (!sizes.length) return own;
   const options = sizes.map((termId) => ({
@@ -71,7 +82,7 @@ export function structureCatalog(
   const byId = new Map(
     structures.map((structure) => [
       structure.conceptId,
-      structureOptions(structure),
+      structureOptions(structure, structures),
     ]),
   );
   return (structureId) => byId.get(structureId);

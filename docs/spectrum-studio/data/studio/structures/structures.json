@@ -257,7 +257,12 @@
       {
         "id": "c664f132-52a1-4f10-8017-7a6a07e3149a",
         "kind": "structureReference",
-        "structureId": "4a301dd7-5c2c-4406-b47a-2f04cfe90e43"
+        "structureId": "4a301dd7-5c2c-4406-b47a-2f04cfe90e43",
+        "settings": {
+          "5d0b7c3e-8f6a-4e21-9a4d-2c7e1b3f9a60": {
+            "mode": "include"
+          }
+        }
       },
       {
         "id": "6b72f7f6-b83c-4fe8-ad49-99299167cebb",
@@ -688,8 +693,32 @@
         }
       }
     ],
-    "options": [],
-    "configuration": []
+    "options": [
+      {
+        "id": "5d0b7c3e-8f6a-4e21-9a4d-2c7e1b3f9a60",
+        "kind": "boolean",
+        "name": "Has description",
+        "defaultValue": false
+      }
+    ],
+    "configuration": [
+      {
+        "target": {
+          "structureId": "4a301dd7-5c2c-4406-b47a-2f04cfe90e43",
+          "path": []
+        },
+        "when": {
+          "optionId": "5d0b7c3e-8f6a-4e21-9a4d-2c7e1b3f9a60",
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "9ff519d3-72b0-4a7e-a3b3-d2bd0737145b",
+          "visible": false
+        }
+      }
+    ]
   },
   {
     "conceptId": "b5dc94e8-7dd6-4939-b9e1-037fe99d9064",
@@ -957,11 +986,15 @@
           "structureId": "b5dc94e8-7dd6-4939-b9e1-037fe99d9064",
           "path": []
         },
-        "effect": {
-          "kind": "visibilityBinding",
-          "elementId": "033d5e1d-4405-4006-bc3a-7fd9d3458a1d",
+        "when": {
           "optionId": "c4351260-aaf8-4500-a05f-07b73d999635",
-          "inverted": false
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "033d5e1d-4405-4006-bc3a-7fd9d3458a1d",
+          "visible": false
         }
       },
       {
@@ -969,11 +1002,15 @@
           "structureId": "b5dc94e8-7dd6-4939-b9e1-037fe99d9064",
           "path": []
         },
-        "effect": {
-          "kind": "visibilityBinding",
-          "elementId": "bf8c3a04-67ee-4d29-8dd1-c493e99f2f28",
+        "when": {
           "optionId": "c4351260-aaf8-4500-a05f-07b73d999635",
-          "inverted": false
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "bf8c3a04-67ee-4d29-8dd1-c493e99f2f28",
+          "visible": false
         }
       },
       {
@@ -1846,11 +1883,15 @@
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1302"
           ]
         },
-        "effect": {
-          "kind": "visibilityBinding",
-          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1501",
+        "when": {
           "optionId": "ed0d1712-ec3f-4144-b85f-ce92e9359879",
-          "inverted": false
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1501",
+          "visible": false
         }
       },
       {
@@ -1861,11 +1902,15 @@
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1302"
           ]
         },
-        "effect": {
-          "kind": "visibilityBinding",
-          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1502",
+        "when": {
           "optionId": "f12bf875-d06d-49c2-9134-676fb88ab8e7",
-          "inverted": false
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1502",
+          "visible": false
         }
       },
       {
@@ -1876,11 +1921,15 @@
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1303"
           ]
         },
-        "effect": {
-          "kind": "visibilityBinding",
-          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1504",
+        "when": {
           "optionId": "8c993404-7347-4292-af44-e9579f6ac564",
-          "inverted": false
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1504",
+          "visible": false
         }
       },
       {
@@ -1891,11 +1940,15 @@
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1303"
           ]
         },
-        "effect": {
-          "kind": "visibilityBinding",
-          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1505",
+        "when": {
           "optionId": "06cb5806-826d-41ec-ad8e-0c8b062b8aa4",
-          "inverted": false
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1505",
+          "visible": false
         }
       },
       {
@@ -1906,11 +1959,15 @@
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1303"
           ]
         },
-        "effect": {
-          "kind": "visibilityBinding",
-          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1506",
+        "when": {
           "optionId": "a70c690f-3080-496a-af54-3117510d0950",
-          "inverted": false
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1506",
+          "visible": false
         }
       },
       {
@@ -1921,11 +1978,15 @@
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1303"
           ]
         },
-        "effect": {
-          "kind": "visibilityBinding",
-          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1507",
+        "when": {
           "optionId": "bf0afbf6-abf0-4185-b37d-870fd7bb9ade",
-          "inverted": false
+          "valueId": "false"
+        },
+        "priority": 1,
+        "effect": {
+          "kind": "visibility",
+          "elementId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1507",
+          "visible": false
         }
       }
     ]

@@ -38,6 +38,8 @@ import {
   ownedStructureIds,
   type StructureChild,
   type StructureInsertionContext,
+  type StructureInstance,
+  type StructureReferenceSetting,
 } from "./children";
 import {
   reconcileVariantLayers,
@@ -588,6 +590,43 @@ export const restoreElementAtom = atom(
       })),
     });
     set(selectedElementIdAtom, removed.selectionId ?? removed.element.id);
+  },
+);
+/** Sets or clears how a placed Structure passes one of its options along. */
+export const setReferenceSettingAtom = atom(
+  null,
+  (
+    get,
+    set,
+    input: {
+      structureId: string;
+      referenceId: string;
+      propertyId: string;
+      setting: StructureReferenceSetting | undefined;
+    },
+  ) => {
+    const current = get(structuresDocumentAtom).structures.find(
+      (source) => source.conceptId === input.structureId,
+    );
+    if (!current) throw new Error("The selected Structure is unavailable.");
+    set(editElementsAtom, {
+      structureId: current.conceptId,
+      elements: (current.elements ?? []).map((child) => {
+        if (isLeaf(child) || child.id !== input.referenceId) return child;
+        const settings = Object.fromEntries(
+          Object.entries(child.settings ?? {}).filter(
+            ([id]) => id !== input.propertyId,
+          ),
+        );
+        if (input.setting) settings[input.propertyId] = input.setting;
+        const base: StructureInstance = {
+          id: child.id,
+          kind: child.kind,
+          structureId: child.structureId,
+        };
+        return Object.keys(settings).length ? { ...base, settings } : base;
+      }),
+    });
   },
 );
 export const insertStructureInstanceAtom = atom(

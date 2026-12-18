@@ -30,6 +30,7 @@ import {
   structureConfigurationIssues,
 } from "./configuration";
 import type { TextStyleSource } from "../styles/textAppearance";
+import { placedPreview } from "./passAlong";
 
 export interface ResolvedModule {
   instance: StructureInstance;
@@ -178,6 +179,15 @@ export function resolveComposition(
         );
       const childPath = `${path}/${child.id}`;
       const owned = target.parentStructureId === structure.conceptId;
+      const placed = owned
+        ? undefined
+        : placedPreview(
+            child,
+            target,
+            catalog,
+            configurationPreviews[configurationRoot.conceptId] ??
+              EMPTY_STRUCTURE_PREVIEW,
+          );
       return {
         instance: child,
         composition: visit(
@@ -187,7 +197,11 @@ export function resolveComposition(
           childPath,
           owned ? configurationRoot : target,
           owned ? `${configurationPath}/${child.id}` : "",
-          owned ? configurationPreviews : {},
+          owned
+            ? configurationPreviews
+            : placed
+              ? { [target.conceptId]: placed }
+              : {},
         ),
       };
     });

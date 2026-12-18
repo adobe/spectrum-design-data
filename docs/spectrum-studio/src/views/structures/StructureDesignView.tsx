@@ -40,9 +40,12 @@ import {
   removeElementAtom,
   restoreElementAtom,
   selectedElementIdAtom,
+  setReferenceSettingAtom,
   updateElementAtom,
 } from "../../features/structures/elementState";
+import { StructureReferenceSettings } from "../../panels/structures/StructureReferenceSettings";
 import { resolveElements } from "../../features/structures/elementResolution";
+import { offeredProperties } from "../../features/structures/passAlong";
 import "./StructureDesignView.css";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { DesignEditorPanel } from "../../panels/design/DesignEditorPanel";
@@ -249,7 +252,7 @@ function StructureDesignContent({
   );
   const canvasGrid = authoredStructure
     ? structureCanvasGrid(
-        structureEditor(authoredStructure).properties,
+        offeredProperties(authoredStructure, catalog),
         preview,
         canvasCell,
       )
@@ -263,6 +266,7 @@ function StructureDesignContent({
   const selectElement = useSetAtom(selectedElementIdAtom);
   const insert = useSetAtom(insertElementAtom),
     updateElement = useSetAtom(updateElementAtom);
+  const setReferenceSetting = useSetAtom(setReferenceSettingAtom);
 
   const selectedLayer = authoredStructure
     ? findStructureLayer(
@@ -941,6 +945,34 @@ function StructureDesignContent({
                   Settings, tokens and sizing rules are inherited from the
                   source Structure.
                 </p>
+                <StructureReferenceSettings
+                  reference={selectedElement}
+                  properties={(() => {
+                    const target = catalog.find(
+                      (source) =>
+                        source.conceptId === selectedElement.structureId,
+                    );
+                    return target ? offeredProperties(target, catalog) : [];
+                  })()}
+                  isReadOnly={!editing}
+                  onChange={(propertyId, setting) => {
+                    try {
+                      setReferenceSetting({
+                        structureId:
+                          selectedLayer?.owner.conceptId ?? structure.conceptId,
+                        referenceId: selectedElement.id,
+                        propertyId,
+                        setting,
+                      });
+                    } catch (failure) {
+                      notify.error(
+                        failure instanceof Error
+                          ? failure.message
+                          : String(failure),
+                      );
+                    }
+                  }}
+                />
                 <Button
                   size="S"
                   variant="secondary"

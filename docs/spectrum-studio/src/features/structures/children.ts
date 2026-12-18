@@ -3,11 +3,44 @@ import { taxonomyIdPattern } from "../taxonomy/model";
 import type { StructureElement } from "./elements";
 import type { Structure } from "./model";
 
+/**
+ * How a Structure handles one option of a Structure it places: pass it along
+ * as its own option, or fix its value.
+ */
+export type StructureReferenceSetting =
+  | {
+      mode: "include";
+      /** Local display name; the option's identity is unchanged. */
+      name?: string;
+      optionIds?: string[];
+    }
+  | { mode: "fix"; value: string | boolean };
 export interface StructureInstance {
   id: string;
   kind: "structureReference";
   structureId: string;
+  /** Keyed by the placed Structure's option id. A missing key uses its default. */
+  settings?: { [propertyId: string]: StructureReferenceSetting };
 }
+const isReferenceSetting = (value: unknown) => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const setting = value as Record<string, unknown>;
+  if (setting.mode === "fix")
+    return (
+      Object.keys(setting).every((key) => ["mode", "value"].includes(key)) &&
+      (typeof setting.value === "string" || typeof setting.value === "boolean")
+    );
+  return (
+    setting.mode === "include" &&
+    Object.keys(setting).every((key) =>
+      ["mode", "name", "optionIds"].includes(key),
+    ) &&
+    (setting.name === undefined || typeof setting.name === "string") &&
+    (setting.optionIds === undefined ||
+      (Array.isArray(setting.optionIds) &&
+        setting.optionIds.every((id) => typeof id === "string")))
+  );
+};
 export type StructureChild = StructureElement | StructureInstance;
 export interface StructureInsertionContext {
   childIds: string[];
@@ -63,8 +96,13 @@ export function isStructureInstance(
   const item = value as Record<string, unknown>;
   return (
     Object.keys(item).every((key) =>
-      ["id", "kind", "structureId"].includes(key),
+      ["id", "kind", "structureId", "settings"].includes(key),
     ) &&
+    (item.settings === undefined ||
+      (!!item.settings &&
+        typeof item.settings === "object" &&
+        !Array.isArray(item.settings) &&
+        Object.values(item.settings).every(isReferenceSetting))) &&
     item.kind === "structureReference" &&
     typeof item.id === "string" &&
     taxonomyIdPattern.test(item.id) &&

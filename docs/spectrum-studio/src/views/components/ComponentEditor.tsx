@@ -1599,12 +1599,13 @@ function StructureOptions({
   readOnly,
   save,
 }: EditorContext & { layer: StructureLayer; layerPath: string }) {
-  const structure = useAtomValue(structuresDocumentAtom).structures.find(
+  const structures = useAtomValue(structuresDocumentAtom).structures;
+  const structure = structures.find(
     (item) => item.conceptId === layer.structureId,
   );
   const properties = useMemo(
-    () => (structure ? structureOptions(structure) : []),
-    [structure],
+    () => (structure ? structureOptions(structure, structures) : []),
+    [structure, structures],
   );
   const sources = editor.properties.filter(
     (property) => !isStateAxisProperty(property),

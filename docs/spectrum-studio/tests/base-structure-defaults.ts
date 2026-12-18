@@ -107,6 +107,10 @@ assert.deepEqual(textInstance, {
   id: "c664f132-52a1-4f10-8017-7a6a07e3149a",
   kind: "structureReference",
   structureId: text.conceptId,
+  // Base passes Text's "Has description" Boolean along as its own option.
+  settings: {
+    "5d0b7c3e-8f6a-4e21-9a4d-2c7e1b3f9a60": { mode: "include" },
+  },
 });
 for (const slot of ["width", "height"] as const)
   assert.deepEqual(structureSelection(base, slot), {

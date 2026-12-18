@@ -7,6 +7,7 @@ import {
 } from "./variants";
 import type { Structure } from "./model";
 import type { StructureChild } from "./children";
+import { placedPreview } from "./passAlong";
 import {
   fromPortableStructures,
   type StructureContractIssue,
@@ -184,13 +185,27 @@ export function evaluatePortableStructure(
             });
             return [node];
           }
+          const placed =
+            definition.parentStructureId === source.conceptId
+              ? undefined
+              : placedPreview(
+                  child,
+                  definition,
+                  catalog.structures,
+                  selections[owner.conceptId] ?? EMPTY_STRUCTURE_PREVIEW,
+                );
           node.structure =
             definition.parentStructureId === source.conceptId
               ? visit(owner, [...path, child.id], selections, [
                   ...ancestors,
                   source.conceptId,
                 ])
-              : visit(definition, [], {}, [...ancestors, source.conceptId]);
+              : visit(
+                  definition,
+                  [],
+                  placed ? { [definition.conceptId]: placed } : {},
+                  [...ancestors, source.conceptId],
+                );
         }
         return [node];
       },
