@@ -332,6 +332,82 @@ export function makeVariantOptionDefault(
   };
 }
 
+/** A layer shown only while a Boolean property has the `showWhen` value. */
+export interface LayerBooleanBinding {
+  propertyId: string;
+  showWhen: boolean;
+}
+
+/** The Boolean whose opposite value hides `layerId`, if any. */
+export function layerBooleanBinding(
+  editor: StructureEditorData,
+  layerId: string,
+): LayerBooleanBinding | null {
+  for (const property of editor.properties) {
+    if (property.kind !== "boolean") continue;
+    for (const value of [false, true]) {
+      const override = editor.overrides[booleanOverrideKey(property.id, value)];
+      if (override?.visibility?.[layerId] === false)
+        return { propertyId: property.id, showWhen: !value };
+    }
+  }
+  return null;
+}
+
+/**
+ * Shows `layerId` only while a Boolean has the `showWhen` value, stored as an
+ * ordinary priority-1 Boolean difference that hides it otherwise. `null`
+ * removes the Boolean-driven hiding. Other differences are kept.
+ */
+export function bindLayerToBoolean(
+  editor: StructureEditorData,
+  layerId: string,
+  binding: LayerBooleanBinding | null,
+): StructureEditorData {
+  if (
+    binding &&
+    !editor.properties.some(
+      (item) => item.kind === "boolean" && item.id === binding.propertyId,
+    )
+  )
+    throw new Error("The boolean property is unavailable.");
+  const overrides = { ...editor.overrides };
+  for (const property of editor.properties) {
+    if (property.kind !== "boolean") continue;
+    for (const value of [false, true]) {
+      const key = booleanOverrideKey(property.id, value);
+      const current = overrides[key];
+      if (current?.visibility?.[layerId] !== false) continue;
+      const visibility = { ...current.visibility };
+      delete visibility[layerId];
+      const { visibility: _old, priority, ...rest } = current;
+      const next: StructureOptionOverrides = {
+        ...rest,
+        ...(Object.keys(visibility).length && { visibility }),
+      };
+      if (Object.keys(next).length)
+        overrides[key] = {
+          ...next,
+          ...(priority !== undefined && { priority }),
+        };
+      else delete overrides[key];
+    }
+  }
+  const visibility = { ...editor.visibility };
+  if (binding) {
+    const key = booleanOverrideKey(binding.propertyId, !binding.showWhen);
+    const current = overrides[key] ?? {};
+    overrides[key] = {
+      ...current,
+      priority: Math.max(current.priority ?? 0, 1),
+      visibility: { ...current.visibility, [layerId]: false },
+    };
+    // A base hide would win over every Boolean value, so the binding owns it.
+    delete visibility[layerId];
+  }
+  return { ...editor, visibility, overrides };
+}
+
 export function removeBooleanProperty(
   editor: StructureEditorData,
   propertyId: string,

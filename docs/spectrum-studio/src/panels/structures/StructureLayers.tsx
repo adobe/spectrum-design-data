@@ -6,7 +6,12 @@ import {
   type IconContextValue,
   Button,
   DialogTrigger,
+  PickerItem,
+  Popover,
   Text,
+  TextField,
+  Tooltip,
+  TooltipTrigger,
   TreeView,
   TreeViewItem,
   TreeViewItemContent,
@@ -15,19 +20,29 @@ import {
   ButtonGroup,
   Dialog as SpectrumDialog,
 } from "@react-spectrum/s2";
-import { useContextProps, useDragAndDrop } from "react-aria-components";
+import { Dialog, useContextProps, useDragAndDrop } from "react-aria-components";
 import Delete from "@react-spectrum/s2/icons/Delete";
 import Visibility from "@react-spectrum/s2/icons/Visibility";
 import VisibilityOff from "@react-spectrum/s2/icons/VisibilityOff";
 import { useEffect, useRef, useState } from "react";
+import { PropertyBindingIcon } from "../../assets/svgs/PropertyBindingIcon";
 import { CategoryIcon } from "../../components/CategoryIcon";
+import { Picker } from "../../components/fields/Picker";
+import { popoverDialogStyles } from "../../components/popoverLayout";
+import { createBooleanProperty } from "../../features/option-groups/model";
 import { isLeaf } from "../../features/structures/children";
 import { elementLabel } from "../../features/structures/elements";
 import type { Structure } from "../../features/structures/model";
-import { type StructureEditorData } from "../../features/structures/variants";
+import {
+  structureEditor,
+  type StructureEditorData,
+} from "../../features/structures/variants";
 import {
   activeVariant,
+  bindLayerToBoolean,
+  layerBooleanBinding,
   reorderLayers,
+  type LayerBooleanBinding,
 } from "../../features/structures/variantOperations";
 import { hasCustomElementTargets } from "../../features/structures/elementResolution";
 import {
@@ -38,6 +53,7 @@ import {
 } from "../../features/structures/layers";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { structurePreviewsAtom } from "../../features/structures/documentState";
+import { updateStructureEditorAtom } from "../../features/structures/variantState";
 import {
   editStructureLayersAtom,
   removeElementAtom,
@@ -66,6 +82,7 @@ export function StructureLayers(props: StructureLayersProps) {
   const { structure, order, selectedId, isReadOnly, report } = props;
   const previews = useAtomValue(structurePreviewsAtom);
   const editLayers = useSetAtom(editStructureLayersAtom);
+  const updateEditor = useSetAtom(updateStructureEditorAtom);
   const notify = useNotify();
   const store = useStore();
   const layers = structureLayers(structure, props.catalog, previews);
@@ -167,6 +184,16 @@ export function StructureLayers(props: StructureLayersProps) {
               >
                 {visible ? <VisibilityOff /> : <Visibility />}
               </ActionButton>
+              <ShowWhenButton
+                label={label}
+                editor={structureEditor(owner)}
+                layerId={id}
+                report={report}
+                onChange={(editor) => {
+                  if (isRootChild) props.onChange(editor);
+                  else updateEditor({ structureId: owner.conceptId, editor });
+                }}
+              />
               <DeleteLayerButton
                 label={label}
                 needsConfirmation={hasCustomElementTargets(owner, id)}
@@ -360,5 +387,124 @@ function DeleteLayerButton({
         )}
       </SpectrumDialog>
     </DialogTrigger>
+  );
+}
+
+/** Shows a layer only while a Boolean has one value (On or Off). */
+function ShowWhenButton({
+  label,
+  editor,
+  layerId,
+  onChange,
+  report,
+}: {
+  label: string;
+  editor: StructureEditorData;
+  layerId: string;
+  onChange: (editor: StructureEditorData) => void;
+  report: (error: unknown) => void;
+}) {
+  const [name, setName] = useState("");
+  const binding = layerBooleanBinding(editor, layerId);
+  const booleans = editor.properties.filter((item) => item.kind === "boolean");
+  const bind = (
+    base: StructureEditorData,
+    next: LayerBooleanBinding | null,
+  ) => {
+    try {
+      onChange(bindLayerToBoolean(base, layerId, next));
+    } catch (error) {
+      report(error);
+    }
+  };
+  const tip = binding
+    ? `Shown when ${booleans.find((item) => item.id === binding.propertyId)?.name ?? "Boolean"} is ${binding.showWhen ? "On" : "Off"}`
+    : "Show when a Boolean is On or Off";
+  return (
+    <TooltipTrigger>
+      <DialogTrigger>
+        <ActionButton
+          size="M"
+          isQuiet
+          aria-label={`${label}: ${tip}`}
+          UNSAFE_className={binding ? "structureBoundProperty" : undefined}
+        >
+          <PropertyBindingIcon />
+        </ActionButton>
+        <Popover padding="none">
+          <Dialog
+            aria-label={`Show ${label} when`}
+            className={popoverDialogStyles}
+          >
+            <Picker
+              size="S"
+              label="Show when"
+              selectedKey={binding?.propertyId ?? null}
+              onSelectionChange={(key) => {
+                if (key !== null)
+                  bind(editor, {
+                    propertyId: String(key),
+                    showWhen: binding?.showWhen ?? true,
+                  });
+              }}
+            >
+              {booleans.map((property) => (
+                <PickerItem key={property.id} id={property.id}>
+                  {property.name}
+                </PickerItem>
+              ))}
+            </Picker>
+            <Picker
+              size="S"
+              label="Is"
+              isDisabled={!binding}
+              selectedKey={binding ? String(binding.showWhen) : null}
+              onSelectionChange={(key) => {
+                if (binding && key !== null)
+                  bind(editor, { ...binding, showWhen: key === "true" });
+              }}
+            >
+              <PickerItem id="true">On</PickerItem>
+              <PickerItem id="false">Off</PickerItem>
+            </Picker>
+            <TextField
+              size="S"
+              label="New Boolean name"
+              value={name}
+              onChange={setName}
+            />
+            <Button
+              size="S"
+              variant="secondary"
+              isDisabled={!name.trim()}
+              onPress={() => {
+                try {
+                  const property = createBooleanProperty(name);
+                  bind(
+                    { ...editor, properties: [...editor.properties, property] },
+                    { propertyId: property.id, showWhen: true },
+                  );
+                  setName("");
+                } catch (error) {
+                  report(error);
+                }
+              }}
+            >
+              Create and use
+            </Button>
+            {binding && (
+              <Button
+                size="S"
+                variant="secondary"
+                onPress={() => bind(editor, null)}
+              >
+                Always show
+              </Button>
+            )}
+          </Dialog>
+        </Popover>
+      </DialogTrigger>
+      <Tooltip>{tip}</Tooltip>
+    </TooltipTrigger>
   );
 }
