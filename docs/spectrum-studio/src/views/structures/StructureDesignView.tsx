@@ -49,6 +49,7 @@ import {
   bindingSizeResults,
   type BindingSizeResult,
 } from "../../features/structures/bindingSizeResults";
+import { bindingRuleNotes } from "../../features/structures/bindingRuleNotes";
 import {
   DERIVED_PADDING_SLOTS,
   structureSlot,
@@ -528,6 +529,32 @@ function StructureDesignContent({
     references,
     inspectorPreview.options,
   ]);
+  const inspectorRuleNotes = useMemo(() => {
+    if (!inspectorStructure) return undefined;
+    const ready = generation.status === "ready" ? generation : undefined;
+    const selection = Object.fromEntries(
+      JSON.parse(mode.key) as [string, string][],
+    );
+    return bindingRuleNotes(inspectorStructure, rules, (bindingId) =>
+      ready
+        ? bindingSizeResults(
+            ready.bundle,
+            inspectorStructure.conceptId,
+            bindingId,
+            selection,
+            references,
+            inspectorPreview.options,
+          )
+        : [],
+    );
+  }, [
+    inspectorStructure,
+    rules,
+    generation,
+    mode.key,
+    references,
+    inspectorPreview.options,
+  ]);
   const inspectorSettings = useMemo(
     () =>
       inspectorStructure && (
@@ -538,6 +565,7 @@ function StructureDesignContent({
           references={references}
           layout={inspectorLayout}
           sizeResults={inspectorSizeResults}
+          ruleNotes={inspectorRuleNotes}
           isReadOnly={!editing}
           report={notify.error}
           onRename={
@@ -616,6 +644,7 @@ function StructureDesignContent({
       references,
       inspectorLayout,
       inspectorSizeResults,
+      inspectorRuleNotes,
       editing,
       notify.error,
       selectedLayer?.layout,

@@ -136,6 +136,12 @@ export function governStructureName(
   };
 }
 
+/** Whether an applied sizing rule changes this slot from size to size. */
+export const ruleMovesSlot = (slot: StructureSlot, rule: TshirtSizingRule) => {
+  const family = structureSlotDefinition(slot).family;
+  return !!family && family !== "typography" && ruleAppliesTo(rule, family);
+};
+
 export function appliedStructureBindings(
   structure: Structure,
   rules: readonly Rule[],
@@ -179,9 +185,7 @@ export function appliedStructureBindings(
     for (const binding of bindings) {
       const previous = assigned.get(binding.id);
       const slot = structureSlot(binding)!;
-      const family = structureSlotDefinition(slot).family;
-      const active =
-        !!family && family !== "typography" && ruleAppliesTo(rule, family);
+      const active = ruleMovesSlot(slot, rule);
       if (previous && active)
         throw new Error(
           `${structure.name} - ${structureSlotDefinition(slot).label}: applications overlap. Use disjoint custom targets or remove one application.`,

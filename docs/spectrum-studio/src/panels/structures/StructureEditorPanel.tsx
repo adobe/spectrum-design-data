@@ -23,6 +23,7 @@ import {
   bindingSizeResultLine,
   type BindingSizeResult,
 } from "../../features/structures/bindingSizeResults";
+import type { BindingRuleNote } from "../../features/structures/bindingRuleNotes";
 import type { TokenComboBoxOption } from "../../components/fields/TokenComboBox";
 import {
   AppearanceControls,
@@ -43,6 +44,8 @@ export interface StructureEditorPanelProps {
   onRename?: (name: string) => void;
   /** Generated per-size results for Auto paddings, keyed by slot. */
   sizeResults?: Partial<Record<StructureSlot, readonly BindingSizeResult[]>>;
+  /** Which sizing rule changes each property from size to size. */
+  ruleNotes?: Partial<Record<StructureSlot, BindingRuleNote>>;
 }
 const sizingOptions: TokenComboBoxOption[] = [
   { id: "hug", kind: "preset", name: "Hug", displayValue: "Hug" },
@@ -93,6 +96,7 @@ function appearanceFields(
   references: readonly PrimitiveReference[],
   layout: PreviewLayoutContext,
   sizeResults: StructureEditorPanelProps["sizeResults"] = {},
+  ruleNotes: StructureEditorPanelProps["ruleNotes"] = {},
 ) {
   const resolved = resolveStructure(structure, references, layout);
   const fields: Partial<Record<StructureSlot, AppearanceField>> = {};
@@ -179,6 +183,7 @@ function appearanceFields(
       ],
       isRequired: slot === "width" || slot === "height",
       error: resolved.issues[slot],
+      rule: ruleNotes[slot],
       isOptionAllowed: isConstraintSlot(slot)
         ? (option) =>
             constraintChoiceAllowed(
@@ -204,6 +209,7 @@ export function StructureEditorPanel({
   embedded = false,
   onRename,
   sizeResults,
+  ruleNotes,
 }: StructureEditorPanelProps) {
   const [commitError, setCommitError] = useState<string>();
   const [name, setName] = useState(structure.name);
@@ -213,8 +219,9 @@ export function StructureEditorPanel({
   );
   // Picker options and availability checks are rebuilt only when the structure, tokens or layout change.
   const fields = useMemo(
-    () => appearanceFields(structure, references, layout, sizeResults),
-    [structure, references, layout, sizeResults],
+    () =>
+      appearanceFields(structure, references, layout, sizeResults, ruleNotes),
+    [structure, references, layout, sizeResults, ruleNotes],
   );
   const commit = (action: () => void) => {
     try {

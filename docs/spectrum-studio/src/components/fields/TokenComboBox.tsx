@@ -82,6 +82,8 @@ export interface TokenComboBoxProps {
   isMixed?: boolean;
   /** Help text shown below the field when there is no error. */
   description?: ReactNode;
+  /** Shown beside the label, for example the rule that drives the value. */
+  contextualHelp?: ReactNode;
   error?: ReactNode;
   isOptionAllowed?: (option: TokenComboBoxOption) => boolean;
   menuWidth?: number;
@@ -177,6 +179,7 @@ export function TokenComboBox({
   isRequired = false,
   isMixed = false,
   description,
+  contextualHelp,
   error,
   isOptionAllowed,
   menuWidth,
@@ -487,6 +490,7 @@ export function TokenComboBox({
         <ComboBox
           size={size}
           label={fieldLabel}
+          contextualHelp={label ? contextualHelp : undefined}
           aria-labelledby={label ? undefined : labelId}
           ref={input}
           styles={fieldStyles}

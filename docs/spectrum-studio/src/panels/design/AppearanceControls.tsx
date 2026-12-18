@@ -10,6 +10,11 @@ import {
 } from "@react-spectrum/s2";
 import { useState, type ReactNode } from "react";
 import { CategoryIcon } from "../../components/CategoryIcon";
+import { RuleIndicator } from "../../components/RuleIndicator";
+import {
+  mergeRuleNotes,
+  type BindingRuleNote,
+} from "../../features/structures/bindingRuleNotes";
 import { NestedPanelAccordion } from "../../components/NestedPanelAccordion";
 import { DesignValueDisplay } from "./DesignEditorPanel";
 import { DividableComboBox } from "../../components/fields/DividableComboBox";
@@ -52,6 +57,8 @@ export interface AppearanceField {
   customValue?: { displayValue: string; unit?: "px" | "multiplier" };
   isRequired?: boolean;
   isOptionAllowed?: (option: TokenComboBoxOption) => boolean;
+  /** The sizing rule that changes this value from size to size. */
+  rule?: BindingRuleNote;
 }
 export interface AppearanceControlsProps {
   fields: Partial<Record<AppearanceSlot, AppearanceField>>;
@@ -106,7 +113,16 @@ export function AppearanceControls({
         }
       : undefined;
   };
-  const field = (slot: AppearanceSlot, label?: string, prefix?: ReactNode) => {
+  const ruleHelp = (slots: readonly AppearanceSlot[]) => {
+    const notes = mergeRuleNotes(slots.map((slot) => fields[slot]?.rule));
+    return notes.length ? <RuleIndicator notes={notes} /> : undefined;
+  };
+  const field = (
+    slot: AppearanceSlot,
+    label?: string,
+    prefix?: ReactNode,
+    helpSlots: readonly AppearanceSlot[] = [slot],
+  ) => {
     const config = fields[slot];
     return config ? (
       <TokenComboBox
@@ -114,6 +130,7 @@ export function AppearanceControls({
         size={CONTROL_SIZE}
         key={slot}
         label={label}
+        contextualHelp={label ? ruleHelp(helpSlots) : undefined}
         ariaLabel={config.label}
         prefix={
           typeof prefix === "string" ? (
@@ -147,7 +164,7 @@ export function AppearanceControls({
   ) =>
     fields[width] || fields[height] ? (
       <div className="designFieldPair">
-        {field(width, label, "W")}
+        {field(width, label, "W", [width, height])}
         {field(height, undefined, "H")}
       </div>
     ) : null;
@@ -213,6 +230,7 @@ export function AppearanceControls({
         isDisabled={isReadOnly}
         fields={[config(0), config(1), config(2), config(3)]}
         normalizeValue={(text) => normalizeNumericEntry(text, "px")}
+        contextualHelp={ruleHelp(slots)}
         onSharedCustomValue={
           slots.every((slot) => fields[slot]?.customValue)
             ? (text) =>

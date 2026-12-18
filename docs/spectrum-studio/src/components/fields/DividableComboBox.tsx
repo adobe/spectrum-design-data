@@ -37,6 +37,7 @@ export interface DividableComboBoxProps {
   isDisabled?: boolean;
   menuWidth?: number;
   normalizeValue?: TokenComboBoxProps["normalizeValue"];
+  contextualHelp?: ReactNode;
   onSharedCustomValue?: (text: string) => void;
   onSharedChange: (id: string | null) => void;
   onIndividualChange: (index: number, id: string | null) => void;
@@ -52,6 +53,7 @@ export function DividableComboBox({
   isDisabled = false,
   menuWidth,
   normalizeValue,
+  contextualHelp,
   onSharedCustomValue,
   onSharedChange,
   onIndividualChange,
@@ -80,6 +82,7 @@ export function DividableComboBox({
           placeholder={placeholder}
           size={size}
           label={label}
+          contextualHelp={contextualHelp}
           prefix={prefix}
           options={options}
           displayMode={displayMode}
