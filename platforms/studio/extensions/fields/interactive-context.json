@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
+  "specVersion": "1.0.0-draft",
+  "name": "interactiveContext",
+  "uuid": "8915faa1-1a27-48ce-b4fe-1ba29bf7505b",
+  "description": "Interactive context",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": {
+    "position": 38
+  },
+  "scope": null,
+  "required": false,
+  "valueType": "string",
+  "allowedTokenTiers": ["semantic", "component"],
+  "impliesTokenTier": "none",
+  "reason": "Spectrum Studio names tokens with its Interactive context category; design-data has no matching field."
+}

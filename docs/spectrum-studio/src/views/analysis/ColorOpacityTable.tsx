@@ -735,7 +735,7 @@ export function ColorOpacityTable({
               clear();
             }}
           />
-          <div className="tokenTypeFilters">
+          <div className="tokenBrowserFilters">
             <TokenTypeFilters
               value={type}
               onChange={(value) => {

@@ -1003,6 +1003,37 @@ export function assessColorsAndOpacities(
   };
 }
 
+export interface AppOnlyTokenValue {
+  record: AnalysisRecord;
+  type: FoundationValueType;
+  context: ValueContext;
+  value: unknown;
+  issue: string | null;
+}
+
+/** Each Studio-only token row's resolved value in every mode it needs. */
+export function appOnlyTokenValues(
+  assessment: Pick<ColorOpacityAssessment, "appOnly">,
+  app: AnalysisInput,
+): AppOnlyTokenValue[] {
+  const ids = new Set(assessment.appOnly);
+  return app.records
+    .filter((record) => ids.has(record.id) && isValueToken(record))
+    .flatMap((record) => {
+      const contexts = requiredValueContexts(record, app);
+      return (contexts.length ? contexts : [{}]).map((context) => {
+        const resolved = effectiveValue(record, context, app);
+        return {
+          record,
+          type: foundationValueType(record)!,
+          context,
+          value: resolved.value,
+          issue: resolved.issue,
+        };
+      });
+    });
+}
+
 export function colorOpacityMarkdown(assessment: ColorOpacityAssessment) {
   const cell = (value: unknown) =>
     String(value ?? "Unavailable")

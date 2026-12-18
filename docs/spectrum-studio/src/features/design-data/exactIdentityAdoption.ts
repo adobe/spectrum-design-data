@@ -9,7 +9,9 @@ import type { BrowserTokenEdits } from "../tokens/browserEditTypes";
  * UUIDs only when the analysis paired every one of its mode rows, one-to-one,
  * with a single design-data concept whose name agrees exactly and whose value
  * passes in every mode. Colors may pass as close (Delta E 2000 below 2, same
- * alpha); every other type must be exact. Anything less stays for review.
+ * alpha); every other type must be exact. When both rows are aliases, they
+ * pass when they point to the same token, whatever that token resolves to.
+ * Anything less stays for review.
  * A reviewer may approve a skipped token whose only problems are name or
  * value differences; it keeps Studio's value and the difference stays visible.
  */
@@ -45,6 +47,9 @@ export interface ReviewRow {
   designDataValue?: unknown;
   verdict: string;
   deltaE2000?: number;
+  /** Name of the token each side aliases, when it is an alias. */
+  studioAlias?: string;
+  designDataAlias?: string;
   /** Row IDs, so a reviewer can see how the modes pair up. */
   studioRowId?: string;
   designDataRowId?: string;
@@ -56,8 +61,38 @@ export interface LinkedToken {
   label: string;
   /** Name, value or row-ID differences still open for review. */
   differences?: string;
-  /** Per-mode evidence, present when the generated name differs from design-data's. */
+  /** Per-mode evidence, present when the generated name or a value differs. */
   rows?: ReviewRow[];
+  /** Studio row UUID -> design-data row UUID for one-to-one rows whose IDs still differ. */
+  rowIds?: Record<string, string>;
+}
+
+/**
+ * Studio row UUID -> design-data row UUID for rows that pair exactly
+ * one-to-one. A row with several partners on either side is left out.
+ */
+export function oneToOneRowIds(
+  pairs: Iterable<readonly [string, string]>,
+): Record<string, string> {
+  const byStudio = new Map<string, Set<string>>();
+  const byReference = new Map<string, Set<string>>();
+  for (const [studioRow, referenceRow] of pairs) {
+    byStudio.set(
+      studioRow,
+      (byStudio.get(studioRow) ?? new Set()).add(referenceRow),
+    );
+    byReference.set(
+      referenceRow,
+      (byReference.get(referenceRow) ?? new Set()).add(studioRow),
+    );
+  }
+  const rows: Record<string, string> = {};
+  for (const [studioRow, referenceRows] of byStudio) {
+    const [referenceRow, ...others] = referenceRows;
+    if (!others.length && byReference.get(referenceRow)!.size === 1)
+      rows[studioRow] = referenceRow;
+  }
+  return rows;
 }
 
 export interface ExactAdoptionPlan {
@@ -94,6 +129,48 @@ export function planExactIdentityAdoptions(
       record.conceptId!,
       (referenceRows.get(record.conceptId!) ?? new Set()).add(record.identity!),
     );
+  const byRow = (records: readonly AnalysisRecord[]) =>
+    new Map(
+      records
+        .filter((record) => record.identity)
+        .map((record) => [record.identity!, record]),
+    );
+  const byConcept = (records: readonly AnalysisRecord[]) =>
+    new Map(
+      records
+        .filter((record) => record.conceptId)
+        .map((record) => [record.conceptId!, record]),
+    );
+  const appByRow = byRow(app);
+  const appByConcept = byConcept(app);
+  const referenceByRow = byRow(reference);
+  const referenceByConcept = byConcept(reference);
+  /** A legacy name when design-data has one, else Studio's name for the same token. */
+  const displayName = (record: AnalysisRecord, fromReference: boolean) => {
+    if (record.structuredName?.legacyKey)
+      return String(record.structuredName.legacyKey);
+    if (fromReference && record.conceptId)
+      return appByConcept.get(record.conceptId)?.name ?? record.name;
+    return record.name;
+  };
+  /**
+   * The token an alias points to. `$ref` holds either a row ID or a concept
+   * ID; either way the target is compared by its concept ID.
+   */
+  const aliasTarget = (
+    record: AnalysisRecord | undefined,
+    fromReference: boolean,
+  ) => {
+    if (!record?.reference) return;
+    const target = fromReference
+      ? (referenceByRow.get(record.reference) ??
+        referenceByConcept.get(record.reference))
+      : (appByRow.get(record.reference) ?? appByConcept.get(record.reference));
+    return {
+      name: target ? displayName(target, fromReference) : record.reference,
+      key: target?.conceptId ?? record.reference,
+    };
+  };
   interface Evidence {
     label: string;
     targets: Set<string>;
@@ -120,14 +197,28 @@ export function planExactIdentityAdoptions(
         rows: [],
       };
       evidence.set(studioConceptId, entry);
+      const studioAlias = aliasTarget(row.app, false);
+      const designDataAlias = aliasTarget(row.reference, true);
+      // Two aliases match when they point to the same token; the resolved
+      // values belong to that token's own review.
+      const bothAliases = Boolean(studioAlias && designDataAlias);
+      const verdict = bothAliases
+        ? studioAlias!.key === designDataAlias!.key
+          ? "pass"
+          : "fail"
+        : row.verdict;
       entry.rows.push({
         context: row.context,
         studioName: row.app?.name,
         designDataName: row.reference.name,
         studioValue: row.appValue,
         designDataValue: row.referenceValue,
-        verdict: row.verdict,
-        ...(row.deltaE2000 === undefined ? {} : { deltaE2000: row.deltaE2000 }),
+        verdict,
+        ...(row.deltaE2000 === undefined || bothAliases
+          ? {}
+          : { deltaE2000: row.deltaE2000 }),
+        ...(studioAlias ? { studioAlias: studioAlias.name } : {}),
+        ...(designDataAlias ? { designDataAlias: designDataAlias.name } : {}),
         ...(row.app?.identity ? { studioRowId: row.app.identity } : {}),
         ...(row.reference.identity
           ? { designDataRowId: row.reference.identity }
@@ -138,8 +229,16 @@ export function planExactIdentityAdoptions(
         entry.problems.add(
           `name differs (${concept.differences.map((difference) => difference.field).join(", ")})`,
         );
+      if (bothAliases) {
+        if (verdict === "fail")
+          entry.problems.add(
+            referenceByConcept.has(studioAlias!.key)
+              ? "the alias points to a different token"
+              : "the alias target isn't linked to design-data yet",
+          );
+      }
       // "acceptable" is the color tolerance verdict; it never applies to other types.
-      if (row.verdict === "acceptable") entry.close = true;
+      else if (row.verdict === "acceptable") entry.close = true;
       else if (row.verdict === "unassessable")
         entry.blockers.add(
           `a value could not be compared${row.issues[0] ? ` (${row.issues[0]})` : ""}`,
@@ -159,19 +258,33 @@ export function planExactIdentityAdoptions(
     a.localeCompare(b, "en"),
   )) {
     // Already shares the concept: extra Studio modes are enhancements, not a mismatch.
-    if (entry.targets.size === 1 && entry.targets.has(studioConceptId)) {
+    // A design-data token without a concept ID is linked once every paired row shares its ID.
+    const rowLinked =
+      entry.targets.size === 0 &&
+      entry.pairs.length > 0 &&
+      entry.pairs.every(([studioRow, uuid]) => studioRow === uuid);
+    if (
+      rowLinked ||
+      (entry.targets.size === 1 && entry.targets.has(studioConceptId))
+    ) {
       const problems = [...entry.problems, ...entry.blockers];
       if (entry.close) problems.push("a value is close but not exact");
       if (entry.pairs.some(([studioRow, uuid]) => studioRow !== uuid))
         problems.push("row IDs differ");
-      const nameDiffers = [...entry.problems].some((problem) =>
-        problem.startsWith("name differs"),
+      const reviewRows =
+        entry.problems.size > 0 ||
+        entry.rows.some((row) => row.verdict === "acceptable");
+      const rowIds = Object.fromEntries(
+        Object.entries(oneToOneRowIds(entry.pairs)).filter(
+          ([studioRow, uuid]) => studioRow !== uuid,
+        ),
       );
       plan.linked.push({
         conceptId: studioConceptId,
         label: entry.label,
         ...(problems.length ? { differences: problems.sort().join("; ") } : {}),
-        ...(nameDiffers ? { rows: entry.rows } : {}),
+        ...(reviewRows ? { rows: entry.rows } : {}),
+        ...(Object.keys(rowIds).length ? { rowIds } : {}),
       });
       continue;
     }
@@ -227,10 +340,15 @@ export function planExactIdentityAdoptions(
   ):
     | { conceptId: string; rows: Record<string, string>; mismatches: string[] }
     | string {
-    if (entry.targets.size !== 1)
+    if (entry.targets.size > 1)
       return "rows pair with several design-data tokens";
-    const [conceptId] = entry.targets;
-    if ((claims.get(conceptId)?.length ?? 0) > 1)
+    // A design-data token without a concept ID links by row only: Studio
+    // keeps its own concept ID and takes design-data's row IDs.
+    const conceptless = entry.targets.size === 0;
+    if (conceptless && !entry.pairs.length)
+      return "design-data's token has no concept ID or row to pair";
+    const conceptId = conceptless ? studioConceptId : [...entry.targets][0];
+    if (!conceptless && (claims.get(conceptId)?.length ?? 0) > 1)
       return "another Studio token pairs with the same design-data token";
     const byStudio = new Map<string, Set<string>>();
     const byReference = new Map<string, Set<string>>();
@@ -245,10 +363,14 @@ export function planExactIdentityAdoptions(
       );
     }
     const studio = appRows.get(studioConceptId) ?? new Set();
-    const target = referenceRows.get(conceptId) ?? new Set();
+    const target = conceptless
+      ? new Set(byReference.keys())
+      : (referenceRows.get(conceptId) ?? new Set());
     if ([...target].some((uuid) => !byReference.has(uuid)))
       return "Studio has no row for one of design-data's modes";
-    const mismatches: string[] = [];
+    const mismatches: string[] = conceptless
+      ? ["design-data's token has no concept ID"]
+      : [];
     if (
       [...byStudio.values(), ...byReference.values()].some(
         (paired) => paired.size > 1,
@@ -257,16 +379,9 @@ export function planExactIdentityAdoptions(
       mismatches.push("Studio and design-data split their modes differently");
     if ([...studio].some((uuid) => !byStudio.has(uuid)))
       mismatches.push("design-data has no row for one of Studio's modes");
+    const paired = oneToOneRowIds(entry.pairs);
     const rows: Record<string, string> = {};
-    for (const uuid of studio) {
-      const [referenceRow, ...others] = byStudio.get(uuid) ?? [];
-      rows[uuid] =
-        referenceRow &&
-        !others.length &&
-        byReference.get(referenceRow)!.size === 1
-          ? referenceRow
-          : uuid;
-    }
+    for (const uuid of studio) rows[uuid] = paired[uuid] ?? uuid;
     return { conceptId, rows, mismatches };
   }
 }

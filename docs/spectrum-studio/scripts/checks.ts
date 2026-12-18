@@ -15,6 +15,7 @@ import {
   localCheckLimits,
   heavyCheckLimits,
   buildCheckLimits,
+  reportCheckLimits,
   ciCheckLimits,
   localCheckClass,
   runChecks,
@@ -31,6 +32,7 @@ let all = false;
 let appApproved = false;
 let heavyApproved = false;
 let buildMemoryApproved = false;
+let reportMemoryApproved = false;
 let scopeApproved = false;
 let timeoutMinutes: number | undefined;
 let files: string[] | undefined;
@@ -47,6 +49,7 @@ for (let index = 0; index < args.length; index++) {
   else if (argument === "--app-approved") appApproved = true;
   else if (argument === "--heavy-approved") heavyApproved = true;
   else if (argument === "--build-memory-approved") buildMemoryApproved = true;
+  else if (argument === "--report-memory-approved") reportMemoryApproved = true;
   else if (argument === "--scope-approved") scopeApproved = true;
   else if (argument === "--timeout-approved" && args[index + 1])
     timeoutMinutes = Number(args[++index]);
@@ -72,6 +75,10 @@ for (let index = 0; index < args.length; index++) {
 }
 if (buildMemoryApproved && profile === "ci")
   throw new Error("--build-memory-approved is only for local package builds.");
+if (reportMemoryApproved && profile === "ci")
+  throw new Error(
+    "--report-memory-approved is only for local analysis reports.",
+  );
 if (all && (profile !== "ci" || selected))
   throw new Error(
     "--all requires --profile ci and cannot be combined with --only.",
@@ -248,6 +255,7 @@ else {
         heavyApproved,
         projectApproved: scopeApproved,
         buildMemoryApproved,
+        reportMemoryApproved,
       });
   const limits = ci
     ? ciCheckLimits
@@ -256,7 +264,9 @@ else {
           ? localCheckLimits
           : resourceClass === "build"
             ? buildCheckLimits
-            : heavyCheckLimits,
+            : resourceClass === "report"
+              ? reportCheckLimits
+              : heavyCheckLimits,
         resourceClass,
         timeoutMinutes,
       );

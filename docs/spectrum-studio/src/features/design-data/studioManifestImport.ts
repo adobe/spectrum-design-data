@@ -73,6 +73,15 @@ export function importManifestEdits({
     for (const row of concept.rows)
       if (row.app?.identity && !rows.has(row.app.identity))
         rows.set(row.app.identity, { row, concept });
+  // Unlinked Studio rows are exported on design-data's uuid instead.
+  for (const concept of concepts)
+    for (const row of concept.rows)
+      if (
+        row.app &&
+        row.reference?.identity &&
+        !rows.has(row.reference.identity)
+      )
+        rows.set(row.reference.identity, { row, concept });
   const next: BrowserTokenEdits = structuredClone(edits);
   const result: ManifestImportResult = {
     edits: next,
@@ -93,7 +102,8 @@ export function importManifestEdits({
       result.unsupported.push(entry.target);
       continue;
     }
-    const basis = entry.basis?.value;
+    const basis =
+      entry.basis && "value" in entry.basis ? entry.basis.value : undefined;
     const exported = (value: unknown) => safeExport(concept.type, value, basis);
     const manifestValue = exported(entry.value);
     if (manifestValue === undefined) {

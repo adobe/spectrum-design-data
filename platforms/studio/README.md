@@ -2,8 +2,9 @@
 
 # Spectrum Studio platform manifest
 
-`manifest.json` records exported token-value differences between Spectrum Studio
-and `packages/design-data`. It follows the platform manifest format
+`manifest.json` and its `extensions/` folder record how Spectrum Studio differs
+from `packages/design-data`: value overrides, new tokens, new name fields and
+new mode sets. It follows the platform manifest format
 (`packages/design-data-spec/spec/manifest.md`). Studio generates it; the supported
 import/export workflow treats it as the source of truth for these recorded
 differences. Import supported hand-edited values before the next export.
@@ -25,9 +26,36 @@ that only Studio reads: `source` (`formula` or `manual-override`), `recipe` (the
 color family or scale that made it) and, for hand edits, `generatedValue` (what
 the formula would have produced).
 
-`basis.value` holds design-data's value at the time of export. Rows that are not
-linked to a design-data token, or that are aliases in design-data, are withheld
-and counted in the exporter's report.
+`basis.value` holds design-data's value at the time of export; where design-data
+has an alias, `basis.$ref` holds the alias instead. A Studio row paired with a
+design-data token by name overrides that token's uuid even when Studio keeps
+its own ID. Rows with no design-data token to pair with, and rows that give one
+design-data token different values in different modes, are withheld and
+counted in the exporter's report.
+
+## New records in `extensions/`
+
+* `extensions/tokens/studio.tokens.json`: every token only Studio has, one per
+  Studio row. If the concept is listed in
+  `docs/spectrum-studio/data/intentional-divergence.json`, its written reason
+  becomes the token's `reason`; otherwise the reason says whether a formula
+  generated it or a designer authored it. Aliases stay aliases (`$ref` to a
+  design-data uuid or concept, or to another new token). A row whose values
+  differ by mode, or whose alias target is missing or withheld, is withheld. A
+  new token keeps Studio's uuid unless design-data already uses it; otherwise a
+  stable uuid is derived from Studio's ID.
+* `extensions/fields/*.json`: Studio naming categories that new tokens use in
+  their names and design-data has no field for (for example `element`). Each
+  keeps Studio's category ID as its uuid and takes the first serialization
+  position no design-data field holds. A field whose values are all whole
+  numbers is declared as an integer, and text values such as "1" are written as
+  numbers.
+* `extensions/mode-sets/*.json`: mode sets design-data does not have (for
+  example `textScaling`). Studio mode sets that design-data has but declares
+  differently are withheld, because changing a foundation mode set needs a
+  replace operation Studio does not write yet.
+
+The export rewrites these files and deletes ones it no longer produces.
 
 ```sh
 # After someone edits manifest.json by hand: import those values into Studio as
@@ -47,8 +75,9 @@ design-data validate-manifest --manifest platforms/studio/manifest.json
 ## Not covered yet
 
 * Only the token values that Studio's value comparison covers (mostly color and
-  opacity). New tokens, new mode sets, components and relationships are not
-  exported, and the import reads back only color and opacity.
+  opacity). Components and relationships are not exported: Studio's are
+  app-authored examples, not changes to propose to design-data. The import
+  reads back only color and opacity overrides, not new tokens or mode sets.
 * Removing an entry by hand is not detected: it looks the same as a value that
   was never edited, so the next export writes it again.
 * Migration now reads the stored manifest and shows schema errors, SDK

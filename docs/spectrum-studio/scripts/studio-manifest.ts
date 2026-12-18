@@ -2,13 +2,25 @@
 /// <reference lib="dom" />
 /// <reference types="vite/client" />
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { compareDesignData } from "../src/features/design-data/comparison";
+import {
+  appOnlyTokenValues,
+  type AppOnlyTokenValue,
+} from "../src/features/design-data/colorOpacityAssessment";
 import { defaultsAnalysisInput } from "../src/features/design-data/projection";
 import {
   buildStudioManifest,
+  extensionFiles,
   manifestText,
   parseIntentionalDivergence,
   readManifestValidation,
@@ -30,11 +42,13 @@ import { attachReferenceAssessment } from "./design-data-assessment";
 import { resolveColorOpacityValues } from "./color-opacity-resolution";
 
 /**
- * Writes every Studio value that differs from design-data to the platform
- * manifest at `platforms/studio/manifest.json`, each with a reason naming
- * its source (formula, hand edit or intentional). `--check` fails when the
- * file is out of date; `--write` saves it. Rows that cannot be written as an
- * override yet (unlinked, aliased in design-data) are withheld and counted.
+ * Writes Studio's divergence from design-data to the platform manifest at
+ * `platforms/studio/manifest.json` and its `extensions/` folder: an override
+ * for every value that differs from a design-data token, a new token for
+ * every Studio-only value, and a new mode set for every Studio-only set. Each
+ * entry has a reason naming its source (formula, hand edit or intentional).
+ * `--check` fails when a file is out of date; `--write` saves them. Rows that
+ * cannot be written yet are withheld and counted.
  * `--import` reads the manifest back: values changed in it (for example in a
  * pull request) become Studio hand edits in `data/studio/tokens/`.
  */
@@ -79,8 +93,8 @@ for (const input of [reference, resolvedApp])
     console.error(input.valueResolution.error);
     process.exit(1);
   }
-const concepts =
-  compareDesignData(resolvedApp, reference).colorOpacity?.concepts ?? [];
+const assessment = compareDesignData(resolvedApp, reference).colorOpacity;
+const concepts = assessment?.concepts ?? [];
 // An empty comparison means an input failed to load, not that Studio matches
 // design-data; never overwrite the manifest with nothing.
 if (!concepts.some((concept) => concept.rows.some((row) => row.app))) {
@@ -96,8 +110,125 @@ if (!concepts.some((concept) => concept.rows.some((row) => row.app))) {
     console.error(`  ${message}`);
   process.exit(1);
 }
-const report = buildStudioManifest(concepts, intentional, foundationVersion);
+const referenceTokens = reference.records.filter(
+  (record) => record.category === "tokens",
+);
+// The most common token type design-data gives each property, aliases aside.
+const schemaCounts = new Map<string, Map<string, number>>();
+for (const record of referenceTokens) {
+  const property = record.structuredName?.property;
+  if (
+    typeof property !== "string" ||
+    !record.schema ||
+    record.schema.endsWith("/alias.json")
+  )
+    continue;
+  const counts = schemaCounts.get(property) ?? new Map<string, number>();
+  counts.set(record.schema, (counts.get(record.schema) ?? 0) + 1);
+  schemaCounts.set(property, counts);
+}
+const schemaByProperty = new Map(
+  [...schemaCounts].map(([property, counts]) => [
+    property,
+    [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0],
+  ]),
+);
+const modeSetDir = join(root, "packages/design-data/mode-sets");
+const foundationModeSets = new Map(
+  readdirSync(modeSetDir)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => {
+      const set = JSON.parse(readFileSync(join(modeSetDir, file), "utf8")) as {
+        name: string;
+        default: string;
+        modes: (string | { name: string })[];
+      };
+      return [
+        set.name,
+        {
+          default: set.default,
+          modes: set.modes.map((mode) =>
+            typeof mode === "string" ? mode : mode.name,
+          ),
+        },
+      ] as const;
+    }),
+);
+const fieldDir = join(root, "packages/design-data/fields");
+const foundationFields = new Map(
+  readdirSync(fieldDir)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => {
+      const field = JSON.parse(readFileSync(join(fieldDir, file), "utf8")) as {
+        name: string;
+        serialization: { position: number };
+      };
+      return [field.name, field.serialization.position] as const;
+    }),
+);
+// Studio-only rows, plus Studio modes of shared tokens design-data lacks.
+const newTokens: AppOnlyTokenValue[] = assessment
+  ? [
+      ...appOnlyTokenValues(assessment, resolvedApp),
+      ...assessment.enhancements.flatMap((item) =>
+        item.app && item.issue === null
+          ? [
+              {
+                record: item.app,
+                type: item.type,
+                context: item.context,
+                value: item.value,
+                issue: null,
+              },
+            ]
+          : [],
+      ),
+    ]
+  : [];
+const report = buildStudioManifest(concepts, intentional, foundationVersion, {
+  newTokens,
+  foundationUuids: new Set(
+    referenceTokens.flatMap((record) =>
+      record.identity ? [record.identity] : [],
+    ),
+  ),
+  foundationConceptIds: new Set(
+    referenceTokens.flatMap((record) =>
+      record.conceptId ? [record.conceptId] : [],
+    ),
+  ),
+  schemaByProperty,
+  modeSets: designSystemDefaults.system.modeSets,
+  foundationModeSets,
+  foundationFields,
+  categories: (() => {
+    const { taxonomy } = designSystemDefaults.system;
+    const byId = new Map(taxonomy.categories.map((item) => [item.id, item]));
+    return taxonomy.order.flatMap((id) => byId.get(id) ?? []);
+  })(),
+});
 const text = manifestText(report.manifest);
+const extensionsDir = join(dirname(manifestFile), "extensions");
+const files = extensionFiles(report.extensions);
+// Studio owns its token file and every mode-set and field file; anything else
+// there that the export no longer writes is stale.
+const ownedFiles = [
+  "tokens/studio.tokens.json",
+  ...["mode-sets", "fields"].flatMap((folder) =>
+    existsSync(join(extensionsDir, folder))
+      ? readdirSync(join(extensionsDir, folder))
+          .filter((file) => file.endsWith(".json"))
+          .map((file) => `${folder}/${file}`)
+      : [],
+  ),
+];
+const staleFiles = ownedFiles.filter(
+  (file) => !(file in files) && existsSync(join(extensionsDir, file)),
+);
+const changedFiles = Object.entries(files).filter(([file, content]) => {
+  const path = join(extensionsDir, file);
+  return !existsSync(path) || readFileSync(path, "utf8") !== content;
+});
 
 if (values.import) {
   if (!existsSync(manifestFile)) {
@@ -148,6 +279,8 @@ if (values.import) {
     `Imported ${result.imported.length} hand edits and cleared ${result.cleared.length} from the manifest.`,
   );
   for (const [label, targets] of [
+    ["Imported", result.imported],
+    ["Cleared", result.cleared],
     ["No Studio token for", result.unmatched],
     ["Cannot import yet", result.unsupported],
   ] as const)
@@ -171,6 +304,17 @@ console.log(
 const studioRows = Object.values(report.provenance).reduce(
   (sum, count) => sum + count,
   0,
+);
+console.log(
+  `New tokens: ${report.extensions.tokens.length}. New mode sets: ${report.extensions.modeSets.length}${
+    report.extensions.modeSets.length
+      ? ` (${report.extensions.modeSets.map((set) => set.name).join(", ")})`
+      : ""
+  }. New fields: ${report.extensions.fields.length}${
+    report.extensions.fields.length
+      ? ` (${report.extensions.fields.map((field) => field.name).join(", ")})`
+      : ""
+  }.`,
 );
 const share = (count: number) =>
   studioRows ? `${((count / studioRows) * 100).toFixed(1)}%` : "0%";
@@ -202,31 +346,56 @@ function validateManifest() {
       "--format",
       "json",
     ],
-    { encoding: "utf8" },
+    // The JSON report can exceed spawnSync's 1 MiB default buffer.
+    { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   );
   const result = readManifestValidation(
     run.error ? String(run.error) : run.stdout,
   );
-  for (const message of result.warnings) console.warn(`Warning: ${message}`);
+  // Summarize by rule so a large export does not flood the check log.
+  const byRule = new Map<string, string[]>();
+  for (const message of result.warnings) {
+    const rule = message.split(" ")[0];
+    byRule.set(rule, [...(byRule.get(rule) ?? []), message]);
+  }
+  for (const [rule, messages] of byRule) {
+    console.warn(`Warning: ${rule} x${messages.length}, for example:`);
+    for (const message of messages.slice(0, 5)) console.warn(`  ${message}`);
+  }
   for (const message of result.infos) console.log(`Note: ${message}`);
   if (!result.valid) {
-    for (const message of result.errors) console.error(`Error: ${message}`);
+    for (const message of result.errors.slice(0, 50))
+      console.error(`Error: ${message}`);
+    if (result.errors.length > 50)
+      console.error(`...and ${result.errors.length - 50} more errors.`);
     process.exit(1);
   }
   console.log(
     `design-data accepts the manifest (${result.warnings.length} warnings).`,
   );
 }
+const upToDate = current === text && !changedFiles.length && !staleFiles.length;
 if (values.write) {
   mkdirSync(dirname(manifestFile), { recursive: true });
   if (current !== text) writeFileSync(manifestFile, text);
+  for (const [file, content] of changedFiles) {
+    mkdirSync(dirname(join(extensionsDir, file)), { recursive: true });
+    writeFileSync(join(extensionsDir, file), content);
+  }
+  for (const file of staleFiles) rmSync(join(extensionsDir, file));
   console.log(
-    current === text ? "Manifest already current." : `Wrote ${manifestFile}.`,
+    upToDate
+      ? "Manifest already current."
+      : `Wrote ${manifestFile} and ${changedFiles.length} extension files; removed ${staleFiles.length}.`,
   );
   validateManifest();
-} else if (current !== text) {
+} else if (!upToDate) {
   console.error(
-    "platforms/studio/manifest.json is out of date. Run the studio-manifest-write check.",
+    `platforms/studio is out of date (${[
+      ...(current !== text ? ["manifest.json"] : []),
+      ...changedFiles.map(([file]) => `extensions/${file}`),
+      ...staleFiles.map((file) => `extensions/${file} (stale)`),
+    ].join(", ")}). Run the studio-manifest-write check.`,
   );
   if (values.check) process.exit(1);
 } else {

@@ -1,6 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
 import {
+  analysisReportDiagnosticSummary,
   analysisReportFreshness,
   comparableAnalysisReport,
   packAnalysisReport,
@@ -123,6 +124,31 @@ assert.deepEqual(
 );
 assert.equal(comparableAnalysisReport(stored).stamps.generatedAt, "");
 assert.equal(comparableAnalysisReport(stored).stamps.mainRevision, "abc");
+
+assert.equal(analysisReportDiagnosticSummary(), "");
+assert.equal(
+  analysisReportDiagnosticSummary("platform diff failed"),
+  " (platform diff failed)",
+);
+const largeDiagnostic = `platform diff failed: ${"schema validation error\n".repeat(100000)}`;
+const diagnosticSummary = analysisReportDiagnosticSummary(largeDiagnostic);
+assert(
+  diagnosticSummary.length < 300,
+  "Large CLI errors cannot flood the log.",
+);
+assert.match(diagnosticSummary, /platform diff failed:/);
+assert.match(diagnosticSummary, /see report diagnostics/);
+const withDiagnostic = {
+  ...stored,
+  manifest: { ...stored.manifest, diagnostics: [largeDiagnostic] },
+};
+const diagnosticRoundTrip = readAnalysisReport(
+  packAnalysisReport(withDiagnostic, [app.records, reference.records]),
+);
+assert("report" in diagnosticRoundTrip);
+assert.deepEqual(diagnosticRoundTrip.report.manifest.diagnostics, [
+  largeDiagnostic,
+]);
 
 console.log(
   "Analysis report: packing, reading, damaged-file errors and freshness passed.",

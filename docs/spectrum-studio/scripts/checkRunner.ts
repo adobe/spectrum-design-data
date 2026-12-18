@@ -16,6 +16,7 @@ import {
   buildCheckBytes,
   CheckBusyError,
   heavyCheckBytes,
+  reportCheckBytes,
   ownedProcesses,
   processSamples,
   smallCheckBytes,
@@ -51,6 +52,11 @@ export const heavyCheckLimits: CheckLimits = {
 export const buildCheckLimits: CheckLimits = {
   ...heavyCheckLimits,
   maxRssBytes: buildCheckBytes,
+};
+
+export const reportCheckLimits: CheckLimits = {
+  ...heavyCheckLimits,
+  maxRssBytes: reportCheckBytes,
 };
 
 export const ciCheckLimits: CheckLimits = {
@@ -111,10 +117,23 @@ export function localCheckClass(
     heavyApproved?: boolean;
     projectApproved?: boolean;
     buildMemoryApproved?: boolean;
+    reportMemoryApproved?: boolean;
   } = {},
-): "small" | "heavy" | "build" {
+): "small" | "heavy" | "build" | "report" {
   if (!checks.length) throw new Error("Select at least one check.");
   const build = options.buildMemoryApproved === true;
+  const report = options.reportMemoryApproved === true;
+  if (
+    report &&
+    (build ||
+      checks.length !== 1 ||
+      !["analysis-snapshot-write", "analysis-snapshot-check"].includes(
+        checks[0].id,
+      ))
+  )
+    throw new Error(
+      "--report-memory-approved requires only analysis-snapshot-write or analysis-snapshot-check.",
+    );
   if (
     build &&
     (checks.length !== 2 ||
@@ -125,18 +144,19 @@ export function localCheckClass(
       "--build-memory-approved requires only package-build and its analysis-wasm-build-sdk prerequisite.",
     );
   if (
-    (build || checks.some((check) => check.scope !== "element")) &&
+    (build || report || checks.some((check) => check.scope !== "element")) &&
     !options.projectApproved
   )
     throw new Error(
       "This selection includes integration, project-wide or unclassified work. Explicit user scope approval is required; then add --scope-approved.",
     );
-  const heavy = build || checks.some((check) => check.resources !== "small");
+  const heavy =
+    build || report || checks.some((check) => check.resources !== "small");
   if (heavy && !options.heavyApproved)
     throw new Error(
       "This selection includes heavy or unclassified work. Explicit user approval is required; then add --heavy-approved.",
     );
-  return build ? "build" : heavy ? "heavy" : "small";
+  return build ? "build" : report ? "report" : heavy ? "heavy" : "small";
 }
 
 export interface CheckResult {
@@ -507,7 +527,9 @@ export async function runChecks(
         ? localCheckLimits
         : resourceClass === "build"
           ? buildCheckLimits
-          : heavyCheckLimits);
+          : resourceClass === "report"
+            ? reportCheckLimits
+            : heavyCheckLimits);
   for (const [name, value] of Object.entries(limits))
     if (!Number.isFinite(value) || value <= 0)
       throw new Error(`Invalid check resource limit: ${name}`);

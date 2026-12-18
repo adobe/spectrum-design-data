@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
+  "specVersion": "1.0.0-draft",
+  "name": "visibility",
+  "uuid": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
+  "description": "Visibility",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": {
+    "position": 34
+  },
+  "scope": null,
+  "required": false,
+  "valueType": "string",
+  "allowedTokenTiers": ["semantic", "component"],
+  "impliesTokenTier": "none",
+  "reason": "Spectrum Studio names tokens with its Visibility category; design-data has no matching field."
+}

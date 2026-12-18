@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/mode-set.schema.json",
+  "specVersion": "1.0.0-draft",
+  "name": "textScaling",
+  "uuid": "db1ab5c3-759d-854c-9829-010d23951b23",
+  "modes": [
+    {
+      "name": "default",
+      "uuid": "697c98b8-88a2-87f3-aca9-b2d51054d7a2"
+    },
+    {
+      "name": "larger",
+      "uuid": "25ce117c-63af-86fe-a606-3f31f7e4af2f"
+    },
+    {
+      "name": "largest",
+      "uuid": "995dbbf6-a806-8298-bfed-a76e13bf86b7"
+    }
+  ],
+  "default": "default",
+  "description": "Adaptive text scaling",
+  "reason": "Spectrum Studio authors the Adaptive text scaling mode set; design-data has none."
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
+  "specVersion": "1.0.0-draft",
+  "name": "depth",
+  "uuid": "9afbfe70-e4da-44e2-8566-de553056b4fe",
+  "description": "Where a surface sits in the stacking order, such as a numbered layer.",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": {
+    "position": 36
+  },
+  "scope": null,
+  "required": false,
+  "valueType": "string",
+  "allowedTokenTiers": ["semantic"],
+  "impliesTokenTier": "none",
+  "reason": "Spectrum Studio names tokens with its Depth category; design-data has no matching field."
+}

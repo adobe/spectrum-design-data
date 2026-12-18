@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
+  "specVersion": "1.0.0-draft",
+  "name": "element",
+  "uuid": "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa",
+  "description": "Element",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": {
+    "position": 33
+  },
+  "scope": null,
+  "required": false,
+  "valueType": "string",
+  "allowedTokenTiers": ["semantic"],
+  "impliesTokenTier": "none",
+  "reason": "Spectrum Studio names tokens with its Element category; design-data has no matching field."
+}

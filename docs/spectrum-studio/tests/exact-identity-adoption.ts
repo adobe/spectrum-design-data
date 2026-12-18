@@ -15,7 +15,9 @@ import { upgradeCanonicalTokenIdentities } from "../src/features/edit-session/ca
 import {
   displayValue,
   parseLinkApprovals,
+  parseReviewDecisions,
   readableName,
+  recommendation,
   renderTokenLinkAudit,
 } from "../scripts/tokenLinkAudit";
 
@@ -164,6 +166,18 @@ assert.deepEqual(plan.linked, [
     conceptId: "r9",
     label: "linked-extra",
     differences: "a value is close but not exact",
+    rows: [
+      {
+        context: {},
+        studioName: "r9",
+        designDataName: "r9",
+        studioValue: undefined,
+        designDataValue: undefined,
+        verdict: "acceptable",
+        studioRowId: "r9-a",
+        designDataRowId: "r9-a",
+      },
+    ],
   },
 ]);
 const skipped = Object.fromEntries(
@@ -278,16 +292,206 @@ assert.doesNotMatch(
   /generated name differs/,
 );
 
-// The review page offers a checkbox only for approvable tokens and reads back
-// the approvals it generates.
-const page = renderTokenLinkAudit([
-  ...reviewed.skipped,
-  { ...splitPlan.skipped[0], approvable: undefined },
-]);
-assert.match(page, /data-studio="s3" data-design-data="r3"/);
-assert.doesNotMatch(page, /data-studio="s11"/);
-assert.match(page, /Review only/);
+// A linked token whose mode rows keep Studio's IDs lists the one-to-one row
+// pairs to adopt; rows that share a design-data row are left out.
+const rowIdPlan = planExactIdentityAdoptions(
+  [
+    concept("modes", [
+      row(record("app", "r12", "r12-a"), record("ref", "r12", "r12-a")),
+      row(record("app", "r12", "s12-dark"), record("ref", "r12", "r12-dark")),
+      row(record("app", "r12", "s12-hc1"), record("ref", "r12", "r12-hc")),
+      row(record("app", "r12", "s12-hc2"), record("ref", "r12", "r12-hc")),
+    ]),
+  ],
+  [],
+  [],
+);
+assert.deepEqual(rowIdPlan.linked[0].rowIds, { "s12-dark": "r12-dark" });
+assert.match(rowIdPlan.linked[0].differences!, /row IDs differ/);
+assert.equal(
+  "rowIds" in plan.linked[0],
+  false,
+  "Matching row IDs need no change.",
+);
+
+// A design-data token without a concept ID links by row once approved: Studio
+// keeps its concept ID, takes the row ID, and then counts as linked.
+const conceptlessRef = {
+  ...record("ref", "unused", "r13-a"),
+  conceptId: undefined,
+};
+const conceptlessApp = [record("app", "s13", "s13-a")];
+const conceptlessConcepts = [
+  concept("conceptless", [row(conceptlessApp[0], conceptlessRef)]),
+];
+const unapprovedConceptless = planExactIdentityAdoptions(
+  conceptlessConcepts,
+  conceptlessApp,
+  [conceptlessRef],
+);
+assert.match(
+  unapprovedConceptless.skipped[0].reason,
+  /design-data's token has no concept ID/,
+);
+assert.equal(unapprovedConceptless.skipped[0].approvable, true);
+const approvedConceptless = planExactIdentityAdoptions(
+  conceptlessConcepts,
+  conceptlessApp,
+  [conceptlessRef],
+  new Set(["s13"]),
+);
+assert.deepEqual(approvedConceptless.adoptions[0], {
+  studioConceptId: "s13",
+  conceptId: "s13",
+  rows: { "s13-a": "r13-a" },
+  label: "conceptless",
+  approved: true,
+});
+const linkedConceptless = planExactIdentityAdoptions(
+  [
+    concept("conceptless", [
+      row(record("app", "s13", "r13-a"), conceptlessRef),
+    ]),
+  ],
+  [record("app", "s13", "r13-a")],
+  [conceptlessRef],
+);
+assert.equal(linkedConceptless.linked[0]?.conceptId, "s13");
+// The review page offers that row as the match, so it can be accepted.
+assert.match(
+  renderTokenLinkAudit(unapprovedConceptless.skipped),
+  /data-studio="s13"[^>]*data-kind="approvable"[^>]*data-candidate="r13-a"[\s\S]*Accept recommendation/,
+);
+
+// The review page groups tokens, recommends a decision, offers design-data
+// tokens to link instead, and reads its pasted decisions back.
+const page = renderTokenLinkAudit(
+  [...reviewed.skipped, { ...splitPlan.skipped[0], approvable: undefined }],
+  [],
+  [{ conceptId: "r9", name: "size-100" }],
+);
+assert.match(page, /Not linked: can be linked \(1\)/);
+assert.match(
+  page,
+  /data-studio="s3"[^>]*data-kind="approvable"[^>]*data-candidate="r3"/,
+);
+assert.match(page, /data-studio="s11"[^>]*data-kind="review-only"/);
+assert.match(page, /Keep separate/);
+assert.doesNotMatch(page, /Change Studio to match design-data/);
+assert.match(page, /<option value="size-100">/);
+assert.match(page, /"size-100":"r9"/);
 assert.match(page, /id="text"/);
+// A linked token whose value differs is reviewable too.
+const valuePlan = planExactIdentityAdoptions(
+  [concept("value", [row(linked[0], refLinked[0], "fail")])],
+  linked,
+  refLinked,
+);
+assert.equal(valuePlan.linked[0].rows?.length, 1);
+assert.match(
+  renderTokenLinkAudit([], valuePlan.linked),
+  /Linked, but values or alias targets differ \(1\)[\s\S]*Change Studio to match design-data/,
+);
+// Aliases compare by the token they point to, not by resolved values.
+const primitives = [
+  record("app", "blue", "blue-a"),
+  record("ref", "blue", "blue-a"),
+  record("app", "red", "red-a"),
+  record("ref", "red", "red-a"),
+  record("app", "green", "green-a"),
+];
+const alias = (side: string, target: string) => ({
+  ...record(side, "role", "role-a"),
+  reference: target,
+});
+// design-data aliases a concept ID; Studio aliases one of its rows.
+const aliasPlan = (studioTarget: string) =>
+  planExactIdentityAdoptions(
+    [
+      concept("role", [
+        row(alias("app", studioTarget), alias("ref", "blue"), "unassessable"),
+      ]),
+    ],
+    [
+      alias("app", studioTarget),
+      ...primitives.filter((item) => item.source === "app"),
+    ],
+    [
+      alias("ref", "blue"),
+      ...primitives.filter((item) => item.source === "ref"),
+    ],
+  );
+assert.deepEqual(
+  aliasPlan("blue-a").linked,
+  [{ conceptId: "role", label: "role" }],
+  "Two aliases to the same token match even when values cannot be compared.",
+);
+const retargeted = aliasPlan("red-a").linked[0];
+assert.equal(retargeted.differences, "the alias points to a different token");
+assert.deepEqual(
+  [retargeted.rows?.[0].studioAlias, retargeted.rows?.[0].designDataAlias],
+  ["red", "blue"],
+);
+const aliasPage = renderTokenLinkAudit([], [retargeted]);
+assert.match(
+  aliasPage,
+  /alias → <code>red<\/code>[\s\S]*alias → <code>blue<\/code>/,
+);
+assert.match(
+  aliasPage,
+  /point Studio&#39;s alias at the same token|point Studio's alias at the same token/,
+);
+assert.equal(
+  aliasPlan("green-a").linked[0].differences,
+  "the alias target isn't linked to design-data yet",
+);
+assert.equal(
+  recommendation({
+    kind: "linked-values",
+    candidate: "r1",
+    rows: [{ context: {}, designDataName: "x", verdict: "acceptable" }],
+  }),
+  "Keep the link and Studio's value; the difference is too small to see (ΔE under 2).",
+);
+const pasted = `Please apply these token link decisions:\n- a: accept\n\nDECISIONS ${JSON.stringify(
+  {
+    decisions: [
+      {
+        studio: "s3",
+        label: "a",
+        kind: "approvable",
+        action: "accept",
+        designData: "r3",
+      },
+      {
+        studio: "s4",
+        label: "b",
+        kind: "review-only",
+        action: "accept",
+        designData: "r4",
+      },
+      {
+        studio: "s5",
+        label: "c",
+        kind: "approvable",
+        action: "other",
+        designData: "r9",
+        note: "use {size}",
+      },
+    ],
+  },
+)}`;
+assert.equal(parseReviewDecisions(pasted)[2].note, "use {size}");
+assert.deepEqual(
+  parseLinkApprovals(pasted),
+  [{ studio: "s3", designData: "r3" }],
+  "Only accepted links of linkable tokens become approvals.",
+);
+assert.throws(() =>
+  parseReviewDecisions(
+    'DECISIONS {"decisions":[{"studio":"s","kind":"x","action":"accept"}]}',
+  ),
+);
 assert.deepEqual(
   parseLinkApprovals(
     'Link a to b\n\nAPPROVALS {"approve":[{"studio":"s3","designData":"r3"}]}',

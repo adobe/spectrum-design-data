@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
+  "specVersion": "1.0.0-draft",
+  "name": "number",
+  "uuid": "f0ba0ee1-786b-4cf5-ab99-85d8e167407e",
+  "description": "Number",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": {
+    "position": 40
+  },
+  "scope": null,
+  "required": false,
+  "valueType": "integer",
+  "excludeFromLegacyKey": true,
+  "allowedTokenTiers": ["primitive", "semantic"],
+  "impliesTokenTier": "none",
+  "reason": "Spectrum Studio names tokens with its Number category; design-data has no matching field."
+}

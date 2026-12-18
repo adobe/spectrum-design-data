@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
+  "specVersion": "1.0.0-draft",
+  "name": "affordance",
+  "uuid": "4357df60-b3b1-4206-bd27-5dea6e7a4474",
+  "description": "Affordance",
+  "kind": "semantic",
+  "registry": null,
+  "validation": "none",
+  "serialization": {
+    "position": 32
+  },
+  "scope": null,
+  "required": false,
+  "valueType": "string",
+  "allowedTokenTiers": ["semantic"],
+  "impliesTokenTier": "none",
+  "reason": "Spectrum Studio names tokens with its Affordance category; design-data has no matching field."
+}

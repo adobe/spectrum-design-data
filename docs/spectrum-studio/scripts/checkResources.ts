@@ -141,10 +141,11 @@ function validSurvivors(value: unknown): value is CleanupSurvivor[] {
   );
 }
 
-export type CheckResourceClass = "small" | "heavy" | "build" | "ci";
+export type CheckResourceClass = "small" | "heavy" | "build" | "report" | "ci";
 export const smallCheckBytes = 512 * 1024 ** 2;
 export const heavyCheckBytes = 4 * 1024 ** 3;
 export const buildCheckBytes = 8 * 1024 ** 3;
+export const reportCheckBytes = 6 * 1024 ** 3;
 
 export class CheckBusyError extends Error {
   readonly code = "STUDIO_CHECK_BUSY";
@@ -175,10 +176,12 @@ export function acquireCheckLease(
       ? smallCheckBytes
       : resourceClass === "build"
         ? buildCheckBytes
-        : heavyCheckBytes;
+        : resourceClass === "report"
+          ? reportCheckBytes
+          : heavyCheckBytes;
   const reservedBytes = options.reservedBytes ?? maximum;
   if (
-    !["small", "heavy", "build", "ci"].includes(resourceClass) ||
+    !["small", "heavy", "build", "report", "ci"].includes(resourceClass) ||
     !Number.isFinite(reservedBytes) ||
     reservedBytes <= 0 ||
     (resourceClass !== "ci" && reservedBytes > maximum)
@@ -256,7 +259,9 @@ export function acquireCheckLease(
         previous.pid <= 0 ||
         typeof previous.started !== "string" ||
         !previous.started ||
-        !["small", "heavy", "build", "ci"].includes(previous.resourceClass) ||
+        !["small", "heavy", "build", "report", "ci"].includes(
+          previous.resourceClass,
+        ) ||
         !Number.isFinite(previous.reservedBytes) ||
         previous.reservedBytes <= 0 ||
         !Array.isArray(previous.checks) ||
@@ -269,7 +274,9 @@ export function acquireCheckLease(
         (previous.resourceClass === "heavy" &&
           previous.reservedBytes > heavyCheckBytes) ||
         (previous.resourceClass === "build" &&
-          previous.reservedBytes > buildCheckBytes)
+          previous.reservedBytes > buildCheckBytes) ||
+        (previous.resourceClass === "report" &&
+          previous.reservedBytes > reportCheckBytes)
       )
         throw new CheckBusyError(
           `Studio checks not run: invalid reservation at ${join(directory, name)}.`,

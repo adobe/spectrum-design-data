@@ -27,6 +27,7 @@ import { readManifestValidation } from "../src/features/design-data/studioManife
 import {
   ANALYSIS_REPORT_PATH,
   ANALYSIS_REPORT_REFRESH,
+  analysisReportDiagnosticSummary,
   comparableAnalysisReport,
   packAnalysisReport,
   readAnalysisReport,
@@ -200,7 +201,7 @@ const storedFingerprint = (() => {
 const same = storedFingerprint === fingerprintOf(packed);
 const text = `${JSON.stringify(packed)}\n`;
 console.log(
-  `Defaults vs main ${revision.slice(0, 12)}: ${comparison.report!.findings.length} findings; manifest ${manifest.source.hash.slice(0, 12)}: ${manifest.changes.length} changes, ${manifest.diagnostics.length} diagnostics${platform.error ? ` (${platform.error})` : ""}. Report ${(Buffer.byteLength(text) / 1e6).toFixed(1)} MB.`,
+  `Defaults vs main ${revision.slice(0, 12)}: ${comparison.report!.findings.length} findings; manifest ${manifest.source.hash.slice(0, 12)}: ${manifest.changes.length} changes, ${manifest.diagnostics.length} diagnostics${analysisReportDiagnosticSummary(platform.error)}. Report ${(Buffer.byteLength(text) / 1e6).toFixed(1)} MB.`,
 );
 if (values.write) {
   if (same) console.log("Analysis report already current.");

@@ -78,6 +78,18 @@ that one invocation; the default stays 180 seconds.
 All local invocations limit each check's log to 2 MiB. Accounting includes the
 runner itself and its owned workload descendants, not just the child command.
 
+Analysis reports also default to 4 GiB. After explicit approval for a 6 GiB
+report run, add `--report-memory-approved` to either `analysis-snapshot-write`
+or `analysis-snapshot-check`, one at a time:
+
+```sh
+pnpm check:focused --only analysis-snapshot-write --scope-approved --heavy-approved --report-memory-approved
+```
+
+This allowance remains exclusive, keeps the 180-second deadline, and cannot be
+used for other checks or CI. Reload report in the app rereads the generated file;
+it does not run the generator.
+
 Production builds also default to 4 GiB. If the user explicitly approves an
 8 GiB production build, add `--build-memory-approved` for that invocation:
 

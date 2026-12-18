@@ -16,6 +16,11 @@ export const ANALYSIS_REPORT_PATH =
 export const ANALYSIS_REPORT_REFRESH =
   "pnpm --dir docs/spectrum-studio check:focused --only analysis-snapshot-write";
 
+export function analysisReportDiagnosticSummary(error?: string): string {
+  if (!error) return "";
+  return ` (${error.slice(0, 240)}${error.length > 240 ? "...; see report diagnostics" : ""})`;
+}
+
 export interface AnalysisReportStamps {
   generatedAt: string;
   /** The origin/main commit the reference was read from. */

@@ -1,6 +1,9 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import type { ColorOpacityConcept } from "../src/features/design-data/colorOpacityAssessment";
+import type {
+  AppOnlyTokenValue,
+  ColorOpacityConcept,
+} from "../src/features/design-data/colorOpacityAssessment";
 import type { AnalysisRecord } from "../src/features/design-data/comparison";
 import { normalizedOpacity } from "../src/features/design-data/colorOpacityAssessment";
 import {
@@ -8,13 +11,18 @@ import {
   classifyProvenance,
   designDataColor,
   designDataOpacity,
+  extensionFiles,
   manifestText,
+  newTokenValue,
   parseIntentionalDivergence,
   readManifestValidation,
+  type ManifestToken,
+  type StudioManifestAdditions,
 } from "../src/features/design-data/studioManifest";
 import { importManifestEdits } from "../src/features/design-data/studioManifestImport";
 import type { BrowserTokenEdits } from "../src/features/tokens/browserEditTypes";
 import type { ModeSet } from "../src/features/modes/model";
+import type { TaxonomyCategory } from "../src/features/taxonomy/model";
 
 // Opacity round-trips between Studio's numbers and design-data's strings.
 for (const number of [0, 0.02, 0.4, 0.95, 1])
@@ -195,7 +203,8 @@ const version = "@adobe/spectrum-design-data@4.23.0";
   );
 }
 
-// Unlinked rows and design-data aliases are withheld, not guessed.
+// An unlinked Studio row overrides the design-data token it pairs with; a
+// value where design-data has an alias is written against that alias.
 {
   const result = buildStudioManifest(
     [
@@ -212,11 +221,30 @@ const version = "@adobe/spectrum-design-data@4.23.0";
     intent,
     version,
   );
+  assert.deepEqual(result.withheld, []);
+  assert.deepEqual(
+    result.manifest.overrides.map(({ target, basis }) => ({ target, basis })),
+    [
+      { target: "uuid-a", basis: { value: "rgb(0, 0, 255)" } },
+      { target: "uuid-b", basis: { $ref: "uuid-palette" } },
+    ],
+  );
+  assert.match(
+    result.manifest.overrides[1].reason,
+    /where design-data has an alias/,
+  );
+}
+
+// A row with no design-data token to pair with is withheld, not guessed.
+{
+  const unlinked = row("fail", "rgb(255, 0, 0)", "rgb(0, 0, 255)");
+  unlinked.reference = record("", { identity: undefined });
+  const result = buildStudioManifest([concept([unlinked])], intent, version);
   assert.deepEqual(result.manifest.overrides, []);
-  assert.deepEqual(result.withheld.map((item) => item.reason).sort(), [
-    "alias-in-design-data",
-    "not-linked",
-  ]);
+  assert.deepEqual(
+    result.withheld.map((item) => item.reason),
+    ["not-linked"],
+  );
 }
 
 // A value that rounds to the foundation value is redundant and skipped.
@@ -260,10 +288,13 @@ const version = "@adobe/spectrum-design-data@4.23.0";
   assert.deepEqual(result.manifest.overrides, []);
 }
 
-// Output is sorted, one entry per target, and byte-stable.
+// Output is sorted, one entry per target, and byte-stable. Rows that give
+// one design-data token the same value collapse; differing values are held.
 {
   const rows = [
     row("fail", "rgb(1, 1, 1)", "rgb(0, 0, 0)", { identity: "uuid-z" }),
+    row("fail", "rgb(4, 4, 4)", "rgb(0, 0, 0)", { identity: "uuid-c" }),
+    row("fail", "rgb(4, 4, 4)", "rgb(0, 0, 0)", { identity: "uuid-c" }),
     row("fail", "rgb(2, 2, 2)", "rgb(0, 0, 0)", { identity: "uuid-b" }),
     row("fail", "rgb(3, 3, 3)", "rgb(0, 0, 0)", { identity: "uuid-b" }),
   ];
@@ -271,11 +302,409 @@ const version = "@adobe/spectrum-design-data@4.23.0";
   const second = buildStudioManifest([concept([...rows])], intent, version);
   assert.deepEqual(
     first.manifest.overrides.map((item) => item.target),
-    ["uuid-b", "uuid-z"],
+    ["uuid-c", "uuid-z"],
+  );
+  assert.deepEqual(
+    first.withheld.map((item) => item.reason),
+    ["mode-split", "mode-split"],
   );
   assert.equal(manifestText(first.manifest), manifestText(second.manifest));
   assert.equal(first.manifest.foundationVersion, version);
   assert.equal(first.manifest.platform, "studio");
+}
+
+// A row that already matches design-data still splits its token: overriding
+// the token with another mode's value would change this row too.
+{
+  const result = buildStudioManifest(
+    [
+      concept([
+        row("pass", "rgb(0, 0, 0)", "rgb(0, 0, 0)", { identity: "uuid-s" }),
+        row("fail", "rgb(9, 9, 9)", "rgb(0, 0, 0)", { identity: "uuid-s" }),
+      ]),
+    ],
+    intent,
+    version,
+  );
+  assert.deepEqual(result.manifest.overrides, []);
+  assert.deepEqual(
+    result.withheld.map((item) => item.reason),
+    ["mode-split"],
+  );
+}
+
+// Studio-only values become new tokens in extensions/tokens/.
+{
+  const studioUuid = "11111111-2222-4333-8444-555555555555";
+  const item = (
+    extra: Partial<AnalysisRecord>,
+    value: unknown,
+    context: Record<string, string> = {},
+    type: AppOnlyTokenValue["type"] = "color",
+  ): AppOnlyTokenValue => ({
+    record: record(studioUuid, {
+      name: "accent-200",
+      conceptId: "studio-new",
+      structuredName: { property: "accent-color", variant: "200" },
+      ...extra,
+    }),
+    type,
+    context,
+    value,
+    issue: null,
+  });
+  const listed = parseIntentionalDivergence({
+    schemaVersion: 1,
+    concepts: { "studio-new": { reason: "Studio's new accent step." } },
+  });
+  const build = (
+    newTokens: AppOnlyTokenValue[],
+    extra: Partial<StudioManifestAdditions> = {},
+  ) =>
+    buildStudioManifest([], listed, version, {
+      newTokens,
+      foundationUuids: new Set(["uuid-foundation"]),
+      ...extra,
+    });
+
+  // Studio's own uuid is kept; the name gains the row's own modes.
+  {
+    const result = build([
+      item({ context: { colorScheme: "dark" } }, "#ff0000", {
+        colorScheme: "dark",
+      }),
+    ]);
+    assert.deepEqual(result.extensions.tokens, [
+      {
+        name: {
+          property: "accent-color",
+          variant: "200",
+          colorScheme: "dark",
+        },
+        $schema:
+          "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+        value: "rgb(255, 0, 0)",
+        uuid: studioUuid,
+        conceptId: "studio-new",
+        reason: "Studio's new accent step.",
+        $extensions: {
+          "com.adobe.spectrum-studio": {
+            source: "formula",
+            recipe: "accent-color",
+          },
+        },
+      },
+    ]);
+  }
+
+  // An unlisted row is exported too, with a reason naming its source.
+  {
+    const result = build([item({ conceptId: "studio-unlisted" }, "#ff0000")]);
+    assert.equal(result.extensions.tokens.length, 1);
+    assert.equal(result.extensions.tokens[0].conceptId, "studio-unlisted");
+    assert.equal(
+      result.extensions.tokens[0].reason,
+      "Generated by a Spectrum Studio formula (accent-color). design-data has no matching token.",
+    );
+    assert.deepEqual(result.unusedIntentional, ["studio-new"]);
+  }
+
+  // Studio name fields that new tokens use and design-data lacks are declared,
+  // in Studio's order, at the first positions no foundation field holds.
+  {
+    const category = (
+      key: string,
+      extra: Partial<TaxonomyCategory> = {},
+    ): TaxonomyCategory =>
+      ({
+        id: `id-${key}`,
+        key,
+        name: key,
+        description: "",
+        valueType: "string",
+        cardinality: "one",
+        ...extra,
+      }) as TaxonomyCategory;
+    const result = build(
+      [
+        item(
+          {
+            structuredName: {
+              property: "accent-color",
+              element: "edge",
+              rank: 2,
+              number: "3",
+            },
+          },
+          "#ff0000",
+        ),
+      ],
+      {
+        foundationFields: new Map([
+          ["property", 0],
+          ["variant", 1],
+          ["legacyKey", 3],
+        ]),
+        categories: [
+          category("property"),
+          category("element", { description: "The part." }),
+          category("unused"),
+          category("rank", { valueType: "number" }),
+          category("number", { valueType: "number" }),
+        ],
+      },
+    );
+    assert.deepEqual(
+      result.extensions.fields.map((field) => [
+        field.name,
+        field.uuid,
+        field.serialization.position,
+        field.valueType,
+        field.excludeFromLegacyKey,
+      ]),
+      [
+        ["element", "id-element", 2, "string", undefined],
+        ["rank", "id-rank", 4, "integer", true],
+        // Whole-number text is declared as an integer and written as one.
+        ["number", "id-number", 5, "integer", true],
+      ],
+    );
+    assert.equal(result.extensions.tokens[0].name.number, 3);
+    assert.equal(result.extensions.fields[0].description, "The part.");
+    assert.equal(result.extensions.fields[1].description, "rank");
+    assert.ok(result.extensions.fields.every((field) => field.reason));
+    assert.deepEqual(
+      Object.keys(extensionFiles(result.extensions)).filter((file) =>
+        file.startsWith("fields/"),
+      ),
+      ["fields/element.json", "fields/rank.json", "fields/number.json"],
+    );
+  }
+
+  // One token per Studio row: the modes a row reaches through aliases are
+  // derived values, not records. They must agree, or the row is held. A uuid
+  // design-data uses is replaced by a stable derived one, and design-data's
+  // schema for the property wins.
+  {
+    const agree = build(
+      [
+        item({}, "#ff0000", { colorScheme: "light" }),
+        item({}, "#ff0000", { colorScheme: "dark" }),
+      ],
+      {
+        schemaByProperty: new Map([["accent-color", "custom-schema.json"]]),
+      },
+    );
+    assert.equal(agree.extensions.tokens.length, 1);
+    assert.equal(agree.extensions.tokens[0].uuid, studioUuid);
+    assert.equal(agree.extensions.tokens[0].$schema, "custom-schema.json");
+    const split = build([
+      item({}, "#ff0000", { colorScheme: "light" }),
+      item({}, "#00ff00", { colorScheme: "dark" }),
+    ]);
+    assert.deepEqual(split.extensions.tokens, []);
+    assert.deepEqual(
+      split.withheld.map((row) => row.reason),
+      ["mode-split"],
+    );
+    const collided = build([item({ identity: "uuid-foundation" }, "#ff0000")])
+      .extensions.tokens[0];
+    assert.notEqual(collided.uuid, "uuid-foundation");
+    assert.equal(
+      collided.uuid,
+      build([item({ identity: "uuid-foundation" }, "#ff0000")]).extensions
+        .tokens[0].uuid,
+    );
+  }
+
+  // Aliases stay aliases. Targets: a design-data token or concept as is, a
+  // Studio row paired with design-data by its design-data ID, or another
+  // new token. Anything else is held, as are aliases to held tokens.
+  {
+    const alias = (id: string, reference: string, variant: string) =>
+      item(
+        {
+          id,
+          identity: undefined,
+          reference,
+          structuredName: { property: "accent-color", variant },
+        },
+        "#ff0000",
+      );
+    const result = build(
+      [
+        item({ conceptId: "studio-new" }, "#ff0000"),
+        alias("to-foundation", "uuid-foundation", "a"),
+        alias("to-foundation-concept", "concept-foundation", "b"),
+        alias("to-linked", "studio-linked", "c"),
+        alias("to-new", studioUuid, "d"),
+        alias("to-new-concept", "studio-new", "e"),
+        alias("to-nothing", "studio-missing", "f"),
+        alias("to-held", "held-row", "g"),
+        {
+          ...item(
+            {
+              id: "held-row",
+              identity: "held-row",
+              structuredName: { property: "accent-color", variant: "h" },
+            },
+            "#ff0000",
+          ),
+          issue: "Unresolved alias.",
+        },
+      ],
+      {
+        foundationConceptIds: new Set(["concept-foundation"]),
+      },
+    );
+    const refs = Object.fromEntries(
+      result.extensions.tokens
+        .filter((token) => token.$ref)
+        .map((token) => [token.name.variant, token.$ref]),
+    );
+    assert.deepEqual(refs, {
+      a: "uuid-foundation",
+      b: "concept-foundation",
+      d: studioUuid,
+      e: "studio-new",
+    });
+    assert.ok(
+      result.extensions.tokens
+        .filter((token) => token.$ref)
+        .every((token) => token.$schema?.endsWith("/alias.json")),
+    );
+    assert.deepEqual(
+      result.withheld.map((row) => [row.label, row.reason]).sort(),
+      [
+        ["accent-200", "alias-target-missing"],
+        ["accent-200", "alias-target-missing"],
+        ["accent-200", "alias-target-missing"],
+        ["accent-200", "unassessable"],
+      ],
+    );
+  }
+
+  // A Studio row paired with design-data is aliased by its design-data ID.
+  {
+    const linkedUuid = "99999999-2222-4333-8444-555555555555";
+    const result = buildStudioManifest(
+      [
+        concept([
+          row("pass", "rgb(0, 0, 255)", "rgb(0, 0, 255)", {
+            identity: "studio-linked",
+            reference: { identity: linkedUuid },
+          }),
+        ]),
+      ],
+      listed,
+      version,
+      {
+        newTokens: [
+          item(
+            { id: "alias", identity: undefined, reference: "studio-linked" },
+            "#0000ff",
+          ),
+        ],
+        foundationUuids: new Set([linkedUuid]),
+      },
+    );
+    assert.equal(result.extensions.tokens[0].$ref, linkedUuid);
+  }
+
+  // Array name values (such as state) are kept.
+  assert.deepEqual(
+    build([
+      item(
+        {
+          structuredName: {
+            property: "accent-color",
+            state: ["down", "hover"],
+          },
+        },
+        "#ff0000",
+      ),
+    ]).extensions.tokens[0].name.state,
+    ["down", "hover"],
+  );
+
+  // Same name: identical values collapse, differing ones are held.
+  {
+    const same = build([item({}, "#ff0000"), item({ id: "b" }, "#ff0000")]);
+    assert.equal(same.extensions.tokens.length, 1);
+    const differ = build([item({}, "#ff0000"), item({ id: "b" }, "#00ff00")]);
+    assert.deepEqual(differ.extensions.tokens, []);
+    assert.deepEqual(
+      differ.withheld.map((row) => row.reason),
+      ["duplicate-name", "duplicate-name"],
+    );
+  }
+
+  // No property in the name, or no readable value: held as unassessable.
+  {
+    const result = build([
+      item({ structuredName: { variant: "200" } }, "#ff0000"),
+      { ...item({ id: "b" }, "#ff0000"), issue: "Unresolved alias." },
+    ]);
+    assert.deepEqual(result.extensions.tokens, []);
+    assert.deepEqual(
+      result.withheld.map((row) => row.reason),
+      ["unassessable", "unassessable"],
+    );
+  }
+
+  // Values are written the way design-data writes each type.
+  assert.equal(newTokenValue(item({}, 0.4, {}, "opacity")), "0.4");
+  assert.equal(newTokenValue(item({ unit: "px" }, 12, {}, "size")), "12px");
+  assert.equal(newTokenValue(item({}, 12, {}, "size")), 12);
+}
+
+// Studio-only mode sets become new mode sets; changed foundation sets are held.
+{
+  const set = (key: string, modes: string[]) => ({
+    id: `mode-set-${key}`,
+    key,
+    name: key === "textScaling" ? "Text scaling" : key,
+    description: "  ",
+    defaultModeId: `mode-${modes[0]}`,
+    modes: modes.map((mode) => ({ id: `mode-${mode}`, key: mode })),
+  });
+  const result = buildStudioManifest([], none, version, {
+    modeSets: [
+      set("textScaling", ["default", "large"]),
+      set("colorScheme", ["light", "dark"]),
+      set("scale", ["desktop", "mobile", "tv"]),
+    ] as unknown as ModeSet[],
+    foundationModeSets: new Map([
+      ["colorScheme", { modes: ["dark", "light"], default: "light" }],
+      ["scale", { modes: ["desktop", "mobile"], default: "desktop" }],
+    ]),
+  });
+  assert.equal(result.extensions.modeSets.length, 1);
+  const [textScaling] = result.extensions.modeSets;
+  assert.equal(textScaling.name, "textScaling");
+  assert.equal(textScaling.default, "default");
+  assert.equal(textScaling.description, "Text scaling");
+  assert.deepEqual(
+    textScaling.modes.map((mode) => mode.name),
+    ["default", "large"],
+  );
+  assert.deepEqual(
+    result.withheld.map((row) => [row.label, row.reason]),
+    [["scale", "mode-set-differs"]],
+  );
+  assert.deepEqual(Object.keys(extensionFiles(result.extensions)), [
+    "mode-sets/text-scaling.json",
+  ]);
+  assert.deepEqual(
+    Object.keys(
+      extensionFiles({
+        tokens: [{} as ManifestToken],
+        modeSets: [],
+        fields: [],
+      }),
+    ),
+    ["tokens/studio.tokens.json"],
+  );
 }
 
 // Unused intentional entries are reported; malformed files are rejected.
@@ -372,6 +801,21 @@ assert.equal(classifyProvenance(false, true), "manual");
       value: 0.3,
       baseline: 0.4,
     });
+  }
+
+  // A value changed on design-data's uuid reaches a Studio row with its own ID.
+  {
+    const unlinked = colorRow("rgb(1, 2, 3)");
+    unlinked.app = { ...unlinked.app!, identity: "studio-own" };
+    const result = run(
+      [concept([unlinked])],
+      [entry("uuid-a", "rgb(9, 9, 9)")],
+    );
+    assert.deepEqual(result.imported, ["uuid-a"]);
+    assert.equal(
+      result.edits["studio-a"].values[darkKey].value,
+      "rgb(9, 9, 9)",
+    );
   }
 
   // A value equal to Studio's output changes nothing.

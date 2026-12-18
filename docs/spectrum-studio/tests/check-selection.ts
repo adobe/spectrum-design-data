@@ -7,6 +7,7 @@ import {
   heavyCheckLimits,
   localCheckClass,
   localCheckLimits,
+  reportCheckLimits,
   selectChecks,
   withApprovedTimeout,
   type CheckCommand,
@@ -136,6 +137,67 @@ assert.throws(
   () => withApprovedTimeout(buildCheckLimits, "build", 6),
   /keeps its 180-second deadline/,
 );
+const reportApproval = {
+  heavyApproved: true,
+  projectApproved: true,
+  reportMemoryApproved: true,
+};
+for (const id of ["analysis-snapshot-write", "analysis-snapshot-check"]) {
+  const selection = [{ ...broad, id }];
+  assert.equal(localCheckClass(selection, reportApproval), "report");
+  assert.equal(
+    localCheckClass(selection, {
+      heavyApproved: true,
+      projectApproved: true,
+    }),
+    "heavy",
+  );
+  assert.throws(
+    () =>
+      localCheckClass(selection, { ...reportApproval, heavyApproved: false }),
+    /--heavy-approved/,
+  );
+  assert.throws(
+    () =>
+      localCheckClass(selection, { ...reportApproval, projectApproved: false }),
+    /scope approval/,
+  );
+}
+for (const selection of [
+  [element],
+  [broad],
+  [{ ...broad, id: "analysis-snapshot-write" }, element],
+])
+  assert.throws(
+    () => localCheckClass(selection, reportApproval),
+    /requires only analysis-snapshot/,
+  );
+assert.equal(reportCheckLimits.maxRssBytes, 6 * 1024 ** 3);
+assert.equal(reportCheckLimits.runTimeoutMs, 180_000);
+assert.throws(
+  () => withApprovedTimeout(reportCheckLimits, "report", 6),
+  /heavy local checks/,
+);
+const ciReport = spawnSync(
+  process.execPath,
+  [
+    "--import",
+    import.meta.resolve("tsx"),
+    "scripts/checks.ts",
+    "--profile",
+    "ci",
+    "--list",
+    "--report-memory-approved",
+  ],
+  {
+    cwd: studioRoot,
+    env: { ...process.env, CI: "true" },
+    encoding: "utf8",
+    timeout: 5000,
+  },
+);
+assert.equal(ciReport.status, 1, ciReport.stderr);
+assert.match(ciReport.stderr, /only for local analysis reports/);
 const ciBuild = spawnSync(
   process.execPath,
   [

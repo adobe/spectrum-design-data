@@ -8,6 +8,7 @@ import { compareDesignData } from "../src/features/design-data/comparison";
 import { defaultsAnalysisInput } from "../src/features/design-data/projection";
 import {
   adoptionsBySource,
+  oneToOneRowIds,
   planExactIdentityAdoptions,
 } from "../src/features/design-data/exactIdentityAdoption";
 import { upgradeCanonicalTokenIdentities } from "../src/features/edit-session/canonicalIdentityUpgrade";
@@ -23,7 +24,12 @@ import {
 import { attachReferenceAssessment } from "./design-data-assessment";
 import { resolveColorOpacityValues } from "./color-opacity-resolution";
 import { readStudioDataset, writeStudioData } from "./studioDataFiles";
-import { parseLinkApprovals, renderTokenLinkAudit } from "./tokenLinkAudit";
+import {
+  parseLinkApprovals,
+  readableName,
+  renderTokenLinkAudit,
+} from "./tokenLinkAudit";
+import { isDeprecatedInventoryToken } from "../src/features/design-data/tokenInventory";
 
 /**
  * Links shipped default tokens to design-data IDs when the name matches and
@@ -32,7 +38,9 @@ import { parseLinkApprovals, renderTokenLinkAudit } from "./tokenLinkAudit";
  * `--approved approvals.json` adds the user's reviewed links; `--write` saves.
  * Styles (accent-color-100, accent-background-color and so on) link by name
  * even when values or mode splits differ; `--write` stores their IDs in
- * `styles/publications.json`.
+ * `styles/publications.json`. Every Style row that pairs one-to-one with a
+ * design-data row (light, dark, wireframe) takes that row's ID, including
+ * Styles already linked by concept.
  */
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((value) => value !== "--"),
@@ -97,7 +105,12 @@ for (const approval of approvals) {
   const adoption = plan.adoptions.find(
     (item) => item.studioConceptId === approval.studio,
   );
-  if (adoption?.conceptId !== approval.designData) {
+  // A design-data token without a concept ID is approved by its row ID.
+  if (
+    !adoption ||
+    (adoption.conceptId !== approval.designData &&
+      !Object.values(adoption.rows).includes(approval.designData))
+  ) {
     const skipped = plan.skipped.find(
       (item) => item.studioConceptId === approval.studio,
     );
@@ -123,7 +136,7 @@ const styleRows = buildStylesForSource(before).rows.filter((row) =>
 const styleConcepts = new Set(styleRows.map((row) => row.conceptId));
 const styleLinks = new Map<
   string,
-  { conceptId: string; defaultRowId?: string }
+  { conceptId: string; rows?: Record<string, string> }
 >();
 const styleLabels: string[] = [];
 for (const item of plan.skipped) {
@@ -133,22 +146,32 @@ for (const item of plan.skipped) {
     !styleConcepts.has(item.studioConceptId)
   )
     continue;
-  const defaultRow = styleRows.find(
-    (row) =>
-      row.conceptId === item.studioConceptId &&
-      !Object.keys(row.context).length,
+  const rows = oneToOneRowIds(
+    (item.rows ?? []).flatMap((row) =>
+      row.studioRowId && row.designDataRowId
+        ? [[row.studioRowId, row.designDataRowId] as const]
+        : [],
+    ),
   );
-  const defaultRowId = item.rows?.find(
-    (row) => defaultRow && row.studioRowId === defaultRow.token.uuid,
-  )?.designDataRowId;
   styleLinks.set(item.studioConceptId, {
     conceptId: item.candidate,
-    ...(defaultRowId ? { defaultRowId } : {}),
+    ...(Object.keys(rows).length ? { rows } : {}),
   });
   styleLabels.push(item.label);
   item.reason += "; style: --write links it by name";
   delete item.approvable;
 }
+// Styles already linked by concept still take design-data's row IDs for every
+// mode that pairs one-to-one (for example dark and wireframe).
+const styleRowLabels: string[] = [];
+for (const item of plan.linked)
+  if (item.rowIds && styleConcepts.has(item.conceptId)) {
+    styleLinks.set(item.conceptId, {
+      conceptId: item.conceptId,
+      rows: item.rowIds,
+    });
+    styleRowLabels.push(item.label);
+  }
 // Only tokens with a saved identity can take an approved link; other
 // generated identities have nowhere to store one yet.
 const storedConcepts = new Set(
@@ -164,8 +187,25 @@ for (const item of plan.skipped)
   }
 if (values.audit) {
   const target = resolve(values.audit);
-  writeFileSync(target, renderTokenLinkAudit(plan.skipped, plan.linked));
-  console.log(`Audit page written: ${target}`);
+  const options = new Map<string, string>();
+  for (const record of reference.records)
+    if (
+      record.category === "tokens" &&
+      record.conceptId &&
+      !isDeprecatedInventoryToken(record)
+    )
+      options.set(record.conceptId, readableName(record.name));
+  writeFileSync(
+    target,
+    renderTokenLinkAudit(
+      plan.skipped,
+      plan.linked,
+      [...options]
+        .map(([conceptId, name]) => ({ conceptId, name }))
+        .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })),
+    ),
+  );
+  console.log(`Review page written: ${target}`);
 }
 const group = (items: { label: string; reason?: string }[]) => {
   const groups = new Map<string, string[]>();
@@ -198,7 +238,11 @@ for (const adoption of plan.adoptions)
 print("review", group(plan.skipped));
 if (styleLinks.size)
   console.log(
-    `Styles to link by name on --write: ${styleLinks.size}\n    ${styleLabels.slice(0, 40).join(", ")}${styleLabels.length > 40 ? ", …" : ""}`,
+    `Styles to link by name on --write: ${styleLabels.length}\n    ${styleLabels.slice(0, 40).join(", ")}${styleLabels.length > 40 ? ", …" : ""}`,
+  );
+if (styleRowLabels.length)
+  console.log(
+    `Linked Styles taking design-data row IDs on --write: ${styleRowLabels.length}\n    ${styleRowLabels.slice(0, 40).join(", ")}${styleRowLabels.length > 40 ? ", …" : ""}`,
   );
 
 if (values.write) {
@@ -241,6 +285,6 @@ if (values.write) {
   writeStudioData(dataset);
   console.log(`Adopted design-data IDs for ${sources.size} default tokens.`);
   console.log(
-    `Saved Style IDs; ${styleLinks.size} newly linked to design-data.`,
+    `Saved Style IDs; ${styleLabels.length} newly linked to design-data, ${styleRowLabels.length} took design-data row IDs.`,
   );
 }

@@ -19,6 +19,7 @@ import {
   ownedProcesses,
   processSamples,
   smallCheckBytes,
+  reportCheckBytes,
 } from "../scripts/checkResources";
 import {
   localCheckLimits,
@@ -217,6 +218,38 @@ try {
       buildRun.results.map((result) => result.id),
       ["analysis-wasm-build-sdk", "package-build"],
     );
+  }
+
+  const reportLease = acquireCheckLease(leaseDirectory, processSamples, {
+    resourceClass: "report",
+    reservedBytes: reportCheckBytes,
+    checks: ["analysis-snapshot-write"],
+  });
+  assert.throws(small, /busy/);
+  assert.throws(() => acquireCheckLease(leaseDirectory), /busy/);
+  reportLease.release();
+  assert.throws(
+    () =>
+      acquireCheckLease(leaseDirectory, processSamples, {
+        resourceClass: "report",
+        reservedBytes: reportCheckBytes + 1,
+      }),
+    /Invalid.*reservation/,
+  );
+  const reportRun = await runChecks(
+    [node("analysis-snapshot-write", "console.log('fixture report')")],
+    {
+      cwd: directory,
+      logDirectory: join(directory, "report-budget"),
+      leaseDirectory,
+      resourceClass: "report",
+    },
+  );
+  assert.equal(reportRun.exitCode, 0, JSON.stringify(reportRun));
+  assert.equal(reportRun.status, "completed");
+  if (reportRun.status === "completed") {
+    assert.equal(reportRun.limits.maxRssBytes, reportCheckBytes);
+    assert.equal(reportRun.limits.runTimeoutMs, 180_000);
   }
 
   const busyOwner = small();
