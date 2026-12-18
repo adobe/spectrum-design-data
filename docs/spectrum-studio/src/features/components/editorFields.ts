@@ -15,6 +15,7 @@ import { RECIPE_FIELD_PREFIX } from "./recipeProjection";
 import { fieldKey, resolveDifferences, VISIBLE_FIELD } from "./resolve";
 import type { JsonValue } from "./model";
 import { valueLabel } from "./editorSamples";
+import { sameAs } from "./structureParts";
 import type { StyleBaseValue } from "./styleLinks";
 
 const LAYOUT_FIELDS =
@@ -129,6 +130,8 @@ export function valueText(value: JsonValue): string {
       return `${String(link.property)}${between}`;
     }
     if (typeof value.token === "string") return value.token;
+    const follows = sameAs(value);
+    if (follows) return `Same as linked part's ${follows.prop}`;
   }
   return JSON.stringify(value);
 }

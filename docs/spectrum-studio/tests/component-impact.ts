@@ -392,19 +392,31 @@ const movedProps = (part: string) => {
 const containerMoved = movedProps("container");
 const labelMoved = movedProps("label");
 const movedReport = JSON.stringify({ containerMoved, labelMoved });
-// Text size moves the label only. Base's block padding is a per-size spacing
-// value, not derived from the text, so the container stays put.
+// Text size moves the label, and Base's Auto block padding with it: the
+// padding is what the min height leaves around the text. The min height and
+// corner radius stay put.
 for (const prop of ["fontSize", "lineHeight"])
   assert.ok(labelMoved.includes(prop), movedReport);
-for (const prop of [
-  "paddingBlockStart",
-  "paddingBlockEnd",
-  "minHeight",
-  "cornerRadius",
-])
+for (const prop of ["paddingBlockStart", "paddingBlockEnd"])
+  assert.ok(
+    containerMoved.includes(prop),
+    `${prop} follows text size through Auto padding. ${movedReport}`,
+  );
+for (const prop of ["minHeight", "cornerRadius"])
   assert.ok(
     !containerMoved.includes(prop),
     `${prop} does not follow text size. ${movedReport}`,
+  );
+// The spinner is the size of Base's icon in every variation, so it is written
+// as the icon's own values (as authored entries, without the Structure's
+// priority) rather than a separate relationship.
+const withoutPriority = (value: unknown) =>
+  (value as JsonObject[]).map(({ priority: _priority, ...entry }) => entry);
+for (const prop of ["width", "height"])
+  assert.deepEqual(
+    afterParts.progress.props[prop],
+    withoutPriority(afterParts.icon.props[prop]),
+    `The spinner ${prop} follows the icon.`,
   );
 for (const prop of [
   "cornerRadius",

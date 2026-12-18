@@ -26,12 +26,19 @@ import { isStateAxisProperty } from "./interactionAxes";
 import type { ComponentRecord, JsonObject, JsonValue } from "./model";
 import {
   optionsJson,
+  ownedConditions,
   partNames,
   projectComponentRecipe,
   RECIPE_FIELD_PREFIX,
 } from "./recipeProjection";
 import { allProperties, type StructureCatalog } from "./settings";
-import type { StructureLookup } from "./structureParts";
+import {
+  followed,
+  replaceSameAs,
+  sameAsEntries,
+  sameAsValue,
+  type StructureLookup,
+} from "./structureParts";
 import { styleBase, type StyleLinkContext } from "./styleLinks";
 
 /** One Style value on a component part, by Studio token. */
@@ -47,6 +54,11 @@ export interface StyleRelationshipRow {
 export interface ComponentRecipeExport {
   recipe: JsonObject;
   styleRows: StyleRelationshipRow[];
+  /**
+   * When each part shown in only some variations is present, as an anatomy
+   * `presentWhen` (anatomy-format.md): the recipe does not repeat presence.
+   */
+  presentWhen: Record<string, JsonObject>;
   issues: string[];
   /** Option combinations resolved: those no "Not allowed" rule blocks. */
   combinations: number;
@@ -116,6 +128,31 @@ export function compressCells<T>(
   return { entries, gap };
 }
 
+/**
+ * The option values a part is present for, by property id, when one all-of
+ * condition says exactly which variations show it (anatomy `presentWhen`
+ * cannot list alternatives across options). Undefined when it cannot.
+ */
+export function presenceCondition(
+  cells: readonly Cell<boolean>[],
+  axes: readonly string[],
+): Record<string, OptionValue[]> | undefined {
+  const shown = cells.filter((cell) => cell.value);
+  const condition: Record<string, OptionValue[]> = {};
+  for (const axis of axes) {
+    const values = [...new Set(shown.map((cell) => cell.selection[axis]))];
+    const every = new Set(cells.map((cell) => cell.selection[axis]));
+    if (values.length < every.size) condition[axis] = values;
+  }
+  const holds = (selection: Selection) =>
+    Object.entries(condition).every(([axis, values]) =>
+      values.includes(selection[axis]),
+    );
+  return cells.every((cell) => holds(cell.selection) === cell.value)
+    ? condition
+    : undefined;
+}
+
 const fieldPart = (
   path: string,
   layerParts: ReadonlyMap<string, string>,
@@ -164,13 +201,33 @@ export function exportComponentRecipe(
   );
   const all = combinations(componentProperties);
   const styled = !!request.styles && !!editor.styles?.length;
+  // Without resolved Structures a `sameAs` entry has nothing to follow.
+  const unlinked = () =>
+    replaceSameAs(recipe, (item) => {
+      issues.push(
+        `${item.part}: its ${item.prop} follows another part's Structure value, which is not resolved here, so it is not written.`,
+      );
+      return [];
+    });
   if ((!styled && !request.structures) || !all.length)
-    return { recipe, styleRows: [], issues, combinations: 0 };
+    return {
+      recipe: unlinked(),
+      styleRows: [],
+      presentWhen: {},
+      issues,
+      combinations: 0,
+    };
   if (all.length > GRID_LIMIT) {
     issues.push(
       `${all.length} combinations is more than ${GRID_LIMIT}, so Structure and Style values are not written.`,
     );
-    return { recipe, styleRows: [], issues, combinations: 0 };
+    return {
+      recipe: unlinked(),
+      styleRows: [],
+      presentWhen: {},
+      issues,
+      combinations: 0,
+    };
   }
   // A combination a "Not allowed" rule blocks is not a real component, so its
   // values are left free and never force an entry.
@@ -180,6 +237,12 @@ export function exportComponentRecipe(
   const sizes = recipeSizes(projection.recipe);
   const structureCells = new Map<string, Cell<JsonValue>[]>();
   const hiddenIn = new Map<string, number>();
+  const shownCells = new Map<string, Cell<boolean>[]>();
+  const links = sameAsEntries(recipe);
+  const linkConditions = links.map((item) =>
+    ownedConditions(item.entry, properties),
+  );
+  const linkCells = links.map((): Cell<JsonValue>[] => []);
   const styleCells = new Map<
     string,
     Cell<{ value: JsonValue; tokenId: string; styleName: string }>[]
@@ -209,9 +272,28 @@ export function exportComponentRecipe(
       resolved.issues.forEach(note);
       for (const part of resolved.hidden)
         hiddenIn.set(part, (hiddenIn.get(part) ?? 0) + 1);
+      for (const part of new Set(layerParts.values()))
+        push(shownCells, part, {
+          selection,
+          value: !resolved.hidden.has(part),
+        });
       for (const [part, props] of resolved.values)
         for (const [prop, value] of Object.entries(props))
           push(structureCells, `${part}|${prop}`, { selection, value });
+      links.forEach((item, index) => {
+        const conditions = linkConditions[index];
+        if (
+          conditions &&
+          Object.entries(conditions).every(
+            ([axis, value]) =>
+              !(axis in selection) || selection[axis] === value,
+          )
+        )
+          linkCells[index].push({
+            selection,
+            value: sameAsValue(item.link, layerParts, resolved.values),
+          });
+      });
     }
     if (styled) {
       const style = styleBase(editor, selection, request.styles!);
@@ -249,9 +331,40 @@ export function exportComponentRecipe(
     const when = optionsJson(conditions, properties);
     return when && Object.keys(when).length ? (when as JsonObject) : undefined;
   };
-  const parts = recipe.parts as Record<string, JsonObject>;
   const written = new Map<string, JsonObject[]>();
   const styleRows: StyleRelationshipRow[] = [];
+  // Each `sameAs` entry becomes the values it follows, limited to its own
+  // conditions, before Structure and Style entries shift the entry indexes.
+  const linkAt = new Map(
+    links.map((item, index) => [
+      `${item.part}|${item.prop}|${item.index}`,
+      index,
+    ]),
+  );
+  const linked = replaceSameAs(recipe, (item) => {
+    const index = linkAt.get(`${item.part}|${item.prop}|${item.index}`)!;
+    const own = linkConditions[index];
+    const cells = linkCells[index];
+    if (!own || !cells.length) {
+      note(
+        `${item.part}: its ${item.prop} follows another part in no variation, so it is not written.`,
+      );
+      return [];
+    }
+    const { entries, gap } = compressCells(cells, axes, fallback);
+    if (gap)
+      note(
+        `${item.part}: its ${item.prop} follows a part with no Structure value in some variations, so those are not written.`,
+      );
+    return entries.map(({ conditions, value }) => {
+      const when = whenFor({ ...own, ...conditions });
+      const entry = followed(item.entry, value);
+      delete entry.when;
+      return { ...(when && { when }), ...entry };
+    });
+  });
+  recipe.parts = linked.parts;
+  const parts = recipe.parts as Record<string, JsonObject>;
   for (const [key, cells] of styleCells) {
     const [part, prop] = key.split("|");
     const { entries, gap } = compressCells(complete(cells), axes, fallback);
@@ -294,14 +407,48 @@ export function exportComponentRecipe(
     if (parts[part] && typeof parts[part] === "object")
       prepend(parts[part], prop, entries);
   }
-  for (const [part, count] of hiddenIn)
-    if (count < valid.length)
-      note(
-        `${part}: its Structure hides it in some variations, which the recipe cannot say yet.`,
-      );
-    else
+  const presentWhen: Record<string, JsonObject> = {};
+  for (const [part, count] of hiddenIn) {
+    if (count === valid.length) {
       for (const parent of Object.values(parts))
         if (Array.isArray(parent?.children))
           parent.children = parent.children.filter((child) => child !== part);
-  return { recipe, styleRows, issues, combinations: valid.length };
+      continue;
+    }
+    const condition = presenceCondition(
+      complete(shownCells.get(part) ?? []) as Cell<boolean>[],
+      axes,
+    );
+    const options = condition && presenceOptions(condition, properties);
+    if (options) presentWhen[part] = { options };
+    else
+      note(
+        `${part}: it is hidden in a mix of variations that one presence condition cannot say, so its presence is not written.`,
+      );
+  }
+  return { recipe, styleRows, presentWhen, issues, combinations: valid.length };
+}
+
+/** A presence condition by property id as anatomy `presentWhen.options`. */
+function presenceOptions(
+  condition: Record<string, OptionValue[]>,
+  properties: readonly OptionProperty[],
+): JsonObject | undefined {
+  const options: JsonObject = {};
+  for (const [id, values] of Object.entries(condition)) {
+    const property = properties.find((candidate) => candidate.id === id);
+    if (!property) return undefined;
+    const names: JsonValue[] = [];
+    for (const value of values)
+      if (property.kind === "boolean") names.push(value as boolean);
+      else {
+        const option = property.options.find(
+          (candidate) => candidate.id === value,
+        );
+        if (!option) return undefined;
+        names.push(option.name);
+      }
+    options[property.name] = names.length === 1 ? names[0] : names;
+  }
+  return options;
 }

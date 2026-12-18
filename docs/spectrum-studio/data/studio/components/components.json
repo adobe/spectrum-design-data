@@ -466,9 +466,9 @@
           "layer": "/bb145318-2a84-4ac3-9db3-47df667a174e",
           "field": "prop:width",
           "value": {
-            "relationship": {
-              "property": "size",
-              "part": "icon"
+            "sameAs": {
+              "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/3698b347-b9ce-4169-971f-65be14613b8d",
+              "prop": "width"
             }
           }
         },
@@ -480,9 +480,9 @@
           "layer": "/bb145318-2a84-4ac3-9db3-47df667a174e",
           "field": "prop:height",
           "value": {
-            "relationship": {
-              "property": "size",
-              "part": "icon"
+            "sameAs": {
+              "layer": "/240e9c96-5648-4c12-bfd2-861f89fe06f7/3698b347-b9ce-4169-971f-65be14613b8d",
+              "prop": "height"
             }
           }
         },

@@ -50,6 +50,7 @@ import type { ComposedStyle } from "../src/features/styles/model";
 import {
   compressCells,
   exportComponentRecipe,
+  presenceCondition,
 } from "../src/features/components/recipeExport";
 
 const data = fileURLToPath(
@@ -794,11 +795,121 @@ assert.deepEqual(exportedGap.slice(1), [
   { when: { options: { size: "s" } }, value: 4, priority: -1 },
 ]);
 agrees(structureExport.recipe, structureGrid, [rootPart, "icon", "label"]);
-assert.ok(
-  structureExport.issues.some((issue) =>
-    issue.startsWith("icon: its Structure hides it in some variations"),
+// The icon is hidden only at size s, which one presence condition can say.
+if (size.kind !== "variant") throw new Error("size is a variant property");
+const shownSizes = size.options
+  .filter((option) => option.name !== "s")
+  .map((option) => option.name);
+assert.deepEqual(structureExport.presentWhen, {
+  icon: { options: { size: shownSizes } },
+});
+assert.ok(!structureExport.issues.some((issue) => issue.startsWith("icon:")));
+for (const sample of structureGrid)
+  assert.equal(
+    entryMatches(structureExport.presentWhen.icon, sample),
+    (
+      (sample.recipe.parts as Record<string, JsonObject>)[rootPart]
+        .children as string[]
+    ).includes("icon"),
+    `icon presence for ${JSON.stringify(sample.options)}`,
+  );
+// A part shown in a mix one all-of condition cannot say has no presence.
+const cell = (a: string, b: string, value: boolean) => ({
+  selection: { a, b },
+  value,
+});
+assert.deepEqual(
+  presenceCondition(
+    [
+      cell("1", "x", true),
+      cell("1", "y", true),
+      cell("2", "x", false),
+      cell("2", "y", false),
+    ],
+    ["a", "b"],
   ),
+  { a: ["1"] },
 );
+assert.equal(
+  presenceCondition(
+    [
+      cell("1", "x", true),
+      cell("1", "y", false),
+      cell("2", "x", false),
+      cell("2", "y", true),
+    ],
+    ["a", "b"],
+  ),
+  undefined,
+);
+// Same as: the label's min width follows the icon's Structure width, in the
+// preview and the export, and follows it when the Structure changes.
+const following16 = {
+  ...structured,
+  differences: [
+    {
+      id: "label-follows-icon",
+      target: { kind: "all" as const },
+      layer: labelPath,
+      field: "prop:minWidth",
+      value: { sameAs: { layer: `${rootPath}/ic`, prop: "width" } },
+    },
+  ],
+} as typeof editor;
+const minWidthOf = (resolver: StructureResolver) => {
+  const sample = componentEditorSamples(record, following16, recipe, {
+    view: "design",
+    structures: { lookup, resolve: resolver },
+  }).samples[0];
+  const exported = exportComponentRecipe(record, following16, recipe, {
+    structures: { lookup, resolve: resolver },
+  });
+  return {
+    drawn: resolvedValue(
+      winner(
+        ((parts(sample).label.props as JsonObject).minWidth ??
+          []) as JsonObject[],
+        sample,
+      ),
+    ),
+    exported: (
+      (exported.recipe.parts as Record<string, JsonObject>).label
+        .props as JsonObject
+    ).minWidth,
+    issues: exported.issues,
+    rootGap: (
+      (exported.recipe.parts as Record<string, JsonObject>)[rootPart]
+        .props as JsonObject
+    ).gap,
+  };
+};
+const followsIcon = minWidthOf(resolve);
+assert.deepEqual(followsIcon.drawn, { value: 16 });
+assert.deepEqual(followsIcon.exported, [{ value: 16 }]);
+assert.ok(
+  followsIcon.issues.some((issue) =>
+    issue.startsWith("label: its minWidth follows a part with no Structure"),
+  ),
+  "the small size hides the icon, so it has no width to follow",
+);
+assert.ok(!JSON.stringify(followsIcon.exported).includes("sameAs"));
+const biggerIcon: StructureResolver = (id, sampleSize, selection) => {
+  const result = resolve(id, sampleSize, selection);
+  if (result.status !== "ready") return result;
+  const value = structuredClone(result.value) as unknown as {
+    children: { element?: { id: string }; styles?: JsonObject }[];
+  };
+  for (const child of value.children)
+    if (child.element?.id === "ic") child.styles = { width: 20 };
+  return { ...result, value } as unknown as ReturnType<StructureResolver>;
+};
+const followsBigger = minWidthOf(biggerIcon);
+assert.deepEqual(followsBigger.drawn, { value: 20 });
+assert.deepEqual(followsBigger.exported, [{ value: 20 }]);
+assert.deepEqual(followsBigger.rootGap, followsIcon.rootGap);
+// Without Structures nothing is followed, and no `sameAs` reaches the recipe.
+const unresolvedLink = exportComponentRecipe(record, following16, recipe, {});
+assert.ok(!JSON.stringify(unresolvedLink.recipe).includes("sameAs"));
 // An authored edit still wins over the exported Structure value.
 const editedExport = exportComponentRecipe(record, editedStructure, recipe, {
   structures: { lookup, resolve },

@@ -84,8 +84,8 @@ function entries(
 
 /**
  * The values each editor-built component exports: every recipe property
- * entry and every Style token link, so Structure, Style and token edits
- * reach Impact through the same export the output uses.
+ * entry, every Style token link and when each part is present, so Structure,
+ * Style and token edits reach Impact through the same export the output uses.
  */
 export function componentEditorValues(
   snapshot: EditSessionSnapshot,
@@ -117,6 +117,8 @@ export function componentEditorValues(
         `style/${row.part}/${row.prop}/${canonicalJson(row.when ?? null)}`,
         row.tokenId,
       );
+    for (const [part, present] of Object.entries(exported.presentWhen))
+      values.set(`presence/${part}`, canonicalJson(present));
     result.set(component.id, values);
   }
   return result;

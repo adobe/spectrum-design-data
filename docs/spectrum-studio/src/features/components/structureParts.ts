@@ -235,6 +235,90 @@ export function prependEntries(
   }
 }
 
+/**
+ * A value that follows another layer's resolved Structure value, such as a
+ * progress circle the size of the icon: `{"sameAs": {"layer", "prop"}}`. The
+ * layer is a path of layer ids, so renaming a part does not break it.
+ */
+export interface SameAs {
+  layer: string;
+  prop: string;
+}
+
+export function sameAs(entry: JsonValue | undefined): SameAs | undefined {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
+  const link = entry.sameAs;
+  if (!link || typeof link !== "object" || Array.isArray(link)) return;
+  return typeof link.layer === "string" && typeof link.prop === "string"
+    ? { layer: link.layer, prop: link.prop }
+    : undefined;
+}
+
+/** Every `sameAs` entry of a recipe, with where it sits. */
+export function sameAsEntries(recipe: JsonObject) {
+  const found: {
+    part: string;
+    prop: string;
+    index: number;
+    entry: JsonObject;
+    link: SameAs;
+  }[] = [];
+  const parts = recipe.parts as Record<string, JsonObject> | undefined;
+  for (const [part, value] of Object.entries(parts ?? {})) {
+    const props = value?.props as JsonObject | undefined;
+    for (const [prop, current] of Object.entries(props ?? {})) {
+      const list = Array.isArray(current) ? current : [current];
+      list.forEach((entry, index) => {
+        const link = sameAs(entry);
+        if (link)
+          found.push({ part, prop, index, entry: entry as JsonObject, link });
+      });
+    }
+  }
+  return found;
+}
+
+/** The value a `sameAs` entry follows for one selection, if it has one. */
+export const sameAsValue = (
+  link: SameAs,
+  layerParts: ReadonlyMap<string, string>,
+  values: ReadonlyMap<string, Record<string, JsonValue>>,
+) => {
+  const part = layerParts.get(link.layer);
+  return part === undefined ? undefined : values.get(part)?.[link.prop];
+};
+
+/**
+ * Replaces each part's `sameAs` entries. `replace` returns the entries to put
+ * in its place; an empty list drops it.
+ */
+export function replaceSameAs(
+  recipe: JsonObject,
+  replace: (found: ReturnType<typeof sameAsEntries>[number]) => JsonObject[],
+): JsonObject {
+  const found = sameAsEntries(recipe);
+  if (!found.length) return recipe;
+  const next = structuredClone(recipe);
+  const parts = next.parts as Record<string, JsonObject>;
+  // Last first, so earlier indexes stay valid.
+  for (const item of found.reverse()) {
+    const props = parts[item.part].props as JsonObject;
+    const current = props[item.prop];
+    const list = Array.isArray(current) ? [...current] : [current];
+    list.splice(item.index, 1, ...replace(item));
+    if (!list.length) delete props[item.prop];
+    else props[item.prop] = list;
+  }
+  return next;
+}
+
+/** An entry's own fields (`when`, `priority`) with `sameAs` swapped for a value. */
+export function followed(entry: JsonObject, value: JsonValue): JsonObject {
+  const rest = { ...entry };
+  delete rest.sameAs;
+  return { ...rest, value };
+}
+
 /** Resolved Structure values as recipe entries. */
 export const valueEntries = (values: Record<string, JsonValue>) =>
   Object.fromEntries(

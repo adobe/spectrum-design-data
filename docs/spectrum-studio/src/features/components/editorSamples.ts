@@ -36,8 +36,11 @@ import type { ResolvedComposition } from "../structures/composition";
 import {
   allNodes,
   authoredStructureParts,
+  followed,
   prependEntries,
+  replaceSameAs,
   resolvedStructureParts,
+  sameAsValue,
   structureRecipeProps,
   valueEntries,
   type StructureLookup,
@@ -341,23 +344,32 @@ export function componentEditorSamples(
     const style = styled
       ? styleBase(editor, selection, request.styles!)
       : undefined;
-    const structured = request.structures
-      ? withStructures(
-          recipe,
-          structureValues(
-            editor,
-            layerParts,
-            names,
-            request.structures,
-            request.catalog ?? (() => []),
-            selection,
-            size,
-          ),
+    const values = request.structures
+      ? structureValues(
+          editor,
+          layerParts,
+          names,
+          request.structures,
+          request.catalog ?? (() => []),
+          selection,
+          size,
         )
+      : undefined;
+    const structured = values
+      ? withStructures(recipe, values)
       : { recipe, issues: [] };
+    const linkIssues: string[] = [];
+    const linked = replaceSameAs(structured.recipe, (item) => {
+      const value = values && sameAsValue(item.link, layerParts, values.values);
+      if (value !== undefined) return [followed(item.entry, value)];
+      linkIssues.push(
+        `${item.part}: its ${item.prop} follows a part with no Structure value here, so that value is not drawn.`,
+      );
+      return [];
+    });
     const drawn = style
-      ? withStyles(structured.recipe, layerParts, names, style.fields)
-      : { recipe: structured.recipe, issues: [] };
+      ? withStyles(linked, layerParts, names, style.fields)
+      : { recipe: linked, issues: [] };
     return {
       key,
       column,
@@ -385,6 +397,7 @@ export function componentEditorSamples(
       issues: [
         ...(style?.issues ?? []),
         ...structured.issues,
+        ...linkIssues,
         ...drawn.issues,
         ...(size !== requested
           ? [`The recipe has no size "${requested}"; this preview uses medium.`]
