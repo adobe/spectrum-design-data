@@ -16,6 +16,7 @@ import { resolveTypographyDocument } from "../typography/resolution";
 import { resolveModeParameterValues } from "../modes/parameterResolution";
 import { parameterOwners } from "../modes/parameters";
 import { centerInMinHeight } from "../structures/resolution";
+import { COMPONENT_SIZES } from "../foundations/componentSizes";
 import { clampScaleRange } from "../scales/stepNames";
 import type { DimensionScale } from "../scales/foundation";
 import { iconScaleRange, type IconScale } from "../icons/model";
@@ -548,7 +549,11 @@ function virtualMappings(
       throw new Error(
         `${label} - ${structureSlotDefinition(slot).label}: Min height and content height must be numbers.`,
       );
-    const centered = centerInMinHeight(height, contentHeight);
+    const centered = centerInMinHeight(
+      height,
+      contentHeight,
+      COMPONENT_SIZES.find((item) => item.id === size)?.label ?? size,
+    );
     return {
       size,
       termId: generatorTermId(size),
@@ -561,7 +566,7 @@ function virtualMappings(
         references,
         preferredSources,
       ),
-      ...(centered.issue && { warning: `${size}: ${centered.issue}` }),
+      ...(centered.issue && { warning: centered.issue }),
     };
   });
 }

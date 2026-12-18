@@ -9,6 +9,7 @@ import {
   type TokenDisplayMode,
 } from "./TokenComboBox";
 import { combinedTokenSelection } from "./tokenSelection";
+import { dividedErrors } from "./dividedErrors";
 import "./DividableComboBox.css";
 
 export interface DividableField {
@@ -57,6 +58,7 @@ export function DividableComboBox({
 }: DividableComboBoxProps) {
   const { isMixed: mixed, selectedKey } = combinedTokenSelection(fields);
   const [expanded, setExpanded] = useState(mixed);
+  const errors = dividedErrors(fields.map((field) => field.error));
   const [first, second, third, fourth] = fields.map(
     (field) => field.isOptionAllowed,
   );
@@ -104,7 +106,7 @@ export function DividableComboBox({
                 }
               : undefined
           }
-          error={fields.find((field) => field.error)?.error}
+          error={errors.shared}
           isDisabled={isDisabled || expanded}
           onChange={onSharedChange}
         />
@@ -139,7 +141,7 @@ export function DividableComboBox({
               customValue={field.customValue}
               isRequired={field.isRequired}
               isOptionAllowed={field.isOptionAllowed}
-              error={field.error}
+              error={errors.individual[index]}
               onChange={(id) => onIndividualChange(index, id)}
             />
           ))}

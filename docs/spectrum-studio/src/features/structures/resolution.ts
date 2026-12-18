@@ -53,12 +53,16 @@ export const isConstraintSlot = (slot: string): slot is ConstraintSlot =>
   slot === "maxHeight";
 
 /** Shared by preview and generation: padding that centers content inside Min height, in whole pixels. */
-export function centerInMinHeight(minHeight: number, content: number) {
+export function centerInMinHeight(
+  minHeight: number,
+  content: number,
+  sizeLabel?: string,
+) {
   const raw = Math.round((minHeight - content) / 2);
   return raw < 0
     ? {
         value: 0,
-        issue: `The content height (${content}px) is taller than Min height (${minHeight}px). Padding is set to 0.`,
+        issue: `Content (${content}px) is taller than Min height (${minHeight}px), so Auto padding is 0${sizeLabel ? ` at ${sizeLabel}` : ""}.`,
       }
     : { value: raw };
 }
@@ -86,7 +90,8 @@ function resolveDerived(
         content?.error ??
         "The content height token is unavailable. Choose another line height.",
     };
-  const centered = centerInMinHeight(height.value!, content.value);
+  // The editor resolves the authored (Medium) values.
+  const centered = centerInMinHeight(height.value!, content.value, "Medium");
   return centered.issue
     ? { value: centered.value, error: centered.issue }
     : { value: centered.value };
