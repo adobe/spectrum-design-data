@@ -335,6 +335,7 @@ export function TokensTab({
           {lensOptions.length > 1 ? (
             <Choice<TokensLens>
               legend="View"
+              labelPosition="side"
               size="s"
               value={activeLens}
               options={lensOptions}
@@ -350,6 +351,7 @@ export function TokensTab({
           {!hasVisual && onScale ? (
             <Choice<"desktop" | "mobile">
               legend="Scale"
+              labelPosition="side"
               size="s"
               value={scale}
               options={[

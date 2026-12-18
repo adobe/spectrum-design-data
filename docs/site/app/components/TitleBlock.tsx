@@ -107,7 +107,6 @@ export function TitleBlock({
           ref={tabsRef}
           accessibleLabel="Sheets"
           selected={sheet}
-          density="compact"
           data-scroll-fade="x"
         >
           {SHEETS.map((item) => (

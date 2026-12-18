@@ -54,11 +54,19 @@ export function InspectorTabs({
   }, []);
 
   // Keep swc-tabs selected attribute in sync when active changes programmatically (URL, Shape link,
-  // beforematch find-in-page, or component switch).
+  // beforematch find-in-page, or component switch), and re-measure the selection indicator when
+  // tab counts or labels change (swc-tabs beta.7 observes only its host, not individual tabs).
   useLayoutEffect(() => {
-    const el = tabsRef.current;
-    if (el && el.selected !== active) {
+    const el = tabsRef.current as
+      | (HTMLElementTagNameMap["swc-tabs"] & {
+          updateSelectionIndicator?: () => Promise<void>;
+        })
+      | null;
+    if (!el) return;
+    if (el.selected !== active) {
       el.selected = active;
+    } else {
+      void el.updateSelectionIndicator?.();
     }
   }, [active, sections]);
 
@@ -105,7 +113,6 @@ export function InspectorTabs({
             ref={tabsRef}
             accessibleLabel="Component reference"
             selected={active}
-            density="compact"
           >
             {sections.map((sec) => (
               <swc-tab key={sec.id} id={tabId(sec.id)} tab-id={sec.id}>

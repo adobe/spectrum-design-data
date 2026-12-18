@@ -18,11 +18,12 @@ Operational guardrails and upgrade checklists for the standalone site in `docs/s
 
 ## `@adobe/spectrum-wc@2.0.0-beta.7` upgrade checklist
 
-Three workarounds are tied to the current SWC beta pin. When upgrading to `@adobe/spectrum-wc` 2.0 GA, re-test and remove each one that is no longer needed:
+Four workarounds are tied to the current SWC beta pin. When upgrading to `@adobe/spectrum-wc` 2.0 GA, re-test and remove each one that is no longer needed:
 
 1. **Button pill padding overrides** in `app/base.css` (`--swc-button-edge-to-text`, `--swc-button-edge-to-visual`).
 2. **Lightning CSS error recovery** in `vite.config.ts` (`css.lightningcss.errorRecovery: true`), kept for a malformed `@property --swc-prompt-field-brand-color` block in beta.7.
 3. **On-demand popover registration** in `app/swc-popover.ts` — verify bundle impact against `MAIN_ENTRY_GZIP_BUDGET_BYTES` and `EAGER_DEFAULT_JS_GZIP_BUDGET_BYTES` in `scripts/site-config.mjs` via `moon run site:verify-output`.
+4. **Tabs indicator re-measurement** in `app/scenes/components/InspectorTabs.tsx` (`updateSelectionIndicator()` on `sections` updates), kept because `TabsBase`'s `ResizeObserver` watches only `<swc-tabs>` and misses light-DOM tab width changes when counts load asynchronously.
 
 ## Content ownership and caching
 

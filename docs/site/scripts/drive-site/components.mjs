@@ -44,6 +44,30 @@ export const scenarios = [
           .count()) === 1,
         "the filter keeps Slider",
       );
+      for (const detail of ["c/button", "c/button?sec=guidelines"]) {
+        await open(QB(detail));
+        await page.waitForSelector("[data-site-plan]");
+        await page.waitForTimeout(300);
+        const indicator = await page
+          .locator("[data-site-section-bar] swc-tabs")
+          .evaluate((tabs) => {
+            const tab = tabs.querySelector(
+              `swc-tab[tab-id="${tabs.selected}"]`,
+            );
+            const bar = tabs.shadowRoot?.querySelector(".selection-indicator");
+            const tr = tab.getBoundingClientRect();
+            const ir = bar.getBoundingClientRect();
+            return {
+              selected: tabs.selected,
+              deltaLeft: Math.abs(ir.left - tr.left),
+              deltaWidth: Math.abs(ir.width - tr.width),
+            };
+          });
+        expect(
+          indicator.deltaLeft <= 1 && indicator.deltaWidth <= 1,
+          `${detail} tab indicator aligns with active tab (got ${JSON.stringify(indicator)})`,
+        );
+      }
       await open(QB("c/button"));
       await page.waitForSelector("[data-site-plan]");
       await page
