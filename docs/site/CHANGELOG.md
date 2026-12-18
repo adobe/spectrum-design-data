@@ -1,5 +1,12 @@
 # site
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [[`84fbd34`](https://github.com/adobe/spectrum-design-data/commit/84fbd347417edd287a9a9967c7dc65f73a80f17e)]:
+  - @adobe/design-data-visual@0.1.4
+
 ## 0.2.1
 
 ### Patch Changes

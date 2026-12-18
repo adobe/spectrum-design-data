@@ -1,7 +1,7 @@
 {
   "name": "site",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Standalone Spectrum Design Data docs site",
   "repository": {

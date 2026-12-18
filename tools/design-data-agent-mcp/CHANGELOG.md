@@ -1,5 +1,25 @@
 # @adobe/design-data-agent-mcp
 
+## 1.17.20
+
+### Patch Changes
+
+- [#2640](https://github.com/adobe/spectrum-design-data/pull/2640) [`a12dac4`](https://github.com/adobe/spectrum-design-data/commit/a12dac4145de51582f4b04bc54d9d8317ff50d6f) Thanks [@GarthDB](https://github.com/GarthDB)! - Document which surface to use: the native `design-data` CLI for local work, authoring and writes,
+  `@adobe/design-data-wasm` for web experiences and in-process reads.
+
+  Each README, `llms.txt` and the design-data skill now carries a generated "Which surface to use"
+  table of capabilities (validate, diff, apply, promote/demote/move, resolve-values, render, doctor)
+  with the first release that has each. `@adobe/design-data` also ships the machine-readable
+  `capabilities.json`.
+
+- [#2651](https://github.com/adobe/spectrum-design-data/pull/2651) [`239a2ba`](https://github.com/adobe/spectrum-design-data/commit/239a2bab6fe175e949998f02e57f49628680918f) Thanks [@GarthDB](https://github.com/GarthDB)! - Ask the CLI for `--detail full` when resolving the cascade. `design-data query` now defaults to a
+  compact, limited output, so the full token list needs the flag. If an older CLI rejects the flag,
+  the cascade bootstrap retries the plain query.
+- Updated dependencies [[`a12dac4`](https://github.com/adobe/spectrum-design-data/commit/a12dac4145de51582f4b04bc54d9d8317ff50d6f), [`bb5ada4`](https://github.com/adobe/spectrum-design-data/commit/bb5ada497f885fc36b03d2460f5e4de43568e46b), [`9f30589`](https://github.com/adobe/spectrum-design-data/commit/9f3058980a1562b8cf9da111dcffb981471c1274), [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873), [`a429bad`](https://github.com/adobe/spectrum-design-data/commit/a429badd86a8dad7ccd72f00d1bbb16e21dc6258), [`dd5db03`](https://github.com/adobe/spectrum-design-data/commit/dd5db03d14db911006ed39af88327e76f4a7374b), [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873), [`fbc4b42`](https://github.com/adobe/spectrum-design-data/commit/fbc4b42807a7af781415a5fe4f6e6610fb010705)]:
+  - @adobe/design-data@3.5.24
+  - @adobe/design-data-wasm@0.52.0
+  - @adobe/spectrum-design-data@4.28.1
+
 ## 1.17.19
 
 ### Patch Changes

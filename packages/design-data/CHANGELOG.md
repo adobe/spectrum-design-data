@@ -1,5 +1,22 @@
 # @adobe/spectrum-design-data
 
+## 4.28.1
+
+### Patch Changes
+
+- [#2652](https://github.com/adobe/spectrum-design-data/pull/2652) [`9f30589`](https://github.com/adobe/spectrum-design-data/commit/9f3058980a1562b8cf9da111dcffb981471c1274) Thanks [@GarthDB](https://github.com/GarthDB)! - Load the Adobe Clean Spectrum VF font kit on the docs site, so the header and text
+  render correctly without a locally installed font. The header title cell now grows
+  to fit its text, so a fallback font no longer crowds the logo.
+
+- [#2650](https://github.com/adobe/spectrum-design-data/pull/2650) [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873) Thanks [@larz0](https://github.com/larz0)! - Use current Spectrum links and keep component-name slugs stable.
+  - **packages/design-data/components/**: replace retired links and omit links without public docs.
+  - **packages/component-schemas/**: derive slugs from component names, not documentation URLs.
+  - **tools/design-data-skill/skills/design-data/references/**: refresh the offline component
+    snapshot.
+
+- [#2650](https://github.com/adobe/spectrum-design-data/pull/2650) [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873) Thanks [@larz0](https://github.com/larz0)! - Replace the public documentation site with the data-backed standalone application.
+  - **docs/site**: Serve canonical routes, hosted schemas, search indexes, and Markdown twins.
+
 ## 4.28.0
 
 ### Minor Changes

@@ -1,5 +1,18 @@
 # [**@adobe/spectrum-component-api-schemas**](https://github.com/adobe/spectrum-component-api-schemas)
 
+## 7.1.29
+
+### Patch Changes
+
+- [#2650](https://github.com/adobe/spectrum-design-data/pull/2650) [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873) Thanks [@larz0](https://github.com/larz0)! - Use current Spectrum links and keep component-name slugs stable.
+  - **packages/design-data/components/**: replace retired links and omit links without public docs.
+  - **packages/component-schemas/**: derive slugs from component names, not documentation URLs.
+  - **tools/design-data-skill/skills/design-data/references/**: refresh the offline component
+    snapshot.
+
+- Updated dependencies [[`9f30589`](https://github.com/adobe/spectrum-design-data/commit/9f3058980a1562b8cf9da111dcffb981471c1274), [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873), [`5cd37a5`](https://github.com/adobe/spectrum-design-data/commit/5cd37a5d860b3ba26b12a4e7f206f93e481e7873)]:
+  - @adobe/spectrum-design-data@4.28.1
+
 ## 7.1.28
 
 ### Patch Changes

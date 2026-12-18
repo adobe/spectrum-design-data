@@ -1,5 +1,11 @@
 # @adobe/design-data-visual
 
+## 0.1.4
+
+### Patch Changes
+
+- [#2568](https://github.com/adobe/spectrum-design-data/pull/2568) [`84fbd34`](https://github.com/adobe/spectrum-design-data/commit/84fbd347417edd287a9a9967c7dc65f73a80f17e) Thanks [@gastondana627](https://github.com/gastondana627)! - Do not warn when a recipe uses `options.icon` to show an icon. Fixes #1820.
+
 ## 0.1.3
 
 ### Patch Changes
