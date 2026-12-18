@@ -22,32 +22,34 @@ import file17 from "../../data/studio/structures/examples.json" with { type: "js
 import file18 from "../../data/studio/structures/publications.json" with { type: "json" };
 import file19 from "../../data/studio/structures/structures.json" with { type: "json" };
 import file20 from "../../data/studio/styles/color-roles.json" with { type: "json" };
-import file21 from "../../data/studio/styles/examples.json" with { type: "json" };
-import file22 from "../../data/studio/styles/publications.json" with { type: "json" };
-import file23 from "../../data/studio/styles/recipes.json" with { type: "json" };
-import file24 from "../../data/studio/taxonomy/categories.json" with { type: "json" };
-import file25 from "../../data/studio/taxonomy/order.json" with { type: "json" };
-import file26 from "../../data/studio/taxonomy/terms.json" with { type: "json" };
-import file27 from "../../data/studio/tokens/aliases.json" with { type: "json" };
-import file28 from "../../data/studio/tokens/browser-token-edits.json" with { type: "json" };
+import file21 from "../../data/studio/styles/composed-styles.json" with { type: "json" };
+import file22 from "../../data/studio/styles/examples.json" with { type: "json" };
+import file23 from "../../data/studio/styles/publications.json" with { type: "json" };
+import file24 from "../../data/studio/styles/recipes.json" with { type: "json" };
+import file25 from "../../data/studio/taxonomy/categories.json" with { type: "json" };
+import file26 from "../../data/studio/taxonomy/order.json" with { type: "json" };
+import file27 from "../../data/studio/taxonomy/terms.json" with { type: "json" };
+import file28 from "../../data/studio/tokens/aliases.json" with { type: "json" };
+import file29 from "../../data/studio/tokens/browser-token-edits.json" with { type: "json" };
 
 type Entry = typeof file0;
 
 /** The stored dataset, typed as if it were still one JSON file. */
 export type StudioDataset = Omit<Entry, "system"> & {
   "system": Omit<Entry["system"], "styles" | "componentSizing" | "foundationParameterSettings" | "taxonomy" | "structures" | "foundations" | "modeSets" | "platforms" | "interpolations" | "rules" | "components" | "scaleTypes" | "browserTokenEdits" | "aliases"> & {
-    "styles": Omit<Entry["system"]["styles"], "recipes" | "publications" | "examples" | "colorRoles"> & {
-      "recipes": typeof file23;
-      "publications": typeof file22;
-      "examples": typeof file21;
+    "styles": Omit<Entry["system"]["styles"], "recipes" | "publications" | "examples" | "colorRoles" | "composedStyles"> & {
+      "recipes": typeof file24;
+      "publications": typeof file23;
+      "examples": typeof file22;
       "colorRoles": typeof file20;
+      "composedStyles": typeof file21;
     };
     "componentSizing": typeof file5;
     "foundationParameterSettings": typeof file9;
     "taxonomy": Omit<Entry["system"]["taxonomy"], "categories" | "terms" | "order"> & {
-      "categories": typeof file24;
-      "terms": typeof file26;
-      "order": typeof file25;
+      "categories": typeof file25;
+      "terms": typeof file27;
+      "order": typeof file26;
     };
     "structures": Omit<Entry["system"]["structures"], "structures" | "publications" | "examples"> & {
       "structures": typeof file19;
@@ -72,8 +74,8 @@ export type StudioDataset = Omit<Entry, "system"> & {
       "components": typeof file1;
     };
     "scaleTypes": typeof file3;
-    "browserTokenEdits": typeof file28;
-    "aliases": typeof file27;
+    "browserTokenEdits": typeof file29;
+    "aliases": typeof file28;
   };
 };
 
@@ -99,14 +101,15 @@ export const studioDataFiles = {
   "structures/publications.json": file18,
   "structures/structures.json": file19,
   "styles/color-roles.json": file20,
-  "styles/examples.json": file21,
-  "styles/publications.json": file22,
-  "styles/recipes.json": file23,
-  "taxonomy/categories.json": file24,
-  "taxonomy/order.json": file25,
-  "taxonomy/terms.json": file26,
-  "tokens/aliases.json": file27,
-  "tokens/browser-token-edits.json": file28,
+  "styles/composed-styles.json": file21,
+  "styles/examples.json": file22,
+  "styles/publications.json": file23,
+  "styles/recipes.json": file24,
+  "taxonomy/categories.json": file25,
+  "taxonomy/order.json": file26,
+  "taxonomy/terms.json": file27,
+  "tokens/aliases.json": file28,
+  "tokens/browser-token-edits.json": file29,
 };
 
 export const studioDataset = composeStudioData(

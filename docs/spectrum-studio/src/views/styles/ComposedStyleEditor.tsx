@@ -13,7 +13,7 @@ import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import Delete from "@react-spectrum/s2/icons/Delete";
 import { useAtomValue, useStore } from "jotai";
 import { useMemo, useState } from "react";
-import { PAGE_BODY_CLASS, PageHeader } from "../../components/PageHeader";
+import { SectionHeader } from "../../components/PageHeader";
 import { TokenComboBox } from "../../components/fields/TokenComboBox";
 import { useNotify } from "../../components/notifications/notificationContext";
 import { componentTokensAtom } from "../../features/components/state";
@@ -89,13 +89,7 @@ const cellStyles = style({
  * Styles made of parts. Each part links to tokens that Color roles, Elements
  * and Attributes already make, so a combined Style adds no tokens.
  */
-export function ComposedStyleEditor({
-  title,
-  description,
-}: {
-  title: string;
-  description?: string;
-}) {
+export function ComposedStyleEditor({ description }: { description?: string }) {
   const document = useAtomValue(stylesDocumentAtom),
     taxonomy = useAtomValue(taxonomyDocumentAtom),
     tokens = useAtomValue(componentTokensAtom),
@@ -113,8 +107,8 @@ export function ComposedStyleEditor({
       return true;
     });
   return (
-    <div className={`colorRolesPage ${PAGE_BODY_CLASS}`}>
-      <PageHeader title={title} description={description} />
+    <div className="colorRolesPage">
+      <SectionHeader description={description} />
       <div className={rowStyles}>
         {styles.length > 0 && (
           <Picker
@@ -238,11 +232,15 @@ function StyleBody({
       ),
     [current.parts, tokens, document, modeKey],
   );
-  const known = new Set([
-    ...tokens.map((token) => token.id),
-    ...document.publications.map((publication) => publication.id),
-  ]);
-  const issues = composedStyleIssues(current, (target) => known.has(target));
+  const items = new Set(
+    document.publications.map((publication) => publication.id),
+  );
+  const known = new Set([...tokens.map((token) => token.id), ...items]);
+  const issues = composedStyleIssues(
+    current,
+    (target) => known.has(target),
+    (target) => items.has(target),
+  );
   const valueOf = (target: string | undefined) =>
     linkedToken(target, tokens, document.publications, modeKey)?.value;
   const rowLabel = (selection: ComposedSelection) =>

@@ -539,6 +539,28 @@
           "modeSetId": "mode-set-color-scheme",
           "values": {
             "mode-dark": 800
+          },
+          "familyValues": {
+            "scale-gray": {
+              "mode-light": 700,
+              "mode-dark": 500,
+              "mode-wireframe": 700
+            },
+            "scale-22": {
+              "mode-light": 400,
+              "mode-dark": 1100,
+              "mode-wireframe": 400
+            },
+            "scale-25": {
+              "mode-light": 500,
+              "mode-dark": 1000,
+              "mode-wireframe": 500
+            },
+            "scale-29": {
+              "mode-light": 600,
+              "mode-dark": 900,
+              "mode-wireframe": 600
+            }
           }
         }
       }
@@ -1074,7 +1096,7 @@
         "familyIds": [
           "scale-14"
         ],
-        "scaleIndex": 700,
+        "scaleIndex": 600,
         "indexModes": {
           "modeSetId": "mode-set-color-scheme",
           "values": {
@@ -1854,6 +1876,145 @@
               "mode-dark": "transparent-scale:07d0be76-067e-4145-b99b-69315c268d35"
             }
           }
+        }
+      }
+    },
+    "applications": []
+  },
+  {
+    "id": "fb8b9bfb-096b-4f11-a02e-13ce0cfa3330",
+    "kind": "icon",
+    "name": {
+      "categoryId": "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8",
+      "termId": "9e6d07d4-146e-40a1-a752-7bf7e8a0aaa2"
+    },
+    "description": "Icons on static colors.",
+    "classification": {},
+    "appearance": {
+      "color": {
+        "kind": "families",
+        "familyIds": [
+          "transparent-scale:07d0be76-067e-4145-b99b-69315c268d35"
+        ],
+        "scaleIndex": 1000
+      }
+    },
+    "options": [
+      {
+        "id": "7ad9f5f6-49ed-4d73-a1e1-8efd9100c8a2",
+        "kind": "variant",
+        "name": "Static color",
+        "categoryId": "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8",
+        "classification": {},
+        "defaultOptionId": "5875a0f9-9fa0-4b20-b424-79d40d54092d",
+        "options": [
+          {
+            "id": "5875a0f9-9fa0-4b20-b424-79d40d54092d",
+            "name": "Static black",
+            "classification": {
+              "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8": "9e6d07d4-146e-40a1-a752-7bf7e8a0aaa2",
+              "b8fbee94-999d-4776-bf18-1b807b3f60b0": "2fb6e980-f93a-4c46-ae68-7a366a85a23c"
+            }
+          },
+          {
+            "id": "cf86cbcd-1568-44f8-a004-556b283c2fde",
+            "name": "Static white",
+            "classification": {
+              "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8": "9e6d07d4-146e-40a1-a752-7bf7e8a0aaa2",
+              "b8fbee94-999d-4776-bf18-1b807b3f60b0": "48a517a6-55f8-4bb9-99ae-b23ab21450d8"
+            }
+          }
+        ]
+      }
+    ],
+    "differences": {
+      "cf86cbcd-1568-44f8-a004-556b283c2fde": {
+        "color": {
+          "kind": "families",
+          "familyIds": [
+            "transparent-scale:6ae90b4a-c4d5-4ebb-8859-09765f4c8c99"
+          ],
+          "scaleIndex": 1000,
+          "indexModes": {
+            "modeSetId": "mode-set-color-scheme",
+            "values": {},
+            "families": {
+              "mode-dark": "transparent-scale:07d0be76-067e-4145-b99b-69315c268d35"
+            }
+          }
+        }
+      }
+    },
+    "applications": []
+  },
+  {
+    "id": "87ae0086-6bb9-4c5b-a925-d3c46bdec4eb",
+    "kind": "icon",
+    "name": {
+      "categoryId": "8915faa1-1a27-48ce-b4fe-1ba29bf7505b",
+      "termId": "b22bd8a4-08c2-4186-ba99-cda3b29ad344"
+    },
+    "description": "Icons in disabled controls.",
+    "classification": {},
+    "appearance": {
+      "color": {
+        "kind": "families",
+        "familyIds": [
+          "scale-gray"
+        ],
+        "scaleIndex": 400
+      }
+    },
+    "options": [
+      {
+        "id": "b3f5cd3d-b219-4231-a053-ba4c3f406598",
+        "kind": "variant",
+        "name": "Static color",
+        "categoryId": "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8",
+        "classification": {},
+        "defaultOptionId": "ae7ee3da-1bf0-4c94-b142-fd41849c059f",
+        "options": [
+          {
+            "id": "ae7ee3da-1bf0-4c94-b142-fd41849c059f",
+            "name": "Default",
+            "classification": {}
+          },
+          {
+            "id": "59c593d3-10cf-4359-8b5f-1863cd627753",
+            "name": "Static black",
+            "classification": {
+              "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8": "9e6d07d4-146e-40a1-a752-7bf7e8a0aaa2",
+              "b8fbee94-999d-4776-bf18-1b807b3f60b0": "2fb6e980-f93a-4c46-ae68-7a366a85a23c"
+            }
+          },
+          {
+            "id": "01f500b9-35f1-4bd3-9015-724ca0bd9749",
+            "name": "Static white",
+            "classification": {
+              "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8": "9e6d07d4-146e-40a1-a752-7bf7e8a0aaa2",
+              "b8fbee94-999d-4776-bf18-1b807b3f60b0": "48a517a6-55f8-4bb9-99ae-b23ab21450d8"
+            }
+          }
+        ]
+      }
+    ],
+    "differences": {
+      "59c593d3-10cf-4359-8b5f-1863cd627753": {
+        "color": {
+          "kind": "families",
+          "familyIds": [
+            "transparent-scale:07d0be76-067e-4145-b99b-69315c268d35"
+          ],
+          "scaleIndex": 400
+        }
+      },
+      "01f500b9-35f1-4bd3-9015-724ca0bd9749": {
+        "color": {
+          "kind": "families",
+          "familyIds": [
+            "transparent-scale:6ae90b4a-c4d5-4ebb-8859-09765f4c8c99"
+          ],
+          "scaleIndex": 400
         }
       }
     },

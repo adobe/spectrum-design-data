@@ -24,7 +24,7 @@ import {
 } from "../../state/view/authoringPages";
 import {
   authoringReferencePage,
-  styleTypeForKind,
+  styleTypeForRecipe,
 } from "../../features/authoringPages";
 import {
   stylesDocumentAtom,
@@ -140,7 +140,7 @@ export function TaxonomyView() {
       setStyle(recipe?.id ?? null);
       setStyleType(
         recipe
-          ? (styleTypeForKind(recipe.kind)?.id ?? null)
+          ? (styleTypeForRecipe(recipe)?.id ?? null)
           : (reference.styleTypeId ?? "backgrounds"),
       );
     }

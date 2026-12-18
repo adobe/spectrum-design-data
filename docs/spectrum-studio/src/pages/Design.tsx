@@ -17,7 +17,7 @@ import "./Design.css";
 import { StructureValueScaleFlow } from "../panels/structures/StructureValueScaleFlow";
 import { lazy, Suspense, type ReactNode } from "react";
 import { PageSkeleton } from "../components/PageSkeleton";
-import type { StyleKind } from "../features/styles/model";
+import type { StyleTypePage } from "../features/authoringPages";
 import type { DesignSection } from "../state/view/design";
 
 const StylesPanel = lazy(async () => ({
@@ -48,11 +48,12 @@ const flushTabPanelStyles = style({ marginTop: 0 });
 
 export default function Design({
   fixedSection,
-  styleKind,
+  styleType,
   header,
 }: {
   fixedSection?: DesignSection;
-  styleKind?: StyleKind;
+  /** The Appearance card whose Styles the side panel lists. */
+  styleType?: StyleTypePage;
   /** Breadcrumbs for a drill-in page; shown in the side panel, or above the editor when there is none. */
   header?: ReactNode;
 } = {}) {
@@ -79,7 +80,7 @@ export default function Design({
                 <PageSkeleton variant="content" label="Loading styles" />
               }
             >
-              <StylesPanel kind={styleKind} />
+              <StylesPanel type={styleType} />
             </Suspense>
           </SubPanel>
         ) : fixedSection !== "structures" ? (

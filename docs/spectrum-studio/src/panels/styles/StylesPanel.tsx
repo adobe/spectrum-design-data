@@ -25,6 +25,12 @@ import {
   type StyleKind,
 } from "../../features/styles/model";
 import {
+  STYLE_CATEGORY_ID,
+  styleInType,
+  TEXT_STYLE_TERM_ID,
+  type StyleTypePage,
+} from "../../features/authoringPages";
+import {
   stylesDocumentAtom,
   selectedStyleIdAtom,
   addStyleAtom,
@@ -62,7 +68,13 @@ const tabPanelStyles = style({
   marginTop: 16,
 });
 
-function AddStyleButton({ kind }: { kind: StyleKind }) {
+function AddStyleButton({
+  kind,
+  classification,
+}: {
+  kind: StyleKind;
+  classification?: Record<string, string>;
+}) {
   const store = useStore(),
     notify = useNotify();
   const [open, setOpen] = useState(false),
@@ -89,7 +101,7 @@ function AddStyleButton({ kind }: { kind: StyleKind }) {
             onSubmit={(event) => {
               event.preventDefault();
               try {
-                store.set(addStyleAtom, { kind, name });
+                store.set(addStyleAtom, { kind, name, classification });
                 setOpen(false);
                 setName("");
               } catch (failure) {
@@ -113,7 +125,8 @@ function AddStyleButton({ kind }: { kind: StyleKind }) {
   );
 }
 
-export function StylesPanel({ kind: fixedKind }: { kind?: StyleKind } = {}) {
+/** Without a card, the panel shows one tab per kind. With a card, it lists only that card's Styles. */
+export function StylesPanel({ type }: { type?: StyleTypePage } = {}) {
   const document = useAtomValue(stylesDocumentAtom),
     taxonomy = useAtomValue(taxonomyDocumentAtom);
   const artifacts = useAtomValue(styleLibraryArtifactsAtom);
@@ -128,17 +141,26 @@ export function StylesPanel({ kind: fixedKind }: { kind?: StyleKind } = {}) {
   const sampleIcons = useAtomValue(styleSampleIconsAtom);
   const [tab, setTab] = useState<StyleKind>("text");
   function content(kind: StyleKind) {
-    const recipes = document.recipes.filter((recipe) => recipe.kind === kind);
+    const recipes = document.recipes.filter((recipe) =>
+      type ? styleInType(recipe, type) : recipe.kind === kind,
+    );
     return (
       <>
         {editing && (
           <div className="stylesTabActions">
-            <AddStyleButton kind={kind} />
+            <AddStyleButton
+              kind={kind}
+              classification={
+                type?.textStyle
+                  ? { [STYLE_CATEGORY_ID]: TEXT_STYLE_TERM_ID }
+                  : undefined
+              }
+            />
           </div>
         )}
         <ListView
           UNSAFE_className="previewList"
-          aria-label={STYLE_LABELS[kind]}
+          aria-label={type?.label ?? STYLE_LABELS[kind]}
           selectionMode="single"
           selectionStyle="highlight"
           isQuiet
@@ -225,8 +247,8 @@ export function StylesPanel({ kind: fixedKind }: { kind?: StyleKind } = {}) {
   return (
     <div className="stylesLibrary" data-component="StylesPanel">
       <div className="stylesTabs">
-        {fixedKind ? (
-          content(fixedKind)
+        {type?.kind ? (
+          content(type.kind)
         ) : (
           <Tabs
             density="compact"

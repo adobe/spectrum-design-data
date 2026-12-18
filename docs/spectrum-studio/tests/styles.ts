@@ -18,11 +18,14 @@ import { styleNameParts } from "../src/features/styles/nameParts";
 import { measureOutputContrast } from "../src/features/color-system/outputContrast";
 import { switchStyleColor } from "../src/features/styles/variants";
 import { createLocalVariantProperty } from "../src/features/option-groups/model";
+import { createDefaultSnapshot } from "../src/features/edit-session/state";
 import {
   addComposedOptionGroup,
   addComposedPart,
+  composedCombinations,
   composedLinkChoices,
   composedStyleIssues,
+  composedStylesOf,
   contrastMinimum,
   createComposedStyle,
   linkedContrast,
@@ -857,16 +860,26 @@ assert.equal(
   );
   assert.deepEqual(
     backgroundChoices.map(({ id, allowed }) => [id, allowed]),
-    [
-      [publication.id, true],
-      ["white", true],
-    ],
-    "Item tokens are offered by publication.",
+    [[publication.id, true]],
+    "Item tokens are offered by publication; foundation tokens are not.",
   );
   assert.equal(
     composedLinkChoices(tokens, basic.document, modeKey, "text")[0].allowed,
     false,
     "A text part cannot link to a background item.",
+  );
+  const items = new Set([publication.id]);
+  assert.deepEqual(
+    composedStyleIssues(
+      setComposedLink(removed, removed.parts[0].id, "default", "white"),
+      () => true,
+      (target) => items.has(target),
+    ),
+    [
+      "Background: links a foundation token. Pick an Attribute or Element Style instead.",
+      "Text: links a foundation token. Pick an Attribute or Element Style instead.",
+    ],
+    "Saved foundation links still load, with a diagnostic.",
   );
   assert.equal(
     linkedToken(publication.id, tokens, basic.document.publications, modeKey)
@@ -876,6 +889,72 @@ assert.equal(
   assert.equal(contrastMinimum("text"), 4.5);
   assert.equal(contrastMinimum("background"), undefined);
   assert(linkedContrast("#ffffff", "#000000")! > 20);
+}
+{
+  const styles = createDefaultSnapshot().styles!;
+  assert(isStylesDocument(styles), "Default Styles load.");
+  const publications = new Map(
+    styles.publications.map((entry) => [entry.id, entry]),
+  );
+  const recipeKinds = new Map(
+    styles.recipes.map((recipe) => [recipe.id, recipe.kind]),
+  );
+  const byLabel = new Map(
+    composedStylesOf(styles).map((style) => [style.label, style]),
+  );
+  const accent = byLabel.get("Accent");
+  const disabled = byLabel.get("Disabled");
+  assert(accent && disabled, "Accent and Disabled ship as default Styles.");
+  for (const style of [accent, disabled]) {
+    assert.deepEqual(
+      composedStyleIssues(
+        style,
+        (target) => publications.has(target),
+        (target) => publications.has(target),
+      ),
+      [],
+      `${style.label} links only existing Style items.`,
+    );
+    for (const part of style.parts)
+      for (const target of Object.values(part.links))
+        assert.equal(
+          recipeKinds.get(publications.get(target)!.recipeId),
+          part.kind,
+          `${style.label} ${part.kind} links a ${part.kind} Style item.`,
+        );
+  }
+  const distinctTargets = (
+    style: typeof accent,
+    kind: string,
+  ): Set<string | undefined> => {
+    const part = style.parts.find((entry) => entry.kind === kind)!;
+    return new Set(
+      composedCombinations(style).map(
+        (selection) => resolveStyleLinks(style, selection)[part.id],
+      ),
+    );
+  };
+  const accentBackgrounds = distinctTargets(accent, "background");
+  assert.equal(
+    accentBackgrounds.size,
+    8,
+    "Each emphasis and interaction pair reaches its own accent background.",
+  );
+  for (const target of accentBackgrounds)
+    assert(
+      publications
+        .get(target!)!
+        .key.includes("fbcbd86f-9444-4779-9aa2-e794ff058a9c"),
+      "Accent backgrounds come from the accent color role.",
+    );
+  assert.equal(distinctTargets(accent, "text").size, 2);
+  assert.equal(distinctTargets(accent, "icon").size, 2);
+  for (const kind of ["background", "border", "text", "icon"])
+    assert.equal(
+      distinctTargets(disabled, kind).size,
+      3,
+      `Each static color reaches its own disabled ${kind}.`,
+    );
 }
 console.log(
   "Styles recipes, Registry naming, shared rule outputs, strict steps, stable publications, property counts, shadow Elevation references and upstream propagation passed.",

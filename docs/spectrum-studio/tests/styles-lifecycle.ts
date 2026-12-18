@@ -12,6 +12,11 @@ import {
   resetAllAuthoringAtom,
 } from "../src/features/edit-session/state";
 import {
+  STYLE_CATEGORY_ID,
+  styleTypeForRecipe,
+  TEXT_STYLE_TERM_ID,
+} from "../src/features/authoringPages";
+import {
   stylesDocumentAtom,
   saveStyleAtom,
   removeStyleAtom,
@@ -1052,6 +1057,22 @@ assert(
 );
 assert.equal(addedRecipe.kind, "border");
 assert.deepEqual(addedRecipe.appearance.borderWidth, { value: 1 });
+// Adding from the Text elements card classifies the new Style as a text style, so it stays on that card.
+const addedTextStyle = commandStore.set(addStyleAtom, {
+  kind: "text",
+  name: "lifecycle-text-style",
+  classification: { [STYLE_CATEGORY_ID]: TEXT_STYLE_TERM_ID },
+});
+assert.equal(
+  addedTextStyle.classification[STYLE_CATEGORY_ID],
+  TEXT_STYLE_TERM_ID,
+);
+assert.equal(styleTypeForRecipe(addedTextStyle)?.id, "text-elements");
+const addedTextColor = commandStore.set(addStyleAtom, {
+  kind: "text",
+  name: "lifecycle-text-color",
+});
+assert.equal(styleTypeForRecipe(addedTextColor)?.id, "text");
 assert.deepEqual(defaultStyleRecipe("text", []).appearance, {
   color: { kind: "single", binding: { value: "#000000" } },
   fontFamily: { value: "sans-serif" },

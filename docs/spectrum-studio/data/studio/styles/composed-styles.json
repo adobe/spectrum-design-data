@@ -1,0 +1,177 @@
+[
+  {
+    "id": "fcf6f925-049e-4513-a381-43caa6f14ccc",
+    "label": "Accent",
+    "description": "Accent backgrounds with matching text and icons, as on accent buttons, badges and selected controls. Strong pairs the filled accent background with static white text and icons; Subtle pairs the subtle accent background with accent text and icons.",
+    "options": [
+      {
+        "id": "797b1604-98fd-4a21-9346-aadebdd08690",
+        "kind": "variant",
+        "name": "Emphasis",
+        "categoryId": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
+        "classification": {},
+        "defaultOptionId": "84bd5576-693c-4590-919d-c5efc5ea673a",
+        "options": [
+          {
+            "id": "84bd5576-693c-4590-919d-c5efc5ea673a",
+            "name": "Strong",
+            "classification": {}
+          },
+          {
+            "id": "5014c7ad-7fdd-485b-b9e4-72552ce95184",
+            "name": "Subtle",
+            "classification": {
+              "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53": "66bee4d1-0ec4-49c7-bb9d-652a18c28554"
+            }
+          }
+        ]
+      },
+      {
+        "id": "0c215f49-749e-436d-a23e-1285b71587a1",
+        "kind": "variant",
+        "name": "Interaction",
+        "categoryId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+        "classification": {},
+        "defaultOptionId": "5d7e9464-b55e-4e53-b27b-09c9abaf38ca",
+        "options": [
+          {
+            "id": "5d7e9464-b55e-4e53-b27b-09c9abaf38ca",
+            "name": "Default",
+            "classification": {
+              "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "7e0af4fe-fa80-4f0a-ab95-448324ee8e9a"
+            }
+          },
+          {
+            "id": "5eadfd20-fe76-447d-8b08-044100fd2e1e",
+            "name": "Hover",
+            "classification": {
+              "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "47dccbe1-70ac-4879-a770-93f292b48907"
+            }
+          },
+          {
+            "id": "b80eb3e4-47aa-4053-b140-872a4dd4d15a",
+            "name": "Focus",
+            "classification": {
+              "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "83361a0d-207e-43fc-83c9-259346571c22"
+            }
+          },
+          {
+            "id": "3b9fae13-f520-48dd-8081-cbdbb0279ebd",
+            "name": "Down",
+            "classification": {
+              "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "1ef67476-ec27-4587-99b3-85512a392fa7"
+            }
+          }
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "id": "195f741e-3f12-4e2c-be77-78f646445ddb",
+        "kind": "background",
+        "links": {
+          "default": "e05251ac-d64a-4157-9b20-224f0392269e",
+          "5eadfd20-fe76-447d-8b08-044100fd2e1e": "ce776087-ee7b-4696-87b8-1520a0da8ecd",
+          "b80eb3e4-47aa-4053-b140-872a4dd4d15a": "5c8e3c22-193b-4ffb-bd8d-0a879ee85c54",
+          "3b9fae13-f520-48dd-8081-cbdbb0279ebd": "1cc745b9-a6a8-4252-b7ea-84998a5654e5",
+          "5014c7ad-7fdd-485b-b9e4-72552ce95184": "057e93e9-c352-42fa-bac7-1c314ef470a6",
+          "5014c7ad-7fdd-485b-b9e4-72552ce95184|5eadfd20-fe76-447d-8b08-044100fd2e1e": "cf2666e7-9af3-4ae8-81ce-aa7591bc0e02",
+          "5014c7ad-7fdd-485b-b9e4-72552ce95184|b80eb3e4-47aa-4053-b140-872a4dd4d15a": "3b4bb542-c3c6-4d3d-9202-93fff6ccde0e",
+          "3b9fae13-f520-48dd-8081-cbdbb0279ebd|5014c7ad-7fdd-485b-b9e4-72552ce95184": "8d8e7253-8cc4-4d86-b319-af6fac954c4e"
+        }
+      },
+      {
+        "id": "1b3a54e1-1ab3-4698-84d0-eef21c36b1c3",
+        "kind": "text",
+        "links": {
+          "default": "1c8521d8-4829-406e-8673-60fcba37aa80",
+          "5014c7ad-7fdd-485b-b9e4-72552ce95184": "88421e5d-0c6c-4167-84e7-91de94905f7b"
+        }
+      },
+      {
+        "id": "c0c04cf9-f7f7-4fe8-906c-afb012895ba3",
+        "kind": "icon",
+        "links": {
+          "default": "80dfdbfa-285f-4f77-bfee-e80fbb6758e1",
+          "5014c7ad-7fdd-485b-b9e4-72552ce95184": "ef065f66-3b11-40d6-9279-63099c1a0c83"
+        }
+      }
+    ]
+  },
+  {
+    "id": "aed8e816-bf68-40f8-8fda-01d7f772b1df",
+    "label": "Disabled",
+    "description": "Disabled controls: background, border, text and icons together, on default or static colors.",
+    "options": [
+      {
+        "id": "32b468a9-e6aa-406e-be28-b6a75235ab19",
+        "kind": "variant",
+        "name": "Static color",
+        "categoryId": "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8",
+        "classification": {},
+        "defaultOptionId": "100d22b8-7a1c-4d39-95b2-7b9dcfbd3584",
+        "options": [
+          {
+            "id": "100d22b8-7a1c-4d39-95b2-7b9dcfbd3584",
+            "name": "Default",
+            "classification": {}
+          },
+          {
+            "id": "928a69cb-6c91-40f4-b3ba-a4a41dfa9e4c",
+            "name": "Static black",
+            "classification": {
+              "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8": "9e6d07d4-146e-40a1-a752-7bf7e8a0aaa2",
+              "b8fbee94-999d-4776-bf18-1b807b3f60b0": "2fb6e980-f93a-4c46-ae68-7a366a85a23c"
+            }
+          },
+          {
+            "id": "b114af27-83b5-420e-b9d6-1c2f6824509b",
+            "name": "Static white",
+            "classification": {
+              "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8": "9e6d07d4-146e-40a1-a752-7bf7e8a0aaa2",
+              "b8fbee94-999d-4776-bf18-1b807b3f60b0": "48a517a6-55f8-4bb9-99ae-b23ab21450d8"
+            }
+          }
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "id": "7260a412-83e7-4e59-834f-65c8c70f0d6b",
+        "kind": "background",
+        "links": {
+          "default": "7e7737e0-21f1-4122-b237-f50957874b82",
+          "928a69cb-6c91-40f4-b3ba-a4a41dfa9e4c": "37063277-df8c-4b47-9c97-2100d0edf39e",
+          "b114af27-83b5-420e-b9d6-1c2f6824509b": "b367c0b2-556d-4472-b508-05f0370a0541"
+        }
+      },
+      {
+        "id": "6ba15504-5a67-4fee-aae4-64e29c85a976",
+        "kind": "border",
+        "links": {
+          "default": "7f547791-57b5-4a99-8f9a-91be42311d54",
+          "928a69cb-6c91-40f4-b3ba-a4a41dfa9e4c": "6775d5ae-9bc2-4972-a6ba-ea04e135848d",
+          "b114af27-83b5-420e-b9d6-1c2f6824509b": "b70cf356-e3cf-404e-88da-ba04c19468e6"
+        }
+      },
+      {
+        "id": "7dd87392-7161-43b0-b1aa-b321e5289b5e",
+        "kind": "text",
+        "links": {
+          "default": "2842d706-95fe-4836-bddf-b07bb19a622c",
+          "928a69cb-6c91-40f4-b3ba-a4a41dfa9e4c": "fb9c8fe6-3a31-45ea-9f73-44f89b9c73cd",
+          "b114af27-83b5-420e-b9d6-1c2f6824509b": "e9030b5b-7ecb-4544-9037-0dd605153bf6"
+        }
+      },
+      {
+        "id": "ce1b362e-3f7f-4de9-bb96-0f938bc3c649",
+        "kind": "icon",
+        "links": {
+          "default": "19f30e8d-12d7-4c65-8404-7c9da47689ac",
+          "928a69cb-6c91-40f4-b3ba-a4a41dfa9e4c": "5cc81b7f-747a-4b7b-8860-63db0189cbbe",
+          "b114af27-83b5-420e-b9d6-1c2f6824509b": "a94ab230-5032-4d59-a0fc-055cc500bfd3"
+        }
+      }
+    ]
+  }
+]

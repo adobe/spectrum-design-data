@@ -48,6 +48,24 @@ export function PageHeader({
   );
 }
 
+/** The description and actions at the top of a tab or section inside a page, without a second H1. */
+export function SectionHeader({
+  description,
+  actions,
+}: {
+  description?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="studioPageHeader">
+      <div className="studioPageHeading">
+        {description && <p className={descriptionStyles}>{description}</p>}
+      </div>
+      {actions && <div className="studioPageHeaderActions">{actions}</div>}
+    </header>
+  );
+}
+
 /** A page description stored in Studio data. In Edit mode a pencil button opens a text area. */
 export function EditablePageDescription({
   page,

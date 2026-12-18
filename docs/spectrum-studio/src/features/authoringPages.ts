@@ -68,19 +68,15 @@ export const FOUNDATION_PAGES = [
   lengthLayout?: "bars" | "squares";
 }[];
 
-export interface StyleTypePage {
-  id: string;
-  label: string;
-  description: string;
-  kind?: StyleKind;
-}
-
-/** The Styles card that opens the color roles list instead of a style editor. */
+/** The Appearance tab that lists color roles instead of a card grid. */
 export const COLOR_ROLES_TYPE_ID = "color-roles";
-/** The card that opens Styles made of parts, such as Role background. */
+/** The Appearance tab that lists Styles made of parts, such as Role background. */
 export const COMPOSED_STYLES_TYPE_ID = "composed-styles";
+/** Registry category "Style" and its term "text style", which mark a text bundle such as Body. */
+export const STYLE_CATEGORY_ID = "6248662b-d1a7-45e1-b89d-521c08eea9b5";
+export const TEXT_STYLE_TERM_ID = "6cf4a527-1290-4860-91eb-6599eda973ed";
 
-export const STYLE_TYPE_PAGES: readonly StyleTypePage[] = [
+export const APPEARANCE_TABS = [
   {
     id: COLOR_ROLES_TYPE_ID,
     label: "Color roles",
@@ -88,66 +84,140 @@ export const STYLE_TYPE_PAGES: readonly StyleTypePage[] = [
       "Named roles, such as accent or negative, and the color scale each one uses.",
   },
   {
+    id: "attributes",
+    label: "Attributes",
+    description:
+      "Styles that set one value, such as a background color, a border or a shadow.",
+  },
+  {
+    id: "elements",
+    label: "Elements",
+    description:
+      "Named text styles, such as Body or Heading, that set color, font and line height together.",
+  },
+  {
+    id: COMPOSED_STYLES_TYPE_ID,
+    label: "Styles",
+    description:
+      "Combinations of attributes and elements, such as a background and its text, linked to existing tokens.",
+  },
+] as const;
+export type AppearanceTabId = (typeof APPEARANCE_TABS)[number]["id"];
+
+export interface StyleTypePage {
+  id: string;
+  label: string;
+  description: string;
+  /** The Appearance tab the card or list belongs to. */
+  tab: AppearanceTabId;
+  kind?: StyleKind;
+  /** Text only: true keeps text styles (Body, Heading), false keeps text colors. */
+  textStyle?: boolean;
+}
+
+interface ClassifiedRecipe {
+  kind: StyleKind;
+  classification?: Readonly<Record<string, string | readonly string[]>>;
+}
+
+function isTextStyle(recipe: ClassifiedRecipe) {
+  const value = recipe.classification?.[STYLE_CATEGORY_ID];
+  return Array.isArray(value)
+    ? value.includes(TEXT_STYLE_TERM_ID)
+    : value === TEXT_STYLE_TERM_ID;
+}
+
+export const STYLE_TYPE_PAGES: readonly StyleTypePage[] = [
+  {
+    id: COLOR_ROLES_TYPE_ID,
+    label: "Color roles",
+    description:
+      "Named roles, such as accent or negative, and the color scale each one uses.",
+    tab: COLOR_ROLES_TYPE_ID,
+  },
+  {
     id: COMPOSED_STYLES_TYPE_ID,
     label: "Styles",
     description:
       "Combinations of parts, such as a background and its text, linked to existing tokens.",
+    tab: COMPOSED_STYLES_TYPE_ID,
   },
   {
     id: "backgrounds",
     label: "Backgrounds",
     description: "Background colors for surfaces, containers and controls.",
     kind: "background",
-  },
-  {
-    id: "text",
-    label: "Text colors",
-    description: "Colors for text in every state and role.",
-    kind: "text",
-  },
-  {
-    id: "icons",
-    label: "Icon colors",
-    description: "Colors for icons in every state and role.",
-    kind: "icon",
+    tab: "attributes",
   },
   {
     id: "borders",
     label: "Borders",
     description: "Border colors and widths.",
     kind: "border",
+    tab: "attributes",
   },
   {
     id: "shadows",
     label: "Shadows",
     description: "Shadow styles built from the elevation scale.",
     kind: "shadow",
+    tab: "attributes",
+  },
+  {
+    id: "text",
+    label: "Text colors",
+    description: "Colors for text in every state and role.",
+    kind: "text",
+    textStyle: false,
+    tab: "attributes",
+  },
+  {
+    id: "icons",
+    label: "Icon colors",
+    description: "Colors for icons in every state and role.",
+    kind: "icon",
+    tab: "attributes",
   },
   {
     id: "details",
     label: "Focus and visual details",
     description: "Focus indicators and other visual details.",
     kind: "color",
+    tab: "attributes",
   },
   {
-    id: "gradients",
-    label: "Gradient positions",
-    description: "Not yet supported by the Styles model.",
+    id: "text-elements",
+    label: "Text elements",
+    description:
+      "Text styles such as Body and Heading, each with its color, font weight and line height.",
+    kind: "text",
+    textStyle: true,
+    tab: "elements",
   },
 ];
 
-export function styleTypeForKind(kind: StyleKind) {
-  return STYLE_TYPE_PAGES.find((type) => type.kind === kind);
+/** Whether a Style belongs on a card: same kind, and for text, the same text-style classification. */
+export function styleInType(recipe: ClassifiedRecipe, type: StyleTypePage) {
+  if (!type.kind || recipe.kind !== type.kind) return false;
+  return type.textStyle === undefined || isTextStyle(recipe) === type.textStyle;
 }
 
-export function stylesInType<Recipe extends { kind: StyleKind }>(
+/** The card a Style is listed on, for links that open it. */
+export function styleTypeForRecipe(recipe: ClassifiedRecipe) {
+  return STYLE_TYPE_PAGES.find((type) => styleInType(recipe, type));
+}
+
+/** The Appearance tab that holds a card or tab id. */
+export function appearanceTabFor(typeId: string): AppearanceTabId | undefined {
+  return STYLE_TYPE_PAGES.find((type) => type.id === typeId)?.tab;
+}
+
+export function stylesInType<Recipe extends ClassifiedRecipe>(
   recipes: readonly Recipe[],
   typeId: string,
 ) {
   const type = STYLE_TYPE_PAGES.find((entry) => entry.id === typeId);
-  return type?.kind
-    ? recipes.filter((recipe) => recipe.kind === type.kind)
-    : [];
+  return type ? recipes.filter((recipe) => styleInType(recipe, type)) : [];
 }
 
 /** Rows that draw a style's default look in one mode: default variants, no output override and one color family. */

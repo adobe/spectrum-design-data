@@ -15,7 +15,7 @@ import Add from "@react-spectrum/s2/icons/Add";
 import Delete from "@react-spectrum/s2/icons/Delete";
 import Edit from "@react-spectrum/s2/icons/Edit";
 import { Dialog } from "react-aria-components";
-import { PAGE_BODY_CLASS, PageHeader } from "../../components/PageHeader";
+import { SectionHeader } from "../../components/PageHeader";
 import { useAtomValue, useStore } from "jotai";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
@@ -109,14 +109,8 @@ const itemActionsStyles = style({
   flexShrink: 0,
 });
 
-/** The Color roles page: Registry roles and the color scale each one uses. No preview, just the list. */
-export function ColorRolesView({
-  title = "Color roles",
-  description,
-}: {
-  title?: string;
-  description?: string;
-}) {
+/** The Color roles tab: Registry roles and the color scale each one uses. No preview, just the list. */
+export function ColorRolesView({ description }: { description?: string }) {
   const document = useAtomValue(stylesDocumentAtom),
     taxonomy = useAtomValue(taxonomyDocumentAtom),
     colors = useAtomValue(resolvedColorSystemDocumentAtom),
@@ -190,12 +184,8 @@ export function ColorRolesView({
     (term) => !document.colorRoles.some((role) => role.roleTermId === term.id),
   );
   return (
-    <div
-      className={`colorRolesPage ${PAGE_BODY_CLASS}`}
-      data-component="ColorRolesView"
-    >
-      <PageHeader
-        title={title}
+    <div className="colorRolesPage" data-component="ColorRolesView">
+      <SectionHeader
         description={description}
         actions={
           editing && (

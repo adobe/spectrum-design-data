@@ -210,22 +210,6 @@ export function opacityCardItems(
   }));
 }
 
-/** One swatch per color role, drawn with the middle color of the role's scale. */
-export function colorRoleCardItems(
-  roles: readonly { id: string; label: string; ramp?: readonly string[] }[],
-): CardVisualItem[] {
-  return roles.map((role) => {
-    const color = role.ramp?.[Math.floor(role.ramp.length / 2)];
-    return {
-      id: role.id,
-      label: role.label,
-      preview: color
-        ? createValuePreview("color", color)
-        : unavailablePreview(`${role.label} uses an unavailable color scale.`),
-    };
-  });
-}
-
 /** A grid of different icons, all drawn at the scale's base size. */
 export function iconCardItems(
   scale:

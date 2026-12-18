@@ -56,6 +56,10 @@ export const STUDIO_DATA_PARTS: readonly StudioDataPart[] = [
   { path: ["system", "styles", "examples"], file: "styles/examples.json" },
   { path: ["system", "styles", "colorRoles"], file: "styles/color-roles.json" },
   {
+    path: ["system", "styles", "composedStyles"],
+    file: "styles/composed-styles.json",
+  },
+  {
     path: ["system", "structures", "structures"],
     file: "structures/structures.json",
   },

@@ -103,12 +103,17 @@ export function linkedTokenRow(
 export function composedStyleIssues(
   style: ComposedStyle,
   isKnownTarget: (target: string) => boolean,
+  isStyleItem: (target: string) => boolean = () => true,
 ): string[] {
   const issues: string[] = [];
   for (const part of style.parts) {
     for (const target of new Set(Object.values(part.links)))
       if (!isKnownTarget(target))
         issues.push(`${partLabel(part.kind)}: a linked token is unavailable.`);
+      else if (!isStyleItem(target))
+        issues.push(
+          `${partLabel(part.kind)}: links a foundation token. Pick an Attribute or Element Style instead.`,
+        );
     if (
       composedCombinations(style).some(
         (selection) => !resolvePartLink(style, part, selection),
@@ -259,8 +264,9 @@ export interface ComposedLinkChoice {
 }
 
 /**
- * What a part can link to in the current mode: foundation tokens, and item
- * tokens of the same kind. Item tokens are offered by publication.
+ * What a part can link to in the current mode: Style item tokens, offered by
+ * publication, and allowed only for the part's kind. Foundation tokens are not
+ * offered, so each color keeps one owner in its Attribute or Element Style.
  */
 export function composedLinkChoices(
   tokens: readonly LinkableToken[],
@@ -278,22 +284,15 @@ export function composedLinkChoices(
   const choices: ComposedLinkChoice[] = [];
   for (const token of tokens) {
     const publication = publicationOfRow.get(token.id);
-    if (publication) {
-      if (linkedTokenRow(publication.id, [publication], modeKey) !== token.id)
-        continue;
-      choices.push({
-        id: publication.id,
-        name: token.name,
-        displayValue: token.displayValue,
-        allowed: !token.outputError && kinds.get(publication.recipeId) === kind,
-      });
-    } else if (!kinds.has(token.ownerId))
-      choices.push({
-        id: token.id,
-        name: token.name,
-        displayValue: token.displayValue,
-        allowed: !token.outputError,
-      });
+    if (!publication) continue;
+    if (linkedTokenRow(publication.id, [publication], modeKey) !== token.id)
+      continue;
+    choices.push({
+      id: publication.id,
+      name: token.name,
+      displayValue: token.displayValue,
+      allowed: !token.outputError && kinds.get(publication.recipeId) === kind,
+    });
   }
   return choices;
 }

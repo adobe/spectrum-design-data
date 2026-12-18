@@ -21,6 +21,9 @@
       },
       "colorRoles": {
         "$file": "styles/color-roles.json"
+      },
+      "composedStyles": {
+        "$file": "styles/composed-styles.json"
       }
     },
     "componentSizing": {

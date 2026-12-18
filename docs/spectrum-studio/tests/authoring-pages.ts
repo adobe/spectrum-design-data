@@ -1,19 +1,23 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
 import {
+  APPEARANCE_TABS,
+  appearanceTabFor,
   authoringReferencePage,
   COLOR_ROLES_TYPE_ID,
+  COMPOSED_STYLES_TYPE_ID,
   defaultStyleRows,
   foundationSamples,
+  STYLE_CATEGORY_ID,
   STYLE_TYPE_PAGES,
   stylesInType,
-  styleTypeForKind,
+  styleTypeForRecipe,
+  TEXT_STYLE_TERM_ID,
 } from "../src/features/authoringPages";
 import {
   CARD_VISUAL_GRIDS,
   CARD_VISUAL_LIMIT,
   cardVisual,
-  colorRoleCardItems,
   iconCardItems,
   opacityCardItems,
   referenceCardItem,
@@ -243,14 +247,46 @@ const styles = [icon, background, detail];
 assert.deepEqual(stylesInType(styles, "backgrounds"), [background]);
 assert.equal(stylesInType(styles, "backgrounds")[0], background);
 assert.deepEqual(stylesInType(styles, "details"), [detail]);
-assert.deepEqual(stylesInType(styles, "gradients"), []);
 assert.deepEqual(stylesInType(styles, "missing"), []);
-assert.equal(styleTypeForKind(icon.kind)?.id, "icons");
+assert.equal(styleTypeForRecipe(icon)?.id, "icons");
 assert.deepEqual(
   styles.map((style) => style.id),
   ["icon", "background", "detail"],
 );
-// Color roles is the first Styles card and holds no style recipes.
+// Text splits by the Registry "text style" classification: type styles are Elements, color-only text is an Attribute.
+const typeStyle = {
+  id: "body",
+  kind: "text" as const,
+  classification: { [STYLE_CATEGORY_ID]: TEXT_STYLE_TERM_ID },
+};
+const textColor = { id: "neutral", kind: "text" as const, classification: {} };
+assert.deepEqual(stylesInType([typeStyle, textColor], "text-elements"), [
+  typeStyle,
+]);
+assert.deepEqual(stylesInType([typeStyle, textColor], "text"), [textColor]);
+assert.equal(styleTypeForRecipe(typeStyle)?.id, "text-elements");
+assert.equal(styleTypeForRecipe(textColor)?.id, "text");
+// Tabs: Color roles first, then Attributes, Elements and Styles; each card belongs to one tab.
+assert.deepEqual(
+  APPEARANCE_TABS.map((tab) => tab.id),
+  [COLOR_ROLES_TYPE_ID, "attributes", "elements", COMPOSED_STYLES_TYPE_ID],
+);
+assert.deepEqual(
+  STYLE_TYPE_PAGES.filter((type) => type.tab === "attributes").map(
+    (type) => type.id,
+  ),
+  ["backgrounds", "borders", "shadows", "text", "icons", "details"],
+);
+assert.deepEqual(
+  STYLE_TYPE_PAGES.filter((type) => type.tab === "elements").map(
+    (type) => type.id,
+  ),
+  ["text-elements"],
+);
+assert.equal(appearanceTabFor("text-elements"), "elements");
+assert.equal(appearanceTabFor("shadows"), "attributes");
+assert.equal(appearanceTabFor(COLOR_ROLES_TYPE_ID), COLOR_ROLES_TYPE_ID);
+// Color roles holds no style recipes.
 assert.equal(STYLE_TYPE_PAGES[0].id, COLOR_ROLES_TYPE_ID);
 assert.equal(STYLE_TYPE_PAGES[0].kind, undefined);
 assert.deepEqual(stylesInType(styles, COLOR_ROLES_TYPE_ID), []);
@@ -444,25 +480,6 @@ assert.equal(
   colors.status === "ready" && colors.items.length,
   CARD_VISUAL_GRIDS.swatches?.limit,
 );
-// Color roles: one swatch per role, using the middle of its scale.
-const roleVisual = cardVisual(
-  colorRoleCardItems([
-    { id: "accent", label: "Accent", ramp: ["#000", "#0000ff", "#fff"] },
-    { id: "lost", label: "Lost" },
-  ]),
-);
-assert.equal(roleVisual.status === "ready" && roleVisual.layout, "swatches");
-assert.deepEqual(
-  roleVisual.status === "ready" && roleVisual.items.map((item) => item.id),
-  ["accent"],
-);
-assert.deepEqual(
-  roleVisual.status === "ready" && roleVisual.items[0].preview,
-  colorRoleCardItems([{ id: "a", label: "A", ramp: ["#0000ff"] }])[0].preview,
-);
-assert.deepEqual(roleVisual.status === "ready" && roleVisual.unavailable, [
-  "Lost uses an unavailable color scale.",
-]);
 // Inline Color roles edit: renames the role's Registry term in place and keeps its ID.
 {
   const roles = {

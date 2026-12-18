@@ -697,15 +697,33 @@ export const createStyleAtom = atom(
 /** Adds a Style of a kind with defaults bound to the current mode's references. */
 export const addStyleAtom = atom(
   null,
-  (get, set, input: { kind: StyleKind; name: string }) => {
+  (
+    get,
+    set,
+    input: {
+      kind: StyleKind;
+      name: string;
+      /** Registry terms the new Style starts with, such as "text style" for a text element. */
+      classification?: StyleRecipe["classification"];
+    },
+  ) => {
     const state = get(stylePreviewContextsStateAtom);
     if (state.error) throw new Error(state.error);
+    const recipe = defaultStyleRecipe(
+      input.kind,
+      get(styleCurrentContextsAtom)[0]?.references ?? [],
+    );
     return set(createStyleAtom, {
       name: input.name,
-      recipe: defaultStyleRecipe(
-        input.kind,
-        get(styleCurrentContextsAtom)[0]?.references ?? [],
-      ),
+      recipe: input.classification
+        ? {
+            ...recipe,
+            classification: {
+              ...recipe.classification,
+              ...input.classification,
+            },
+          }
+        : recipe,
     });
   },
 );

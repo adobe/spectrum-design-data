@@ -1,5 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { Text } from "@react-spectrum/s2";
+import { Tab, TabList, TabPanel, Tabs } from "@react-spectrum/s2";
+import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -23,32 +24,34 @@ import { stylePreview } from "../features/styles/preview";
 import { taxonomyDocumentAtom } from "../features/taxonomy/state";
 import { browserModeContextAtom } from "../features/tokens/browserState";
 import { elementsSurfaceStyleAtom } from "../state/view/elementsSurface";
-import { selectedStyleTypeAtom } from "../state/view/authoringPages";
 import {
+  appearanceTabAtom,
+  selectedStyleTypeAtom,
+} from "../state/view/authoringPages";
+import {
+  APPEARANCE_TABS,
   COLOR_ROLES_TYPE_ID,
   COMPOSED_STYLES_TYPE_ID,
   defaultStyleRows,
   STYLE_TYPE_PAGES,
   stylesInType,
+  type AppearanceTabId,
 } from "../features/authoringPages";
 import {
   CARD_VISUAL_LIMIT,
   cardVisual,
-  colorRoleCardItems,
 } from "../features/authoringCardVisuals";
-import {
-  colorSystemDocumentAtom,
-  resolvedColorSystemDocumentAtom,
-} from "../features/color-system/state";
-import { buildScaleData } from "../features/color-system/scaleGeneration";
-import { termLabel } from "../features/taxonomy/termPresentation";
+import { colorSystemDocumentAtom } from "../features/color-system/state";
 import { ColorRolesView } from "../panels/styles/ColorRoles";
 import { ComposedStyleEditor } from "../views/styles/ComposedStyleEditor";
 import Design from "./Design";
 import "./AuthoringPages.css";
 
+const tabsStyles = style({ flexGrow: 1, minHeight: 0, minWidth: 0 });
+
 export default function Styles() {
   const [selected, select] = useAtom(selectedStyleTypeAtom);
+  const [tab, setTab] = useAtom(appearanceTabAtom);
   const [returnFocus, setReturnFocus] = useState<string | null>(null);
   const clearFocus = useCallback(() => setReturnFocus(null), []);
   const selectStyle = useSetAtom(selectedStyleIdAtom);
@@ -58,123 +61,88 @@ export default function Styles() {
   const colors = useAtomValue(colorSystemDocumentAtom);
   const mode = useAtomValue(browserModeContextAtom);
   const surface = useAtomValue(elementsSurfaceStyleAtom);
-  const current = STYLE_TYPE_PAGES.find((type) => type.id === selected);
+  const current = STYLE_TYPE_PAGES.find(
+    (type) => type.id === selected && type.kind,
+  );
+  // Links to Color roles or Styles name the tab rather than a card.
+  const activeTab =
+    selected === COLOR_ROLES_TYPE_ID || selected === COMPOSED_STYLES_TYPE_ID
+      ? selected
+      : tab;
   const gamut = colors.settings.colorOutput.authoringGamut;
-  const roleColors = useAtomValue(resolvedColorSystemDocumentAtom);
-  const roleItems = useMemo(() => {
-    const ramps = new Map(
-      roleColors.scales.map((scale) => [
-        scale.id,
-        buildScaleData(scale, roleColors.settings.colorOutput).ramp.map(
-          (color) => color.css,
-        ),
-      ]),
-    );
-    return colorRoleCardItems(
-      document.colorRoles.map((role) => {
-        const term = taxonomy.terms.find(
-          (entry) => entry.id === role.roleTermId,
-        );
-        return {
-          id: role.id,
-          label: term ? termLabel(term.value) : "Unavailable role",
-          ramp: ramps.get(role.scaleId),
-        };
-      }),
-    );
-  }, [document.colorRoles, taxonomy.terms, roleColors]);
   const cards = useMemo(
     () =>
-      STYLE_TYPE_PAGES.map((type) => {
-        const items =
-          type.id === COLOR_ROLES_TYPE_ID
-            ? roleItems
-            : stylesInType(document.recipes, type.id)
-                .slice(0, CARD_VISUAL_LIMIT)
-                .map((recipe) => ({
-                  id: recipe.id,
-                  label: styleName(recipe, taxonomy),
-                  ...stylePreview(
-                    recipe,
-                    defaultStyleRows(artifacts.rows, recipe, mode.key),
-                    String(surface.backgroundColor),
-                    gamut,
-                  ),
-                }));
+      STYLE_TYPE_PAGES.filter((type) => type.kind).map((type) => {
+        const items = stylesInType(document.recipes, type.id)
+          .slice(0, CARD_VISUAL_LIMIT)
+          .map((recipe) => ({
+            id: recipe.id,
+            label: styleName(recipe, taxonomy),
+            ...stylePreview(
+              recipe,
+              defaultStyleRows(artifacts.rows, recipe, mode.key),
+              String(surface.backgroundColor),
+              gamut,
+            ),
+          }));
         return {
-          id: type.id,
-          title: type.label,
-          description: type.description,
-          preview: (
-            <CardVisual
-              visual={cardVisual(items)}
-              style={surface}
-              fallback={<CategoryIcon category="styles" />}
-            />
-          ),
+          tab: type.tab,
+          card: {
+            id: type.id,
+            title: type.label,
+            description: type.description,
+            preview: (
+              <CardVisual
+                visual={cardVisual(items)}
+                style={surface}
+                fallback={<CategoryIcon category="styles" />}
+              />
+            ),
+          },
         };
       }),
-    [
-      document.recipes,
-      artifacts.rows,
-      taxonomy,
-      mode.key,
-      surface,
-      gamut,
-      roleItems,
-    ],
+    [document.recipes, artifacts.rows, taxonomy, mode.key, surface, gamut],
   );
-  const back = current && (
-    <AuthoringBreadcrumbs
-      root="Appearance"
-      current={current.label}
-      onBack={() => {
-        setReturnFocus(current.id);
-        select(null);
-      }}
-    />
-  );
-  if (current?.id === COLOR_ROLES_TYPE_ID)
-    return (
-      <div className="authoringPage">
-        <div className="authoringDetailBar">{back}</div>
-        <ColorRolesView
-          title={current.label}
-          description={current.description}
-        />
-      </div>
-    );
-  if (current?.id === COMPOSED_STYLES_TYPE_ID)
-    return (
-      <div className="authoringPage">
-        <div className="authoringDetailBar">{back}</div>
-        <ComposedStyleEditor
-          title={current.label}
-          description={current.description}
-        />
-      </div>
-    );
-  if (current?.kind)
+  if (current)
     return (
       <div className="authoringPage">
         <Design
           fixedSection="concepts"
-          styleKind={current.kind}
-          header={back}
+          styleType={current}
+          header={
+            <AuthoringBreadcrumbs
+              root="Appearance"
+              current={current.label}
+              onBack={() => {
+                setReturnFocus(current.id);
+                setTab(current.tab);
+                select(null);
+              }}
+            />
+          }
         />
       </div>
     );
-  if (current)
+  function panel(id: AppearanceTabId, description: string) {
+    if (id === COLOR_ROLES_TYPE_ID)
+      return <ColorRolesView description={description} />;
+    if (id === COMPOSED_STYLES_TYPE_ID)
+      return <ComposedStyleEditor description={description} />;
     return (
-      <div className="authoringPage">
-        <div className="authoringDetailBar">{back}</div>
-        <div className="authoringPageMessage">
-          <Text>
-            Gradient positions are not yet supported by the Styles model.
-          </Text>
-        </div>
-      </div>
+      <AuthoringCardView
+        label={`${APPEARANCE_TABS.find((entry) => entry.id === id)?.label} types`}
+        cards={cards
+          .filter((entry) => entry.tab === id)
+          .map((entry) => entry.card)}
+        focusId={returnFocus}
+        onFocused={clearFocus}
+        onOpen={(typeId) => {
+          selectStyle(stylesInType(document.recipes, typeId)[0]?.id ?? null);
+          select(typeId);
+        }}
+      />
     );
+  }
   return (
     <div className={`authoringPage authoringLanding ${PAGE_BODY_CLASS}`}>
       <PageHeader
@@ -183,17 +151,34 @@ export default function Styles() {
           <EditablePageDescription page="styles" title="Appearance" />
         }
       />
-      <AuthoringCardView
-        label="Appearance types"
-        cards={cards}
-        focusId={returnFocus}
-        onFocused={clearFocus}
-        onOpen={(id) => {
-          if (id !== COLOR_ROLES_TYPE_ID && id !== COMPOSED_STYLES_TYPE_ID)
-            selectStyle(stylesInType(document.recipes, id)[0]?.id ?? null);
-          select(id);
+      <Tabs
+        aria-label="Appearance"
+        selectedKey={activeTab}
+        styles={tabsStyles}
+        onSelectionChange={(key) => {
+          const next = APPEARANCE_TABS.find((entry) => entry.id === key);
+          if (!next) return;
+          setTab(next.id);
+          if (selected) select(null);
         }}
-      />
+      >
+        <TabList>
+          {APPEARANCE_TABS.map((entry) => (
+            <Tab key={entry.id} id={entry.id}>
+              {entry.label}
+            </Tab>
+          ))}
+        </TabList>
+        {APPEARANCE_TABS.map((entry) => (
+          <TabPanel
+            key={entry.id}
+            id={entry.id}
+            UNSAFE_className="appearanceTabPanel"
+          >
+            {panel(entry.id, entry.description)}
+          </TabPanel>
+        ))}
+      </Tabs>
     </div>
   );
 }
