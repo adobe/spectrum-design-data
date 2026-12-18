@@ -33,6 +33,8 @@ import {
 } from "@react-spectrum/s2";
 import Checkmark from "@react-spectrum/s2/icons/Checkmark";
 import Close from "@react-spectrum/s2/icons/Close";
+import Visibility from "@react-spectrum/s2/icons/Visibility";
+import VisibilityOff from "@react-spectrum/s2/icons/VisibilityOff";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dialog, useContextProps } from "react-aria-components";
@@ -57,9 +59,11 @@ import {
   editorTargets,
   fieldValues,
   layerFieldRows,
+  layerVisibility,
   plainValue,
   resetField,
   setFieldValue,
+  setLayerVisible,
   targetLabel,
   valueText,
   withStoredIds,
@@ -1278,6 +1282,7 @@ function Settings(props: EditorContext) {
       {chosen.kind === "structureReference" && (
         <StructureOptions {...props} layer={chosen} layerPath={layerPath} />
       )}
+      <LayerShown {...props} layerPath={layerPath} />
       <AppearanceControls
         key={`${layerPath}:${targetKey(target)}`}
         header={targetPicker}
@@ -1338,6 +1343,38 @@ function Settings(props: EditorContext) {
           </AccordionItem>
         </Accordion>
       )}
+    </div>
+  );
+}
+
+/** Shows or hides the chosen layer for every variation of the target. */
+function LayerShown({
+  editor,
+  layerPath,
+  target,
+  readOnly,
+  save,
+}: EditorContext & { layerPath: string }) {
+  const { shown, own, source } = layerVisibility(editor, layerPath, target);
+  return (
+    <div className="cedStack">
+      <Switch
+        size="S"
+        isSelected={shown}
+        isDisabled={readOnly}
+        onChange={(next) =>
+          save((current) =>
+            setLayerVisible(
+              current,
+              { layer: layerPath, target, shown: next },
+              () => crypto.randomUUID(),
+            ),
+          )
+        }
+      >
+        {`Shown for ${targetLabel(editor, target)}`}
+      </Switch>
+      {(own || !shown) && <Text>{`From: ${source}`}</Text>}
     </div>
   );
 }
@@ -1598,6 +1635,7 @@ function StructureOptions({
   layerPath,
   readOnly,
   save,
+  target,
 }: EditorContext & { layer: StructureLayer; layerPath: string }) {
   const structures = useAtomValue(structuresDocumentAtom).structures;
   const structure = structures.find(
@@ -1625,6 +1663,19 @@ function StructureOptions({
       structure={structure}
       onChange={(key, partId) =>
         save((current) => setStructurePart(current, layerPath, key, partId))
+      }
+      targetName={targetLabel(editor, target)}
+      visibility={(key) =>
+        layerVisibility(editor, `${layerPath}/${key}`, target)
+      }
+      onVisible={(key, shown) =>
+        save((current) =>
+          setLayerVisible(
+            current,
+            { layer: `${layerPath}/${key}`, target, shown },
+            () => crypto.randomUUID(),
+          ),
+        )
       }
     />
   );
@@ -1796,8 +1847,9 @@ function StructureOptions({
 const NOT_DRAWN = "__not-drawn__";
 
 /**
- * Which component part each element of the Structure draws. Unnamed elements
- * are not drawn; a part names at most one element.
+ * Which component part each element of the Structure draws, and whether it
+ * shows for the chosen target. Unnamed elements are not drawn; a part names
+ * at most one element.
  */
 function StructurePartPickers({
   component,
@@ -1805,12 +1857,18 @@ function StructurePartPickers({
   readOnly,
   structure,
   onChange,
+  targetName,
+  visibility,
+  onVisible,
 }: {
   component: ComponentRecord;
   layer: StructureLayer;
   readOnly: boolean;
   structure: Structure;
   onChange: (elementKey: string, partId: string | undefined) => void;
+  targetName: string;
+  visibility: (elementKey: string) => { shown: boolean; source: string };
+  onVisible: (elementKey: string, shown: boolean) => void;
 }) {
   const { structures } = useAtomValue(structuresDocumentAtom);
   const entries = useMemo(
@@ -1828,33 +1886,54 @@ function StructurePartPickers({
         <AccordionItemTitle>{`${structure.name} parts`}</AccordionItemTitle>
         <AccordionItemPanel>
           <div className="cedStack">
-            {entries.map((entry) => (
-              <Picker
-                key={entry.key}
-                size="S"
-                label={entry.label}
-                placeholder="Not drawn"
-                isDisabled={readOnly}
-                selectedKey={layer.parts?.[entry.key] ?? null}
-                onSelectionChange={(key) => {
-                  if (key === null) return;
-                  const next = key === NOT_DRAWN ? undefined : String(key);
-                  if (next === layer.parts?.[entry.key]) return;
-                  onChange(entry.key, next);
-                }}
-              >
-                {[
-                  <PickerItem key={NOT_DRAWN} id={NOT_DRAWN}>
-                    Not drawn
-                  </PickerItem>,
-                  ...choices.map(([name, id]) => (
-                    <PickerItem key={id} id={id}>
-                      {name}
-                    </PickerItem>
-                  )),
-                ]}
-              </Picker>
-            ))}
+            {entries.map((entry) => {
+              const drawn = !!layer.parts?.[entry.key];
+              const { shown, source } = visibility(entry.key);
+              const picker = (
+                <Picker
+                  size="S"
+                  label={entry.label}
+                  placeholder="Not drawn"
+                  description={
+                    drawn && !shown ? `Hidden · From: ${source}` : undefined
+                  }
+                  isDisabled={readOnly}
+                  selectedKey={layer.parts?.[entry.key] ?? null}
+                  onSelectionChange={(key) => {
+                    if (key === null) return;
+                    const next = key === NOT_DRAWN ? undefined : String(key);
+                    if (next === layer.parts?.[entry.key]) return;
+                    onChange(entry.key, next);
+                  }}
+                >
+                  {[
+                    <PickerItem key={NOT_DRAWN} id={NOT_DRAWN}>
+                      Not drawn
+                    </PickerItem>,
+                    ...choices.map(([name, id]) => (
+                      <PickerItem key={id} id={id}>
+                        {name}
+                      </PickerItem>
+                    )),
+                  ]}
+                </Picker>
+              );
+              if (!drawn) return <div key={entry.key}>{picker}</div>;
+              return (
+                <div key={entry.key} className="cedRow cedEnd">
+                  {picker}
+                  <ActionButton
+                    size="S"
+                    isQuiet
+                    isDisabled={readOnly}
+                    aria-label={`${shown ? "Hide" : "Show"} ${entry.label} for ${targetName}`}
+                    onPress={() => onVisible(entry.key, !shown)}
+                  >
+                    {shown ? <Visibility /> : <VisibilityOff />}
+                  </ActionButton>
+                </div>
+              );
+            })}
           </div>
         </AccordionItemPanel>
       </AccordionItem>

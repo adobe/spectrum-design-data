@@ -18,11 +18,14 @@ import {
   editorTargets,
   fieldLabel,
   layerFieldRows,
+  layerVisibility,
   resetField,
   setFieldValue,
+  setLayerVisible,
   targetLabel,
   withStoredIds,
 } from "../src/features/components/editorFields";
+import { visibility } from "../src/features/components/resolve";
 import { recipeField } from "../src/features/components/recipeProjection";
 import {
   isComponentEditorData,
@@ -134,6 +137,76 @@ const samples = componentEditorSamples(record, reset, recipe, {
   view: "design",
 });
 assert.ok(JSON.stringify(samples.samples[0].recipe).includes('"opacity"'));
+
+// Show/hide: a layer shows by default; hiding it for one option hides it for
+// that option only, and choosing what the target inherits removes the change.
+const shownByDefault = layerVisibility(editor, layer, small);
+assert.deepEqual(shownByDefault, {
+  shown: true,
+  own: false,
+  source: "Shown by default",
+});
+const hiddenSmall = setLayerVisible(
+  editor,
+  { layer, target: small, shown: false },
+  () => "hide-1",
+);
+assert.equal(hiddenSmall.differences.length, editor.differences.length + 1);
+assert.deepEqual(layerVisibility(hiddenSmall, layer, small), {
+  shown: false,
+  own: true,
+  source: "size: s",
+});
+assert.equal(layerVisibility(hiddenSmall, layer, all).shown, true);
+assert.ok(
+  visibility(hiddenSmall, { [size.id]: "s" }).hiddenLayers.has(layer),
+  "the preview hides it for size s",
+);
+assert.ok(!visibility(hiddenSmall, { [size.id]: "m" }).hiddenLayers.has(layer));
+assert.deepEqual(
+  setLayerVisible(hiddenSmall, { layer, target: small, shown: true }, () =>
+    assert.fail("no new change"),
+  ).differences,
+  editor.differences,
+  "showing it again removes the change",
+);
+assert.deepEqual(
+  setLayerVisible(editor, { layer, target: all, shown: true }, () =>
+    assert.fail("no new change"),
+  ).differences,
+  editor.differences,
+  "showing an already shown layer stores nothing",
+);
+// Hidden everywhere, shown for one option: the option needs its own change.
+const hiddenAll = setLayerVisible(
+  editor,
+  { layer, target: all, shown: false },
+  () => "hide-all",
+);
+const shownSmall = setLayerVisible(
+  hiddenAll,
+  { layer, target: small, shown: true },
+  () => "show-s",
+);
+assert.equal(shownSmall.differences.length, editor.differences.length + 2);
+assert.equal(layerVisibility(shownSmall, layer, small).shown, true);
+assert.equal(layerVisibility(shownSmall, layer, all).shown, false);
+assert.equal(
+  setLayerVisible(shownSmall, { layer, target: small, shown: false }, () =>
+    assert.fail("no new change"),
+  ).differences.length,
+  hiddenAll.differences.length,
+  "hiding it again falls back to the all-variations change",
+);
+// A Structure element is addressed by the Structure layer path plus its key.
+const element = `${layer}/label`;
+const hiddenElement = setLayerVisible(
+  editor,
+  { layer: element, target: all, shown: false },
+  () => "hide-element",
+);
+assert.ok(visibility(hiddenElement, {}).hiddenLayers.has(element));
+assert.ok(!visibility(hiddenElement, {}).hiddenLayers.has(layer));
 
 // The first save swaps preview ids for real ones; exception targets follow.
 let counter = 0;

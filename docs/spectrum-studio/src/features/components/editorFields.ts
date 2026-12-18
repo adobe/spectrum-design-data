@@ -10,9 +10,9 @@ import type {
   DifferenceTarget,
   Selection,
 } from "./editorModel";
-import { exceptionsById } from "./differences";
+import { exceptionsById, targetSelection } from "./differences";
 import { RECIPE_FIELD_PREFIX } from "./recipeProjection";
-import { fieldKey, resolveDifferences } from "./resolve";
+import { fieldKey, resolveDifferences, VISIBLE_FIELD } from "./resolve";
 import type { JsonValue } from "./model";
 import { valueLabel } from "./editorSamples";
 import type { StyleBaseValue } from "./styleLinks";
@@ -275,6 +275,51 @@ export function resetField(
       (item) => !matchesChange(item, change),
     ),
   };
+}
+
+/**
+ * Whether a layer or Structure element shows for every variation of the
+ * target (not only the previewed one), and which target decides it. Layers
+ * show unless a `visible` change hides them.
+ */
+export function layerVisibility(
+  editor: ComponentEditorData,
+  layer: string,
+  target: DifferenceTarget,
+) {
+  const selection = targetSelection(target, exceptionsById(editor)) ?? {};
+  const { value, own, source } = fieldReader(
+    editor,
+    layer,
+    target,
+    selection,
+  )(VISIBLE_FIELD);
+  return {
+    shown: value !== false,
+    own,
+    source: value === undefined ? "Shown by default" : source,
+  };
+}
+
+/**
+ * Shows or hides a layer for the target. Choosing what the target would
+ * inherit anyway removes its change instead of storing a copy.
+ */
+export function setLayerVisible(
+  editor: ComponentEditorData,
+  change: { layer: string; target: DifferenceTarget; shown: boolean },
+  newId: () => string,
+): ComponentEditorData {
+  const key = {
+    layer: change.layer,
+    field: VISIBLE_FIELD,
+    target: change.target,
+  };
+  const without = resetField(editor, key);
+  return layerVisibility(without, change.layer, change.target).shown ===
+    change.shown
+    ? without
+    : setFieldValue(editor, { ...key, value: change.shown }, newId);
 }
 
 const matchesChange = (
