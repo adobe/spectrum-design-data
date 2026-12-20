@@ -45,6 +45,7 @@ fileGroups:
     - "public/404.html"
     - "public/adobe_logo.svg"
     - "public/favicon.svg"
+    - "public/favicon.ico"
     - "public/schemas/**/*.json"
     - "/docs/markdown/**/*.md"
     - "test/*.test.mjs"

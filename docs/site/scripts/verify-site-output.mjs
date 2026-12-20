@@ -49,6 +49,7 @@ for (const required of [
   "404.html",
   ".nojekyll",
   "favicon.svg",
+  "favicon.ico",
   "adobe_logo.svg",
   "llms.txt",
   "search-hub.json",
