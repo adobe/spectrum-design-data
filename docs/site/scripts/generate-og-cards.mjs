@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { promisify } from "node:util";
 import { Resvg } from "@resvg/resvg-js";
+import { blueprintFrame, CARD, previewDrawing } from "./og-blueprint.mjs";
 
 const run = promisify(execFile);
 const { values } = parseArgs({ options: { dir: { type: "string" } } });
@@ -37,32 +38,14 @@ if (!existsSync(cli)) {
   throw new Error(`design-data CLI not found at ${cli}; run sdk:build first`);
 }
 
-const CARD = { width: 1200, height: 630 };
-const PANEL = { x: 80, y: 70, width: 1040, height: 470 };
-const PREVIEW_BOX = { width: 760, height: 330 };
-const MARK =
-  '<path fill="#eb1000" d="m297.58 444.05-36.45-101.4h-91.46l76.87-193.53 116.65 294.93h138.52L316.8 0H186.23L0 444.05Z"/>';
-
 function pngSize(buffer) {
   return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
 
 function cardSvg(preview) {
-  const { width, height } = pngSize(preview);
-  const scale = Math.min(
-    PREVIEW_BOX.width / width,
-    PREVIEW_BOX.height / height,
-  );
-  const w = Math.round(width * scale);
-  const h = Math.round(height * scale);
-  const x = Math.round(PANEL.x + (PANEL.width - w) / 2);
-  const y = Math.round(PANEL.y + (PANEL.height - h) / 2);
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CARD.width}" height="${CARD.height}" viewBox="0 0 ${CARD.width} ${CARD.height}">
-<rect width="${CARD.width}" height="${CARD.height}" fill="#f5f5f5"/>
-<rect x="${PANEL.x}" y="${PANEL.y}" width="${PANEL.width}" height="${PANEL.height}" rx="24" fill="#ffffff"/>
-<image x="${x}" y="${y}" width="${w}" height="${h}" xlink:href="data:image/png;base64,${preview.toString("base64")}"/>
-<g transform="translate(80 565) scale(0.07)">${MARK}</g>
-<rect y="618" width="${CARD.width}" height="12" fill="#eb1000"/>
+${blueprintFrame()}
+${previewDrawing(preview, pngSize(preview))}
 </svg>`;
 }
 
