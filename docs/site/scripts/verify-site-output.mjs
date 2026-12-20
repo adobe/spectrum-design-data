@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
   CANONICAL_BASE_PATH,
+  CANONICAL_SITE_ORIGIN,
   EAGER_DEFAULT_JS_GZIP_BUDGET_BYTES,
   MAIN_ENTRY_GZIP_BUDGET_BYTES,
   SITE_ORIGIN,
@@ -51,6 +52,7 @@ for (const required of [
   "favicon.svg",
   "favicon.ico",
   "adobe_logo.svg",
+  "og-default.png",
   "llms.txt",
   "search-hub.json",
   "search-hub-tokens.json",
@@ -118,6 +120,16 @@ for (const record of searchFeed.records) {
       html.includes(canonicalTag),
       `route shell needs the canonical URL ${record.url}`,
     );
+    for (const tag of [
+      `<meta property="og:url" content="${escapeXml(record.url)}" />`,
+      `<meta property="og:image" content="${CANONICAL_SITE_ORIGIN}/og-default.png" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+    ]) {
+      assert.ok(
+        html.includes(tag),
+        `route shell for ${record.url} needs ${tag}`,
+      );
+    }
   }
   assert.ok(
     sitemapUrls.has(escapeXml(record.url)),
