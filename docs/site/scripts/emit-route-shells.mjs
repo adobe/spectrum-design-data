@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { routeShellPath } from "./route-shell-path.mjs";
+import { CANONICAL_SITE_ORIGIN } from "./site-config.mjs";
 
 const { values } = parseArgs({
   options: { dir: { type: "string" } },
@@ -26,6 +27,25 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+const SOCIAL_IMAGE = `${CANONICAL_SITE_ORIGIN}/og-default.png`;
+
+function socialTags({ title, description, canonical }) {
+  const meta = (attr, name, content) =>
+    `    <meta ${attr}="${name}" content="${content}" />`;
+  return [
+    meta("property", "og:title", title),
+    meta("property", "og:description", description),
+    meta("property", "og:url", canonical),
+    meta("property", "og:type", "website"),
+    meta("property", "og:site_name", "Spectrum Design Data"),
+    meta("property", "og:image", SOCIAL_IMAGE),
+    meta("name", "twitter:card", "summary_large_image"),
+    meta("name", "twitter:title", title),
+    meta("name", "twitter:description", description),
+    meta("name", "twitter:image", SOCIAL_IMAGE),
+  ].join("\n");
 }
 
 function withMetadata(html, record) {
@@ -58,6 +78,12 @@ function withMetadata(html, record) {
     output.includes(canonicalTag),
     `route shell for ${record.url} needs a canonical URL`,
   );
+  output = output
+    .replace(/\s*<meta\s+(?:property="og:|name="twitter:)[^>]*>/gi, "")
+    .replace(
+      "</head>",
+      `${socialTags({ title, description, canonical })}\n  </head>`,
+    );
   return output;
 }
 

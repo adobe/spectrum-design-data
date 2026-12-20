@@ -44,6 +44,7 @@ for (const file of [
   "favicon.svg",
   "favicon.ico",
   "adobe_logo.svg",
+  "og-default.png",
 ]) {
   copyFile(path.join(publicDir, file), path.join(outputDir, file));
 }
