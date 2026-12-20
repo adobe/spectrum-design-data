@@ -123,3 +123,7 @@ await Promise.all(
 );
 await rm(tmp, { recursive: true, force: true });
 console.log(`Generated ${made} of ${slugs.length} component social cards.`);
+if (made < slugs.length) {
+  console.error(`${slugs.length - made} og card(s) failed to render.`);
+  process.exitCode = 1;
+}
