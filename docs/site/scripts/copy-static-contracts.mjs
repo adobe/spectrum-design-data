@@ -38,7 +38,13 @@ function copyFile(source, destination) {
   copyFileSync(source, destination);
 }
 
-for (const file of ["404.html", ".nojekyll", "favicon.svg", "adobe_logo.svg"]) {
+for (const file of [
+  "404.html",
+  ".nojekyll",
+  "favicon.svg",
+  "favicon.ico",
+  "adobe_logo.svg",
+]) {
   copyFile(path.join(publicDir, file), path.join(outputDir, file));
 }
 
