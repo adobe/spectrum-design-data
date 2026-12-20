@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -29,9 +29,18 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-const SOCIAL_IMAGE = `${CANONICAL_SITE_ORIGIN}/og-default.png`;
+const DEFAULT_SOCIAL_IMAGE = `${CANONICAL_SITE_ORIGIN}/og-default.png`;
 
-function socialTags({ title, description, canonical }) {
+function socialImage(record) {
+  const slug = new URL(record.url).pathname.match(
+    /\/components\/([^/]+)\/$/,
+  )?.[1];
+  return slug && existsSync(path.join(outputDir, `og/components/${slug}.png`))
+    ? `${CANONICAL_SITE_ORIGIN}/og/components/${slug}.png`
+    : DEFAULT_SOCIAL_IMAGE;
+}
+
+function socialTags({ title, description, canonical, image }) {
   const meta = (attr, name, content) =>
     `    <meta ${attr}="${name}" content="${content}" />`;
   return [
@@ -40,11 +49,11 @@ function socialTags({ title, description, canonical }) {
     meta("property", "og:url", canonical),
     meta("property", "og:type", "website"),
     meta("property", "og:site_name", "Spectrum Design Data"),
-    meta("property", "og:image", SOCIAL_IMAGE),
+    meta("property", "og:image", image),
     meta("name", "twitter:card", "summary_large_image"),
     meta("name", "twitter:title", title),
     meta("name", "twitter:description", description),
-    meta("name", "twitter:image", SOCIAL_IMAGE),
+    meta("name", "twitter:image", image),
   ].join("\n");
 }
 
@@ -82,7 +91,9 @@ function withMetadata(html, record) {
     .replace(/\s*<meta\s+(?:property="og:|name="twitter:)[^>]*>/gi, "")
     .replace(
       "</head>",
-      () => `${socialTags({ title, description, canonical })}\n  </head>`,
+      () =>
+        `${socialTags({ title, description, canonical, image: socialImage(record) })}
+  </head>`,
     );
   return output;
 }
