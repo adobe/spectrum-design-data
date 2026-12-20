@@ -82,7 +82,7 @@ function withMetadata(html, record) {
     .replace(/\s*<meta\s+(?:property="og:|name="twitter:)[^>]*>/gi, "")
     .replace(
       "</head>",
-      `${socialTags({ title, description, canonical })}\n  </head>`,
+      () => `${socialTags({ title, description, canonical })}\n  </head>`,
     );
   return output;
 }
