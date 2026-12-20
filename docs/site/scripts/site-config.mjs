@@ -14,6 +14,7 @@ export const OWNED_OUTPUT_SUBDIRS = [
   "assets",
   "schemas",
   "md",
+  "og",
   VARIANT_OUTPUT_DIR,
 ];
 

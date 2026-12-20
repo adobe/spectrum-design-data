@@ -122,7 +122,6 @@ for (const record of searchFeed.records) {
     );
     for (const tag of [
       `<meta property="og:url" content="${escapeXml(record.url)}" />`,
-      `<meta property="og:image" content="${CANONICAL_SITE_ORIGIN}/og-default.png" />`,
       `<meta name="twitter:card" content="summary_large_image" />`,
     ]) {
       assert.ok(
@@ -130,6 +129,29 @@ for (const record of searchFeed.records) {
         `route shell for ${record.url} needs ${tag}`,
       );
     }
+    const image = html.match(
+      /<meta property="og:image" content="([^"]+)" \/>/,
+    )?.[1];
+    assert.ok(image, `route shell for ${record.url} needs og:image`);
+    assert.ok(
+      image.startsWith(`${CANONICAL_SITE_ORIGIN}/`),
+      `og:image for ${record.url} must be under ${CANONICAL_SITE_ORIGIN}: ${image}`,
+    );
+    const imageFile = path.join(
+      outputDir,
+      image.slice(CANONICAL_SITE_ORIGIN.length + 1),
+    );
+    assert.ok(
+      existsSync(imageFile),
+      `og:image for ${record.url} is missing: ${image}`,
+    );
+    const png = readFileSync(imageFile);
+    assert.ok(png.length < 1_000_000, `og:image ${image} must be under 1 MB`);
+    assert.equal(
+      `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`,
+      "1200x630",
+      `og:image ${image} must be 1200x630`,
+    );
   }
   assert.ok(
     sitemapUrls.has(escapeXml(record.url)),

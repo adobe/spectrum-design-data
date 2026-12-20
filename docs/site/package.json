@@ -18,7 +18,7 @@
     "node": ">=22.22.0"
   },
   "scripts": {
-    "build": "tsc -b && vite build && node scripts/emit-route-shells.mjs --dir ../../site && node scripts/copy-static-contracts.mjs --dir ../../site",
+    "build": "tsc -b && vite build && node scripts/generate-og-cards.mjs --dir ../../site && node scripts/emit-route-shells.mjs --dir ../../site && node scripts/copy-static-contracts.mjs --dir ../../site",
     "dev:app": "vite",
     "preview": "node scripts/preview-site.mjs",
     "lint:app": "tsc -b && eslint app scripts test && node --disable-warning=ExperimentalWarning scripts/check-explainers.mjs",
@@ -33,6 +33,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.15.33",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
