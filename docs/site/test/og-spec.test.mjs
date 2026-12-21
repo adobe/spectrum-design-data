@@ -47,3 +47,15 @@ test("a spec card draws static colors and the escaped chapter title", () => {
   assert.ok(!card.includes("var(--swc"));
   assert.ok(!card.includes("currentColor"));
 });
+
+test("a missing data build fails with a message that names the fix", () => {
+  const empty = mkdtempSync(path.join(os.tmpdir(), "og-spec-empty-"));
+  try {
+    assert.throws(
+      () => generateSpecCards({ siteDir: empty, outputDir: empty, fontFile }),
+      /site data build/,
+    );
+  } finally {
+    rmSync(empty, { recursive: true, force: true });
+  }
+});

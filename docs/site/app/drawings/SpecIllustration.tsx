@@ -1,20 +1,19 @@
 // Copyright 2026 Adobe. All rights reserved.
-import anatomyFormat from "./spec/anatomy-format.svg?raw";
-import cascade from "./spec/cascade.svg?raw";
-import optionConstraints from "./spec/option-constraints.svg?raw";
-import stateModel from "./spec/state-model.svg?raw";
-import taxonomy from "./spec/taxonomy.svg?raw";
 import c from "../scenes/SpecScene.module.css";
 
-// Header drawings for spec chapters, keyed by chapter slug. The files draw in `currentColor` and
-// SWC custom properties, so one file serves the light and dark themes.
-const ILLUSTRATIONS: Record<string, string> = {
-  "anatomy-format": anatomyFormat,
-  cascade,
-  "option-constraints": optionConstraints,
-  "state-model": stateModel,
-  taxonomy,
-};
+// Header drawings for spec chapters, keyed by chapter slug (the file stem in ./spec). The files
+// draw in `currentColor` and SWC custom properties, so one file serves the light and dark themes.
+// `scripts/og-spec.mjs` and `verify-site-output.mjs` scan the same folder, so a new file is
+// picked up everywhere at once.
+const ILLUSTRATIONS = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>("./spec/*.svg", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  ).map(([file, svg]) => [file.replace(/^.*\/(.+)\.svg$/, "$1"), svg]),
+);
 
 export function SpecIllustration({ slug }: { slug: string }) {
   const svg = ILLUSTRATIONS[slug];

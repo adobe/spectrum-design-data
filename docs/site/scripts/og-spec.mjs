@@ -1,6 +1,12 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Social cards for spec chapters: the chapter title over its header illustration (app/drawings/spec).
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { blueprintFrame, CARD } from "./og-blueprint.mjs";
@@ -58,12 +64,12 @@ ${drawing(svg, { x: 70, y: 190, width: 1060, height: 310 })}
 // Writes og/spec/<slug>.png for every chapter that has a header drawing. Returns the count.
 export function generateSpecCards({ siteDir, outputDir, fontFile }) {
   const drawingsDir = path.join(siteDir, "app/drawings/spec");
-  const feed = JSON.parse(
-    readFileSync(
-      path.join(siteDir, "generated/public/search-hub.json"),
-      "utf8",
-    ),
-  );
+  const feedFile = path.join(siteDir, "generated/public/search-hub.json");
+  if (!existsSync(feedFile))
+    throw new Error(
+      `spec cards need ${feedFile}; run the site data build (moon run site:build-data) first`,
+    );
+  const feed = JSON.parse(readFileSync(feedFile, "utf8"));
   const titles = new Map(
     feed.records.flatMap((record) => {
       const slug = new URL(record.url).pathname.match(

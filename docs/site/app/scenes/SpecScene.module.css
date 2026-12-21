@@ -209,10 +209,8 @@
 
 .illustration svg {
   display: block;
-  width: 100%;
-  max-width: 720px;
+  width: min(100%, 720px);
   height: auto;
-  max-height: 260px;
 }
 
 .title {
