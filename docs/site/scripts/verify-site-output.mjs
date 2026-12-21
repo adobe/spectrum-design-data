@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -158,6 +158,23 @@ for (const record of searchFeed.records) {
     `sitemap is missing ${record.url}`,
   );
   routeShellCount++;
+}
+// A spec chapter with a header drawing shares it with its own social card.
+for (const file of readdirSync(path.join(siteDir, "app/drawings/spec"))) {
+  const slug = file.replace(/\.svg$/, "");
+  const html = readFileSync(
+    routeShellPath(
+      `${CANONICAL_SITE_ORIGIN}${CANONICAL_BASE_PATH}/spec/${slug}/`,
+      outputDir,
+    ),
+    "utf8",
+  );
+  assert.ok(
+    html.includes(
+      `<meta property="og:image" content="${CANONICAL_SITE_ORIGIN}/og/spec/${slug}.png" />`,
+    ),
+    `spec/${slug} route shell must use its own social card`,
+  );
 }
 assert.match(sitemap, /<urlset\b/, "sitemap.xml needs a urlset");
 assert.equal(

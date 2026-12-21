@@ -15,6 +15,7 @@ import { parseArgs } from "node:util";
 import { promisify } from "node:util";
 import { Resvg } from "@resvg/resvg-js";
 import { blueprintFrame, CARD, previewDrawing } from "./og-blueprint.mjs";
+import { generateSpecCards } from "./og-spec.mjs";
 
 const run = promisify(execFile);
 const { values } = parseArgs({ options: { dir: { type: "string" } } });
@@ -106,6 +107,9 @@ await Promise.all(
 );
 await rm(tmp, { recursive: true, force: true });
 console.log(`Generated ${made} of ${slugs.length} component social cards.`);
+console.log(
+  `Generated ${generateSpecCards({ siteDir, outputDir, fontFile: font })} spec chapter social cards.`,
+);
 if (made < slugs.length) {
   console.error(`${slugs.length - made} og card(s) failed to render.`);
   process.exitCode = 1;
