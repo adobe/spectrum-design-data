@@ -163,10 +163,7 @@ for (const record of searchFeed.records) {
 for (const file of readdirSync(path.join(siteDir, "app/drawings/spec"))) {
   const slug = file.replace(/\.svg$/, "");
   const html = readFileSync(
-    routeShellPath(
-      `${CANONICAL_SITE_ORIGIN}${CANONICAL_BASE_PATH}/spec/${slug}/`,
-      outputDir,
-    ),
+    routeShellPath(`${CANONICAL_SITE_ORIGIN}/spec/${slug}/`, outputDir),
     "utf8",
   );
   assert.ok(
