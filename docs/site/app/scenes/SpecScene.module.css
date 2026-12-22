@@ -202,6 +202,17 @@
   gap: var(--swc-spacing-200) var(--swc-spacing-400);
 }
 
+.illustration {
+  color: var(--swc-neutral-content-color-default);
+  padding-block: var(--swc-spacing-200);
+}
+
+.illustration svg {
+  display: block;
+  width: min(100%, 720px);
+  height: auto;
+}
+
 .title {
   margin: 0;
   font-size: var(--swc-heading-size-m);

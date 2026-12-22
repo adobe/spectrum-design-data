@@ -32,12 +32,13 @@ function escapeHtml(value) {
 const DEFAULT_SOCIAL_IMAGE = `${CANONICAL_SITE_ORIGIN}/og-default.png`;
 
 function socialImage(record) {
-  const slug = new URL(record.url).pathname.match(
-    /\/components\/([^/]+)\/$/,
-  )?.[1];
-  return slug && existsSync(path.join(outputDir, `og/components/${slug}.png`))
-    ? `${CANONICAL_SITE_ORIGIN}/og/components/${slug}.png`
-    : DEFAULT_SOCIAL_IMAGE;
+  const { pathname } = new URL(record.url);
+  for (const kind of ["components", "spec"]) {
+    const slug = pathname.match(new RegExp(`/${kind}/([^/]+)/$`))?.[1];
+    if (slug && existsSync(path.join(outputDir, `og/${kind}/${slug}.png`)))
+      return `${CANONICAL_SITE_ORIGIN}/og/${kind}/${slug}.png`;
+  }
+  return DEFAULT_SOCIAL_IMAGE;
 }
 
 function socialTags({ title, description, canonical, image }) {

@@ -13,6 +13,7 @@ import { InfoTip } from "../components/InfoTip";
 import { Contents, Longform, scrollToHeading } from "../components/Longform";
 import { Schedule, type ScheduleColumn } from "../components/Schedule";
 import { Cell } from "../components/Sheet";
+import { SpecIllustration } from "../drawings/SpecIllustration";
 import { useStepShortcut } from "../components/useStepShortcut";
 import { loadSpec, specChapterLoader, useLoaded } from "../data";
 import type { Navigate, SiteLocation } from "../location";
@@ -597,6 +598,8 @@ function SpecSheet({
                 </ul>
               </div>
             ) : null}
+
+            <SpecIllustration slug={activeChapter.slug} />
 
             {chapterBody && chapterBody.slug === activeChapter.slug ? (
               <Longform
