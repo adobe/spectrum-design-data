@@ -18,7 +18,7 @@ The Design Data Specification is a draft (`1.0.0-draft`), and parts of it will c
 
 **Fix the data, do not add a field.** If the structure cannot tell two records apart, change the data. Remove fields nobody uses before anyone depends on them.
 
-**Vocabularies do not overlap.** A term is a part or a kind, not both.
+**Vocabularies do not overlap.** One concept lives in one vocabulary. Before adding a second vocabulary, extend the one that exists. The behavior contract, for example, extends the existing intent vocabulary instead of adding a parallel one. The same word can still appear in two registries when the concepts are unrelated: `actions` is an anatomy part and also a component category, and that is allowed (SPEC-033). See [Registry](/spec/registry/#id-scoping) and [Behavior contract](/spec/behavior-contract/).
 
 **Parts cover slots and named layout groups.** A part is warranted when a design source names it and it owns a value, when it is a slot, or when it is a region an option can toggle. See [Anatomy format](/spec/anatomy-format/).
 
