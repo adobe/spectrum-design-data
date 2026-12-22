@@ -393,7 +393,7 @@ Both compare against the foundation the data source resolves to; whether that ma
 `platform`, `platformVersion`, and `repository` are optional and have no effect on the
 Foundation→Platform cascade — they exist so a manifest is self-describing wherever it
 lives. This matters once a manifest is one of several configured in the same repo (via named
-`[platforms.<id>]` profiles — see the SDK's `.design-data.toml` reference) or is fetched
+`[platforms.<id>]` profiles, see [Dataset layout - Platform manifest profiles](dataset-layout.md#platform-manifest-profiles)) or is fetched
 from a remote repository: without `platform`, a manifest fetched by URL has no stable
 identity of its own.
 

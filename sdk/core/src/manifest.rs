@@ -10,8 +10,9 @@
 
 //! Platform manifest application for the Foundation→Platform cascade.
 //!
-//! Reads a Layer 2 platform `manifest.json` declared in `.design-data.toml`
-//! (top-level `manifest` key), optionally validates it against `manifest.schema.json`,
+//! Reads a Layer 2 platform `manifest.json` configured in `.design-data.toml`
+//! (via `[platforms.<id>]` with `default_platform`, `--platform`, or the legacy
+//! top-level `manifest` key), optionally validates it against `manifest.schema.json`,
 //! and applies it to a [`TokenGraph`] via
 //! [`TokenGraph::apply_platform_manifest`](crate::graph::TokenGraph::apply_platform_manifest).
 
@@ -417,8 +418,9 @@ pub fn applied_names(applied: &TokenGraph, foundation: &TokenGraph) -> (Vec<Stri
     (tokens, rels)
 }
 
-/// Apply the Layer 2 platform manifest declared in `.design-data.toml`
-/// (top-level `manifest` key) to `graph`, returning mode-set restrictions to feed
+/// Apply the Layer 2 platform manifest configured in `.design-data.toml`
+/// (via `[platforms.<id>]` with `default_platform`, `--platform`, or the legacy
+/// top-level `manifest` key) to `graph`, returning mode-set restrictions to feed
 /// into a [`ResolutionContext`](crate::cascade::ResolutionContext).
 ///
 /// A no-op (empty map) when no manifest is configured. When the spec's

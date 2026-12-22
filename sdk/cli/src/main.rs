@@ -3816,8 +3816,9 @@ fn run_validate_manifest(
     })?;
 
     let Some(manifest_path) = resolved.platform_manifest.clone() else {
-        let message = "no platform manifest configured (set the `.design-data.toml` \
-                        top-level `manifest` key, or pass --manifest <FILE>)";
+        let message = "no platform manifest configured (configure `[platforms.<id>]` with \
+                        `default_platform` in `.design-data.toml`, pass --platform <ID> or \
+                        --manifest <FILE>, or set the legacy top-level `manifest` key)";
         match format {
             OutputFormat::Json => {
                 println!("{}", serde_json::json!({"valid": false, "error": message}));
