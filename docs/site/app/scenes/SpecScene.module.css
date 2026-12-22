@@ -207,21 +207,27 @@
   padding-block: var(--swc-spacing-200);
 }
 
-.illustration svg {
+.illustration > svg {
   display: block;
   width: min(100%, 720px);
   height: auto;
+}
+
+/* Wide and narrow drawings share one outer svg; the outer box takes the shown drawing's ratio. */
+.illustration > .merged {
+  aspect-ratio: var(--wide-ratio);
 }
 
 .narrowOnly {
   display: none;
 }
 
-.narrowOnly svg {
-  width: min(100%, 440px);
-}
-
 @media (max-width: 720px) {
+  .illustration > .merged {
+    width: min(100%, 440px);
+    aspect-ratio: var(--narrow-ratio);
+  }
+
   .wideOnly {
     display: none;
   }

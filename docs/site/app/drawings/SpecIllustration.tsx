@@ -29,23 +29,34 @@ const NARROW_ILLUSTRATIONS = bySlug(
   }),
 );
 
+const OPEN_TAG = /^<svg[^>]*>/;
+const attr = (svg: string, name: string) =>
+  svg.match(OPEN_TAG)?.[0].match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? "";
+const ratio = (svg: string) => {
+  const [, , w, h] = attr(svg, "viewBox").split(/\s+/);
+  return `${w} / ${h}`;
+};
+// Re-tag a drawing as a nested, decorative <svg> that fills the merged drawing's box.
+const nest = (svg: string, cls: string) =>
+  svg.replace(
+    OPEN_TAG,
+    `<svg viewBox="${attr(svg, "viewBox")}" width="100%" height="100%" class="${cls}" aria-hidden="true">`,
+  );
+
 export function SpecIllustration({ slug }: { slug: string }) {
   const svg = ILLUSTRATIONS[slug];
   if (!svg) return null;
   const narrow = NARROW_ILLUSTRATIONS[slug];
   // The markup is static files from this repository, not user input.
+  // With a narrow layout, one outer <svg> carries the role and label and holds both drawings;
+  // CSS shows one and sets the outer aspect ratio, so the page has a single labeled drawing.
+  const html = narrow
+    ? `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${attr(svg, "aria-label")}" class="${c.merged}" style="--wide-ratio:${ratio(svg)};--narrow-ratio:${ratio(narrow)}">${nest(svg, c.wideOnly)}${nest(narrow, c.narrowOnly)}</svg>`
+    : svg;
   return (
-    <>
-      <div
-        className={narrow ? `${c.illustration} ${c.wideOnly}` : c.illustration}
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
-      {narrow ? (
-        <div
-          className={`${c.illustration} ${c.narrowOnly}`}
-          dangerouslySetInnerHTML={{ __html: narrow }}
-        />
-      ) : null}
-    </>
+    <div
+      className={c.illustration}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }
