@@ -222,7 +222,9 @@
   display: none;
 }
 
-@media (max-width: 720px) {
+/* Below 660px the wide drawings' smallest labels drop under 14px (taxonomy, the widest, has 22-unit
+   text in a 960-unit box: 14px at a 611px drawing, plus page padding). */
+@media (max-width: 660px) {
   .illustration > .merged {
     width: min(100%, 440px);
     aspect-ratio: var(--narrow-ratio);
