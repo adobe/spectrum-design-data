@@ -5,21 +5,47 @@ import c from "../scenes/SpecScene.module.css";
 // draw in `currentColor` and SWC custom properties, so one file serves the light and dark themes.
 // `scripts/og-spec.mjs` and `verify-site-output.mjs` scan the same folder, so a new file is
 // picked up everywhere at once.
-const ILLUSTRATIONS = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<string>("./spec/*.svg", {
-      query: "?raw",
-      import: "default",
-      eager: true,
-    }),
-  ).map(([file, svg]) => [file.replace(/^.*\/(.+)\.svg$/, "$1"), svg]),
+const bySlug = (files: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(files).map(([file, svg]) => [
+      file.replace(/^.*\/(.+)\.svg$/, "$1"),
+      svg,
+    ]),
+  );
+const ILLUSTRATIONS = bySlug(
+  import.meta.glob<string>("./spec/*.svg", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }),
+);
+// Portrait layouts for narrow screens, so labels stay readable. A chapter without one keeps
+// the wide drawing at every width.
+const NARROW_ILLUSTRATIONS = bySlug(
+  import.meta.glob<string>("./spec/narrow/*.svg", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }),
 );
 
 export function SpecIllustration({ slug }: { slug: string }) {
   const svg = ILLUSTRATIONS[slug];
   if (!svg) return null;
-  // The markup is a static file from this repository, not user input.
+  const narrow = NARROW_ILLUSTRATIONS[slug];
+  // The markup is static files from this repository, not user input.
   return (
-    <div className={c.illustration} dangerouslySetInnerHTML={{ __html: svg }} />
+    <>
+      <div
+        className={narrow ? `${c.illustration} ${c.wideOnly}` : c.illustration}
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+      {narrow ? (
+        <div
+          className={`${c.illustration} ${c.narrowOnly}`}
+          dangerouslySetInnerHTML={{ __html: narrow }}
+        />
+      ) : null}
+    </>
   );
 }

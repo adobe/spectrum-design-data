@@ -213,6 +213,24 @@
   height: auto;
 }
 
+.narrowOnly {
+  display: none;
+}
+
+.narrowOnly svg {
+  width: min(100%, 440px);
+}
+
+@media (max-width: 720px) {
+  .wideOnly {
+    display: none;
+  }
+
+  .narrowOnly {
+    display: block;
+  }
+}
+
 .title {
   margin: 0;
   font-size: var(--swc-heading-size-m);

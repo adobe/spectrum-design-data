@@ -1,6 +1,12 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -57,5 +63,26 @@ test("a missing data build fails with a message that names the fix", () => {
     );
   } finally {
     rmSync(empty, { recursive: true, force: true });
+  }
+});
+
+test("every wide header drawing has a narrow layout with the same themable colors", () => {
+  const dir = path.join(siteDir, "app/drawings/spec");
+  const wide = readdirSync(dir).filter((file) => file.endsWith(".svg"));
+  for (const file of wide) {
+    const narrowPath = path.join(dir, "narrow", file);
+    assert.ok(
+      existsSync(narrowPath),
+      `${file} needs app/drawings/spec/narrow/${file} (this test requires a narrow layout for every header drawing)`,
+    );
+    const narrow = readFileSync(narrowPath, "utf8");
+    assert.ok(
+      narrow.includes("currentColor"),
+      `${file} narrow draws in currentColor`,
+    );
+    assert.ok(
+      !/#[0-9a-f]{3,6}\b/i.test(narrow),
+      `${file} narrow has no literal colors`,
+    );
   }
 });

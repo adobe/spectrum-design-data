@@ -160,7 +160,9 @@ for (const record of searchFeed.records) {
   routeShellCount++;
 }
 // A spec chapter with a header drawing shares it with its own social card.
-for (const file of readdirSync(path.join(siteDir, "app/drawings/spec"))) {
+for (const file of readdirSync(path.join(siteDir, "app/drawings/spec")).filter(
+  (name) => name.endsWith(".svg"),
+)) {
   const slug = file.replace(/\.svg$/, "");
   const html = readFileSync(
     routeShellPath(`${CANONICAL_SITE_ORIGIN}/spec/${slug}/`, outputDir),
