@@ -45,13 +45,39 @@ A dataset is rooted at a single **dataset root** directory. The following table 
 Tooling that operates on "the current dataset" (rather than an explicit path) **MUST** resolve the dataset root using the following precedence. The first match wins; later tiers are only consulted when an earlier tier does not resolve a value.
 
 1. **Explicit override** — a path passed directly by the caller (CLI positional argument or `--*-path` flag, environment variable). Explicit overrides always win.
-2. **Config file** — a `.design-data.toml` discovered by walking **up** the ancestor chain from the working directory. A `[source]` block names where the foundation dataset comes from: `type = "path"` (a dataset root resolved relative to the config file's directory) or `type = "github"` (a repo pinned by exactly one of `tag`, `branch`, or `sha`, fetched as a release tarball over HTTPS). An optional **top-level** `manifest` key (source-independent, resolved relative to the config file) points at a Layer 2 platform `manifest.json` that cascades on top of whichever source is used. This is the explicit, portable way to point a project at a dataset outside its own tree.
+2. **Config file** — a `.design-data.toml` discovered by walking **up** the ancestor chain from the working directory. A `[source]` block names where the foundation dataset comes from: `type = "path"` (a dataset root resolved relative to the config file's directory) or `type = "github"` (a repo pinned by exactly one of `tag`, `branch`, or `sha`, fetched as a release tarball over HTTPS). Layer 2 platform manifests are configured outside `[source]` via named `[platforms.<id>]` entries (with optional `default_platform`) or the legacy single top-level `manifest` key; see [Platform manifest profiles](#platform-manifest-profiles). This is the explicit, portable way to point a project at a dataset outside its own tree.
 3. **In-repo probing** — when running inside a monorepo checkout, probe for the standard layout relative to the working directory (`packages/design-data/tokens` and one level up). This preserves the in-repo workflow with zero configuration.
 4. **Embedded snapshot** — when no dataset is found on disk, tooling MAY fall back to a snapshot of the foundation dataset embedded in the binary, materialized to a local cache directory.
 
 **NORMATIVE:** The required directory (`tokens/`) and registered optional directories are resolved **relative to the dataset root** determined above. A discovery tier that resolves a dataset root **MUST** look for `tokens/`, `components/`, `fields/`, `mode-sets/`, `registry/`, `guidelines/`, and `icons/` directly under that root.
 
 The reference implementation of this algorithm lives in the SDK at `sdk/core/src/data_source/mod.rs` (`resolve`, `from_root`, and `probe_cwd`).
+
+### Platform manifest profiles
+
+In `.design-data.toml`, Layer 2 platform manifests are configured at the project level (independent of `[source]`) in one of two ways:
+
+- **`[platforms]` with optional `default_platform`** (for repositories that configure one or more named platforms side by side). Each entry under `[platforms]` maps a platform id to either a local `manifest.json` path (resolved relative to `.design-data.toml` unless absolute) or a remote GitHub pin (`repo`, plus exactly one of `tag`, `branch`, or `sha`, and optional `manifest_path` defaulting to `"manifest.json"`):
+
+  ```toml
+  default_platform = "react-spectrum"
+
+  [platforms]
+  react-spectrum = "platforms/react-spectrum/manifest.json"
+
+  [platforms.ios]
+  repo = "owner/spectrum-ios-design-data"
+  tag = "v1.0.0"
+  manifest_path = "manifest.json"
+  ```
+
+- **Legacy top-level `manifest` key** (supported indefinitely for single-manifest repositories):
+
+  ```toml
+  manifest = "platforms/ios/manifest.json"
+  ```
+
+When selecting a manifest, `--manifest <FILE>` takes precedence over both forms, followed by `--platform <id>`, the `DESIGN_DATA_PLATFORM` environment variable, `default_platform`, and finally the legacy top-level `manifest` key. See `sdk/core/src/data_source/mod.rs` (`resolve_platform_manifest`) for the exact implementation.
 
 ## Root descriptor
 
