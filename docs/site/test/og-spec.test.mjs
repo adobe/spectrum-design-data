@@ -1,6 +1,12 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -64,7 +70,12 @@ test("every wide header drawing has a narrow layout with the same themable color
   const dir = path.join(siteDir, "app/drawings/spec");
   const wide = readdirSync(dir).filter((file) => file.endsWith(".svg"));
   for (const file of wide) {
-    const narrow = readFileSync(path.join(dir, "narrow", file), "utf8");
+    const narrowPath = path.join(dir, "narrow", file);
+    assert.ok(
+      existsSync(narrowPath),
+      `${file} needs app/drawings/spec/narrow/${file} (this test requires a narrow layout for every header drawing)`,
+    );
+    const narrow = readFileSync(narrowPath, "utf8");
     assert.ok(
       narrow.includes("currentColor"),
       `${file} narrow draws in currentColor`,
