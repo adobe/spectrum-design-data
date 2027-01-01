@@ -17,7 +17,7 @@ import { runLlms } from "../.ai/scripts/llms.js";
 
 const rule = {
   name: "demo",
-  data: { description: "Demo rule", globs: "a/**, b/**" },
+  data: { description: "Demo rule", paths: "a/**, b/**" },
   body: "\nBody\n",
 };
 
@@ -46,8 +46,10 @@ test("readmeSummary extracts the intro and H2 headings", (t) => {
   t.deepEqual(sections, ["Install", "Usage"]);
 });
 
-test("isPointer accepts only short AGENTS.md pointers", (t) => {
-  t.true(isPointer("<!-- c -->\n\nSee [AGENTS.md](AGENTS.md).\n"));
+test("isPointer accepts only the @AGENTS.md import", (t) => {
+  t.true(isPointer("<!-- c -->\n\n@AGENTS.md\n"));
+  t.false(isPointer("See [AGENTS.md](AGENTS.md).\n"));
+  t.false(isPointer("[**@AGENTS**](https://github.com/AGENTS).md\n"));
   t.false(isPointer("# Title\n\nline\n\nmore\n\nAGENTS.md\n"));
   t.false(isPointer("Some unrelated text\n"));
 });

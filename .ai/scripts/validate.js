@@ -30,9 +30,9 @@ export function validateRules(root = REPO_ROOT) {
       continue;
     }
     if (!rule.data.description) errors.push(`${where}: missing description`);
-    const globs = splitGlobs(rule.data.globs);
+    const globs = splitGlobs(rule.data.paths);
     if (globs.length === 0) {
-      errors.push(`${where}: missing globs`);
+      errors.push(`${where}: missing paths`);
       continue;
     }
     for (const glob of globs) {

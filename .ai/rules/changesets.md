@@ -1,6 +1,6 @@
 ---
 description: Changeset format and bump rules enforced by CI
-globs: .changeset/*.md
+paths: ".changeset/*.md"
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->

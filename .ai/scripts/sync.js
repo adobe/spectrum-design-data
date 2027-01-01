@@ -65,12 +65,12 @@ function banner(name) {
 }
 
 export function renderCopilot(rule) {
-  const globs = splitGlobs(rule.data.globs).join(",");
+  const globs = splitGlobs(rule.data.paths).join(",");
   return `---\napplyTo: "${globs}"\ndescription: "${rule.data.description}"\n---\n${banner(rule.name)}\n\n${rule.body.replace(/^\n+/, "")}`;
 }
 
 export function renderCursor(rule) {
-  const globs = splitGlobs(rule.data.globs).join(",");
+  const globs = splitGlobs(rule.data.paths).join(",");
   return `---\ndescription: ${rule.data.description}\nglobs: ${globs}\nalwaysApply: false\n---\n${banner(rule.name)}\n\n${rule.body.replace(/^\n+/, "")}`;
 }
 

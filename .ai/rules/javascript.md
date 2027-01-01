@@ -1,6 +1,6 @@
 ---
 description: JavaScript and TypeScript conventions for this ESM monorepo
-globs: **/*.js, **/*.mjs, **/*.cjs, **/*.ts
+paths: "**/*.js, **/*.mjs, **/*.cjs, **/*.ts"
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->
