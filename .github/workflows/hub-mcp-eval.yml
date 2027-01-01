@@ -23,6 +23,13 @@ concurrency:
   group: hub-mcp-eval
   cancel-in-progress: false
 
+env:
+  # moon 2.3.3 and its bundled proto fetch plugins from ghcr.io/moonrepo, which refuses downloads
+  # since the organization became titon. Use GitHub releases until moon is upgraded.
+  # https://titon.dev/blog/titon-github-rename
+  MOON_PLUGINS_USE_URL_DIST: "true"
+  PROTO_PLUGINS_USE_URL_DIST: "true"
+
 jobs:
   evaluate:
     # Never execute arbitrary PR/ref code with provider credentials.
