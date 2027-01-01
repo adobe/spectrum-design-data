@@ -111,11 +111,13 @@ export function validateInventory(
     if (p.kind !== "content" && !existsSync(join(root, p.path, "AGENTS.md"))) {
       errors.push(`${where}: missing AGENTS.md`);
     }
-    if (p.kind !== "content") {
-      const claude = join(root, p.path, "CLAUDE.md");
-      if (existsSync(claude) && !isPointer(readFileSync(claude, "utf8"))) {
-        errors.push(`${where}: CLAUDE.md must only point to AGENTS.md`);
-      }
+  }
+
+  for (const file of files) {
+    if (!/(^|\/)CLAUDE\.md$/.test(file) || !existsSync(join(root, file)))
+      continue;
+    if (!isPointer(readFileSync(join(root, file), "utf8"))) {
+      errors.push(`${file}: must contain only @AGENTS.md`);
     }
   }
 
@@ -132,7 +134,7 @@ export function isPointer(text) {
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("<!--"));
-  return lines.length <= 3 && /AGENTS\.md/.test(text);
+  return lines.length === 1 && lines[0] === "@AGENTS.md";
 }
 
 const SECTIONS = [

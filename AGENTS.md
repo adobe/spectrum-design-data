@@ -2,7 +2,7 @@
 
 # Agent Instructions
 
-Canonical instructions for every AI tool in this repository. `CLAUDE.md` files only point here. Package-level `AGENTS.md` files add local commands; [docs/repo-index.md](docs/repo-index.md) lists every project with its audience and lifecycle.
+Canonical instructions for every AI tool in this repository. `CLAUDE.md` files only import the `AGENTS.md` next to them. Package-level `AGENTS.md` files add local commands; [docs/repo-index.md](docs/repo-index.md) lists every project with its audience and lifecycle.
 
 Shared rules and skills live in `.ai/` (see [.ai/README.md](.ai/README.md)). Edit them there, then run `pnpm ai:sync`. Never edit `.github/instructions/`, `.cursor/rules/`, or the `.claude/`/`.cursor/` symlinks by hand.
 
@@ -76,4 +76,4 @@ Beads sync to Jira (`DNA` project) weekly. Use the `beads-jira-sync` skill (`.ai
 
 ## Render comparison harness
 
-For any change that can move a rendered pixel, scene value or spec-sheet row (recipes, relationships, tokens, components, the render engine), run `node tools/render-compare/render-compare.mjs --changed` from the repo root instead of comparing BASE and PR by hand, and quote its summary. It does not cover slot fills of non-collection slots, list-view and table, `behavior test` or `validate`. Details: [tools/render-compare/README.md](tools/render-compare/README.md).
+For any change that can move a rendered pixel, scene value or spec-sheet row (recipes, relationships, tokens, components, the render engine), run `node tools/render-compare/render-compare.mjs --changed` from the repo root instead of comparing BASE and PR by hand, and quote its summary. It does not cover slot fills of non-collection slots, table, `behavior test` or `validate`. Details: [tools/render-compare/README.md](tools/render-compare/README.md).
