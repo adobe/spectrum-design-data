@@ -1,6 +1,6 @@
 ---
 description: packages/tokens is generated legacy output; read canonical data from packages/design-data
-globs: tools/**, sdk/**, packages/**, docs/**
+paths: "tools/**, sdk/**, packages/**, docs/**"
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->

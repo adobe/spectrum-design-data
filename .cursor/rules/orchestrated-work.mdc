@@ -15,7 +15,7 @@ Read this when an orchestrator assigns you a slice as an author or a reviewer. P
 
 * Never call `asks_*` tools. Put every question in your report.
 * Never merge PRs (`gh pr merge`), and never close beads or issues.
-* Never `git stash`. Never touch the shared checkout (branch, files, stash); work only in your own worktree.
+* Never `git stash`: every worktree shares one stash list, so you can pop another agent's work. Never touch the shared checkout (branch, files, stash); work only in your own worktree.
 * Push only your own branch, with `--force-with-lease`. If your branch depends on another open PR, use `gh stack init` and `gh stack add` only to link the PR base. Never run `gh stack sync` or `submit` on a stack someone else owns: they force-push every branch.
 * A `bd` clone on a remote host is stale: do not rely on bead ids there.
 * After `pnpm install`, run `chmod 644 tools/design-data-mcp/src/cli.js`. Never commit that mode change or `paseo.json`. Run AVA as `pnpm exec ava`.
@@ -57,7 +57,7 @@ Read this when an orchestrator assigns you a slice as an author or a reviewer. P
 * Deprecated records are a frozen archive. Check `lifecycle.deprecatedIn` on every record you bind, point at or edit. A live record must not point at a deprecated one: report it instead.
 * Rust: `cargo test --workspace --no-fail-fast`, `cargo fmt --check`, `cargo clippy -D warnings`, the sdk-wasm gate from `.github/workflows/ci.yml`, and `moon run sdk:codegen-check` when schemas or the registry change.
 * New or changed validation rule: register it in `default_rules()` (guard list in `sdk/core/src/lib.rs`) and add a test that fails when the rule is disabled.
-* wasm-visual size budget: 528,000 raw and 201,100 gzip bytes, enforced by `sdk/wasm-visual/test/budget.test.mjs`. Never raise it.
+* wasm-visual size budget: the limits are in `sdk/wasm-visual/test/budget.test.mjs`, which enforces them. Never raise it.
 * Mutation check for every new behavior or binding: revert, zero or swap it in a scratch copy and show which test or golden fails. "No new rule" is not an excuse for recipes. A binding or option whose mutation survives is dead or a duplicate: remove it, or explain why it is an equivalent mutant.
 * A new behavior step or field is added to the schema, the spec text and the runner together. Add a validate-behaviors vector that uses it and a rejection vector for a malformed value. Run `node packages/design-data/scripts/validate-behaviors.js` for any `behaviors/**` or behavior schema change and report its exit code: the moon validate task does not take `behaviors/**` as an input, so CI can pass schema-invalid behavior JSON.
 * Each new runner assertion or validation branch gets a failing fixture or tmp-suite test; removing the call or ignoring one field must fail a test.
@@ -90,7 +90,7 @@ Commit work in progress often.
 
 ## Reviewer
 
-* Create reviewers in build mode, not plan mode. Make no edits, additions or deletions inside the worktree. Put scratch and the report under `mktemp` outside the repo. Run codemods only in report or check mode, or on a copy.
+* Create reviewers in `worker` mode (or build mode on a host without it), not plan mode: plan mode blocks the scratch work, and `worker` denies `git stash` and `gh pr merge`. Make no edits, additions or deletions inside the worktree. Put scratch and the report under `mktemp` outside the repo. Run codemods only in report or check mode, or on a copy.
 * Input is the PR URL: `gh pr view`, `gh pr diff`, and read whole modified files and repo conventions (AGENTS.md, .editorconfig). A diff alone is not enough. For a branch or commit, use `git diff <branch>...HEAD` or `git show <sha>`; for uncommitted work, `git diff`, `git diff --cached` and `git status --short`.
 * Hunt bugs first (logic, guards, edge cases, security, swallowed errors, behavior changes), then fit to the codebase, then obvious performance problems. Review changed code only. Be certain before calling a bug and name the realistic scenario that triggers it; otherwise say "I'm not sure about X". Do not flag pre-existing code, hypothetical problems, or style violations that are the simplest option.
 * Build your own adversarial vectors. Do not rely only on the author's tests or matrix.

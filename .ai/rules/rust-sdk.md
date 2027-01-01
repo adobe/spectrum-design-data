@@ -1,6 +1,6 @@
 ---
 description: Rust SDK workspace conventions and moon tasks
-globs: sdk/**/*.rs, sdk/**/Cargo.toml
+paths: "sdk/**/*.rs, sdk/**/Cargo.toml"
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->

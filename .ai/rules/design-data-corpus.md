@@ -1,6 +1,6 @@
 ---
 description: Editing canonical design-data JSON (tokens, fields, registry, components)
-globs: packages/design-data/**/*.json
+paths: "packages/design-data/**/*.json"
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->

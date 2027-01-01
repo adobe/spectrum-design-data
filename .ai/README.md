@@ -6,7 +6,7 @@ Single source of truth for rules and skills used by Claude Code, Cursor, and Git
 
 | Path                    | Purpose                                                                     |
 | ----------------------- | --------------------------------------------------------------------------- |
-| `.ai/rules/*.md`        | Scoped rules (`description` and comma-separated `globs` frontmatter)        |
+| `.ai/rules/*.md`        | Scoped rules (`description` and comma-separated `paths` frontmatter)        |
 | `.ai/skills/*/SKILL.md` | Skills                                                                      |
 | `.ai/inventory.json`    | Audience, lifecycle, publication, and `llms.txt` manifest for every project |
 | `.ai/scripts/`          | `sync`, `inventory`, `llms`, `validate`                                     |

@@ -2,7 +2,7 @@
 
 # Reviewer prompt template
 
-Copy, fill the `<...>` fields, and send. Create the reviewer in build mode.
+Copy, fill the `<...>` fields, and send. Create the reviewer in `worker` mode, or build mode on a host without it.
 
 ```text
 HARD RULES: never call asks_*, never run gh pr merge, never git stash. You are a REVIEWER: do not edit, add or delete anything inside the repo worktree; scratch under mktemp outside the repo.

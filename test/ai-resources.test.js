@@ -17,7 +17,7 @@ import { runLlms } from "../.ai/scripts/llms.js";
 
 const rule = {
   name: "demo",
-  data: { description: "Demo rule", globs: "a/**, b/**" },
+  data: { description: "Demo rule", paths: "a/**, b/**" },
   body: "\nBody\n",
 };
 
