@@ -10,6 +10,6 @@ Keep the words that say what a token is for in the component token and token usa
   were dropped, so bar-panel listed two Gripper colors with nothing to tell them apart.
 - **`view: "states"`**: a row keeps `property` whenever another row has the same context and part.
   Rows such as button's border width had neither `property` nor `attribute`.
-- **`view: "states"`**: these descriptive fields no longer count as pinned options when a default is
-  picked, which changes the default shown for one card row and two color-handle rows.
+- **`view: "states"`**: `object`, `structure` and `qualifier` no longer count as pinned options when
+  a default is picked, which changes the default shown for one card row.
 - **design-data-skill**: the bindings snapshot is regenerated with the rows above.

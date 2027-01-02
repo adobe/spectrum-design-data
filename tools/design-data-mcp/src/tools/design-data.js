@@ -382,6 +382,12 @@ function appliesInState(pin, state) {
 /** Scope fields that say which thing a record is about. They are not options a caller picks. */
 const DESCRIPTIVE_FIELDS = ["object", "position", "structure", "qualifier"];
 
+/**
+ * Descriptive fields that do not rank a record when the states view picks a default. `position` does
+ * rank: recipes draw the positioned record (color-handle's outer stroke), not the one without it.
+ */
+const UNRANKED_FIELDS = DESCRIPTIVE_FIELDS.filter((k) => k !== "position");
+
 /** A record's options plus its descriptive fields; `scope` wins over an old `scope.options` copy. */
 function scopeWhen(scope = {}) {
   const when = { ...scope.options };
@@ -490,16 +496,14 @@ const pinnedDisabledOnly = (b) => {
 
 const optionPins = (b) =>
   Object.keys(b.when ?? {}).filter(
-    (k) => k !== "state" && !DESCRIPTIVE_FIELDS.includes(k),
+    (k) => k !== "state" && !UNRANKED_FIELDS.includes(k),
   ).length;
 
-/** Pinned options that make a layer: not `state`, not descriptive, and not a mode (colorScheme, scale, contrast). */
+/** Pinned options that make a layer: not `state`, not an unranked field, and not a mode (colorScheme, scale, contrast). */
 const layerPins = (b) =>
   Object.keys(b.when ?? {}).filter(
     (k) =>
-      k !== "state" &&
-      !DESCRIPTIVE_FIELDS.includes(k) &&
-      !MODE_FIELDS.includes(k),
+      k !== "state" && !UNRANKED_FIELDS.includes(k) && !MODE_FIELDS.includes(k),
   ).length;
 
 const hasValue = (b) => b.value !== undefined || b.values !== undefined;

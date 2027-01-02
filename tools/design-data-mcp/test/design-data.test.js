@@ -1373,6 +1373,20 @@ test("design-data-component-tokens keeps the flat descriptive scope fields in wh
   t.regex(rows[0].default, /^gray-200:/);
 });
 
+test("design-data-component-tokens view states shows color-handle's outer border, as its recipe draws", async (t) => {
+  const { rows } = await byName()["design-data-component-tokens"].handler({
+    component: "color-handle",
+    context: "Border",
+    view: "states",
+    colorScheme: "light",
+    scale: "desktop",
+  });
+  const outer = (property) =>
+    rows.find((r) => r.part === "container" && r.property === property);
+  t.regex(outer("color").default, /^black:/);
+  t.regex(outer("border-width").default, /^color-handle-outer-border-width:/);
+});
+
 test("design-data-token-usage keeps the flat descriptive scope fields in when", async (t) => {
   const { usedBy } = await byName()["design-data-token-usage"].handler({
     token: "gray-800",
