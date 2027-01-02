@@ -1245,6 +1245,17 @@ test("statesView: with no pinned default the unpinned state records apply", (t) 
   t.is(mode.hover, "hov: hov", "a mode pin is not a layer");
 });
 
+test("statesView: a descriptive field on the default does not make its states a lower layer", (t) => {
+  const [row] = statesView(
+    [
+      stateBinding({ object: "outer" }, "dark"),
+      stateBinding({ state: ["hover"] }, "dark-hover"),
+    ],
+    {},
+  );
+  t.is(row.hover, "dark-hover: dark-hover");
+});
+
 test("statesView: rows that differ only by attribute stay apart (radio-button-like)", (t) => {
   const rows = statesView(
     [
@@ -1323,6 +1334,55 @@ test("design-data-component-tokens view states splits radio-button Control by at
   t.is(background.disabled, undefined);
   t.regex(border.default, /^neutral-content-color-default:/);
   t.regex(border.disabled, /^disabled-content-color:/);
-  t.is(background.property, undefined);
-  t.is(border.property, undefined);
+  t.is(background.property, "color");
+  t.is(border.property, "color");
+});
+
+test("design-data-component-tokens view states keeps property on rows that share a context and part", async (t) => {
+  const { rows } = await byName()["design-data-component-tokens"].handler({
+    component: "button",
+    view: "states",
+    colorScheme: "light",
+    scale: "desktop",
+  });
+  const border = rows.filter(
+    (r) => r.context === "Border" && r.part === "container",
+  );
+  t.deepEqual(border.map((r) => r.property).sort(), ["border-width", "color"]);
+});
+
+test("design-data-component-tokens keeps the flat descriptive scope fields in when", async (t) => {
+  const tool = byName()["design-data-component-tokens"];
+  const { bindings } = await tool.handler({
+    component: "bar-panel",
+    context: "Gripper",
+    property: "color",
+  });
+  const byToken = Object.fromEntries(bindings.map((b) => [b.token, b.when]));
+  t.deepEqual(byToken, {
+    "gray-200": undefined,
+    "gray-800": { qualifier: "drag" },
+  });
+  // A descriptive field is not an option, so it does not outrank the resting record.
+  const { rows } = await tool.handler({
+    component: "bar-panel",
+    context: "Gripper",
+    view: "states",
+    colorScheme: "light",
+  });
+  t.regex(rows[0].default, /^gray-200:/);
+});
+
+test("design-data-token-usage keeps the flat descriptive scope fields in when", async (t) => {
+  const { usedBy } = await byName()["design-data-token-usage"].handler({
+    token: "gray-800",
+    limit: 100,
+  });
+  const gripper = usedBy
+    .find((u) => u.component === "bar-panel")
+    .uses.filter((u) => u.context === "Gripper");
+  t.deepEqual(
+    gripper.map((u) => u.when),
+    [{ qualifier: "drag" }],
+  );
 });

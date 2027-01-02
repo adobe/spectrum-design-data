@@ -379,6 +379,18 @@ function appliesInState(pin, state) {
   return [pin].flat().some((s) => s === state || s?.anyOf?.includes(state));
 }
 
+/** Scope fields that say which thing a record is about. They are not options a caller picks. */
+const DESCRIPTIVE_FIELDS = ["object", "position", "structure", "qualifier"];
+
+/** A record's options plus its descriptive fields; `scope` wins over an old `scope.options` copy. */
+function scopeWhen(scope = {}) {
+  const when = { ...scope.options };
+  for (const key of DESCRIPTIVE_FIELDS) {
+    if (scope[key] !== undefined) when[key] = scope[key];
+  }
+  return when;
+}
+
 /**
  * A component's relationship records as bindings: which token it uses for what (`context`,
  * `property`, `part`, `attribute`), under which options (`when`), with the token's final value. Records
@@ -387,7 +399,8 @@ function appliesInState(pin, state) {
 function componentBindings(ds, component) {
   const bindings = new Map();
   for (const record of ds.componentRelationships(component)) {
-    const { part, property, attribute, options } = record.scope ?? {};
+    const { part, property, attribute } = record.scope ?? {};
+    const when = scopeWhen(record.scope);
     const rows = record.$ref ? refRows(ds, record.$ref) : [];
     const token = rows[0] ? tokenLabel(rows[0]) : record.legacyKey;
     const key = JSON.stringify([
@@ -395,14 +408,14 @@ function componentBindings(ds, component) {
       property,
       attribute,
       part,
-      options,
+      when,
       token,
     ]);
     if (bindings.has(key)) continue;
     const binding = { context: record.context, property };
     if (part) binding.part = part;
     if (attribute) binding.attribute = attribute;
-    if (options && Object.keys(options).length) binding.when = options;
+    if (Object.keys(when).length) binding.when = when;
     if (token) binding.token = token;
     if (rows[0]) binding.tier = rows[0].tier;
     const composite = rows[0]?.raw.$schema?.endsWith(TYPOGRAPHY_SCHEMA)
@@ -476,12 +489,17 @@ const pinnedDisabledOnly = (b) => {
 };
 
 const optionPins = (b) =>
-  Object.keys(b.when ?? {}).filter((k) => k !== "state").length;
+  Object.keys(b.when ?? {}).filter(
+    (k) => k !== "state" && !DESCRIPTIVE_FIELDS.includes(k),
+  ).length;
 
-/** Pinned options that make a layer: not `state`, and not a mode (colorScheme, scale, contrast). */
+/** Pinned options that make a layer: not `state`, not descriptive, and not a mode (colorScheme, scale, contrast). */
 const layerPins = (b) =>
   Object.keys(b.when ?? {}).filter(
-    (k) => k !== "state" && !MODE_FIELDS.includes(k),
+    (k) =>
+      k !== "state" &&
+      !DESCRIPTIVE_FIELDS.includes(k) &&
+      !MODE_FIELDS.includes(k),
   ).length;
 
 const hasValue = (b) => b.value !== undefined || b.values !== undefined;
@@ -539,15 +557,14 @@ export function statesView(bindings, modes) {
     const bare = 2 + (row.part ? 1 : 0) + (row.attribute ? 1 : 0);
     if (Object.keys(row).length > bare) rows.push(row);
   }
-  // A property only helps tell apart rows that share a context, part and attribute.
+  // A property only helps tell apart rows that share a context and part.
   const seen = new Map();
   for (const r of rows) {
-    const k = `${r.context}|${r.part ?? ""}|${r.attribute ?? ""}`;
+    const k = `${r.context}|${r.part ?? ""}`;
     seen.set(k, (seen.get(k) ?? 0) + 1);
   }
   for (const r of rows) {
-    if (seen.get(`${r.context}|${r.part ?? ""}|${r.attribute ?? ""}`) === 1)
-      delete r.property;
+    if (seen.get(`${r.context}|${r.part ?? ""}`) === 1) delete r.property;
   }
   return rows;
 }
@@ -873,7 +890,7 @@ export function createDesignDataTools() {
       description:
         "Which tokens a component uses for what. Returns the component's relationship records as " +
         "bindings: `context` (e.g. Background, Border, Label), `property`, `part`, `attribute` (a sub-quality such as border or background), `when` (the " +
-        "options and `state` the binding applies under), the `token` and its `tier`, and its " +
+        "options and `state` the binding applies under, plus words such as `object` or `qualifier` that say what it is for), the `token` and its `tier`, and its " +
         "final value (`values` by mode when it differs). Use this to answer 'what does X use for " +
         "its border in the hover state' in one call, instead of querying tokens by component, " +
         "which does not say what each token is for. A binding without `when` is the default; one " +
@@ -1152,12 +1169,8 @@ export function createDesignDataTools() {
             };
             if (record.scope?.part) use.part = record.scope.part;
             if (carriers.get(id)) use.via = carriers.get(id);
-            if (
-              record.scope?.options &&
-              Object.keys(record.scope.options).length
-            ) {
-              use.when = record.scope.options;
-            }
+            const when = scopeWhen(record.scope);
+            if (Object.keys(when).length) use.when = when;
             uses.set(JSON.stringify(use), use);
           }
           if (uses.size) usedBy.push({ component, uses: [...uses.values()] });
