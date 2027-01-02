@@ -76,3 +76,25 @@ test('omits tokens with no aliases and no components', (t) => {
   t.false('lonely' in impact);
   t.deepEqual(impact['alias-b'], { componentsCount: 1, aliases: [], components: impact['alias-b'].components });
 });
+
+test('lists the flat descriptive scope fields with the options', (t) => {
+  const { tokensDir, relationshipsDir } = fixture();
+  const scope = {
+    component: 'flat',
+    object: 'border',
+    position: 'top',
+    structure: 'body',
+    qualifier: 'drag',
+    options: { scale: 'desktop' },
+  };
+  writeFileSync(join(relationshipsDir, 'flat.json'), JSON.stringify([{ scope, $ref: 'u-lonely' }]));
+  const { impact } = buildImpact(tokensDir, relationshipsDir);
+
+  t.deepEqual(impact.lonely.components[0].uses[0].options, {
+    scale: 'desktop',
+    object: 'border',
+    position: 'top',
+    structure: 'body',
+    qualifier: 'drag',
+  });
+});

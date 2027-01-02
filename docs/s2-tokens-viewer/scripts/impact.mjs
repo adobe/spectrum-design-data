@@ -19,6 +19,12 @@ export function isTokenRecord(obj) {
   return obj.$schema !== undefined || obj.value !== undefined || obj.sets !== undefined;
 }
 
+/** A record's options plus the scope fields that say which thing it is about (`scope` wins). */
+function useOptions({ options, object, position, structure, qualifier }) {
+  const words = Object.entries({ object, position, structure, qualifier });
+  return { ...options, ...Object.fromEntries(words.filter(([, v]) => v !== undefined)) };
+}
+
 /**
  * Build the impact data for the "See impact" modal from the component relationship records
  * (packages/design-data/relationships) plus the alias graph in the token files.
@@ -60,7 +66,7 @@ export function buildImpact(tokensDir, relationshipsDir) {
         component: r.scope.component,
         part: r.scope.part ?? null,
         property: r.scope.property ?? null,
-        options: r.scope.options ?? {},
+        options: useOptions(r.scope),
         context: r.context ?? null,
         token: slug,
       });
